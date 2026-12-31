@@ -822,9 +822,8 @@ export function buildWorld(scene){
     cobble:(...a)=>cobble(...a),shapes:{cube,oct,rock,tube,spike},setLod:v=>{lod=v},setFabric:v=>{fabric=v}};
   for(let k=0;k<8;k++){
     let [x,z]=centres[k],p=palette[k];
-    // Sunvale has its own town. Resume the shared sequence afterwards so the
-    // other seven regions keep the layout that saves and quests rely on.
-    if(k===0){buildSunvale(kit,p);seed=SEED0;continue}
+    // Sunvale has its own town. The other seven regions share a keep.
+    if(k===0){buildSunvale(kit,p);continue}
     castle(x,z,p,k);
     cottage(x-16,z+8,p,.72,1.13);
     cottage(x+16,z+10,p,-.54,.94);
@@ -1100,6 +1099,7 @@ export function buildWorld(scene){
   }
   for(let k=0;k<8;k++){
     let [cx,cz]=centres[k],p=palette[k];
+    town=k===0;
     for(let i=0;i<158;i++){
       let u=range(-83,83),v=range(-83,83),x=cx+u,z=cz+v;
       if(road(x,z)<5.7||!wild(u,v)||shore(x,z)<12||inBasin(x,z)<2.23)continue;
@@ -1107,7 +1107,10 @@ export function buildWorld(scene){
       if(chance<(k===6?.76:k===4?.51:.215))stone(x,z,s*1.19,p,k);
       else tree(x,z,s,p,k,k===2||rnd()<.35);
     }
-    for(let d of [-1,1]){
+    if(town){
+      // Oaks behind the gate wall and orchard rows frame the approach.
+      for(const [u,v,q,big] of [[-13.5,40,1.5,true],[15.5,40.5,1.5,true],[-9.5,21.5,1.05,false],[29.5,2.2,1.3,false],[-28,1.5,1.2,false],[-3,-23,1,false],[-12.5,48,1.2,false],[13.5,51,1.25,false],[27,-19,1.3,true],[-8.5,-29,1.2,false]])tree(cx+u,cz+v,q,p,k,false,big);
+    }else for(let d of [-1,1]){
       tree(cx+d*9.17,cz+21.87,k===2?1.17:1.43,p,k,k===2,true);
       tree(cx+d*24,cz+12,1.43,p,k,false,false);
       tree(cx+d*17.52,cz-14.5,1.17,p,k,true,true);
@@ -1121,7 +1124,7 @@ export function buildWorld(scene){
       }
     }
     // Silver bark and jewel gardens around the keeper's threshold.
-    for(let i=0;i<11;i++){
+    if(!town)for(let i=0;i<11;i++){
       let a=TAU*i/11,t=range(7.1,9.2),x=cx-46+cos(a)*t,z=cz-45+sin(a)*t;
       if(z<cz-44||x<cx-52)tree(x,z,range(.82,1.53),p,k,true);
     }
@@ -1238,8 +1241,8 @@ export function buildWorld(scene){
   }
   for(let k=0;k<8;k++){
     let [cx,cz]=centres[k],p=palette[k];
-    trail(cx,cz,p,k);
-    for(let d of [-1,1]){
+    if(k)trail(cx,cz,p,k);
+    for(let d of k?[-1,1]:[]){
       fence(cx+d*4.38,cz+24.21,cx+d*5.28,cz+31.88,4);
       for(let j=0;j<9;j++)fern(cx+d*(4.62+.551*sin(j*3.74)),cz+21.33+j*1.26,.749+.163*cos(j*3.26),p);
       for(let j=0;j<6;j++)fern(cx+d*(8.36+1.88*sin(j*1.75)),cz+23.34+1.61*cos(j*1.75),.86,p);
