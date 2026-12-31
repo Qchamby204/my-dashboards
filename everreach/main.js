@@ -167,7 +167,7 @@ function ring(color,r,a=1,solid=false){
  v.rotation.x=-Math.PI/2;v.scale.setScalar(r);return v
 }
 function stopScene(){
- clearUnits();remove(model);model=null;living.fest=null;festival?.stop()
+ clearUnits();remove(model);model=null;festival?.stop()
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
@@ -1626,7 +1626,7 @@ function loop(now){
  requestAnimationFrame(loop)
  const elapsed=now-last
  if(elapsed>0&&elapsed<frameGap(opts.saver))return
- const dt=Math.min(elapsed/1000,.12);last=now
+ const dt=cl(elapsed/1000,0,.12);last=now
  if(!doc.hidden)hear(dt)
  if(taken){yieldHero();return}
  if(!renderer||ui==='title'||screen||doc.hidden)return
@@ -1642,7 +1642,7 @@ function loop(now){
   climate.update(dt,here(),frame>2);p.clock=climate.hour
   applyLight(climate,camera,model.position,stepWorld.lamps,calm())
   showers.update(dt,t,climate,camera,p,level)
-  if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,level})}
+  if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level})}
  }else{applyLight(null);critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false}
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
  model?.userData.castShadowAt?.(t)
@@ -1713,7 +1713,9 @@ function sighted(zone,bird){
 }
 function turnPage(){
  const i=p.trial?-1:closePage(p);if(i<0)return
- earn(.12*need(p.level),20+levels[i]*3);sting('chapter');announce(land[i]+' · Field notes finished','You have noticed everything there is to notice here. Experience and gold earned.',4400);save()
+ earn(.12*need(p.level),20+levels[i]*3);save()
+ // A new skill or a new friend may be on the banner already.
+ const h=p;setTimeout(()=>{if(p!==h||ui!=='play')return;sting('chapter');announce(land[i]+' · Field notes finished','You have noticed everything there is to notice here. Experience and gold earned.',4400)},5200)
 }
 function openPanel(tab){
  if(!p||held())return

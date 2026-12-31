@@ -110,7 +110,7 @@ export class Critters{
   }
   if(gone||!this.home){this.lost=(this.lost??0)+dt;if(this.lost>1.5){this.lost=0;this.graze(view)}}else this.lost=0
   // Someone who stands quietly nearby gets a good look.
-  const calm=!view.quick&&!view.fight,close=(list,far)=>list.some(a=>hypot(a.x-view.x,a.z-view.z)<far)
+  const calm=!view.quick&&!view.fight&&!view.busy,close=(list,far)=>list.some(a=>hypot(a.x-view.x,a.z-view.z)<far)
   this.look(0,dt,calm&&!!this.home&&close(herd.filter(a=>a.mood!=='flee'),beast.shy*1.3+3));this.look(1,dt,calm&&!!this.perch&&!this.up&&close(this.flock,fowl.shy+5))
   this.draw(beast,shown,t)
   this.birds(dt,t,view,fowl,song)
