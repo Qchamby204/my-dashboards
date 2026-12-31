@@ -118,7 +118,7 @@ export function forge(cls,offhand,item,colours){
  const mesh=new T.Mesh(relief(n),coat(n,[cls,tier,r,colours].join(),colours,r===4,tier||r>2?.95:r===2?.6:r?.35:.12))
  // Drawn a little larger than life, so they read from behind on a phone.
  mesh.scale.setScalar(offhand?1.1:[1.12,1.14,1,1.2,1,1,1,1,1.16][cls])
- mesh.castShadow=true;mesh.receiveShadow=true
+ mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.forged=true
  if(tier){
   const extra=new T.Mesh(adorn(n,tier),coat(ORNAMENT,[cls,tier,r,colours].join(),colours,false,.95));extra.castShadow=true;mesh.add(extra)
  }
