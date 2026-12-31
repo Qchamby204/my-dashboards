@@ -1,0 +1,79 @@
+import {readings} from './inscriptions.js'
+import {land,beasts,rare,keepers} from './lore.js'
+import {orders,slots,classes} from './gear.js?v=540f35955577'
+import {wonders} from './wonders.js'
+import {notesHTML,sights} from './fieldnotes.js'
+import {fishList} from './fishing.js'
+import {recipes,learnedRecipe} from './trades.js'
+
+function book(p){
+ if(!p.book||typeof p.book!=='object'||Array.isArray(p.book))p.book={}
+ if(!Array.isArray(p.book.seen))p.book.seen=[]
+ return p.book
+}
+export function encounter(p,e){
+ if(e.name!==beasts[e.i])return
+ const {seen}=book(p)
+ if(!seen.includes(e.i))seen.push(e.i)
+}
+const row=(name,done,detail)=>({name,done:!!done,detail})
+export function catalog(p){
+ const b=book(p)
+ const Creatures=land.flatMap((place,i)=>[
+  row(beasts[i],b.seen.includes(i),place+' · Defeat in the wild'),
+  row(rare[i],p.rares?.includes(i),place+' · Rare hunt'),
+  row(keepers[i],p.bosses?.includes(i),place+' · Keeper'),
+  ...sights[i].map(([name],j)=>row(name,p.sights?.includes(i*2+j),place+' · Observe quietly'))
+ ])
+ const Landmarks=wonders.map((w,i)=>row(w.name,p.far?.includes(i),land[i]+' · '+(p.far?.includes(i)?w.read:'Survey the lookout for a clue.')))
+ const Fish=fishList.map(f=>{
+  const record=p.fishing?.records?.[f.id]
+  const got=Number.isSafeInteger(record?.count)&&record.count>0
+  return row(f.name,got,land[f.i]+' · '+(f.rank===3?'Legendary · ':'')+(got?Number(record.best||0)+' g · '+record.count+' caught':f.hint))
+ })
+ const Recipes=recipes.map(r=>row(r.name,learnedRecipe(p,r),r.kind+' · '+(p.trades?.made?.[r.id]?'Crafted':r.region<0?'Starter':wonders[r.region].name)))
+ const items=[...Object.values(p.collection||{}),...Object.values(p.gear||{}),...p.inventory||[]]
+ const Armour=orders.map((name,i)=>{
+  const missing=slots.slice(0,8).filter(slot=>!items.some(it=>it?.tier===i+1&&it.slot===slot))
+  return row('T'+(i+1)+' · '+name+' '+classes[p.cls],!missing.length,missing.length?(8-missing.length)+'/8 · Missing '+missing.join(', '):'All eight pieces collected')
+ })
+ const Feats=[
+  row('Wayfinder',Landmarks.some(x=>x.done),'Discover a hidden landmark'),
+  row('Deepwater',Fish.some((x,j)=>j%4===3&&x.done),'Land a legendary fish'),
+  row('Stitchkeeper',Armour.some(x=>x.done),'Collect one complete tier set'),
+  row('Keeper of Maps',Landmarks.every(x=>x.done),'Visit all eight hidden landmarks'),
+  row('Dawn Naturalist',Creatures.every(x=>x.done),'Record all 40 creatures'),
+  row('Master of Six',recipes.every(r=>p.trades?.made?.[r.id]===true),'Make all eleven recipes'),
+  row('Local Hero',Array.from({length:16},(_,i)=>p.requests?.visits?.[i]===true).every(Boolean),'Resolve all sixteen local requests'),
+  row('Last Cast',Fish.every(x=>x.done),'Catch all 32 species')
+ ]
+ return {Creatures,Landmarks,Fish,Recipes,Armour,Feats,Lore:readings(p)}
+}
+const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl']
+export function equipAward(p,n){
+ if(!Number.isInteger(n)||n!==-1&&!catalog(p).Feats[n]?.done)return false
+ book(p).award=n
+ return true
+}
+export function collectionPanel({p,pane,i,save}){
+ let page='Notes'
+ const button=(key,text,on=false)=>`<button data-book="${key}" aria-pressed="${on}">${text}</button>`
+ function draw(){
+  const pages=catalog(p),rows=pages[page],n=book(p).award
+  const worn=Number.isInteger(n)&&pages.Feats[n]?.done?n:-1
+  const body=page==='Notes'?notesHTML(p,i):`<h3>${page} · ${rows.filter(r=>r.done).length} of ${rows.length}</h3>
+   <div class="folios">${rows.map((r,k)=>`<article class="${r.done?'ink':''}"><b>${r.done?'Complete · ':''}${r.name}</b><p>${r.detail}</p>${page==='Feats'?(r.done?button(k,worn===k?'Remove title and cover':'Wear title · '+covers[k]+' cover',worn===k):'<small>Title and '+covers[k]+' cover</small>'):''}</article>`).join('')}</div>`
+  pane.innerHTML=`<section class="codex cover${worn}"><h2>${p.name}${worn>=0?' · '+pages.Feats[worn].name:''}</h2>
+   <div class="ribbon">${['Notes',...Object.keys(pages)].map(k=>button(k,k,page===k)).join('')}</div>${body}</section>`
+  pane.scrollTop=0
+ }
+ function click(e){
+  const key=e.target.closest('[data-book]')?.dataset.book
+  if(!key)return
+  if(/^\d+$/.test(key)){equipAward(p,book(p).award===+key?-1:+key);save()}
+  else page=key
+  draw()
+ }
+ draw();pane.addEventListener('click',click)
+ return ()=>pane.removeEventListener('click',click)
+}

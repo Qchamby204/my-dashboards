@@ -1,0 +1,10 @@
+.requests{max-width:940px;margin:auto;color:#efe5cc;line-height:1.45;overflow-wrap:anywhere}
+.requests>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.requests article{padding:12px;background:linear-gradient(130deg,#203c50,#0e2036);border:1px solid #b4925e88;border-radius:10px}
+.requests :is(h2,h3){color:#ffe19d;margin:4px 0}
+.requests p{font:15px/1.42 system-ui;margin:6px 0 12px}
+.requests small{color:#addde9}
+.requests button{display:block;width:100%;min-height:48px;margin:6px 0;padding:7px;border-radius:8px;background:#23445e;color:#ffecc2;border:1px solid #b89b69;font:600 15px/1.35 system-ui;touch-action:manipulation}
+.requests button:disabled{opacity:.7;background:#121e30}
+#pane button:is([data-act="Requests"],[data-act="Trades"]){min-height:48px}
+@media(max-width:540px){.requests>div{grid-template-columns:1fr}}
