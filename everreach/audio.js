@@ -229,7 +229,7 @@ export class Soundstage{
    for(let i=0;i<s.reading.bars;i++)for(const e of this.part(s,i))s.store.add(this.noteOf(e).id)
    this.need([...s.store])
   }
-  s.seen=now;s.near=clamp(1.25-far/20);s.g.gain.setTargetAtTime(s.near**1.3,now,.2)
+  s.seen=now;s.near=clamp(1.25-far/20);s.g.gain.setTargetAtTime(2.3*s.near**1.3,now,.2)
   s.pan?.pan.setTargetAtTime(clamp((dx*Math.cos(this.ear.yaw)+dz*Math.sin(this.ear.yaw))/Math.max(4,far),-1,1)*.6,now,.1)
  }
  // The tune, the bass and every other note of the figure fit under one hand.
