@@ -6,7 +6,7 @@ import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
-import {horn,slab,beam,sheet,carve,lay,yard} from './carve.js'
+import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 import {calm} from './settings.js'
@@ -74,13 +74,6 @@ function parts(kit){
  carve(kit,'Buttress',[[slab([[0,-1],[1.9,-1],[1.5,3.2],[.7,5.6],[.55,8.4],[0,9]],.9,.12),'RockTrim',2.4,'#b7a4e4'],[slab([[-.3,8.6],[.3,8.6],[0,11.2]],.5,.08),'Gold']])
  const cr=(r,l,t,a)=>[new T.CylinderGeometry(r*.62,r,l,6,1).toNonIndexed().translate(0,l/2-.5,0).rotateZ(t).rotateY(a),'Star'],tip=(r,l,t,a)=>[new T.ConeGeometry(r*.62,r*1.6,6,1).toNonIndexed().translate(0,l-.5+r*.8,0).rotateZ(t).rotateY(a),'Star'],P=[]
  for(const q of [[.85,5.4,.06,0],[.6,3.8,-.32,.6],[.55,3.2,.42,1.1],[.5,2.6,-.5,2.4],[.42,2.1,.62,3.4],[.4,1.7,-.7,4.4]])P.push(cr(...q),tip(...q));carve(kit,'Prism',P)
-}
-// Turning pieces stay out of the merged town, one mesh for each material.
-function moving(kit,name){
- const by=new Map();for(const q of kit.parts.get(name)){if(!by.has(q.m))by.set(q.m,[]);by.get(q.m).push(q)}
- const group=new T.Group();for(const [m,list] of by){const p=[],n=[],c=[],i=[];for(const q of list){const o=p.length/3;p.push(...q.p);n.push(...q.n);for(let k=0;k<q.p.length/3;k++)c.push(...(q.c?q.c.slice(k*3,k*3+3):[1,1,1]));i.push(...Array.from(q.i,v=>v+o))}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(p.length/3*2),2));g.setIndex(i);group.add(new T.Mesh(g,kit.materials.get(m)))}
- return group
 }
 function cottage(j,h,x,z,a,s,n){
  const y=h(x,z);j.eave=null;j.frame(x,y,z,a,s)
