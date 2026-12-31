@@ -239,10 +239,10 @@ export function buildWorld(scene){
   function bucket(){return {p:new Triples(Float32Array),c:new Triples(Uint8Array),types:new Types()}}
   const sectors=new Map(),detail=[],all=[],moving=[];
   let store=bucket(),plain=0;
-  // 1 to 8: a town's own building, by region. 21 to 27: plants and stones beyond Sunvale.
+  // plain: 0 for what stays, region + 1 for what a modelled town replaces and region + 10 for what the woods in groves.js replace.
   // What the modelled version of a place replaces. It is hidden once that has loaded.
   // Regions with a modelled town. What stands there until it loads is kept apart, so it can be swapped out.
-  const remade={0:raiseSunvale,6:raiseEmberhold},planted=[],flora=k=>k?20+k:1,land=()=>plain>20?plain-20:plain-1;
+  const remade={0:raiseSunvale,6:raiseEmberhold},planted=[],sowing=()=>plain>9?plain-10:plain-1;
   function select(x,z,small=0){
     let width=small?30:60,i=floor((x+360)/width),j=floor((z+180)/width),id=i+j*32+small*1000+plain*4000;
     if(!sectors.has(id))sectors.set(id,{...bucket(),plain,x:(i+.5)*width-360,z:(j+.5)*width-180,small});
@@ -741,7 +741,7 @@ export function buildWorld(scene){
     lod=0;
   }
   function fern(x,z,s,p){
-    if(plain)planted.push(['fern',x,z,s,land()]);
+    if(plain)planted.push(['fern',x,z,s,sowing()]);
     select(x,z,1);lod=2;
     const y=height(x,z)-.034;
     const tip=mix(p[3],p[1],.318),green=mix(p[2],p[3],.356);
@@ -841,7 +841,7 @@ export function buildWorld(scene){
   }
   function tree(x,z,s,p,k,fir=false,major=false){
     let y=height(x,z),u=x+s*range(-.16,.16),v=z+s*range(-.18,.18);
-    if(plain)planted.push([major?'great':fir?'fir':'tree',x,z,s,land()]);
+    if(plain)planted.push([major?'great':fir?'fir':'tree',x,z,s,sowing()]);
     select(x,z);shadow(x+s*.5,z+s*.4,2.71*s,2.64*s,.63);
     shadow(x,z,1.56*s,1.5*s,.71);
     if(major){
@@ -910,7 +910,7 @@ export function buildWorld(scene){
     foliage(x,y+5.93*s,z,2.47*s*broad,(k===4?1.36:2.2)*s,2.54*s,leaf,p[3],major?10:6,major?24:3);
   }
   function stone(x,z,s,p,k){
-    if(plain)planted.push(['stone',x,z,s,land()]);
+    if(plain)planted.push(['stone',x,z,s,sowing()]);
     select(x,z);
     let y=height(x,z);
     shadow(x,z,1.35*s,1.28*s,.5);
@@ -940,7 +940,7 @@ export function buildWorld(scene){
     return true;
   }
   for(let k=0;k<8;k++){
-    let [cx,cz]=centres[k],p=palette[k];plain=flora(k);
+    let [cx,cz]=centres[k],p=palette[k];plain=k?k+10:1;
     town=[...k?townClearings[k]:townClear,[wonders[k].u,wonders[k].v,15]];
     for(let i=0;i<158;i++){
       let u=range(-83,83),v=range(-83,83),x=cx+u,z=cz+v;
@@ -972,7 +972,7 @@ export function buildWorld(scene){
       let u=range(-77,77),v=range(-77,77),x=u+cx,z=v+cz;
       if(abs(x)<26||road(x,z)<4.25||!wild(u,v)||inBasin(x,z)<1.55)continue;
       select(x,z);shadow(x,z,1.59,1.55,.29);
-      if(plain)planted.push(['bush',x,z,range(.75,1.25),land()]);
+      if(plain)planted.push(['bush',x,z,range(.75,1.25),sowing()]);
       foliage(x,height(x,z)+.18,z,range(.61,1.16),range(.5,1.12),.92,p[2],mix(p[2],p[3],range(.36,.89)),5,2);
     }
   }
@@ -1085,12 +1085,12 @@ export function buildWorld(scene){
     let [cx,cz]=centres[k],p=palette[k];
     if(k){plain=k===6?7:0;trail(cx,cz,p,k)}
     // Blades and flowers here stand in for grass.js where that cannot run.
-    plain=flora(k);
+    plain=k?k+10:1;
     for(let d of k?[-1,1]:[]){
-      plain=0;fence(cx+d*4.38,cz+24.21,cx+d*5.28,cz+31.88,4);plain=flora(k);
+      plain=0;fence(cx+d*4.38,cz+24.21,cx+d*5.28,cz+31.88,4);plain=k?k+10:1;
       for(let j=0;j<9;j++)fern(cx+d*(4.62+.551*sin(j*3.74)),cz+21.33+j*1.26,.749+.163*cos(j*3.26),p);
       for(let j=0;j<6;j++)fern(cx+d*(8.36+1.88*sin(j*1.75)),cz+23.34+1.61*cos(j*1.75),.86,p);
-      plain=0;fence(cx+d*5.54,cz+17.31,cx+d*11.34,cz+17.05,3);plain=flora(k);
+      plain=0;fence(cx+d*5.54,cz+17.31,cx+d*11.34,cz+17.05,3);plain=k?k+10:1;
       // A scattered front row of tall wildflowers frames the play camera.
       for(let j=0;j<15;j++){
         let z=cz+31.35+.68*cos(j*6.813);
@@ -1401,19 +1401,19 @@ export function buildWorld(scene){
     sown=true;
     raiseGroves(scene,{height,planted}).then(v=>{
       if(!v){setTimeout(()=>{sown=false},15000);return}
-      for(const list of [all,detail])for(let i=list.length;i--;)if(list[i].plain>20){const m=list[i].mesh;scene.remove(m);m.geometry.dispose();list.splice(i,1)}
+      for(const list of [all,detail])for(let i=list.length;i--;)if(list[i].plain>9){const m=list[i].mesh;scene.remove(m);m.geometry.dispose();list.splice(i,1)}
       groves=v;
     });
   }
   function stepWorld(time,camera,quality=1){
     const {x,z}=camera.position;
-    if(!sown&&!stepWorld.simple)sow();
-    if(groves){breeze.value=time;groves.tick(camera,quality)}
     for(const id in remade){
       const k=+id,[cx,cz]=centres[k],off=max(abs(x-cx),abs(z-cz));
       if(!asked[k]&&!stepWorld.simple&&off<(k?140:300))settle(k);
       const v=towns[k];if(v){v.group.visible=off<(k?175:300);if(v.group.visible)v.tick(time,camera,quality)}
     }
+    if(!sown&&!stepWorld.simple)sow();
+    if(groves){breeze.value=time;groves.tick(camera,quality)}
     sky.position.copy(camera.position);
     windTime.value=time;windScale.value=quality===0?0:1;
 

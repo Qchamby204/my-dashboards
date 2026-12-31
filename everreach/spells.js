@@ -99,7 +99,10 @@ export class SpellBatch{
    (c*a[4]-s*a[0])*squash,(c*a[5]-s*a[1])*squash,(c*a[6]-s*a[2])*squash,tile,id,power)
  }
  floor(x,y,z,r,tile,id,power,angle){
-  this.quad(x,y,z,r*cos(angle),0,r*sin(angle),-r*sin(angle),0,r*cos(angle),tile,id,power)
+  // Lie along the slope, or a hillside would swallow half the mark.
+  const c=r*cos(angle),d=r*sin(angle),h=this.land,w=min(r,2)
+  let u=0,v=0;if(h&&power>.02){u=(h(x+w,z)-h(x-w,z))/(2*w);v=(h(x,z+w)-h(x,z-w))/(2*w);u=max(-.8,min(.8,u));v=max(-.8,min(.8,v))}
+  this.quad(x,y,z,c,c*u+d*v,d,-d,c*v-d*u,c,tile,id,power)
  }
  line(x,y,z,X,Y,Z,r,id,power,end=.2,tile=-1){
   const a=this.axes,dx=(X-x)*.5,dy=(Y-y)*.5,dz=(Z-z)*.5
@@ -160,6 +163,7 @@ export class SpellBatch{
   const {origin,target,start,land,hue,action,flight,variant,scale}=e,weak=e.weak
   const pre=sat((t-start)/max(.001,land-start)),after=t-land
   if(t<start)return
+  if(e.rise){this.rise(e,after,t);return}
   const k=action===2?1.35:action===1?1.12:.86
   let x=target.x,y=target.y,z=target.z
   if(!e.support&&e.focus?.parent&&after<=0){
@@ -250,6 +254,36 @@ export class SpellBatch{
  }
  // Every school of magic breaks in its own way. Shapes arrive at full strength within
  // a tenth of a second and then wear away, larger and slower for the heavier skills.
+ // A pillar of painted light around a hero who has gained a level or a rare find.
+ rise(e,after,t){
+  const b=e.focus?.parent?e.focus.position:e.origin,q=sat(after/(e.end-e.land)),k=e.scale,hue=e.hue,g=b.y
+  const grow=1-(1-sat(after/.45))**3,fade=1-sat((q-.5)/.5)
+  this.floor(b.x,g+.12,b.z,(.4+1.5*grow)*k,3,hue,1.35*fade,after*.7)
+  this.floor(b.x,g+.10,b.z,2.7*k*sat(after/.6),0,hue,1.2*(1-sat(after/.6)),-after)
+  // Brushed ribbons wind up from the ground, wide at the head and thin at the tail.
+  const steps=this.quality?22:12
+  for(let arm=0;arm<3;arm++){
+   const head=sat(after/((e.end-e.land)*.72))*1.35-arm*.09,turn=arm*tau/3+after*.8
+   for(let i=0;i<steps;i++){
+    const u=i/steps,w=(i+1)/steps,edge=(q,out,drop)=>{
+     const y=max(0,head-.62*(1-q)),a=turn+y*6.4,R=(1.02-.34*sat(y/1.35))*k
+     out[0]=b.x+cos(a)*R;out[1]=g+.04+max(0,y*2.5-drop)*k;out[2]=b.z+sin(a)*R
+    }
+    if(head-.62*(1-w)<=0)continue
+    const wide=q=>.07+.52*sin(PI*min(1,q*.8+.1))
+    edge(u,strip[0],wide(u));edge(u,strip[1],0);edge(w,strip[2],wide(w));edge(w,strip[3],0)
+    this.ribbon(strip[0],strip[1],strip[3],strip[2],hue,(.35+1.35*u)*fade,(.35+1.35*w)*fade,u,w)
+    edge(u,strip[0],.06);edge(w,strip[2],.06)
+    this.ribbon(strip[0],strip[1],strip[3],strip[2],11,1.1*u*u*fade,1.1*w*w*fade)
+   }
+  }
+  const n=this.quality?14:7
+  for(let i=0;i<n;i++){
+   const s=(after*(.55+.4*rand(i+20))+rand(i+40))%1,w=i*2.4+after*(1.6+rand(i)),r=(.55+.55*rand(i+9))*k
+   this.sprite(b.x+cos(w)*r,g+.1+s*2.7*k,b.z+sin(w)*r,(.05+.07*rand(i+5))*(1-s*.5),i%3?2:5,i%4?hue:e.spark,1.3*fade*sin(PI*s),w)
+  }
+  this.shine(b.x,g+1,b.z,hue,.5*fade)
+ }
  impact(e,after,x,y,z,nx,nz,sl,size,hue){
   const {action,start}=e,weak=e.weak,P=weak?.8:1,life=e.end-e.land,q=sat(after/life),g=y-e.height+.13
   const pop=1-(1-sat(after/.13))**3,fade=1-smooth(q),big=action===2?1.45:action===1?1.12:.8,s=size/(action===2?1.35:action===1?1.12:.86)*big
