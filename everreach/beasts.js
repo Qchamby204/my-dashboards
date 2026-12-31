@@ -48,7 +48,10 @@ const lords=['Cairnmaw','The Copper Hart','Skeld the Pale','Vesper','Aurum','Mot
 let primed=-1
 export function prime(i){
  if(i===primed)return;primed=i
- for(const def of new Set([fileFor({kind:kinds[i],i}),FILES[lords[i]]]))if(def)request(def.url)
+ const common=fileFor({kind:kinds[i],i}),lord=FILES[lords[i]]
+ if(common)request(common.url)
+ // The land's keeper stands in its dungeon, so it can follow once the road is walkable.
+ if(lord)setTimeout(()=>{if(primed===i)request(lord.url)},20000)?.unref?.()
 }
 // The raid's five are fetched as the party gathers.
 export const summon=()=>{for(const n of ['Orra, the Footfall','Cantor Venn','Mara of the Chorus','The Borrowed King','Loose Voice'])request(FILES[n].url)}

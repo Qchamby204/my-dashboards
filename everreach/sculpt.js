@@ -53,7 +53,7 @@ export function request(url){
 export const ready=url=>here.get(url)||null
 
 async function load(url){
- const [loader,res]=await Promise.all([tools??=parser().catch(e=>{tools=null;throw e}),fetch(url)])
+ const [loader,res]=await Promise.all([tools??=parser().catch(e=>{tools=null;throw e}),fetch(url,{priority:/models\/(recruit|head|arms)/.test(url)?'high':'low'})])
  if(!res.ok)throw new Error('status '+res.status)
  const file=await loader.parseAsync(await res.arrayBuffer(),''),old=new Set(queue),asset=prepare(file,url)
  // Let the graphics chip take it in before anyone wears it. Nobody waits long: the frames may be stopped.

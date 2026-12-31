@@ -227,12 +227,16 @@ function faceSun(front){
  else{sun.position.copy(sun.userData.home);sun.intensity=sun.userData.power}
 }
 function createUI(){
- let q=preview,s2=$('#create .right .flow')?.scrollTop||0
- let tab=(n,arr)=>arr.map((a,i)=>btn(n+'-'+i,(n==='cls'||n==='race'?'<span class="portrait '+(n==='race'?'lineage':'')+'" style="'+portrait(i)+'"></span>':'')+a,'pick'+(q[n]===i?' active':''))).join('')
- html('#create','<div><div class="row">'+ico('home','close','Return to title')+'<h2>'+(q.trial?'Level 60 trial':'New hero')+'</h2></div><div class="picker"><div class="chooseTabs">'+btn('pick-cls','Class<small>'+classes[q.cls]+'</small>',q.choice==='cls'?'here':'')+btn('pick-race','Ancestry<small>'+races[q.race]+'</small>',q.choice==='race'?'here':'')+'</div><div class="grid3">'+(q.choice==='race'?tab('race',races):tab('cls',classes))+'</div></div></div><aside id="heroSpin"></aside>'+btn('demo','Preview attack','edge demonstration')+'<div class="classInfo"><h2>'+classes[q.cls]+'</h2><b>'+classesInfo[q.cls]+'</b></div><div class="right"><div class="flow"><label><span class="eyebrow">Hero name</span><input maxlength="16" id="heroName" autocomplete="off" placeholder="Aren" value="'+q.name+'"></label><span class="eyebrow">Body</span><div class="row">'+tab('she',['Man','Woman'])+'</div><span class="eyebrow">Specialization</span><div class="row">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div><label><span class="eyebrow">Preview armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':testing?'Test page: pick a tier and enter the world wearing it, at level 60.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div>')
- $('#create .right .flow').scrollTop=s2
+ const q=preview,first=!$('#create .choices')
+ const tab=(n,arr)=>arr.map((a,i)=>btn(n+'-'+i,(n==='cls'||n==='race'?'<span class="portrait '+(n==='race'?'lineage':'')+'" style="'+portrait(i)+'"></span><b>'+a+'</b>':a),'pick'+(q[n]===i?' active':''),'aria-pressed="'+(q[n]===i)+'"')).join('')
+ const chosen={cls:classes[q.cls],race:races[q.race],spec:specs[q.cls][q.spec],look:q.she?'Woman':'Man'}
+ const page={cls:()=>'<div class="faces">'+tab('cls',classes)+'</div>',race:()=>'<div class="faces">'+tab('race',races)+'</div>',
+  spec:()=>'<div class="detail"><div class="pair">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div></div>',
+  look:()=>'<div class="detail"><div class="pair">'+tab('she',['Man','Woman'])+'</div><label><span class="eyebrow">Try on armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':testing?'Test page: pick a tier and enter the world wearing it, at level 60.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'}
+ html('#create','<aside id="heroSpin"></aside><div class="marquee">'+ico('home','close','Return to title')+'<div><span class="eyebrow">'+(q.trial?'Level 60 trial':'New hero')+'</span><h2>'+classes[q.cls]+'</h2><small>'+classesInfo[q.cls]+'</small></div>'+ico('demo','Journey','Preview attack')+'</div><div class="choices'+(first?' rise':'')+'"><div class="tabs">'+[['cls','Class'],['race','Ancestry'],['spec','Path'],['look','Look']].map(([k,n])=>btn('pick-'+k,n+'<small>'+chosen[k]+'</small>',q.choice===k?'here':'')).join('')+'</div><div class="choice">'+page[q.choice]()+'</div><div class="finish"><input maxlength="16" id="heroName" autocomplete="off" aria-label="Hero name" placeholder="Name: Aren" value="'+q.name+'">'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div></div>')
+ $('#create').classList.toggle('low',!!q.low)
  $('#heroName').oninput=e=>{q.name=e.target.value.replace(/[^\p{L}0-9 '-]/gu,'').slice(0,16);e.target.value=q.name}
- $('#try').onchange=e=>{q.tier=+e.target.value;showPreview()}
+ if($('#try'))$('#try').onchange=e=>{q.tier=+e.target.value;showPreview()}
  $('#heroSpin').onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX};e.target.setPointerCapture(e.pointerId)}
  $('#heroSpin').onpointermove=e=>{if(drag&&drag.id===e.pointerId){rotation+=(e.clientX-drag.x)*.015;drag.x=e.clientX}}
  showPreview()
@@ -245,7 +249,7 @@ function showPreview(){
  previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{slot:s,tier:q.tier,rarity:3,level:60}])):initGear({...q}).gear
  model=dressed({...q,gear:previewGear})
  // Tall helms, wings and halos arrive with the sculpted body, so measure again then.
- const own=model,measure=()=>{if(preview===q&&model===own){own.updateMatrixWorld(true);const at=own.position.y;q.height=cl(new T.Box3().setFromObject(own,true).max.y-at,2.25,3.85)}}
+ const own=model,measure=()=>{if(preview===q&&model===own){own.updateMatrixWorld(true);const at=own.position.y;q.height=cl(new T.Box3().setFromObject(own,true).max.y-at,2.25,3.85);own.userData.tall=q.height}}
  measure();if(!model.userData.figure)model.userData.dressed=measure
  // A revolving stone dais separates the figure from the path underfoot.
  model.add(plinth())
@@ -294,8 +298,18 @@ function animatePreview(dt){
  const a=model.position,port=innerHeight>innerWidth
  if(leaving&&(model.userData.figure||t>leaveBy)){remove(leaving);leaving=null;model.visible=true}
  for(const m of leaving?[leaving,model]:[model]){m.rotation.y=rotation;animateActor(m,false)}
- let d=port?Math.max(7.42,preview.height*3.21):Math.max(4.14,preview.height*1.64,Math.min(5.48,9.55/camera.aspect))
- camera.position.set(a.x,a.y+1.51,a.z+d);camera.lookAt(a.x,a.y+(port?-.78:preview.height*.402),a.z)
+ // Fit the hero, crown to dais, into the part of the screen that the choices leave free.
+ const H=innerHeight,W=innerWidth,box=$('#create .choices')?.getBoundingClientRect(),f=H/2/Math.tan(camera.fov*Math.PI/360)
+ const top=port?($('#create .marquee')?.getBoundingClientRect().bottom||0)+H*.012:H*.045,foot=port?(box?.top??H)-H*.035:H*.93
+ const left=port?0:box?.right||0,middle=left+(W-left)*(port?.5:.46),eye=1.4,tall=(leaving?Math.max(preview.height,leaving.userData.tall||0):preview.height)+.04
+ const below=Math.atan((H/2-foot)/f);let d=3,pitch=0
+ for(let lo=2.2,hi=16,i=0;i<18;i++){
+  d=(lo+hi)/2;pitch=-Math.atan(eye/d)-below
+  const crown=H/2-f*Math.tan(Math.atan((tall-eye)/d)-pitch);if(crown<top)lo=d;else hi=d
+ }
+ d=Math.max(d,2.5*f/(W-left))
+ pitch=-Math.atan(eye/d)-below
+ camera.position.set(a.x,a.y+eye,a.z+d);camera.lookAt(a.x-(middle-W/2)/f*9,a.y+eye+Math.tan(pitch)*9,a.z+d-9)
 }
 function animateMovie(dt){
  model.userData.idles=false
@@ -2112,7 +2126,8 @@ doc.addEventListener('click',e=>{
   case 'demo':previewAttack();break
   case 'home':home();break
   case 'next':movieEnd?.();break
-  case 'pick':preview.choice=n;createUI();break
+  // Tapping the open tab again puts the choices away, so the hero can be seen in full.
+  case 'pick':if(preview.choice===n)$('#create').classList.toggle('low',preview.low=!preview.low);else{preview.choice=n;preview.low=false;createUI()}break
   case 'cls':case 'race':case 'she':case 'spec':preview[a]=+n;createUI();break
   case 'close':closePanel();break
   case 'clear':select(null);break
@@ -2273,15 +2288,32 @@ window.addEventListener('storage',e=>{if(e.key===storage&&ui==='title'&&!screen)
 applyOptions(doc.documentElement)
 home();if(saveNote)notify(saveNote,8000)
 requestAnimationFrame(loop)
-// The title comes first. Scenery and panel art follow once it is on screen.
-const settle=async()=>{
- preloadWorld()
- for(const f of ['600 16px Cinzel','700 16px Cinzel','600 16px Inter','700 16px Inter','16px Lora'])doc.fonts.load(f).catch(()=>{})
- await Promise.all(['faces','abilities','rim','tools','ancestry','navy','items','beasts','map','encounters','chapters'].map(n=>new Promise(done=>{const i=new Image();i.fetchPriority='low';i.onload=i.onerror=done;i.src=n+'.webp'})))
+// The title comes first, then what the first scene needs. Panel art waits until the hero has found their feet,
+// so nobody waits for a map or a dungeon poster before the first step.
+const fetchArt=(...names)=>Promise.all(names.map(n=>new Promise(done=>{const i=new Image();i.fetchPriority='low';i.onload=i.onerror=done;i.src=n+'.webp'})))
+let artAt=0
+async function lateArt(){
+ artAt=Infinity
+ await fetchArt('items','tools','beasts','foes','map','encounters','chapters')
+ shelve()
+}
+// Everything used so far is kept for playing without a connection.
+async function shelve(){
  try{
   const sw=navigator.serviceWorker;if(!sw)return
   await sw.register('sw.js');const ready=await sw.ready
   ready.active?.postMessage({shelve:[location.href.split(/[?#]/)[0],...['cinzel-latin-600','cinzel-latin-800','inter-latin-400','inter-latin-600','inter-latin-700','lora-latin-400'].map(f=>new URL(f+'-normal.woff2',location.href).href),...new Set(performance.getEntriesByType('resource').map(r=>r.name))]})
  }catch{}
+}
+const settle=async()=>{
+ preloadWorld()
+ for(const f of ['600 16px Cinzel','700 16px Cinzel','600 16px Inter','700 16px Inter','16px Lora'])doc.fonts.load(f).catch(()=>{})
+ await fetchArt('faces','abilities','rim','ancestry','navy')
+ // A newcomer's next tap is New hero, so the first hero they will see gets dressed behind the title.
+ if(!heroes.length&&ui==='title')try{const q={cls:0,race:0,she:0,spec:0,level:1};dressed({...q,gear:initGear(q).gear})}catch{}
+ shelve()
+ // Somebody may stop at the title for a while, or go straight in.
+ artAt=performance.now()+45000
+ setInterval(()=>{if(artAt!==Infinity&&(ui==='play'&&frame>240||performance.now()>artAt))lateArt()},2000)
 }
 if(doc.readyState==='complete')settle();else window.addEventListener('load',settle)

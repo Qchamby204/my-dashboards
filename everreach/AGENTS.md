@@ -164,3 +164,9 @@ Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creat
 - `lairs.js` holds the seven lairs past Sunvale, one entry per region: carved parts, where they stand, and the painted court floor. Each town file calls `raiseLair` before `raise`, so a lair shares the town's draws. `gates.js` keeps the collision shapes, lamps and the plain version shown until the town has loaded.
 - Nothing wild stands in a court or between a dungeon door and the town: `cleared()` in `lairs.js` says where. `groves.js` leaves the plants out and `world.js` drops their collision and shade. Keep the two together, and never skip a random call there or the whole world moves.
 - `joiner.js` keeps three triangle lists for every piece: full, light, and bare. Bare is drawn only at the lowest quality, more than 13 metres away. At that quality pieces off to the side of the view are left out too.
+
+## Hero creation, skill fan and first load
+
+- `#create` is one layout for both ways of holding the phone: the hero fills the screen, `.choices` slides up from below (from the left when sideways). `animatePreview` reads where the panel stands and fits the hero, crown to dais, into the space it leaves free, so change the panel in CSS and the camera follows.
+- `tucked()` in `quiet.js` decides which skills step back; `opts.spread` ("Skill buttons") shows them all, and the dots button shows them for eight seconds.
+- Only what the first scene needs loads before the first step. Pictures for menus belong in `lateArt()` in `main.js`, and a dungeon keeper's model follows 20 seconds after arrival (`prime` in `beasts.js`). Save interface pictures as WebP at about quality 80.
