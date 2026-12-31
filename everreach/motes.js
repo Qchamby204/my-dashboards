@@ -42,7 +42,7 @@ export class Motes{
      float roll=shape>2.5?.35*sin(clock*.8+n):clock*(.7+tone)+n,flip=shape>2.5?1.:.28+.72*abs(cos(clock*(1.3+tone)+n*2.));
      c=vec2(c.x*flip,c.y);c=vec2(c.x*cos(roll)-c.y*sin(roll),c.x*sin(roll)+c.y*cos(roll));
     }
-    v.xy+=c*size*smoothstep(1.2,4.5,-v.z)*(shape>.5?1.:2.5+.8*position.z);at=corner;gl_Position=projectionMatrix*v;
+    v.xy+=c*size*(shape>.5?1.:2.5+.8*position.z);at=corner;gl_Position=projectionMatrix*v;
    }`,fragmentShader:`
    uniform vec3 hue,day;uniform float alpha,shape;varying vec2 at;varying float glow,tone;
    void main(){
