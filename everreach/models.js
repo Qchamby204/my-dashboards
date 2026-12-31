@@ -265,6 +265,8 @@ function style(cls,item){
   if(plain)inset.finish=SATIN;
   return [main,weave,trim,inset,0,r,plain];
 }
+// The same colours for the painted item pictures: body, cloth, trim and glow.
+export const finery=(cls,item)=>style(cls,item).slice(0,4).map(c=>'#'+c.getHexString());
 // People written as women or children go without the beard their kin wear.
 const beardless=new Set('Sera,Miriel,Noor,Ysolde,Morven,Dessa,Edda,Maren,Nyra,Cedra,Talvi,Kora,Ysra,Eira,Odile,Pip,Snorri,Tam'.split(','));
 let shaven=false;

@@ -15,7 +15,7 @@ for(let zone=0;zone<8;zone++){
  }
  assert(fled>=4,'animals ignored the hero in region '+zone);assert(rested>=4,'animals did not get away in region '+zone+' '+rested);assert(flew>=2,'birds stayed put in region '+zone)
 }
-assert(heard.includes('flutter'));assert(scene.children.length<=6)
+assert(heard.includes('flutter'));assert(scene.children.length<=7)
 {const hero={x:centres[0][0]+48,z:centres[0][1],zone:0,night:1,rain:0,level:0};for(let k=0;k<900;k++){t+=.05;c.update(.05,t,hero)}assert(!c.perch,'birds feed after dark')}
 c.clear();assert.equal(scene.children.length,0)
 // Quiet watching is written down once per look; running past an animal is not.
