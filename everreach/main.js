@@ -2,6 +2,7 @@ import {FrameBudget} from './performance.js'
 import {preloadWorld,dressScene,enableSoftwareArt} from './paint.js'
 import {attachShadow} from './shadows.js'
 import {pose} from './motion.js'
+import {feel,materialOf} from './feel.js'
 import {SpellBatch} from './spells.js'
 import {compass} from './interface.js'
 import {contract,contractEvent} from './contracts.js'
@@ -189,7 +190,7 @@ function animateMovie(dt){
 }
 const spells=new SpellBatch()
 const impacts=[],fallen=[]
-let fallTime=0, streak=0
+let fallTime=0, streak=0, lastCrit=false
 function cue(actor,action,length){
  if(!actor)return 0
  const u=actor.userData,variant=(u.dance?.variant??1)^1
@@ -229,7 +230,8 @@ function attack(source,victim,action,resolve){
  const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant:0]?.weapon,flight,variant,hue,action,height,start,land,
    scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.62:.43)}
  spells.event(event)
- impacts.push({victim,source,event,resolve})
+ feel.emit('swing',{model:actor,x:source.x,z:source.z,cls:beast?null:cls,action,combo:source.combo||0,beast:!!beast,boss:!!source.boss})
+ impacts.push({victim,source,event,resolve,cls:beast?null:cls,action})
 }
 function advanceCombat(){
  for(let i=fallen.length-1;i>=0;i--){
@@ -240,7 +242,7 @@ function advanceCombat(){
   m.userData.castShadowAt?.(t,q>.71?100:0)
  }
  for(let i=impacts.length-1;i>=0;i--){
-  const {source,victim,event,resolve}=impacts[i]
+  const {source,victim,event,resolve,cls,action}=impacts[i]
   if(source.wait||victim.wait||victim.dead||victim!==p&&!victim.m||source!==p&&!source.m){
    event.end=t-.1;impacts.splice(i,1);continue
   }
@@ -253,7 +255,9 @@ function advanceCombat(){
   const body=victim===p?model:victim.m
   body.userData.flinch=t
   event.target.copy(body.position);event.target.y+=event.height
+  lastCrit=false
   resolve()
+  feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own:source===p})
   if(death||ui!=='play'||screen)return
  }
 }
@@ -262,6 +266,7 @@ function retire(e){
  if(m&&m.userData.rig){
   fallen.push({m,start:t,y:m.position.y})
   const y=e.boss?1.63:.74,loc=m.position.clone();loc.y+=y
+  feel.emit('fall',{x:loc.x,y:loc.y,z:loc.z,beast:!!m.userData.rig.beast,boss:!!e.boss})
   spells.event({origin:loc,target:loc,hue:e.boss?1:11,scale:e.boss?1.94:.74,action:0,start:t+.19,land:t+.19,end:t+.84,height:y,weak:true,fall:true})
   e.m=null
  }
@@ -608,6 +613,7 @@ function strike(e,mul,skill=false){
  if(p.cls===7&&p.spec)heal(dmg*.14,false)
  if(skill&&p.cls===4){if(p.spec)e.afraid=t+2.5;else {e.burn=t+4;e.dot=t+1}}
  if(skill&&p.cls===0&&mul>2.4)e.afraid=t+2
+ lastCrit=crit
  if(crit||skill)streak=t+.18
  floatAt(e,(crit?'✦ ':'')+dmg,crit?'#ffdf62':skill?'#adefff':'#fff',e.boss?3.9:1.85)
  sound(skill?2:1);hurt(e,dmg)
@@ -668,6 +674,7 @@ function wander(e,dt){
 }
 function damage(e,n){
  let amount=Math.ceil(n*(1-st.defence)*(guard>t?.25:1)*(friends.some(f=>f.ally==='Tank')?.68:1))
+ if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
  p.hp=Math.max(0,p.hp-amount);aggro=t+4;floatAt(p,'−'+amount,'#ff8b79');sound(4)
  if(!p.hp)defeat()
 }
@@ -692,6 +699,7 @@ function enemyAI(e,dt){
    e.safe=ring(0x42fcbd,2.7,.88);e.safe.position.set(p.x,ground(p.x,p.z)+.19,p.z);scene.add(e.safe)
   }
   scene.add(e.zone);e.resolve=t+(a===3?1.55:2.35);cue(e.m,2,(e.resolve-t)/.48)
+  feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:!!e.m?.userData.rig?.beast,boss:!!e.boss,pattern:e.pattern,length:e.resolve-t})
  }
  if(e.zone){
   if(t>=e.resolve){
