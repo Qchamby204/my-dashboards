@@ -93,7 +93,7 @@ export class Soundscape{
   this.timers.set(id,left)
  }
  around(name,near=9,far=26,options={}){
-  const a=random()*6.283,r=near+random()*(far-near);audio.play(name,{x:audio.ear.x+Math.cos(a)*r,z:audio.ear.z+Math.sin(a)*r,reach:20,bus:'ambience',...options})
+  const a=random()*6.283,r=near+random()*(far-near);audio.play(name,{x:audio.ear.x+Math.cos(a)*r,z:audio.ear.z+Math.sin(a)*r,reach:20,bus:'ambience',pitch:.92+random()*.16,...options})
  }
  // view: ui, menu, x, z, yaw, zone, run, model, cls, near, hurt (0..1), sky
  update(dt,view){

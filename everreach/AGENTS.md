@@ -32,6 +32,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Sound: synthesis, composed music, playback, and what plays when | `synth.js`, `synth-worker.js`, `score.js`, `audio.js`, `soundscape.js` |
 | Time of day and weather | `weather.js`, with light in `light.js` and sky in `paint.js` |
 | Townsfolk, the pedlar, adventurers and road events; who they are; their props | `townsfolk.js`, `folk.js`, `props.js` |
+| Wild animals and birds; town cats and dogs | `critters.js`, `pets.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
@@ -74,7 +75,7 @@ node tests/chase.mjs
 
 The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
 
-Every sound is rendered in the browser by `synth.js`, so there are no audio files. Add an effect to `effects`, its variant count to `variants` and its level to `trim` in `audio.js`, then call `audio.play(name, {x, z})`. Combat sounds listen to `feel.js` events. Pieces in `score.js` hold a melody, chords and parts. `tests/sound.mjs` fails if a melody and its harmony differ in length. `er.mix` stores the three volume sliders.
+Every sound is rendered in the browser by `synth.js`, so there are no audio files. Add an effect to `effects`, its variant count to `variants` and its level to `trim` in `audio.js`, then call `audio.play(name, {x, z})`. Combat sounds listen to `feel.js` events. Pieces in `score.js` hold a melody, chords and parts. `tests/sound.mjs` fails if a melody and its harmony differ in length. `er.mix` stores the three volume sliders. `r0` to `r7` are the regions, `t0` to `t7` the towns and `b1` to `b7` the keepers' fights. A `fury` drum list waits until the keeper is below half health. After changing a piece, measure its loudness and adjust `levels`: regions and towns sit near -21 dB, fights near -17.5.
 
 A class rule is data: `{on, if, do}` in `classes.js`, with the grammar at the top of `kit.js`. `kit.js` never touches the scene. It asks `main.js` through the host object given to `new Fight()`. Every specialization needs its own resource loop, an interrupt in slot 6 and talents no other specialization has. `tests/classes.mjs` counts them.
 
