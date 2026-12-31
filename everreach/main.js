@@ -32,8 +32,11 @@ import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,
 import {buildArena} from './arena.js'
 import {audio,castSound} from './audio.js'
 import {Soundscape} from './soundscape.js'
-import {LivingWorld} from './townsfolk.js'
+import {setPlaces,LivingWorld} from './townsfolk.js'
+import {townPlaces} from './towns.js'
 import {Climate,Showers,applyLight,weatherName} from './weather.js'
+// Townsfolk live where each region's houses stand.
+centres.forEach((c,k)=>{if(k)setPlaces(k,townPlaces(k,c),false)})
 
 const $=s=>document.querySelector(s),doc=document,world=$('#world')
 const cl=(a,l,h)=>Math.min(h,Math.max(l,a)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),int=n=>Math.floor(Math.random()*n),choose=a=>a[int(a.length)]
