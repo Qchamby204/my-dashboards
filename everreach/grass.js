@@ -40,11 +40,13 @@ export class Grass{
   // Petals: a heart, then ten points round it that alternate long and short.
   {const k=at.length/3;at.push(0,0,3);for(let i=0;i<10;i++){const a=i*Math.PI/5,f=i%2?.42:1;at.push(Math.sin(a)*f,Math.cos(a)*f,3);index.push(k,k+1+i,k+1+(i+1)%10)}}
   const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
+  this.clumps=new T.InstancedBufferAttribute(new Int16Array(Math.max(...patch.map(q=>q[1]))**2*2),2);this.clumps.setUsage(T.DynamicDrawUsage);g.setAttribute('clump',this.clumps)
+  this.ground={paint,tall,S,rows,step};this.seen=new T.Matrix4();this.spot=[NaN,NaN]
   const m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});m.userData.shared=true
-  m.customProgramCacheKey=()=>'grass-1'
+  m.customProgramCacheKey=()=>'grass-2'
   m.onBeforeCompile=shader=>{
    lightShader(shader,'0.',true);Object.assign(shader.uniforms,this.u)
-   shader.vertexShader=`uniform sampler2D meadow;uniform highp sampler2D relief;uniform vec2 middle,grid,breeze;uniform vec4 feet[6];uniform float blade;uniform vec3 tip,bloomA,bloomB;
+   shader.vertexShader=`attribute vec2 clump;uniform sampler2D meadow;uniform highp sampler2D relief;uniform vec2 middle,grid,breeze;uniform vec4 feet[6];uniform float blade;uniform vec3 tip,bloomA,bloomB;
    vec4 dice(vec2 p){vec4 q=fract(p.xyxy*vec4(.1031,.1030,.0973,.1099));q+=dot(q,q.wzxy+33.33);return fract((q.xxyz+q.yzzw)*q.zywx);}
    float lie(vec2 w){
     vec2 g=(w+vec2(360.,180.))/${step.toFixed(2)},f=fract(g);ivec2 i=ivec2(g);
@@ -52,7 +54,7 @@ export class Grass{
     return f.x+f.y<1.?texelFetch(relief,i,0).r*(1.-f.x-f.y)+b*f.x+c*f.y:texelFetch(relief,i+ivec2(1),0).r*(f.x+f.y-1.)+c*(1.-f.x)+b*(1.-f.y);
    }
    `+shader.vertexShader.replace('#include <begin_vertex>',`
-   vec2 cell=vec2(gl_InstanceID%int(grid.x),gl_InstanceID/int(grid.x))-floor(grid.x*.5)+floor(middle/grid.y);
+   vec2 cell=clump;
    vec4 r=dice(cell),s=dice(cell+71.7);
    vec2 spot=(cell+.1+.8*r.xy)*grid.y;
    vec4 soil=texture2D(meadow,((spot+vec2(360.,180.))/${step.toFixed(2)}+.5)/vec2(${S}.,${rows}.));
@@ -91,14 +93,35 @@ export class Grass{
  update(t,camera,hero,zone,level,wind,walkers,calm){
   this.mesh.visible=true
   const u=this.u,[span,count]=patch[level]
-  if(level!==this.level){this.level=level;u.grid.value.set(count,span/count);this.mesh.geometry.instanceCount=count*count}
+  if(level!==this.level){this.level=level;u.grid.value.set(count,span/count);this.spot[0]=NaN}
   // Most of the patch lies ahead, where the camera looks.
   const e=camera.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1,ahead=span*.27
   u.middle.value.set(hero.x-e[8]/l*ahead,hero.z-e[10]/l*ahead)
   u.breeze.value.set(t,calm?.15:.3+Math.min(1,wind)*.8)
+  this.pick(camera)
   const k=kinds[zone]
   if(zone!==this.zone){this.zone=zone;u.blade.value=k[1];u.tip.value.set(k[2]);u.bloomA.value.set(k[3]);u.bloomB.value.set(k[4])}
   for(let i=0;i<6;i++){const w=walkers[i];if(w)u.feet.value[i].set(w.x,0,w.z,1);else u.feet.value[i].w=0}
+ }
+ // Lists the clumps that stand on grassy ground inside the picture. The rest are never sent.
+ pick(camera){
+  const {x:count,y:gap}=this.u.grid.value,{x,y}=this.u.middle.value,a=Math.floor(x/gap),b=Math.floor(y/gap),v=camera.matrixWorldInverse.elements,was=this.seen.elements,{paint,tall,S,rows,step}=this.ground
+  let turned=0;for(let i=0;i<12;i++)turned=Math.max(turned,Math.abs(v[i]-was[i]))
+  const P=camera.projectionMatrix.elements,lens=P[0]+P[5]*9
+  if(a===this.spot[0]&&b===this.spot[1]&&turned<.02&&lens===this.lens&&Math.abs(v[13]-was[13])<.25&&Math.abs(v[12]-was[12])<.25)return
+  this.spot=[a,b];this.lens=lens;this.seen.copy(camera.matrixWorldInverse)
+  const out=this.clumps.array,half=Math.floor(count/2),reach=(count*gap*.5)**2;let n=0
+  for(let j=0;j<count;j++)for(let i=0;i<count;i++){
+   const cx=a+i-half,cz=b+j-half,wx=(cx+.5)*gap,wz=(cz+.5)*gap
+   if((wx-x)**2+(wz-y)**2>reach)continue
+   const gx=(wx+360)/step|0,gz=(wz+180)/step|0
+   if(gx<0||gz<0||gx>S-2||gz>rows-2)continue
+   const k=gx+gz*S;if(!(paint[k*4+3]+paint[k*4+7]+paint[(k+S)*4+3]+paint[(k+S)*4+7]))continue
+   const h=tall[k]+.3,d=1.6-(v[2]*wx+v[6]*h+v[10]*wz+v[14])
+   if(d<0||Math.abs(v[0]*wx+v[4]*h+v[8]*wz+v[12])*P[0]>d||Math.abs(v[1]*wx+v[5]*h+v[9]*wz+v[13])*P[5]>d+1.5)continue
+   out[n*2]=cx;out[n*2+1]=cz;n++
+  }
+  this.clumps.clearUpdateRanges();this.clumps.addUpdateRange(0,n*2);this.clumps.needsUpdate=true;this.mesh.geometry.instanceCount=n
  }
  hide(){this.mesh.visible=false}
 }
