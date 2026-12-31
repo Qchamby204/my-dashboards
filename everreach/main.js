@@ -2,6 +2,7 @@ import {FrameBudget,frameGap} from './performance.js'
 import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
 import {addThreat,coverFor,jobs,chooseFoe,downFor,nextPlan,plans,rescueEvery,heroThreat,mostHurt,outfit,raise as rise,strike as strikeAlly,taunt} from './party.js'
 import {opts,loadOptions,keepOptions,applyOptions,changeOption,optionButtons,calm,cameraSpeed} from './settings.js'
+import {readSpeed} from './meter.js'
 import {downfall,lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
 import {preloadWorld,dressScene,enableSoftwareArt} from './paint.js'
 import {attachShadow} from './shadows.js'
@@ -23,11 +24,25 @@ import {buildDelve} from './delve.js'
 import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
+import {lend,plinth} from './studio.js'
+import {picture,hydrate} from './itemart.js'
+import {paintGround,ringMark} from './decals.js'
+import {drawArms,tickArms} from './arms.js'
 import * as T from './three.js'
+import {tend} from './sculpt.js'
+import {castSun,gradeColour,casts} from './sun.js'
+import {skyMood} from './light.js'
+import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
+import {sculpted,townsperson,adventurer,bodyFor,armsFor} from './figures.js'
+import {lighten} from './thrift.js'
+// Someone who is not the player: a townsperson if they have a trade, otherwise an adventurer.
+const someone=q=>{const m=makeHero(q);return q.trade?townsperson(m,q):adventurer(m,q)}
+const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),who:q})
+import {fleshed,prime} from './beasts.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=692ad1b5d300'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=540f35955577'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
@@ -75,7 +90,7 @@ const free=(x,z)=>run?run.crawl?run.crawl.free(x,z):Math.hypot(x,z)<17:allowed(x
 // In a built dungeon, walls block sight. Everywhere else the view is open.
 const sees=(a,b)=>!run?.crawl||run.crawl.clear(a,b)
 const held=()=>talking()||!!run?.crawl?.cine
-function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
+function notify(msg,ms=2400){clearTimeout(toastTime);$('#toast').className='';text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
 // A banner raised during a conversation waits for the end of it, so it never covers the speaker's face.
 let waiting=null,banner=null
 function announce(msg,sub='',ms=2400){
@@ -83,7 +98,7 @@ function announce(msg,sub='',ms=2400){
  clearTimeout(noticeTime);banner={msg,sub,ms,at:t};html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
 let critters,festival,incidental
 const scape=new Soundscape(),climate=new Climate()
-let showers,motes
+let showers,motes,grass
 // The bridge between the running game and the people who live in it.
 const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zoneAt,hour:()=>climate.hour,night:()=>climate.night,sky:()=>climate.report,calm:()=>t>aggro&&!death,health:()=>st.maxHp,
  unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,perform:(n,i,x,z,band)=>{if(!muted)audio.perform(n,i,x,z,climate.night>.6,band)},festival:()=>festival,cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
@@ -141,8 +156,11 @@ function init3d(){
  const context=world.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
+ gradeColour(renderer)
+ paintGround(!!context);drawArms(!!context)
+ if(context)lend(renderer,()=>worldScene?.environment)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
+ resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -155,12 +173,12 @@ function fitViewport(){
  renderer.setPixelRatio(scale);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
 }
 function remove(m){
- if(!m)return;m.removeFromParent()
- m.traverse(k=>{if(k.isInstancedMesh)k.dispose();if(!k.isSprite&&k.geometry&&k.geometry!==geomCircle&&k.geometry!==blob)k.geometry.dispose();if(k.material&&!k.material.userData.shared&&k.material!==sharedShadow)k.material.dispose()})
+ if(!m)return;m.removeFromParent();m.userData.sculpt?.dispose()
+ m.traverse(k=>{if(k.isInstancedMesh)k.dispose();if(k.isSkinnedMesh)k.skeleton.dispose();if(!k.isSprite&&k.geometry&&k.geometry!==geomCircle&&k.geometry!==blob&&!k.geometry.userData.shared)k.geometry.dispose();if(k.material&&!k.material.userData.shared&&k.material!==sharedShadow)k.material.dispose()})
 }
 function shadow(m,size=.74){
  let sh=new T.Mesh(blob,sharedShadow);sh.scale.set(size,size*.84,1);sh.rotation.x=-Math.PI/2;sh.position.y=.055;sh.userData.shadow=true;m.add(sh)
- if(!preview)attachShadow(m,size,ground)
+ casts(m);if(!preview)attachShadow(m,size,ground)
  if(typeof Image!=='undefined'&&!sharedShadow.map){
   const c=doc.createElement('canvas');c.width=c.height=96
   const g=c.getContext('2d'),fade=g.createRadialGradient(48,48,0,48,48,48)
@@ -169,25 +187,32 @@ function shadow(m,size=.74){
  }
 }
 function ring(color,r,a=1,solid=false){
- let v=new T.Mesh(solid?blob:geomCircle,new T.MeshBasicMaterial({color,transparent:true,opacity:a,depthWrite:false,side:T.DoubleSide}))
+ let v=ringMark(color,a,solid)||new T.Mesh(solid?blob:geomCircle,new T.MeshBasicMaterial({color,transparent:true,opacity:a,depthWrite:false,side:T.DoubleSide}))
  v.rotation.x=-Math.PI/2;v.scale.setScalar(r);return v
 }
 function stopScene(){
- clearUnits();remove(model);model=null;festival?.stop()
+ clearUnits();remove(model);remove(leaving);model=leaving=null;festival?.stop();faceSun(false)
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
- remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ remove(model);model=dressed({cls:p.cls,race:p.race,she:p.she,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return
- stopScene();preview={cls:0,race:0,spec:0,level:trial?60:1,trial,name:'',tier:0,choice:'cls'}
- rotation=-.19;scene=worldScene;setUI('create');createUI()
+ stopScene();preview={cls:0,race:0,she:0,spec:0,level:trial?60:1,trial,name:'',tier:0,choice:'cls'}
+ rotation=-.19;scene=worldScene;faceSun(true);setUI('create');createUI()
+}
+// By day the sun stands behind the path. On the dais it comes round to light the face.
+function faceSun(front){
+ const sun=worldScene?.children.find(o=>o.isDirectionalLight);if(!sun)return
+ sun.userData.home??=sun.position.clone();sun.userData.power??=sun.intensity
+ if(front){sun.position.set(-26,34,44);sun.intensity=sun.userData.power*1.18}
+ else{sun.position.copy(sun.userData.home);sun.intensity=sun.userData.power}
 }
 function createUI(){
  let q=preview,s2=$('#create .right .flow')?.scrollTop||0
- let tab=(n,arr)=>arr.map((a,i)=>btn(n+'-'+i,(n!=='spec'?'<span class="portrait '+(n==='race'?'lineage':'')+'" style="'+portrait(i)+'"></span>':'')+a,'pick'+(q[n]===i?' active':''))).join('')
- html('#create','<div><div class="row">'+ico('home','close','Return to title')+'<h2>'+(q.trial?'Level 60 trial':'New hero')+'</h2></div><div class="picker"><div class="chooseTabs">'+btn('pick-cls','Class<small>'+classes[q.cls]+'</small>',q.choice==='cls'?'here':'')+btn('pick-race','Ancestry<small>'+races[q.race]+'</small>',q.choice==='race'?'here':'')+'</div><div class="grid3">'+(q.choice==='race'?tab('race',races):tab('cls',classes))+'</div></div></div><aside id="heroSpin"></aside>'+btn('demo','Preview attack','edge demonstration')+'<div class="classInfo"><h2>'+classes[q.cls]+'</h2><b>'+classesInfo[q.cls]+'</b></div><div class="right"><div class="flow"><label><span class="eyebrow">Hero name</span><input maxlength="16" id="heroName" autocomplete="off" placeholder="Aren" value="'+q.name+'"></label><span class="eyebrow">Specialization</span><div class="row">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div><label><span class="eyebrow">Preview armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div>')
+ let tab=(n,arr)=>arr.map((a,i)=>btn(n+'-'+i,(n==='cls'||n==='race'?'<span class="portrait '+(n==='race'?'lineage':'')+'" style="'+portrait(i)+'"></span>':'')+a,'pick'+(q[n]===i?' active':''))).join('')
+ html('#create','<div><div class="row">'+ico('home','close','Return to title')+'<h2>'+(q.trial?'Level 60 trial':'New hero')+'</h2></div><div class="picker"><div class="chooseTabs">'+btn('pick-cls','Class<small>'+classes[q.cls]+'</small>',q.choice==='cls'?'here':'')+btn('pick-race','Ancestry<small>'+races[q.race]+'</small>',q.choice==='race'?'here':'')+'</div><div class="grid3">'+(q.choice==='race'?tab('race',races):tab('cls',classes))+'</div></div></div><aside id="heroSpin"></aside>'+btn('demo','Preview attack','edge demonstration')+'<div class="classInfo"><h2>'+classes[q.cls]+'</h2><b>'+classesInfo[q.cls]+'</b></div><div class="right"><div class="flow"><label><span class="eyebrow">Hero name</span><input maxlength="16" id="heroName" autocomplete="off" placeholder="Aren" value="'+q.name+'"></label><span class="eyebrow">Body</span><div class="row">'+tab('she',['Man','Woman'])+'</div><span class="eyebrow">Specialization</span><div class="row">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div><label><span class="eyebrow">Preview armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':testing?'Test page: pick a tier and enter the world wearing it, at level 60.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div>')
  $('#create .right .flow').scrollTop=s2
  $('#heroName').oninput=e=>{q.name=e.target.value.replace(/[^\p{L}0-9 '-]/gu,'').slice(0,16);e.target.value=q.name}
  $('#try').onchange=e=>{q.tier=+e.target.value;showPreview()}
@@ -195,33 +220,28 @@ function createUI(){
  $('#heroSpin').onpointermove=e=>{if(drag&&drag.id===e.pointerId){rotation+=(e.clientX-drag.x)*.015;drag.x=e.clientX}}
  showPreview()
 }
+// The hero on the dais stays until the next one has arrived, so nobody sees an empty stage.
+let leaving=null,leaveBy=0
 function showPreview(){
- spells.reset();remove(model);const q=preview
- previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{tier:s==='weapon'?0:q.tier,rarity:s==='weapon'?4:3,level:60}])):initGear({...q}).gear
- model=makeHero({...q,gear:previewGear})
- const top=new T.Box3().setFromObject(model,true).max.y
- q.height=cl(top,2.25,3.85)
+ spells.reset();const q=preview,waiting=leaving&&!model?.userData.figure
+ if(waiting)remove(model);else{remove(leaving);leaving=model}
+ previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{slot:s,tier:q.tier,rarity:3,level:60}])):initGear({...q}).gear
+ model=dressed({...q,gear:previewGear})
+ // Tall helms, wings and halos arrive with the sculpted body, so measure again then.
+ const own=model,measure=()=>{if(preview===q&&model===own){own.updateMatrixWorld(true);const at=own.position.y;q.height=cl(new T.Box3().setFromObject(own,true).max.y-at,2.25,3.85)}}
+ measure();if(!model.userData.figure)model.userData.dressed=measure
  // A revolving stone dais separates the figure from the path underfoot.
- const dais=new T.Group();model.add(dais)
- for(const [r,y,h,c] of [[1.31,-.13,.105,0x2a3344],[1.29,-.075,.03,0xc99044],[1.23,-.047,.055,0x445566],[1.21,-.023,.019,0xe6b753],[1.16,-.012,.019,0x15273c]]){
-  let stone=new T.Mesh(new T.CylinderGeometry(r,r+.014,h,64),new T.MeshPhongMaterial({color:c,shininess:22}));stone.position.y=y;dais.add(stone)
- }
- for(const [radius,colour] of [[1.07,0xfbd385],[.91,0x66cbed],[.72,0xbb9359]]){
-  const disk=new T.Mesh(new T.RingGeometry(radius-.017,radius,72),new T.MeshBasicMaterial({color:colour}))
-  disk.rotation.x=-Math.PI/2;disk.position.y=.006;dais.add(disk)
- }
- const points=[]
- for(let i=0;i<24;i++){
-  const a=i*Math.PI/12,h=i%3?.951:.82
-  for(const [r,d] of [[1.035,-.058],[1.035,.058],[h,0]])points.push(r*Math.cos(a+d),.009,r*Math.sin(a+d))
- }
- const sigil=new T.BufferGeometry();sigil.setAttribute('position',new T.Float32BufferAttribute(points,3))
- dais.add(new T.Mesh(sigil,new T.MeshBasicMaterial({color:0xe9bc6e,side:T.DoubleSide})))
+ model.add(plinth())
  shadow(model);scene.add(model);model.position.set(-270,height(-270,120)+.19,120)
+ leaveBy=t+6;if(leaving&&!model.userData.figure)model.visible=false;else{remove(leaving);leaving=null}
 }
+// The private test page starts a hero in whatever set is being previewed. The live game never does.
+const testing=globalThis.document?.documentElement?.dataset?.trial!==undefined
 function begin(){
- const q=preview
- p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
+ const q=preview,dress=testing&&q.tier
+ if(dress){q.trial=true;q.level=60}
+ p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,she:q.she,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
+ if(dress)for(const slot of slots)p.gear[slot]=roll(p,slot==='weapon'?{slot,rarity:4}:{slot,tier:q.tier})
  p.hp=stats(p).maxHp;heroes.unshift(p);navigator.storage?.persist?.().catch?.(()=>{});startHero(p,true)
 }
 function startHero(h,fresh=false){
@@ -252,9 +272,15 @@ function previewAttack(){
  target.x+=d*Math.sin(rotation);target.z+=d*Math.cos(rotation)
  spells.event({origin,target,limbs:model.userData.rig.limbs,weapon:model.userData.rig.limbs[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,cls,hue:powerHue(cls,spec,action),height:1.08,action,start:t,land,end:land+.48,scale:.78})
 }
+// On the dais a shield hangs at the side, so it does not cover the armour being chosen.
+function standEasy(m){
+ const l=m.userData.rig.limbs[1];if(m.userData.dance||!m.userData.figure||![0,1,8].includes(preview.cls))return
+ l.arm.rotation.set(l.arm.rotation.x*.3+.12,-.55,.7);l.elbow.rotation.x*=.45
+}
 function animatePreview(dt){
  const a=model.position,port=innerHeight>innerWidth
- model.rotation.y=rotation;animateActor(model,false)
+ if(leaving&&(model.userData.figure||t>leaveBy)){remove(leaving);leaving=null;model.visible=true}
+ for(const m of leaving?[leaving,model]:[model]){m.rotation.y=rotation;animateActor(m,false);standEasy(m)}
  let d=port?Math.max(7.42,preview.height*3.21):Math.max(4.14,preview.height*1.64,Math.min(5.48,9.55/camera.aspect))
  camera.position.set(a.x,a.y+1.51,a.z+d);camera.lookAt(a.x,a.y+(port?-.78:preview.height*.402),a.z)
 }
@@ -263,7 +289,7 @@ function animateMovie(dt){
  movieTime+=dt;let a=model.position,f=Math.min(1,movieTime/10),d=14-7*f
  camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false);flashAt(model.userData,t)
 }
-const spells=new SpellBatch()
+const spells=new SpellBatch();spells.land=ground
 const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
 watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!calm())
 // A roll carries the hero 4.4 metres. Nothing lands during its first part.
@@ -412,10 +438,19 @@ function cue(actor,action,length,combo=0,move=''){
  u.dance={action,length,start:t,variant,move}
  return variant
 }
+// In a crowd only the closest few people are drawn in full, whatever the distance.
+let crowded=[Infinity,Infinity]
+const farOff=m=>m.position.distanceTo(camera.position)/Math.max(1,m.scale.y*(m.userData.figure.size||1))
+function thin(){
+ const d=[],fine=budget.detail(quality);for(const e of near)if(e.m?.userData.figure&&!e.dead)d.push(farOff(e.m))
+ for(const e of near)if((e.poi==='camp'||e.poi==='rescue')&&e.m)for(const m of e.m.children)if(m.isMesh)lighten(m,!fine&&dist(e,p)>16,{cell:.12})
+ d.sort((a,b)=>a-b);crowded=[d[[0,1,2][fine]]??Infinity,d[[1,3,6][fine]]??Infinity].map(v=>v-.01)
+}
 function animateActor(m,walking,offset=0,down=0,roll=0){
  const data=m.userData,motion=data.dance
  const q=motion?swingPhase(motion,t):0
  flashAt(data,t)
+ if(data.figure){const away=farOff(m),fine=budget.detail(quality);const k=(away>[0,13,20][fine]?1:0)+(away>[m===model?14:7,26,40][fine]?1:0);const far=m===model?k:Math.max(k,(away>crowded[0]?1:0)+(away>crowded[1]&&away>[0,7,11][fine]?1:0));data.figure.far(far===2&&!fine&&away>9?3:far)}
  pose(m,t,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll,offset})
 }
 function support(who,action,hue,scale=1){
@@ -449,7 +484,7 @@ function attack(source,victim,action,resolve,reach=0){
  const origin=actor.position.clone(),target=focus.position.clone()
  origin.y+=source.boss?2.18:beast?.88:1.38;target.y+=height
  const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,combo,cls:beast?null:cls,hue,action,height,start,land,
-   scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.62:.43)}
+   scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.98:action===1?.74:.5)}
  spells.event(event)
  feel.emit('swing',{model:actor,x:source.x,z:source.z,cls:beast?null:cls,action,combo:source.combo||0,beast:!!beast,boss:!!source.boss})
  impacts.push({victim,source,event,resolve,cls:beast?null:cls,action,reach})
@@ -639,11 +674,11 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?fleshed(makeBeast(e.kind,e.i,!!e.boss,e.name),e):someone({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),town:e.i,chief:e.poi==='guide',gear:{chest:e.enemy?{tier:7,rarity:3}:{tier:e.wander?1+(e.i+e.cls)%4:2,rarity:3},shoulders:{tier:e.enemy?7:1+(e.i+e.cls)%4,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.tow){const cart=storyProp({look:e.tow});cart.position.z=-2.7;e.m.add(cart)}
  if(e.elite)e.m.scale.multiplyScalar(1.27)
- if((!e.poi||e.cls!=null||e.folk)&&!e.prop)shadow(e.m,e.boss?2.15:.88)
+ if((!e.poi||e.cls!=null||e.folk)&&!e.prop)shadow(e.m,e.boss?2.15:.88);else casts(e.m)
  e.m.rotation.y=e.wander?Math.PI:e.v
  if(e.folk&&!e.prop)e.m.rotation.y=e.turnTo??e.v
  else if(e.poi||e.ally||run)e.m.rotation.y=e.ally?Math.PI:0
@@ -654,6 +689,7 @@ function showUnit(e){
 }
 function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted=null;e.afraid=0;e.stunSafe=0}
 function updateNear(){
+ if(!run)prime(here())
  near=[]
  for(const e of entities){
   if(e.roadside&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.roadside=false}
@@ -756,13 +792,23 @@ function earn(xp,gold=0){
   for(let l=old+1;l<=p.level;l++)for(const g of gainsAt(p,l))gained.push(g.kind==='point'?'Talent point earned':g.kind==='tech'?'Technique: '+g.name:'New skill: '+g.name)
   if(p.level===60)p.xp=0
   if(gained.length)changes=true
-  restat();p.hp=st.maxHp;refreshUI();sting('level');cheer();flash(p,0xffdd7c,3)
+  restat();p.hp=st.maxHp;refreshUI();sting('level');cheer();ascend(1,1.15,2.3,6)
   announce('Level '+p.level,gained.length?gained.slice(0,2).join(' · '):'Health restored',gained.length>1?4200:3000)
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
 }
+// Painted light climbs around the hero: gold for a level, the item's own colour for a fine find.
+function ascend(hue,scale=1,length=1.9,spark=6){
+ if(!model)return
+ const o=new T.Vector3(p.x,ground(p.x,p.z),p.z)
+ spells.event({rise:true,origin:o,target:o,focus:model,hue,spark,scale,start:t,land:t,end:t+length})
+}
+// A find is shown, not just named.
+function found(item){
+ notify('Found '+item.name,3200);const e=$('#toast');e.insertAdjacentHTML('afterbegin',picture(p.cls,item));e.insertAdjacentHTML('beforeend','<small>Open Gear to compare</small>');e.classList.add('withArt','r'+(item.rarity||0));hydrate(e)
+}
 function loot(opts={},quiet=false){
- const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item)&&!quiet)notify('Found '+item.name+' · Open Gear to compare',2800);return item
+ const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(item.rarity>2)ascend(item.rarity===4?0:3,.8,1.6,6);if(!offerGear(item)&&!quiet)found(item);return item
 }
 // Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
 function offerGear(item){
@@ -997,6 +1043,7 @@ function enterCellar(route,deep){
  scene=new T.Scene()
  const level=Math.max(1,Math.min(p.level,levels[1]-1)),solo=run.solo
  const c=run.crawl=buildCellar(scene,{
+  plain:renderer instanceof SoftwareRenderer,get detail(){return budget.detail(quality)},
   get p(){return p},get t(){return t},level,party:!solo,get reduced(){return calm()},unit,chase,move,ring,remove,select,announce,
   say:remark,play:playSound,friends:()=>friends,moving:()=>striding,dead:()=>death,
   attack,damage,evading,windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,name:e.name,beast:true,boss:true,pattern,length}),
@@ -1023,6 +1070,7 @@ function enterDelve(deep){
  scene=new T.Scene()
  const level=heroic?60:Math.max(levels[i]+1,Math.min(p.level+1,levels[i+1]-1)),chests=p.hoards??=[]
  const c=run.crawl=buildDelve(scene,{
+  plain:renderer instanceof SoftwareRenderer,get detail(){return budget.detail(quality)},
   get p(){return p},get t(){return t},get reduced(){return calm()},level,party:!solo,depth:1+Math.floor(i*.55),beast:beasts[i],kind:kinds[i],keeper:keepers[i],title:'Keeper of '+land[i],guard:'Warden’s '+beasts[i],
   unit,select,announce,say:remark,play:playSound,friends:()=>friends,foes:()=>entities,dead:()=>death,damage,evading,
   pulse:(o,hue)=>flash(o,hue,2.6),camera:(x,y,z,u,w,k)=>{camera.position.set(x,y,z);camera.lookAt(u,w,k)},
@@ -1109,12 +1157,12 @@ function victory(){
 function results(){
  if(run.crawl&&run.first){run.crawl.reward();boon();return}
  const {item,more}=run.result,better=!item.tier&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
- dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier+(run.omen?' · Omen '+run.omen:''))+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+(run.omen&&openOmen(p,run.mode,p.maxTier)>run.omen?btn('climb','Try Omen '+(run.omen+1)):'')+'</div>')
+ dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier+(run.omen?' · Omen '+run.omen:''))+'</h2><div class="tile prize">'+picture(p.cls,item)+'<b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+(run.omen&&openOmen(p,run.mode,p.maxTier)>run.omen?btn('climb','Try Omen '+(run.omen+1)):'')+'</div>');hydrate($('#panel'))
 }
 function boon(){
  const item=mantle(p),worn=p.gear.back===item,n=Math.max(1,p.completed.length)
  display('boon',true)
- html('#boon','<span class="eyebrow">'+(worn?'Worn':'Torn from Cairnmaw’s jaw')+'</span><h2>'+item.name+'</h2><p>'+(worn?'One ray burns. Seven are dark. Each shard you recover will light another.':'The shard has set itself in the broken ring of an old sun.')+'</p><small>Epic cloak · Item level '+item.ilvl+' · +'+n+'% power and health, rising with every shard</small>'+(worn?btn('return','Return to Sunvale','btn'):btn('wear','Put it on','btn')))
+ html('#boon',picture(p.cls,item)+'<span class="eyebrow">'+(worn?'Worn':'Torn from Cairnmaw’s jaw')+'</span><h2>'+item.name+'</h2><p>'+(worn?'One ray burns. Seven are dark. Each shard you recover will light another.':'The shard has set itself in the broken ring of an old sun.')+'</p><small>Epic cloak · Item level '+item.ilvl+' · +'+n+'% power and health, rising with every shard</small>'+(worn?btn('return','Return to Sunvale','btn'):btn('wear','Put it on','btn')));hydrate($('#boon'))
 }
 function wearBoon(){
  const item=mantle(p),j=p.inventory.indexOf(item);if(j<0)return
@@ -1151,10 +1199,17 @@ function floatAt(o,txt,color,y=2){
  let el=doc.createElement('div');el.className='hit'+(txt.startsWith('✦')?' critical':o===p?' ownHit':'');el.style.color=color;el.textContent=txt;$('#labels').append(el)
  effects.push({el,start:t,d:.94,x:o.x+Math.random()-.5,y:ground(o.x,o.z)+y+(o===p?.26:.43),z:o.z})
 }
+// Lay a flat mark along the slope it sits on.
+function layFlat(m){
+ const {x,z}=m.position,w=1.5
+ vec.set(ground(x-w,z)-ground(x+w,z),2*w,ground(x,z-w)-ground(x,z+w)).normalize()
+ m.quaternion.setFromUnitVectors(m.up,vec).multiply(flatTurn)
+}
+const flatTurn=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2)
 function flash(o,color,r,from){
  let m=from?new T.Mesh(new T.SphereGeometry(.104,10,8),new T.MeshBasicMaterial({color})):ring(color,1)
  const b=new T.Vector3(o.x,ground(o.x,o.z)+(from?1.25:.14),o.z)
- m.position.copy(b);scene.add(m)
+ m.position.copy(b);if(!from)layFlat(m);scene.add(m)
  effects.push({m,b,r,start:t,d:from?.18:.42,a:from?new T.Vector3(from.x,ground(from.x,from.z)+1.55,from.z):null})
 }
 function project(el,x,y,z){
@@ -1316,6 +1371,7 @@ function enemyAI(e,dt){
   if(a===2){
    e.safe=ring(0x42fcbd,2.7,.88);e.safe.position.set(p.x,ground(p.x,p.z)+.19,p.z);scene.add(e.safe)
   }
+  layFlat(e.zone);if(e.safe)layFlat(e.safe)
   scene.add(e.zone);e.resolve=t+(a===3?1.55:2.35);cue(e.m,2,(e.resolve-t)/.48)
   feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:!!e.m?.userData.rig?.beast,boss:!!e.boss,name:e.name,pattern:e.pattern,length:e.resolve-t})
  }
@@ -1544,7 +1600,7 @@ function guideTick(){
  const heard=!$('#bark').hidden
  if(offer&&heard)offerUntil=Math.max(offerUntil,t+4)
  display('gain',!!offer&&!heard)
- if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line='<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line)}}
+ if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line=picture(p.cls,offer)+'<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line);hydrate($('#gain'))}}
  const next=$('#notice').textContent||run||looting?'':lesson({loot:p.inventory.length>0&&!offer,fighting:!!target&&dist(p,target)<range()+2,busy:!!target||t<aggro})
  if(next!==hint){hint=next;$('#coach').className='at-'+hint;$('#hud').dataset.hint=hint}
  text('#coach',lessonText(hint,keyboard))
@@ -1646,6 +1702,7 @@ function stepPlay(dt){
  const turn=facing-model.rotation.y
  model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
  model.userData.idles=!held();model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
+ thin()
  animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
  if(!run)living.step(dt)
  for(const e of near){
@@ -1744,7 +1801,7 @@ function loop(now){
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
  const level=budget.detail(quality)
- t+=dt;frame++;finishClock(calm()?0:t)
+ t+=dt;frame++;finishClock(calm()?0:t);tickArms(calm()?0:t%628)
  if(ui==='create')animatePreview(dt)
  if(ui==='movie')animateMovie(dt)
  if(ui==='play'){p.played+=dt;stepPlay(dt)}
@@ -1754,22 +1811,29 @@ function loop(now){
   climate.update(dt,here(),frame>2);p.clock=climate.hour
   applyLight(climate,camera,model.position,stepWorld.lamps,calm())
   showers.update(dt,t,climate,camera,p,level);motes.update(dt,t,climate,camera,model.position,here(),level)
-  if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level})}
- }else{applyLight(null);critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false;motes.hide()}
+  grass?.update(t,camera,model.position,here(),level,climate.report.wind,[p,...near.filter(e=>e.m&&!e.wait&&!e.dead&&(e.enemy||e.ally||e.folk)&&dist(e,p)<16).slice(0,5)],calm())
+  if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level,camera})}
+ }else{applyLight(null);grass?.hide();critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false;motes.hide()}
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
- model?.userData.castShadowAt?.(t)
- if(p)for(const e of near)e.m?.userData.castShadowAt?.(t,level>0?dist(e,p):99)
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)
  else spells.reset()
  scene.userData.paintTick?.(t,run?run.i:ui==='create'?0:here(),level)
+ tend(renderer)
+ // Outdoors the sun throws every shadow. Indoors, and on a struggling phone, each figure draws its own.
+ const lit=castSun(renderer,scene,camera,ui==='create'||!model?camera.position:model.position,{level,night:outside?climate.night:0,cover:outside?skyMood.cover:0,on:!run&&!!scene.userData.field||!!run?.crawl,indoors:!!run})
+ model?.userData.castShadowAt?.(t,lit?99:0)
+ if(p)for(const e of near)e.m?.userData.castShadowAt?.(t,level>0&&!lit?dist(e,p):99)
+ if(!run)scene.userData.mirror?.(renderer,ui==='create'?0:here())
  if(chat)headshot()
- renderer.render(scene,camera)
+ renderer.render(scene,camera);readSpeed(opts.meter,now,elapsed,renderer,level,[1,.875,.765,.665][budget.level])
  if(renderer instanceof SoftwareRenderer&&spells.mesh.visible)spells.software(renderer)
  if(ui==='play')labels()
 }
 function closePanel(){
  if(death||run?.done)return
  display('panel',false);screen='';resetInput();frame=0
+ // The hero screen may have sharpened the picture. Go back to what the world can afford.
+ if(renderer&&p)fitViewport()
 }
 function dialog(title,body,esc=false){
  display('toast',false)
@@ -1933,7 +1997,7 @@ doc.addEventListener('click',e=>{
   case 'home':home();break
   case 'next':movieEnd?.();break
   case 'pick':preview.choice=n;createUI();break
-  case 'cls':case 'race':case 'spec':preview[a]=+n;createUI();break
+  case 'cls':case 'race':case 'she':case 'spec':preview[a]=+n;createUI();break
   case 'close':closePanel();break
   case 'clear':select(null);break
   case 'skill':cast(+n);break

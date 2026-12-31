@@ -25,8 +25,11 @@ export const trail=[[2.6,32],[1.5,24],[.6,16],[-2.7,9],[-4.6,2.5],[-6.4,-5.6],[-
 const cream=0xffedc6,thatch=0xdca03a,straw=0xf6cd63,umber=0x7c4a22,oak=0x673524,pitch=0x3f2a2c,
   gold=0xffbb40,brass=0xc47a2d,blue=0x1c5fb8,navy=0x203663,flag=0xc9402c,slate=0x3c4760,glow=0xffbf4a,shard=0x7df0ff;
 
-const dialColours=[];let dialMesh;
+const dialColours=[];let dialMesh,crown=null,shining=0;
+// The sculpted Dial takes over once its pieces have loaded.
+export function crownDial(d){crown=d;d.userData.light(shining);if(dialMesh)dialMesh.visible=false}
 export function setDial(lit=0){
+  shining=lit;crown?.userData.light(lit);
   if(!dialMesh)return;
   const a=dialMesh.geometry.attributes.color;
   for(let i=0;i<dialColours.length;i++){
@@ -78,6 +81,11 @@ export function buildSunvale(kit,p){
   let seed=4171;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),range=(a,b)=>a+(b-a)*rnd();
   const G=(u,v)=>height(CX+u,CZ+v);
+  // A walled rectangle, as a row of round colliders. a is the way its front faces.
+  const walls=(u,v,a,W,D)=>{
+    const c=cos(a),d=sin(a),r=1.15,X=max(0,W/2-r+.15),Z=max(0,D/2-r+.15),n=Math.ceil(X/.9)||1,m=Math.ceil(Z/.9)||1;
+    for(let i=-n;i<=n;i++)for(let j=-m;j<=m;j++){const e=X*i/n,f=Z*j/m;if(abs(i)===n||abs(j)===m||(i+j)%2===0)block(CX+u+e*c+f*d,CZ+v+f*c-e*d,r)}
+  };
   const frame=(x,y,z,a,s=1)=>{const c=cos(a),d=sin(a);return (u,h,v)=>[x+(u*c+v*d)*s,y+h*s,z+(v*c-u*d)*s]};
 
   // A sun with eight rays. The town mark on gables, doors and the mail cart.
@@ -118,7 +126,7 @@ export function buildSunvale(kit,p){
   // and lifts at the door, so no two roofs share an outline.
   function roundhouse(u,v,a,s=1,o={}){
     const x=CX+u,z=CZ+v,y=height(x,z);
-    select(x,z);block(x,z,3.55*s);
+    select(x,z);
     shadow(x+1.7,z+1.8,6.6*s,6.3*s,.7);shadow(x,z,4.8*s,4.8*s,.72);
     const N=20,tall=o.tall||0,wall=3.2+tall;
     turn(x,y,z,[[-1.2,3.5*s],[.5*s,3.42*s,p[4],0],[.72*s,3.3*s,tint(cream,.72),0],[.8*s,3.12*s,brass],[wall*.6*s,3.05*s,cream,0,1.17,.98],[wall*1.12*s,3.08*s,tint(cream,.9),0]],N,PI/N);
@@ -189,7 +197,7 @@ export function buildSunvale(kit,p){
   function postHouse(u,v){
     const x=CX+u,z=CZ+v,y=height(x,z),f=frame(x,y,z,0);
     select(x,z);
-    for(const [a,b,r] of [[-6,-1,4.4],[0,-1,4.4],[6,-1,4.4],[-3,-1,4.4],[3,-1,4.4]])block(x+a,z+b,r);
+    walls(u-3.2,v-1.4,0,13.6,9.1);walls(u+8,v-2,0,7.4,7.4);
     shadow(x+2,z+3,13,9,.6);shadow(x,z,11,7,.62);
     box(...f(0,2.2,-1),18.6,8.2,7,cream,0,0,0,1.06,0);
     box(...f(0,-.2,-.8),19.2,2.2,7.8,p[4],0,0,0,.9,0);box(...f(0,.94,-.8),19.5,.2,7.9,brass);
@@ -249,7 +257,7 @@ export function buildSunvale(kit,p){
     sunburst((e,h,d)=>f(e,gy+1.75+h,5.36+d),1.42);
     part(oct,...f(0,gy+5.0,5.75),.26,.8,.26,gold,0,0,0,1.4);
     // Tower.
-    const tx=x+4.4,tz=z-3.6;select(tx,tz);block(tx,tz,3.4);shadow(tx+2,tz+3,6,7,.4);
+    const tx=x+4.4,tz=z-3.6;select(tx,tz);shadow(tx+2,tz+3,6,7,.4);
     turn(tx,y,tz,[[-1,3.3],[1.5,3.25,p[4],0],[1.7,2.95,brass],[11,2.6,cream,0,1.2,.95],[11.3,3.0,p[4],0],[11.6,3.12,gold],[12.2,2.8,cream,0],[15.4,2.72,cream,0,1.1],[15.6,3.2,brass],[16.1,3.3,p[4],0],[16.25,0,slate]],12,PI/12);
     for(let i=0;i<12;i++){
       const a=i*TAU/12,X=tx+sin(a)*2.76,Z=tz+cos(a)*2.76;
@@ -311,7 +319,7 @@ export function buildSunvale(kit,p){
     for(const s of [-1,1]){box(...f(s*.8,.2,0),.14,.55,.5,slate,a);line(f(s*.8,.4,-.26),f(s*.8,1.12,-.36),.1,oak)}
   }
   function sunflower(u,v,h=1.7){
-    const x=CX+u,z=CZ+v,y=height(x,z);select(x,z,1);
+    const x=CX+u,z=CZ+v,y=height(x,z);kit.plant?.('bloom',x,z,h);select(x,z,1);
     const lean=.12*sin(u*7+v),X=x+lean,Z=z+.18,Y=y+h;
     blade([x-.045,y-.1,z],[x+.045,y-.1,z],[X,Y,Z-.06],0x4c8a2c,192,.6,.7,1);
     for(const s of [-1,1])blade([x+lean*.5,y+h*.4,z],[x+lean*.5,y+h*.52,z],[x+s*.42,y+h*.56,z+.12],0x5a9c30,192,.7,.9,1.3);
@@ -361,7 +369,7 @@ export function buildSunvale(kit,p){
     const x=gate.x,z=gate.z,y=height(x,z);select(x,z);shadow(x,z,7,2.4,.45);
     const w=4.5,h=4.2;
     for(const s of [-1,1]){
-      const X=x+s*w,Y=height(X,z);block(X,z,1.15);
+      const X=x+s*w,Y=height(X,z);walls(X-CX+s*2.2,z-CZ,0,4.6,4.6);
       for(let j=0;j<5;j++)box(X+.04*sin(j*5),Y+j*.94-.1,z,1.75-.05*j,.92,1.9-.05*j,tint(p[4],1.02+.16*(j%2)),.03*sin(j*9),0,0,1,0);
       box(X,Y+.1,z,2.2,.9,2.35,slate,0,0,0,1.15,0);box(X,Y+4.5,z,2.05,.3,2.2,brass);
       sunburst(frame(X,Y+3.1,z+.95,0),.58);
@@ -394,7 +402,9 @@ export function buildSunvale(kit,p){
     for(let i=0;i<4;i++)line(f(1.6+i*.0,.05,(i%2?.4:-.4)),f(3.1,-.62+(i>1?.1:0),(i%2?.3:-.3)),.09,oak);
     // Mail sacks and a burst satchel.
     for(const [a,b,s,t] of [[.1,1.7,.5,0],[1.1,2.3,.42,1],[-1.3,1.95,.46,2]]){const X=cx+a,Z=cz+b,Y=height(X,Z);select(X,Z);part(rock,X,Y+.25,Z,s,.42,s*.8,0xd8b174,t,.2,0,1.1,64);line([X-.1,Y+.62,Z],[X+.12,Y+.68,Z],.16,flag,255);shadow(X,Z,.8,.7,.4)}
+    kit.setPlain(false);
     for(let i=0;i<22;i++){const a=range(0,TAU),r=range(1.2,4.8);letter(cx+1+sin(a)*r,cz+1.6+cos(a)*r*.75,range(0,TAU),i%3===0)}
+    kit.setPlain(true);
   }
 
   function tracks(){
@@ -417,6 +427,8 @@ export function buildSunvale(kit,p){
   function rootCellar(){
     const u=-46,v=-45,x=CX+u,z=CZ+v,y=height(x,z+2);select(x,z);
     shadow(x,z-1,8,7,.72);shadow(x,z+2.6,3.2,2.6,.6);
+    // The foot of the Dawn Oak, which hamlet.js grows.
+    block(-292,50,4.2);
     block(x,z-4.2,4.5);block(x-3.5,z-1,1.9);block(x+3.5,z-1,1.9);
     // Earth bank and turf.
     for(let i=0;i<13;i++){
@@ -456,7 +468,7 @@ export function buildSunvale(kit,p){
       const X=x+s*6.8,Z=z-1.5,Y=height(X,Z);line([X,Y-.3,Z],[X-s*.5,Y+4.4,Z-.4],.34,oak);line([X-s*.5,Y+4.3,Z-.4],[X-s*2.5,Y+6.6,Z-1],.28,oak);line([X,Y+2,Z],[X-s*2.4,Y+2.4,Z-.7],.2,0x8c4b26);
       wall(u+s*6.2,v+1.6,u+s*8.8,v-2.8,1.4,.5);
     }
-    part(oct,x,y+3.95,z+1.12,.36,.58,.24,shard,0,0,0,2.3);
+    kit.setPlain(false);select(x,z);part(oct,x,y+3.95,z+1.32,.36,.58,.24,shard,0,0,0,2.3);
     for(const s of [-1,1])part(oct,x+s*.5,y+3.8,z+1.05,.15,.32,.14,shard,0,s*.5,0,2);
     for(let i=0;i<9;i++)letter(x+range(-2.4,2.4),z+range(2.8,6.5),range(0,TAU),true);
   }
@@ -490,37 +502,53 @@ export function buildSunvale(kit,p){
         cobble(x,z,.43,.43,ray?mix(gold,cream,.35):j===9||j===3?tint(blue,1.45):mix(p[4],0xf1d2a0,range(.5,.85)));
       }
     }
-    const x=CX,z=CZ-7.4,y=height(x,z);select(x,z);block(x,z,1.75);shadow(x+.6,z+1,3.2,2.6,.62);
+    const x=CX,z=CZ-7.4,y=height(x,z);select(x,z);block(x,z,2.75);shadow(x+.6,z+1,3.2,2.6,.62);
     turn(x,y,z,[[-.5,2.1],[.3,2.05,p[4],0],[.34,1.75,cream,0],[.66,1.7,tint(p[4],1.2),0],[.7,1.4,brass],[1.25,.95,cream,0,1.15],[1.4,1.1,gold],[1.55,.6,slate,0],[1.6,0,slate]],12,PI/12);
     for(const s of [-1,1]){line([x+s*.42,y+1.4,z],[x+s*1.35,y+2.9,z],.24,brass,255);part(oct,x+s*.95,y+1.75,z+.4,.2,.3,.2,gold,0,0,0,1.3)}
     // Fallen gnomon, sheared off the night the sun broke.
     line([x-.1,y+1.5,z],[x+.05,y+2.55,z+.1],.2,gold,255);line([x+1.2,y+.5,z+2.1],[x+2.9,y+.24,z+1.5],.2,gold,255);
     const poles=[[-10.3,5.6],[10.3,5.2],[9.6,-7.2],[-10.6,-6.2]],top=([u,v],h=4.7)=>[CX+u,G(u,v)+h,CZ+v];
     for(const q of poles){const [X,Y,Z]=top(q,0);select(X,Z);line([X,Y-.4,Z],[X,Y+4.9,Z],.17,oak);part(oct,X,Y+5.1,Z,.2,.34,.2,gold,0,0,0,1.4);shadow(X,Z,.7,.7,.4)}
-    bunting(top(poles[0]),top(poles[1]),24,1.0);bunting(top(poles[2]),top(poles[3]),22,.7);
-    bunting(top(poles[1]),top(poles[2]),14,.7);bunting(top(poles[0]),top(poles[3]),14,.7);
+    kit.setPlain(false);bunting(top(poles[0]),top(poles[1]),24,1.0);bunting(top(poles[2]),top(poles[3]),22,.7);
+    bunting(top(poles[1]),top(poles[2]),14,.7);bunting(top(poles[0]),top(poles[3]),14,.7);kit.setPlain(true);
   }
 
+  kit.setPlain(true);
   postHouse(12,-30);
-  roundhouse(-15.5,11.5,2.05+.02,1.1,{windows:[-1.1,1.1,2.4]});
-  roundhouse(16,12.6,-2.08,1.02,{door:0x9e3527});
-  roundhouse(-20.5,-8.5,1.3,.94,{door:0x9e3527});
-  roundhouse(22.5,-9.2,-1.1,1.12,{tall:.5});
-  roundhouse(17,27,-2.35,1.2,{tall:1.1,sign:'inn',door:0x2f7a4a});
-  roundhouse(-16.8,25.6,2.35,1.05,{sign:'forge'});
+  roundhouse(-15.5,11.5,2.05+.02,1.1,{windows:[-1.1,1.1,2.4]});walls(-15.5,11.5,2.07,6.7,6.7);
+  roundhouse(16,12.6,-2.08,1.02,{door:0x9e3527});walls(16,12.6,-2.08,6.7,4.5);
+  roundhouse(-20.5,-8.5,1.3,.94,{door:0x9e3527});walls(-20.5,-8.5,1.3,4.5,6.7);
+  roundhouse(22.5,-9.2,-1.1,1.12,{tall:.5});walls(22.5,-9.2,-1.1,6.7,6.7);
+  roundhouse(17,27,-2.35,1.2,{tall:1.1,sign:'inn',door:0x2f7a4a});walls(17,27,-2.35,6.6,8.8);
+  roundhouse(-16.8,25.6,2.35,1.05,{sign:'forge'});walls(-16.8,25.6,2.35,6.7,6.7);
   mill(CX-31,CZ+13,[...p.slice(0,6),p[6],p[7],p[8]]);
   dovecote(-6.4,-18);
+  kit.setPlain(true);
   stall(8.6,4.4,-1.05,blue,[0xe9582c,0xffb52e,0x8cc63f]);stall(-8.7,5.0,1.02,flag,[0xffd95c,0xf4efe0,0xc97a3a]);
   well(-8.8,-3.6);bench(5.6,-9.6,-.35);bench(-5.2,-10.3,.45);
   for(const d of [-1,1]){lamp(CX+4.7*d,CZ+20,p,1.1);lamp(CX+27*d,CZ-4.3,p,.9);lamp(CX+4.4*d,CZ-15,p,.95)}
-  square();brokenGate();rootCellar();drainMouth();tracks();
+  square();brokenGate();rootCellar();kit.setPlain(false);drainMouth();tracks();kit.setPlain(true);
   // Forge yard: anvil, quench trough and racks.
   {const x=CX-11.2,z=CZ+24.2,y=height(x,z);select(x,z);block(x,z,.7);shadow(x,z,1.3,1.2,.5);part(tube,x,y+.3,z,.42,.8,.42,oak);box(x,y+.86,z,1.15,.32,.42,slate,.5,0,0,1.5);part(spike,x+.7,y+.9,z-.38,.17,.6,.17,slate,.5,-1.57,0,1.4)}
   haystack(-26.4,19.5,1.1);haystack(-24.2,17.2,.8);haystack(27.4,20.4,1);
   sunflowers(-30,22.4,5.4,2.6,54);sunflowers(-37.5,14,1.8,5,30);sunflowers(25.4,14.2,2.2,2.4,20);
   for(const [u,v] of [[-19.7,15.6],[-11.2,14.7],[20.6,16.2],[12.4,16.4],[-24.4,-5],[26.6,-5.6],[21.6,24],[-21.2,22.6]])sunflowers(u,v,.9,.8,7);
   for(const s of [-1,1])sunflowers(12+s*8.4,-24.2,2,.5,9);
+  kit.setPlain(false);
   buildDial(scene,height);
+}
+// How thoroughly the ground is paved, 0 to 1: the square, the street to the gate,
+// the post house forecourt and a path to every door.
+const paths=[[-15.5,11.5,2.07,0],[16,12.6,-2.08,-2.2],[-20.5,-8.5,1.3,-1.1],[22.5,-9.2,-1.1,2.2],[17,27,-2.35,0],[-16.8,25.6,2.35,-2.2]].map(([u,v,a,e])=>{
+  const x=u+e*cos(a)+4*sin(a),z=v-e*sin(a)+4*cos(a),r=hypot(x,z);return v>20?[x,z,0,z-3]:[x,z,x/r*9,z/r*9]});
+export function paving(x,z,road){
+  const u=x-CX,v=z-CZ;if(abs(u)>38||v>60||v<-32)return 0;
+  const ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)},rough=.5*sin(x*1.7+sin(z*1.1)*2)*sin(z*1.9+x*.6)+.22*sin(x*4.1+z*3.3),r=hypot(u,v);
+  let p=ease((11.4-r+rough*.6)/1.5);
+  const lane=ease((3.1-road(x,z)+rough)/1.3)*min(1-ease((v-40)/14),1-ease((abs(u)-20)/14),ease((v+31)/4));
+  p=max(p,lane,ease(min(9.6-abs(u-9),5.2-abs(v+20.5))+rough)*.98);
+  for(const [a,b,c,d] of paths){const X=c-a,Z=d-b,t=max(0,min(1,((u-a)*X+(v-b)*Z)/(X*X+Z*Z)));p=max(p,.93*ease((1.55-hypot(u-a-X*t,v-b-Z*t)+rough*.7)/1.1))}
+  return p;
 }
 // Local clear zones [u,v,radius]. Trees and boulders keep out of the town.
 export const townClear=[[-15.5,11.5,7],[16,12.6,7],[-20.5,-8.5,6.6],[22.5,-9.2,7.4],[17,27,7.6],[-16.8,25.6,7],[-31,13,9],[-6.4,-18,3.4],

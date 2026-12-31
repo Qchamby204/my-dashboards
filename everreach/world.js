@@ -1,9 +1,23 @@
 import * as T from './three.js';
-import {buildSunvale,townClear} from './sunvale.js';
+import {buildSunvale,townClear,crownDial,paving} from './sunvale.js';
 import {buildTown,townClearings} from './towns.js';
 import {buildGate,buildLair} from './gates.js';
 import {wonders,buildWonder,wonderAt,LEVEL,SLOPE} from './wonders.js';
+import {raiseSunvale,sunDial} from './hamlet.js'
+import {raiseEmberhold,slabs} from './emberhold.js';
+import {raiseFrostmere,flags} from './frostmere.js';
+import {raiseCopperwood,setts} from './copperwood.js';
+import {raiseStarfall,starway} from './starfall.js';
+import {raiseGoldsteppe,mosaic} from './goldsteppe.js';
+import {raiseThornwild,mossway} from './thornwild.js';
+import {court,cleared} from './lairs.js';
+import {raiseDawnspire,dawnway} from './dawnspire.js';
+import {raiseGroves} from './groves.js';
+import {breeze} from './joiner.js';
 import {dayTint,nightGlow} from './light.js';
+import {makeSea,makeFalls} from './water.js';
+import {makePeaks} from './peaks.js';
+import {lighten} from './thrift.js';
 
 // World units are metres. The two coasts share one height field. Contact queries
 // use the same triangle split as the terrain, including both bridge landings.
@@ -53,7 +67,11 @@ export function clearView(material,near=.7){
   material.onBeforeCompile=(shader)=>{
     shader.uniforms.heroView=heroView;
     shader.vertexShader='varying vec3 seePos;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-      seePos=(modelMatrix*vec4(transformed,1.)).xyz;`);
+      {vec4 spot=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+       spot=instanceMatrix*spot;
+      #endif
+      seePos=(modelMatrix*spot).xyz;}`);
     shader.fragmentShader='varying vec3 seePos;uniform vec4 heroView;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
       float keep=1.;
       // The ground underfoot always stays whole.
@@ -69,8 +87,11 @@ export function clearView(material,near=.7){
           keep=min(keep,smoothstep(wide*.8,wide*1.3,length(part)));
         }
       }
-      if(keep<1.&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))>=keep)discard;`);
+      // A clean cutaway: the edge blends through the antialiasing samples, with no dots.
+      keep=clamp((keep-.5)/max(fwidth(keep)*1.6,.001)+.5,0.,1.);
+      if(keep<.02)discard;`).replace('#include <opaque_fragment>','#include <opaque_fragment>\n gl_FragColor.a=keep;');
   };
+  material.alphaToCoverage=true;
   return material;
 }
 // How far a line of sight runs from the hero before it enters a building.
@@ -89,6 +110,9 @@ export function clearance(x,z,dx,dz,reach){
   }
   return near;
 }
+// 0 on open ground, 1 on full paving. Grass and flowers keep off it.
+const laid=[paving,setts,flags,starway,mosaic,mossway,slabs,dawnway];
+export function paved(x,z){const k=zoneAt(x,z),c=centres[k];return max(laid[k]?.(x,z,road)||0,k?court(x-c[0],z-c[1]):0)}
 export function road(x,z){
   const [a,b]=centres[zoneAt(x,z)],u=x-a,v=z-b;
   const s=sin(u*PI/90),t=sin(v*PI/90);
@@ -97,6 +121,7 @@ export function road(x,z){
   return min(east,north,branch,hypot(u,v)-4.5);
 }
 // The shattered aqueduct above each valley feeds a shallow, fordable basin.
+const SPRING=[16,20,18,24,18,18,21,20];
 // The lip, the visible water and ground queries use one coordinate system.
 const pools=centres.map(([x,z],k)=>[x+[ -7.7,-14,-16,-12,-20,-11,-14,-8.7 ][k],z-[53,58,53,64,62,60,54,57][k]]);
 function inBasin(x,z,k=zoneAt(x,z)){
@@ -222,10 +247,14 @@ export function buildWorld(scene){
   }
   function bucket(){return {p:new Triples(Float32Array),c:new Triples(Uint8Array),types:new Types()}}
   const sectors=new Map(),detail=[],all=[],moving=[];
-  let store=bucket();
+  let store=bucket(),plain=0;
+  // plain: 0 for what stays, region + 1 for what a modelled town replaces and region + 10 for what the woods in groves.js replace.
+  // What the modelled version of a place replaces. It is hidden once that has loaded.
+  // Regions with a modelled town. What stands there until it loads is kept apart, so it can be swapped out.
+  const remade={0:raiseSunvale,1:raiseCopperwood,2:raiseFrostmere,3:raiseStarfall,4:raiseGoldsteppe,5:raiseThornwild,6:raiseEmberhold,7:raiseDawnspire},planted=[],sowing=()=>plain>9?plain-10:plain-1;
   function select(x,z,small=0){
-    let width=small?30:60,i=floor((x+360)/width),j=floor((z+180)/width),id=i+j*32+small*1000;
-    if(!sectors.has(id))sectors.set(id,{...bucket(),x:(i+.5)*width-360,z:(j+.5)*width-180,small});
+    let width=small?30:60,i=floor((x+360)/width),j=floor((z+180)/width),id=i+j*32+small*1000+plain*4000;
+    if(!sectors.has(id))sectors.set(id,{...bucket(),plain,x:(i+.5)*width-360,z:(j+.5)*width-180,small});
     store=sectors.get(id);
   }
   // Weld exactly matching positions, colours and surface IDs in place.
@@ -269,7 +298,7 @@ export function buildWorld(scene){
     g.setAttribute('surfaceType',new T.BufferAttribute(types.slice(0,unique),1,true));
     g.setIndex(new T.BufferAttribute(n>=65536&&unique<65536?new Uint16Array(indices):indices,1));
     g.computeBoundingSphere();
-    const m=new T.Mesh(g,mat);m.userData.surface='scenery';m.userData.lodCounts=offsets;
+    const m=new T.Mesh(g,mat);m.userData.surface='scenery';m.userData.lodCounts=offsets;m.layers.enable(3);
     scene.add(m);
     return m;
   }
@@ -412,6 +441,7 @@ export function buildWorld(scene){
       if(light<.91)c.lerp(col(0x536484),(.91-light)*.39);
       c.multiplyScalar(light);c.toArray(colours,k*3);
     }
+    stepWorld.land={colours,worn,heights,S,rows:H+1,step,open:(x,z)=>allowed(x,z)&&poolAt(x,z)>1.4,paved};
     for(let sy=0;sy<H;sy+=40)for(let sx=0;sx<W;sx+=40){
       let positions=[],colors=[],roads=[];
       for(let j=sy;j<=sy+40;j++)for(let i=sx;i<=sx+40;i++){
@@ -662,7 +692,7 @@ export function buildWorld(scene){
     }
   }
   const kit={scene,castle,height,road,select,block,shadow,box,part,line,turn,tri,face,blade,lancet,pennant,lamp,mill,foliage,lamplight,mix,tint,
-    cobble:(...a)=>cobble(...a),shapes:{cube,oct,rock,tube,spike},setLod:v=>{lod=v},setFabric:v=>{fabric=v}};
+    cobble:(...a)=>cobble(...a),shapes:{cube,oct,rock,tube,spike},setLod:v=>{lod=v},setFabric:v=>{fabric=v},setPlain:v=>{plain=v===true?1:+v},plant:(...a)=>planted.push(a)};
   for(let k=0;k<8;k++){
     let [x,z]=centres[k],p=palette[k];
     buildWonder(kit,k,p,centres[k]);
@@ -720,6 +750,7 @@ export function buildWorld(scene){
     lod=0;
   }
   function fern(x,z,s,p){
+    if(plain)planted.push(['fern',x,z,s,sowing()]);
     select(x,z,1);lod=2;
     const y=height(x,z)-.034;
     const tip=mix(p[3],p[1],.318),green=mix(p[2],p[3],.356);
@@ -817,13 +848,16 @@ export function buildWorld(scene){
       }
     }
   }
+  // Nothing wild stands in a keeper's court: groves.js leaves it out, and it neither blocks nor shades.
+  const inCourt=(x,z)=>{const [u,v]=centres[zoneAt(x,z)];return zoneAt(x,z)>0&&plain>9&&cleared(x-u,z-v)},stop=(x,z,r)=>{if(!inCourt(x,z))block(x,z,r)},dim=(x,z,...o)=>{if(!inCourt(x,z))shadow(x,z,...o)};
   function tree(x,z,s,p,k,fir=false,major=false){
     let y=height(x,z),u=x+s*range(-.16,.16),v=z+s*range(-.18,.18);
-    select(x,z);shadow(x+s*.5,z+s*.4,2.71*s,2.64*s,.63);
-    shadow(x,z,1.56*s,1.5*s,.71);
+    if(plain)planted.push([major?'great':fir?'fir':'tree',x,z,s,sowing()]);
+    select(x,z);dim(x+s*.5,z+s*.4,2.71*s,2.64*s,.63);
+    dim(x,z,1.56*s,1.5*s,.71);
     if(major){
-      block(x,z,.52*s);
-      for(let j=0;j<18;j++)shadow(x+s*range(-.76,4.72),z+s*range(.68,5.31),range(.6,1.62)*s,range(.62,1.93)*s,range(.22,.5));
+      stop(x,z,.52*s);
+      for(let j=0;j<18;j++)dim(x+s*range(-.76,4.72),z+s*range(.68,5.31),range(.6,1.62)*s,range(.62,1.93)*s,range(.22,.5));
     }
     const tintBark=k===2?0x6e4d3c:k===3?0x453553:k===7?0x94513b:k===5?0x59362b:0x78412f;
     const foot=[x,y-.28*s,z],trunk=[u,y+2.11*s,v],crown=[x+.08*s,y+(fir?7.66:4.99)*s,z-.092*s];
@@ -887,9 +921,10 @@ export function buildWorld(scene){
     foliage(x,y+5.93*s,z,2.47*s*broad,(k===4?1.36:2.2)*s,2.54*s,leaf,p[3],major?10:6,major?24:3);
   }
   function stone(x,z,s,p,k){
+    if(plain)planted.push(['stone',x,z,s,sowing()]);
     select(x,z);
     let y=height(x,z);
-    shadow(x,z,1.35*s,1.28*s,.5);
+    dim(x,z,1.35*s,1.28*s,.5);
     if(k===3||k===6||k===7){
       for(let i=-1;i<=1;i++){
         let h=range(1.8,3.5)*s;
@@ -916,7 +951,7 @@ export function buildWorld(scene){
     return true;
   }
   for(let k=0;k<8;k++){
-    let [cx,cz]=centres[k],p=palette[k];
+    let [cx,cz]=centres[k],p=palette[k];plain=k?k+10:1;
     town=[...k?townClearings[k]:townClear,[wonders[k].u,wonders[k].v,15]];
     for(let i=0;i<158;i++){
       let u=range(-83,83),v=range(-83,83),x=cx+u,z=cz+v;
@@ -934,7 +969,7 @@ export function buildWorld(scene){
         if(!town.some(([x,z,r])=>(x-d*u)**2+(z-v)**2<r*r))tree(cx+d*u,cz+v,q,p,k,far,big);
       for(let j=0;j<5;j++){
         let x=cx+d*range(4.5,8),z=cz+range(24,27.8);
-        select(x,z,1);
+        select(x,z,1);planted.push(['bush',x,z,.95,k]);
         foliage(x,height(x,z)+.33,z,1.12,.87,1.02,mix(p[2],p[3],.15),mix(p[2],p[3],range(.39,.91)),7,9);
         shadow(x,z,1.4,1.2,.4);
       }
@@ -948,10 +983,12 @@ export function buildWorld(scene){
       let u=range(-77,77),v=range(-77,77),x=u+cx,z=v+cz;
       if(abs(x)<26||road(x,z)<4.25||!wild(u,v)||inBasin(x,z)<1.55)continue;
       select(x,z);shadow(x,z,1.59,1.55,.29);
+      if(plain)planted.push(['bush',x,z,range(.75,1.25),sowing()]);
       foliage(x,height(x,z)+.18,z,range(.61,1.16),range(.5,1.12),.92,p[2],mix(p[2],p[3],range(.36,.89)),5,2);
     }
   }
 
+  plain=0;
   // Split rails follow the grade between hand-hewn posts, interrupted where
   // the road meets each cottage. The short rails do not impede movement.
   function fence(x,z,u,v,n){
@@ -1057,12 +1094,14 @@ export function buildWorld(scene){
   }
   for(let k=0;k<8;k++){
     let [cx,cz]=centres[k],p=palette[k];
-    if(k)trail(cx,cz,p,k);
+    if(k){plain=k in remade?k+1:0;trail(cx,cz,p,k)}
+    // Blades and flowers here stand in for grass.js where that cannot run.
+    plain=k?k+10:1;
     for(let d of k?[-1,1]:[]){
-      fence(cx+d*4.38,cz+24.21,cx+d*5.28,cz+31.88,4);
+      plain=0;fence(cx+d*4.38,cz+24.21,cx+d*5.28,cz+31.88,4);plain=k?k+10:1;
       for(let j=0;j<9;j++)fern(cx+d*(4.62+.551*sin(j*3.74)),cz+21.33+j*1.26,.749+.163*cos(j*3.26),p);
       for(let j=0;j<6;j++)fern(cx+d*(8.36+1.88*sin(j*1.75)),cz+23.34+1.61*cos(j*1.75),.86,p);
-      fence(cx+d*5.54,cz+17.31,cx+d*11.34,cz+17.05,3);
+      plain=0;fence(cx+d*5.54,cz+17.31,cx+d*11.34,cz+17.05,3);plain=k?k+10:1;
       // A scattered front row of tall wildflowers frames the play camera.
       for(let j=0;j<15;j++){
         let z=cz+31.35+.68*cos(j*6.813);
@@ -1095,6 +1134,7 @@ export function buildWorld(scene){
       }
     }
   }
+  plain=0;
   for(let z of [-90,90]){
     let p=palette[z<0?3:6];
     select(0,z);
@@ -1114,28 +1154,14 @@ export function buildWorld(scene){
 
   // A broken ridge on each side of the northern pass, with a colour break
   // halfway up the rock face. Its lower slopes are part of the walkable land.
-  function mountain(x,y,z,w,h,tone,snow){
-    select(x,z);
-    // Each spur has its own height and snow line. A single lifted summit
-    // avoids the pinched, identical silhouettes of regular geometric cones.
-    const n=w<17?9:13,phase=range(0,TAU),dx=range(-.39,.39)*w,dz=range(-.19,.19)*w;
-    const head=[x+dx,y+h,z+dz],ridge=[];
-    for(let j=0;j<n;j++){
-      const a=phase+TAU*j/n,si=sin(a),co=cos(a),f=range(.67,1.18);
-      const at=(r,t,a=0)=>[x+t*dx+(si*r+co*a)*w*f,y+h*t,z+t*dz+(co*r-si*a)*w*f*.75];
-      let top=range(.54,.81),shade=.84-.4*si-.18*co;
-      ridge.push({bottom:at(1.15,-.19),mid:at(.68,range(.23,.43),range(-.1,.1)),top:at(.74*(1-top)+.11,top,.055),
-        tip:at(range(.063,.199),range(.863,.939),-.034),shade});
-    }
-    for(let i=0;i<n;i++){
-      let A=ridge[i],B=ridge[(i+1)%n],l=A.shade*(i%2?.94:1.13);
-      const faceTone=snow?0xe8f7ff:mix(tone,0xb7d5f2,.22);
-      face(A.bottom,B.bottom,B.mid,A.mid,tone,0,l*.29,l*.78);
-      face(A.mid,B.mid,B.top,A.top,tone,0,l*.711,l);
-      tri(A.top,B.top,A.tip,faceTone,0,l*.7,l*.785,l);
-      tri(A.tip,B.top,B.tip,faceTone,0,l,l*.73,l*.964);
-      tri(A.tip,B.tip,head,faceTone,0,l*.936,l*1.17,l*1.2);
-    }
+  const peaks=[];
+  function mountain(x,y,z,w,h,tone,snow,near){
+    // The shape has draws of its own, and the count taken here is fixed, so
+    // changing a mountain never moves anything else in the world.
+    let own=1+floor(rnd()*2147483000);
+    for(let j=(w<17?9:13)*6+2;j>0;j--)rnd();
+    peaks.push({x,y,z,w,h,snow,near:near!==undefined,tone:col(tone),foot:near===undefined?mix(tone,0x6d8f86,.5):col(palette[near][0]),
+      rnd:()=>(own=own*48271%2147483647)/2147483647});
   }
   for(let i=0;i<83;i++){
     let x=range(-406,406),z=(i%2===0?1:-1)*range(198,245);
@@ -1149,7 +1175,7 @@ export function buildWorld(scene){
         let x=cx+d*range(28,68),z=cz-(k===0||k===1||k===6||k===7?range(92,102):range(102,132));
         if(shore(x,z)<6&&abs(z)<180)continue;
         let w=range(7.65,15.5),h=range(12,34);
-        mountain(x,height(x,z)-4.5,z,w,h,p[4],k===0||k===2||k===7);
+        mountain(x,height(x,z)-4.5,z,w,h,p[4],k===0||k===2||k===7,k);
         if(abs(z)<174)block(x,z,w*.64);
       }
     }
@@ -1222,9 +1248,8 @@ export function buildWorld(scene){
   }
 
   function spring(k){
-    const [x,z]=pools[k],p=palette[k],y=[16,20,18,24,18,18,21,20][k],cz=z-7.23;
+    const [x,z]=pools[k],p=palette[k],y=SPRING[k],cz=z-7.23;
     const water=[0x26cff9,0x7de7bf,0xbef8ff,0xbb90ff,0x41ded9,0x33e9bf,0xff520c,0xffdf4c][k];
-    const froth=k===6?0xffd42a:k===7?0xfff4be:0xeffdff,riverDark=mix(water,p[2],.57);
     select(x,cz);
     shadow(x+1,cz+4,9,10,.64);shadow(x,cz,6,5,.55);
     const bank=k===6?p[4]:k===2?p[1]:p[3];
@@ -1250,10 +1275,6 @@ export function buildWorld(scene){
     for(let j=0;j<28;j++){
       let a=j*TAU/28,b=(j+1)*TAU/28;
       const edge=(A,r)=>[x+4.61*sin(A)*r,lip,z+3.61*cos(A)*r];
-      tri([x,lip,z],edge(a,.48),edge(b,.48),riverDark,255,.61,1.33,1.33);
-      face(edge(a,.89),edge(b,.89),edge(b,.48),edge(a,.48),water,255,1.16,.62);
-      face(edge(a,.96),edge(b,.96),edge(b,.89),edge(a,.89),water,255,.62,1.23);
-      face(edge(a,1),edge(b,1),edge(b,.96),edge(a,.96),froth);
       if(j%5===1){
         const P=edge(a,1.037);
         for(let t=0;t<12;t++){
@@ -1266,112 +1287,23 @@ export function buildWorld(scene){
         part(rock,...point,r,r*.71,r,p[4],a);
         shadow(point[0],point[2],r*1.62,r*1.6,.44);
       }
-      const w=1.31+.219*sin(a*5),foam=mix(water,froth,.51+.429*cos(a*3));
-      part(rock,x+sin(a)*w,lip+.071,z+cos(a)*1.07,.64,range(.13,.49),.51,foam,a,0,0,1.39,255);
-      for(let d of [1,2]){
-        const t=a+d*.051,U=1.71+.33*d+.243*sin(3.65*j+d);
-        part(oct,x+sin(t)*U,lip+.026,z+cos(t)*U*.76,.21,.052,.09,foam,-a,0,0,1.71);
-      }
+      // One unused draw a stone, and eighty below, keep the rest of the world where it always stood.
+      rnd();
     }
-    // Fall ribbons arc out from a spring in the lip, accelerating as they drop.
-    function flowing(u,t,offset=0,dest=[0,0,0],i=0){
-      dest[i]=x+u*(.926-.184*sin(PI*t)+.22*t*t)+.092*sin(t*8.13+u*3.57);
-      dest[i+1]=y+.51-(y-1.72)*t*t;
-      dest[i+2]=cz+4.8+2.67*t+.22*cos(u*3.1+t*2.58)+offset;
-      return dest;
-    }
-    const marks=[];
-    for(let j=-7;j<7;j++){
-      const u=.227*j;
-      const colour=j===-7||j===6?mix(water,froth,.44):mix(water,riverDark,.46+.364*sin(j*8.21));
-      for(let band=0;band<7;band++){
-        const a=band/7,b=(band+1)/7,A=flowing(u,b),B=flowing(u+.227,b),C=flowing(u+.227,a),D=flowing(u,a);
-        face(A,B,C,D,colour,255,1.39-.73*sin(PI*b),1.37-.73*sin(PI*a));
-        face(B,A,D,C,colour,255,.81,1.03);
-      }
-    }
-    for(let j=0;j<20;j++)marks.push([range(-1.52,1.42),range(.057,.19),range(.017,.093),rnd()]);
-    streams.push({x,y,z,flowing,marks,tone:col(froth),ice:k===2});
+    for(let j=0;j<80;j++)rnd();
   }
   for(let k=0;k<8;k++)spring(k);
-  // A single nearby sheet of water carries all the moving white streaks.
-  // Pool ripples, spray, swifts and butterflies share a single vertex stream.
-  const flockLength=(7*12+9*18)*3;
-  const ambient=new Float32Array(flockLength+20*18+24*18+32*9);
-  const flow=ambient.subarray(flockLength);
-  let activeStream;
-  function cascade(time,x,z){
-    let best=Infinity,target;
-    for(let j=0;j<streams.length;j++){
-      const s=streams[j],d=(s.x-x)**2+(s.z-z)**2;
-      if(d<best){best=d;target=s}
-    }
-    flight.drawRange.count=(best<130*130?ambient.length:flockLength)/3;
-    if(best>=130*130)return;
-    const {flowing,tone,marks,ice}=target;
-    if(activeStream!==target){
-      for(let i=flockLength;i<ambient.length;i+=3)tone.toArray(flightColours,i);
-      flight.attributes.color.needsUpdate=true;
-      activeStream=target;
-    }
-    for(let j=0;j<marks.length;j++){
-      let [u,h,w,f]=marks[j],t=(time*(ice?.061:.61)+f)%1;
-      const a=clamp(t*(1+h)-h),b=clamp(t*(1+h)),i=j*18;
-      flowing(u-w,b,.087,flow,i);flowing(u+.38*w,b,.087,flow,i+3);
-      flowing(u+.82*w,a,.087,flow,i+6);flow.copyWithin(i+9,i,i+3);
-      flow.copyWithin(i+12,i+6,i+9);flowing(u-.24*w,a,.087,flow,i+15);
-    }
-    // Broken concentric ripples and parabolic droplets at the plunge pool.
-    let index=marks.length*18;
-    function pt(u,y,v){
-      flow[index++]=target.x+u;flow[index++]=2.404+y;flow[index++]=target.z+v;
-    }
-    for(let j=0;j<24;j++){
-      const a=j*TAU/12+.11*time+1.14*floor(j/12),b=a+.41;
-      const age=(time*.641+.47*floor(j/12))%1;
-      const r=1.49+age*2.64+.069*sin(13.64*j),w=.074*sin(age*PI);
-      const l=r+w,n=r-w;
-      pt(sin(a)*r,0,cos(a)*r*.785);pt(sin(b)*l,0,cos(b)*l*.785);pt(sin(b)*n,0,cos(b)*n*.785);
-      pt(sin(b)*l,0,cos(b)*l*.785);pt(sin(b+.13)*r,0,cos(b+.13)*r*.785);pt(sin(b)*n,0,cos(b)*n*.785);
-    }
-    for(let j=0;j<32;j++){
-      const a=j*2.39996,t=(time*(ice?.233:1.25)+j*.282)%1;
-      const r=.96+t*1.72,h=3.97*t*(1-t)*(.72+.286*sin(j*1.99)),w=.044*(1.1-t);
-      const u=sin(a)*r,v=cos(a)*r*.82;
-      pt(u-w,h,v);pt(u+w,h,v);pt(u,h+.131*(1-t),v+.021);
-    }
-  }
-
   paintGround();
   const meadowMat=material.clone();
   meadowMat.side=T.DoubleSide;wind(meadowMat);
   for(const [id,b] of sectors){
     let mesh=bake(b,b.small?meadowMat:cutout);
-    (b.small?detail:all).push({mesh,x:b.x,z:b.z});
+    (b.small?detail:all).push({mesh,x:b.x,z:b.z,plain:b.plain});
     sectors.delete(id);
   }
   sectors.clear();
-  const water=new T.Mesh(new T.PlaneGeometry(1700,1300),new T.ShaderMaterial({
-    uniforms:{clock:{value:0},mist:{value:scene.fog.color},dayTint:{value:dayTint}},
-    vertexShader:`varying vec2 uvSea;varying float fog;
-      void main(){vec4 p=modelMatrix*vec4(position,1.);uvSea=p.xz;
-      vec4 cameraSpace=viewMatrix*p;fog=max(0.,-cameraSpace.z);gl_Position=projectionMatrix*cameraSpace;}`,
-    fragmentShader:`uniform float clock; uniform vec3 mist,dayTint;varying vec2 uvSea;varying float fog;
-      void main(){vec2 q=uvSea;
-        float crest=sin(q.y*4.+sin(q.x*1.29+clock*1.2)+clock*1.05)+sin(q.y*7.6+q.x*.22-clock*1.34);
-        float shore=min(abs(q.x)-13.,min(360.-abs(q.x),180.-abs(q.y)));
-        float nearBeach=smoothstep(-7.,3.,shore+.59*crest);
-        vec3 c=mix(vec3(.015,.24,.51),vec3(.09,.72,.72),nearBeach);
-        c+=vec3(.23,.24,.19)*smoothstep(1.62,1.92,crest);
-        c=mix(c,vec3(.87,1.,1.),smoothstep(2.8,4.1,shore+.51*crest)*.76);
-        c*=dayTint;
-        c=mix(c,mist,1.-exp(-fog*fog*.0000757));
-        gl_FragColor=vec4(c,1.);
-        #include <colorspace_fragment>
-      }`
-  }));
-  water.rotation.x=-PI/2;water.position.y=.095;
-  scene.add(water);
+  const peakView=makePeaks(scene,peaks,sunDir,clearView);
+  const seaTime=makeSea(scene,height),fallTime=makeFalls(scene,pools.map(([x,z],k)=>({x,z,y:SPRING[k],lip:2.362})));
   // Amber glass and firelit window bloom share one draw. Each billboard
   // sits just in front of its source, still depth tested against foreground.
   const halos=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
@@ -1412,6 +1344,9 @@ export function buildWorld(scene){
     }
     halos.count=n;halos.visible=n>0;halos.instanceMatrix.needsUpdate=true;
   }
+  // Swifts and butterflies share a single vertex stream.
+  const flockLength=(7*12+9*18)*3;
+  const ambient=new Float32Array(flockLength);
   // A flock of swifts banks over the northern gate. One dynamic mesh
   // carries all of their silhouettes and wings.
   const flight=new T.BufferGeometry(),wings=ambient;
@@ -1460,69 +1395,59 @@ export function buildWorld(scene){
     wingBuffer.needsUpdate=true;
     birds.material.color.setRGB(dayTint.x,dayTint.y,dayTint.z);
   }
-  // The same point stream carries each region's airborne particles. Use
-  // stable world-space seeds so the flakes don't pan with the camera.
-  const motes=new T.BufferGeometry(),positions=new Float32Array(380*3);
-  for(let j=0;j<positions.length;j+=3){
-    positions[j]=range(-14,14);positions[j+1]=range(0,10);positions[j+2]=range(-14,14);
+  // A modelled town arrives after the world does, and only near its region.
+  const towns={},asked={};
+  function settle(k){
+    asked[k]=true;
+    remade[k](scene,{height,road,planted:planted.filter(q=>(q[4]||0)===k&&q[0]!=='fern')}).then(v=>{
+      if(!v){setTimeout(()=>{asked[k]=false},15000);return}
+      if(k===0){const [cx,cz]=centres[0],dial=sunDial();dial.position.set(cx,height(cx,cz-7.4)+7.2,cz-7.4);scene.add(dial);crownDial(dial);sundial=dial}
+      for(const list of [all,detail])for(let i=list.length;i--;)if(list[i].plain===k+1){const m=list[i].mesh;scene.remove(m);m.geometry.dispose();list.splice(i,1)}
+      towns[k]=v;
+    });
   }
-  const seeds=positions.slice()
-  motes.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));
-  const pollen=new T.Points(motes,new T.PointsMaterial({color:0xffed92,size:.075,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false}));
-  pollen.material.onBeforeCompile=shader=>{
-    shader.vertexShader=shader.vertexShader
-      .replace('#include <logdepthbuf_vertex>', 'gl_PointSize=clamp(gl_PointSize,1.,7.);\n#include <logdepthbuf_vertex>');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
-      vec2 local=gl_PointCoord*2.-1.;
-      diffuseColor.a*=1.-smoothstep(.06,.99,dot(local,local));
-      #include <opaque_fragment>`);
+  // Woods for the other seven regions come in one go, from the same file.
+  let groves=null,sown=false;
+  function sow(){
+    sown=true;
+    raiseGroves(scene,{height,planted}).then(v=>{
+      if(!v){setTimeout(()=>{sown=false},15000);return}
+      for(const list of [all,detail])for(let i=list.length;i--;)if(list[i].plain>9){const m=list[i].mesh;scene.remove(m);m.geometry.dispose();list.splice(i,1)}
+      groves=v;
+    });
   }
-  pollen.frustumCulled=false;scene.add(pollen);
-  // Count, tint, size, vertical speed and gust speed.
-  const air=[
-    [62,0xffed92,.064,.11,.17],[84,0xffab4f,.076,-.37,.63],
-    [380,0xcfefff,.104,-1.11,.53],[119,0x9b85ff,.084,.27,-.08],
-    [85,0xffde8a,.058,-.09,1.01],[80,0x58ffac,.062,.14,.13],
-    [148,0xff6325,.09,.88,.46],[76,0xffef99,.073,.23,.22]
-  ]
-  function weather(time,x,z,quality){
-    const index=zoneAt(x,z),[amount,tint,size,speed,breeze]=air[index]
-    const total=Math.round(amount*(quality===0?.38:quality===1?.76:1))
-    pollen.material.color.setHex(tint);pollen.material.size=size
-    motes.setDrawRange(0,total)
-    const surface=height(x,z)
-    for(let j=0;j<total*3;j+=3){
-      const f=time*(1+.36*seeds[j+1]/10)
-      const X=seeds[j]+f*breeze+.56*sin(.94*f+j)
-      const Y=seeds[j+1]+f*speed+.28*cos(.8*f-j)
-      const Z=seeds[j+2]-.37*f*breeze+.31*cos(1.3*f+j)
-      positions[j]=X+28*Math.round((x-X)/28)
-      positions[j+1]=surface+Y-10*Math.floor(Y/10)-.4
-      positions[j+2]=Z+28*Math.round((z-Z)/28)
-    }
-    motes.attributes.position.needsUpdate=true
-  }
+  let sundial=null,sundialLevel=-1;
   function stepWorld(time,camera,quality=1){
     const {x,z}=camera.position;
+    for(const id in remade){
+      const k=+id,[cx,cz]=centres[k],off=max(abs(x-cx),abs(z-cz));
+      if(!asked[k]&&!stepWorld.simple&&off<(k?140:300))settle(k);
+      const v=towns[k];if(v){v.group.visible=off<(quality===0?160:k?175:300);if(!k&&sundial)sundial.visible=v.group.visible||quality>0;if(v.group.visible)v.tick(time,camera,quality)}
+    }
+    if(!sown&&!stepWorld.simple)sow();
+    if(groves){breeze.value=time;groves.tick(camera,quality)}
     sky.position.copy(camera.position);
     windTime.value=time;windScale.value=quality===0?0:1;
 
-    water.material.uniforms.clock.value=time;
+    if(sundial&&sundialLevel!==quality){sundialLevel=quality;sundial.traverse(o=>{if(o.isMesh)lighten(o,quality===0,{cell:.14})})}
+    seaTime(time);fallTime(time,x,z);peakView(x,z,quality);
     for(let k=0;k<moving.length;k++){
       let m=moving[k];
       m.visible=(m.position.x-x)**2+(m.position.z-z)**2<190*190;
       m.rotation.z=-time*.31+k;
     }
     const radius=quality===0?166:quality===1?202:219;
-    const fine=quality===0?43:quality===1?70:90;
+    const fine=quality===0?34:quality===1?70:90;
     for(let i=0;i<all.length;i++){
       const b=all[i],m=b.mesh,dist=(b.x-x)**2+(b.z-z)**2;
       m.visible=dist<radius*radius;
       if(!m.visible)continue;
       if(b.terrain){
-        const index=terrainIndex[dist<fine*fine?0:dist<(fine+45)**2?1:2];
+        const index=terrainIndex[dist<fine*fine?0:dist<(fine+(quality?45:24))**2?1:2];
         if(m.geometry.index!==index)m.geometry.setIndex(index);
       }else{
+        // On the lowest setting, whatever stands far off keeps its outline and loses its folds.
+        const far=quality===0&&dist>62*62;lighten(m,far,{cell:.8});if(far&&m.geometry!==m.userData.whole)continue;
         const counts=m.userData.lodCounts;
         m.geometry.drawRange.count=counts[dist<fine*fine?2:dist<(fine+43)**2?1:0];
       }
@@ -1535,9 +1460,7 @@ export function buildWorld(scene){
       m.geometry.drawRange.count=m.userData.lodCounts[dist<(local-13)**2?2:1];
     }
     soar(time,x,z);
-    cascade(time,x,z);
     sunlight(time,x,z);
-    weather(time,x,z,quality)
   }
   stepWorld.lamps=lamplight;
   return stepWorld;

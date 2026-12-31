@@ -100,8 +100,8 @@ for(const kind of ['ambush','star','lost','frenzy','wisp','duel','stand','strays
   }else if(kind==='race'){
    const r=ev.rival;r.m={rotation:{y:0},userData:{}};g.p.x=r.x+1;g.p.z=r.z;r.use();let s=0
    for(;s<200&&g.t<ev.start;s++){g.t+=.05;w.drive(r,.05);w.step(.05)}
-   const from=Math.hypot(r.x-ev.x,r.z-ev.z);assert(from>25,'the race is too short');for(let k=0;k<60;k++){g.t+=.05;w.drive(r,.05);w.step(.05)}
-   assert(Math.hypot(r.x-ev.x,r.z-ev.z)<from-8,'the rival does not run');g.p.x=ev.x;g.p.z=ev.z;w.step(.05)
+   const from=Math.hypot(r.x-ev.x,r.z-ev.z);assert(from>25,'the race is too short');const x0=r.x,z0=r.z;for(let k=0;k<60;k++){g.t+=.05;w.drive(r,.05);w.step(.05)}
+   assert(Math.hypot(r.x-x0,r.z-z0)>12&&r.leg>=4,'the rival does not run');g.p.x=ev.x;g.p.z=ev.z;w.step(.05)
   }
   else{if(kind==='duel')ev.units[0].use();kill()}
   assert(ev.done,kind+' did not complete');assert(g.earned>0);g.t=ev.until+1;w.step(.1)
@@ -156,5 +156,16 @@ for(let i=0;i<8;i++){
   g.h=22;w.step(.1);assert(w.fireside.now);w.renew();assert(!w.fireside.now);for(const e of units.filter(e=>e.folk==='camper'||e.name===''))g.drop(e);g.drop(camp)
  }
  assert.equal(told,16);assert.equal(g.p.fires.length,8)
+}
+// Each journey with an adventurer tells one part of a story, once, and never during a fight.
+{
+ const {bonds,names,hail}=await import('../bonds.js');assert.deepEqual(names,rovers.map(r=>r.name));for(const parts of Object.values(bonds)){assert.equal(parts.length,3);assert(parts.flat().every(l=>l.length<115),'a line is too long for a bubble')}
+ const {g,w,log}=make();g.p.bonds=undefined
+ for(const who of rovers)for(let n=0;n<4;n++){
+  const e=w.travellers.find(e=>e.who===who);w.speaking=e;assert(!!hail(g.p,who.name)===n>0);w.join();assert.equal(w.guest,e);e.x=g.p.x+1;e.z=g.p.z+1
+  assert.equal(Math.round(e.leaveAt-g.t),n>=3?600:420)
+  let calm=false;g.calm=()=>calm;for(let k=0;k<1200;k++){g.t+=.05;w.step(.05)}assert.equal(g.p.bonds?.[names.indexOf(who.name)]||0,Math.min(3,n),'a story was told in a fight')
+  calm=true;const paid=g.earned;for(let k=0;k<1600;k++){g.t+=.05;w.step(.05)}assert.equal(g.p.bonds[names.indexOf(who.name)],Math.min(3,n+1));assert.equal(g.earned>paid,n<3);w.part();g.calm=()=>true
+ }
 }
 console.log('Routines, routes, trade, companions, lantern nights and nine events passed')

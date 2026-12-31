@@ -26,7 +26,16 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
 | The eight region bosses | `creatures.js` (Cairnmaw), `keepers.js` (the other seven, by name) |
+| Sculpted monsters and bosses: which file each one wears, how it fits the joints, knees, elbows and wing tips | `beasts.js`; made with `tools/blender/beasts.py` and `bosses.py`, checked by `tests/beasts.mjs`. The shapes in `creatures.js` and `keepers.js` show only until the file loads |
 | Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
+| Sculpted `.glb` models: loading, copies, detail levels | `sculpt.js` (the interface), `gltf.js` (parser, fetched on first use), `tools/pack.mjs` (makes the small file), `models/` |
+| Sculpted heroes and set weapons: which body a hero wears, fitting it to the joints in `models.js` | `figures.js`; made with `tools/blender/` (read its README), checked by `tests/figures.mjs` |
+| Painted weapons, shields and item pictures | `arms.js` (shapes from `relief.js`, paint from `arms.webp`), `dyes.js` (set colours), `itemart.js` (icons). `forge()` returns one mesh with the grip at the origin and the blade up |
+| Armour sets without a sculpt of their own | `regalia.js` dyes the shared plate body in the shader and hangs painted ornaments from `trappings()` in `arms.js` on its shoulders and brow. Delete a set's use of it by giving that set its own body in `figures.js`. Weapons never drop in a set: `look()` in `gear.js` lends them the look of four matching pieces |
+| Wayfarer, Copperthorn and Wildroot armour | `tools/blender/sets.py` on the scout in `leather.py`. Run `python sets.py` once for the painted cloaks, then `make.py wayfarer 20000`, then `pack.mjs --tris 18000`. `figures.js` lists them in `shared`, so every trade wears them until it has its own cut |
+| Item pictures of armour | `sheetFor()` in `itemart.js` picks the sheet for the body the hero wears, and `tests/rewards.mjs` checks it against `bodyFor()`. Draw a new body's sheet with `tools/blender/icons.py NAME`, save it as `items-NAME.webp` and add it to both |
+| Sculpted weapons for the sets | `tools/blender/weapons.py` and `arsenal.py`, one function per set and kind (blade, hammer, bow, knives, staff, axe). Build with `make.py arms_SET_KIND 7000`, pack with `--tris 7000`, list in `figures.js`. `armsFor()` picks by class and set |
+| Marks painted on the ground | `decals.js` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
 | Sound: synthesis, composed music, playback, and what plays when | `synth.js`, `synth-worker.js`, `score.js`, `audio.js`, `soundscape.js` |
@@ -37,6 +46,10 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Field notes: sightings, finished pages, the Notes panel | `fieldnotes.js`, `critters.js` |
 | Night camps and their eight tales; guards that defend a town | `firesides.js`, `brawl()` and the watch in `townsfolk.js` |
 | Fireflies, embers and other specks; the rainbow after rain | `motes.js` |
+| Sea, plunge pools and falls; the shared brush tile | `water.js` |
+| Mountains | `peaks.js` |
+| `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
+| Smooth modelled bodies from blended masses | `flesh.js` |
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
@@ -46,6 +59,12 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
+| Townspeople's clothes | `townwear.js`: `wearFor()` picks a cut, a hat and two colours from trade, region and name. `figures.js` `townsperson()` puts them on, `adventurer()` dresses travellers and companions as heroes. Clothes are painted pale and dyed by the red of the shine picture (`cloth@a`, `cloth@b` in `tools/blender/folks.py`). Hats share one file, `folk-hats.glb`. Pack with `tools/pack.mjs --tris 7500 --size 512 --lods .4,.14 --loose .05` |
+| Cats, dogs and goats | `pets.js` moves and dyes them, `tools/blender/pets.py` sculpts them. Blue paint is the coat, grey the pale parts, green the collar |
+| Crowds | `thin()` in `main.js` draws only the nearest few people in full. Keep each person's far copy near 1,000 triangles |
+| Lowest-setting shapes | `thrift.js` joins close corners into a cheaper copy at load. Call `lighten(mesh,on)` and only turn it on when `budget.detail(quality)` is 0. Never use it nearer than about 9 metres |
+| How dungeons look | `crypts.js`: colours, props and one great sight for each. `vault.js` lays the stone and bakes the lamplight. Drawn after `cellar.js` and `delve.js` build, so walls you bump into stay in those two. Far stone loses its bevels in `settle` |
+| How each town looks: one file per region, each with its landmark | `hamlet.js` (Sunvale), `copperwood.js`, `frostmere.js`, `starfall.js`, `goldsteppe.js`, `thornwild.js`, `emberhold.js` (Ashen Rift), `dawnspire.js`; shared shapes in `carve.js`, merging and distance detail in `joiner.js`. Colliders stay in `towns.js`, where the old pieces are what shows until the model loads |
 | The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
 | XP curve, names and story text, inventory, sets, stats | `lore.js`, `gear.js`, `gear.css` |
 | Class kits: resources, abilities, techniques, talents | `classes.js` holds the data, `kit.js` runs it, `classes.css` draws it |
@@ -55,6 +74,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | The level 60 omen ladder and its weekly traits | `omens.js` |
 | What each relic looks like on the hero | `relicwear.js` |
 | Companion health, threat, taunts and healing | `party.js` |
+| Sun shadows, haze towards the sun, sky reflections, colour grade | `sun.js`, read by every surface through `lightShader()` in `light.js`. Mark a new solid mesh with `casts()` |
+| Grass and flowers around the hero | `grass.js`, WebGL only. Keep it off laid ground with `keepClear(x,z,r)` or `paved(x,z)` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
 
@@ -85,6 +106,7 @@ node tests/keepers.mjs
 node tests/chase.mjs
 node tests/delve.mjs
 node tests/wonders.mjs
+node tests/sculpt.mjs
 ```
 
 The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
@@ -111,3 +133,23 @@ The tests use synthetic game state. They check encounter flow, equipment safegua
 2. On a clean browser profile, create a hero, take the first fight, equip shoulders, save and reload. Try a separate trial, a solo Tower run and an AI party. Confirm the campaign hero still loads. Check portrait and landscape, reduced motion, interruption and resume.
 3. Keep the font and Three.js licences. Check case-sensitive asset names and version changed public references so browsers receive a consistent release.
 4. Check the changed files and deploy through the repository's Pages process. Verify the exact commit, production game link and load of its modules and artwork. Report physical device measurements separately from simulated tests.
+
+## Drawing limits
+
+The menu row "Speed reading" shows frames per second, draws and triangles while you play. Counts exclude the sun shadow pass and are taken at 844 by 390.
+
+| View | Draws | Triangles, normal detail | Triangles, lowest detail |
+| --- | --- | --- | --- |
+| Any town | 250 | 320,000 | 160,000 |
+| Open country or a dungeon | 180 | 230,000 | 120,000 |
+
+Shares of a town view: buildings, trees and props 150,000; grass 60,000; mountains, sea, falls and sky 25,000; the hero 30,000; everyone else 45,000; effects 10,000. Anything behind the camera costs nothing.
+
+Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creature 500 KB, a boss 1 MB. Fetch a region's models only when the hero nears it.
+
+## Keepers' lairs
+
+- `doors.js` holds the seven dungeon entrances past Sunvale the same way; `raiseLair` raises both.
+- `lairs.js` holds the seven lairs past Sunvale, one entry per region: carved parts, where they stand, and the painted court floor. Each town file calls `raiseLair` before `raise`, so a lair shares the town's draws. `gates.js` keeps the collision shapes, lamps and the plain version shown until the town has loaded.
+- Nothing wild stands in a court or between a dungeon door and the town: `cleared()` in `lairs.js` says where. `groves.js` leaves the plants out and `world.js` drops their collision and shade. Keep the two together, and never skip a random call there or the whole world moves.
+- `joiner.js` keeps three triangle lists for every piece: full, light, and bare. Bare is drawn only at the lowest quality, more than 13 metres away. At that quality pieces off to the side of the view are left out too.

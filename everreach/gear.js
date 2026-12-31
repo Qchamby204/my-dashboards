@@ -1,7 +1,11 @@
 import * as T from './three.js';
 import {makeHero} from './models.js';
+import {sculpted,bodyFor,armsFor} from './figures.js';
 import {SoftwareRenderer} from './software.js';
 import {wearRelics} from './relicwear.js';
+import {canBorrow,exhibit} from './studio.js';
+import {calm} from './settings.js';
+import {artMark,hydrate,tileOf} from './itemart.js';
 import {bestOmen} from './omens.js';
 import {relics,legendPowers,orderPowers,classPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
@@ -62,6 +66,12 @@ export function look(p){
   const g={...p.gear};
   for(const s in p.transmog){const i=p.collection[p.transmog[s]];if(i&&g[s])g[s]=i}
   if(g.back?.look)g.back={...g.back,shards:shardsLit(p)};
+  // Weapons are never part of a set, so four matching pieces lend the weapon their look.
+  // A weapon style the player picked stays as picked.
+  if(g.weapon&&!g.weapon.tier&&g.weapon===p.gear.weapon){
+    const worn=Array(9).fill(0);for(const s of slots)if(s!=='weapon'&&g[s]?.tier)worn[g[s].tier]++;
+    const tier=worn.findIndex(n=>n>=4);if(tier>0)g.weapon={...g.weapon,tier};
+  }
   return g;
 }
 // The Dawnbroken Mantle has one ray for each shard. It lights a ray and is
@@ -139,13 +149,10 @@ const forms={
 };
 const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+forms[k]+'" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 const gold=n=>'<span class="g-gold">'+ico('gold')+' '+n+'</span>';
-const weaponTile=[8,9,10,11,12,13,14,12,15];
-const tierShift=[0,163,-18,67,184,256,139,15];
 const sprite=(i,n=4)=>'background-position:'+(i%n)*(100/(n-1))+'% '+Math.floor(i/n)*(100/(n-1))+'%';
 const glyph=(p,i,s)=>{
-  const tile=isArm(s)?slots.indexOf(s):weaponTile[p.cls];
-  const hue=i?.tier?tierShift[i.tier-1]:0;
-  const art=i?'<i style="'+sprite(tile)+';--turn:'+hue+'deg"></i>':ico(s);
+  const tile=tileOf(p.cls,s);
+  const art=i?'<i'+(s==='weapon'&&i.rarity===4?'':artMark(p.cls,i,tile))+' style="'+sprite(tile)+'"></i>':ico(s);
   return '<span class="g-icon'+(i?'':' g-empty')+'" style="--tone:'+(i?rareColour[i.rarity]:'#7f97a9')+'">'+art+'</span>'
 };
 const talentGlyph=(i,hue=0)=>'<span class="g-icon g-skill"><i style="'+sprite(i)+(hue?';filter:hue-rotate('+hue+'deg)':'')+'"></i></span>';
@@ -154,14 +161,19 @@ const classGlyph=p=>'<span class="g-icon g-face"><i style="'+sprite(p.cls,3)+'">
 const meter=(v,n=8)=>'<span class="g-meter" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i'+(i<v?' class="on"':'')+'></i>').join('')+'</span>';
 // Only re-render a still when its equipment or angle changes. The parked
 // world keeps its WebGL context, even on phones with a one-context limit.
-function fitHero(canvas,p,gear,state){
+function fitHero(canvas,p,gear,state,tint){
  if(!canvas?.isConnected)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const stage=new T.Scene(), figure=makeHero({race:p.race,cls:p.cls,gear});wearRelics(figure,gear);
+ const who={race:p.race,she:p.she,cls:p.cls,gear},live3d=canBorrow(),figure=live3d?sculpted(makeHero(who),bodyFor(who),{race:p.race,arms:armsFor(who),who}):makeHero(who);wearRelics(figure,gear);
+ const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;
+ if(live3d){
+  const live=exhibit(canvas,figure,state,{tint,still:calm()});
+  canvas.parentElement.classList.add('g-live');steer(canvas,state,live.draw);return;
+ }
+ const stage=new T.Scene();
  stage.fog=new T.FogExp2(0x163248,.011);
  stage.add(figure);
- const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;
  const camera=new T.PerspectiveCamera(23,1,.1,65);
  const y=bounds.min.y+height*.49;
  camera.position.set(0,y+.42,Math.max(height,Math.min(3.3,bounds.max.x-bounds.min.x)*.92)*2.88);
@@ -177,16 +189,19 @@ function fitHero(canvas,p,gear,state){
  })});
  const side=canvas.width=canvas.height=Math.max(300,Math.min(640,Math.round(canvas.clientWidth*Math.max(1.5,window.devicePixelRatio||1))));
  renderer.setPixelRatio(1);renderer.setSize(side,side);
- let queued=false,drag;
  const draw=()=>{
-   queued=false;
    if(!canvas.isConnected)return;
    figure.rotation.y=state.yaw;
    renderer.render(stage,camera);
  };
+ steer(canvas,state,draw);draw()
+}
+// Turn the figure by dragging or with the arrow keys.
+function steer(canvas,state,draw){
+ let queued=false,drag;
  const spin=offset=>{
    state.yaw+=offset;
-   if(!queued){queued=true;requestAnimationFrame(draw)}
+   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}
  };
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX}};
  canvas.onpointermove=e=>{
@@ -195,7 +210,6 @@ function fitHero(canvas,p,gear,state){
  };
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=undefined};
  canvas.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();spin(e.key==='ArrowLeft'?-.35:.35)}};
- draw()
 }
 function studio(title,left,right,caption,tint='#66caeb'){
  return '<div class="g-studio" style="--light:'+tint+'"><div class="g-arc"></div><div class="g-dais"></div><canvas class="g-actor" tabindex="0" aria-label="Rotate '+title+' by dragging or using the arrow keys"></canvas><div class="g-rack">'+left+'</div><div class="g-rack">'+right+'</div><div class="g-caption">'+ico('spin')+caption+'</div></div>'
@@ -209,7 +223,7 @@ const label=i=>(i.relic?'Relic · ':'')+(i.tier?'T'+i.tier+' · ':'')+ranks[i.ra
 const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name:cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small></span>'+extra;
 const pane=(a,b)=>'<section class="g-pane">'+a+'</section><section class="g-pane">'+b+'</section>';
 const button=(id,name,cls='',disabled=false,hint='')=>'<button type="button" '+(hint?'aria-label="'+hint+'" title="'+hint+'" ':'')+'class="'+cls+'" data-gear-action="'+id+'" '+(disabled?'disabled':'')+'>'+name+'</button>';
-const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t:i===3?'. '+classPowers[p.cls].t:'')+'</div>').join('')+'</div>';
+const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t:'')+'</div>').join('')+'</div>';
 const quote=p=>6*(2+p.level);
 
 export function gearPanel(el,p,tab,onChange){
@@ -360,16 +374,17 @@ export function gearPanel(el,p,tab,onChange){
     [...root.children].forEach((e,i)=>{if(scroll[i]&&(!i||keep))e.scrollTop=scroll[i]});
     const canvas=root.querySelector?.('.g-actor');
     if(canvas){
-      const kit=tab==='Sets'?Object.fromEntries(slots.map(s=>[s,{tier:isArm(s)?tier:0,rarity:isArm(s)?3:4,level:60}])):look(p);
+      const kit=tab==='Sets'?Object.fromEntries(slots.map(s=>[s,{slot:s,tier,rarity:3,level:60}])):look(p);
       // Reuse the rendered portrait while browsing slots or opening the wardrobe.
       const key=JSON.stringify(kit);
       if(prior?.dataset?.loadout===key)canvas.replaceWith(prior);
       else{
         if(canvas.dataset)canvas.dataset.loadout=key;
-        requestAnimationFrame(()=>fitHero(canvas,p,kit,pose));
+        requestAnimationFrame(()=>fitHero(canvas,p,kit,pose,tab==='Sets'?colours[tier-1]:undefined));
       }
     }
     if(focused)root.querySelector('[data-gear-action="'+focused+'"]')?.focus({preventScroll:true});
+    hydrate(root);
     if(save)onChange();
   }
   root.onclick=e=>{

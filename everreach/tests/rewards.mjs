@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {relics,keeperTable,trophy,relicDrop,gearPowers,piecePrice} from '../rewards.js'
 import {bounties,bountyEvent,bountyText,bountyShare} from '../bounties.js'
 import {need,keepProgress,skillNames} from '../lore.js'
-import {initGear,give,gearPanel,stats,slots} from '../gear.js'
+import {initGear,give,gearPanel,stats,slots,look} from '../gear.js'
 import {upgradeTalents,gather} from '../kit.js'
 
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
@@ -24,6 +24,11 @@ const press=gearAction=>root.onclick({target:{closest:()=>({dataset:{gearAction}
  const p=hero({level:40});const item=give(p,{relic:'pale',level:7});p.gold=5000
  gearPanel({replaceChildren(){}},p,'Gear',()=>{});press('temper');assert.equal(p.gold,5000);press('temper')
  assert.equal(item.ilvl,56);assert.equal(p.gold,3800);press('temper');press('temper');assert.equal(p.gold,3800)
+}
+{// Four matching pieces lend the weapon their look, without changing the weapon itself.
+ const p=hero({level:60}),wear=(n,tier)=>{for(const slot of slots.slice(0,n))p.gear[slot]=give(p,{slot,tier})}
+ p.gear.weapon=give(p,{slot:'weapon',rarity:3});wear(3,6);assert(!look(p).weapon.tier);wear(4,6);assert.equal(look(p).weapon.tier,6);assert(!p.gear.weapon.tier)
+ const own=give(p,{slot:'weapon',rarity:2});p.collection.mine=own;p.transmog={weapon:'mine'};assert(!look(p).weapon.tier)
 }
 {// Ten marks forge exactly the missing piece, and only for an order the hero has reached.
  const p=hero({level:60});p.marks=piecePrice+3
@@ -66,3 +71,15 @@ for(const r of Object.values(all)){const gear={[r.slot]:{relic:r.id,slot:r.slot,
 assert.equal(omenRelic(q,1),null);for(let n=1;n<=12;n++){const r=omenRelic(q,n);if(r){assert.equal(r.omen,n);got.push(r.id);q.inventory.push({relic:r.id})}}
 assert.equal(got.length,omenTable.length);q.inventory.shift();assert.equal(omenRelic(q,12).id,got[0]);assert.equal(new Set(omenTable.map(r=>r.slot)).size,6)}
 console.log('Relics, tempering, marks, set powers, bounties and saved heroes passed')
+
+// The bag draws the armour the hero will wear.
+{
+ const {sheetFor}=await import('../itemart.js'),{bodyFor}=await import('../figures.js'),{existsSync}=await import('node:fs')
+ const drawn={'warrior-plate':'items','robe-fine':'items-robe','leather-fine':'items-leather','mage-winterglass':'items-winterglass','warrior-sunlion':'items-sunlion','warrior-cinder':'items-cinder','set-sunlion-robe':'items-sunlion-robe','set-sunlion-leather':'items-sunlion-leather','set-cinder-robe':'items-cinder-robe','set-cinder-leather':'items-cinder-leather','set-winterglass-plate':'items-winterglass-plate','set-winterglass-leather':'items-winterglass-leather','set-astral':'items-astral','set-firstlight':'items-firstlight','set-wayfarer':'items-wayfarer','set-copperthorn':'items-copperthorn','set-wildroot':'items-wildroot'}
+ for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++){
+  const body=bodyFor({cls,gear:{chest:{tier,rarity:3}}}),name=sheetFor(cls,2,tier)
+  assert.equal(name,drawn[body],`class ${cls} in set ${tier} wears ${body} and is drawn from ${name}`)
+  assert.ok(existsSync(new URL('../'+name+'.webp',import.meta.url)),name+' is missing')
+ }
+ console.log('Item pictures match the armour of all nine classes')
+}

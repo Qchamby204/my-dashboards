@@ -57,6 +57,8 @@ export class Climate{
   return [A.map((v,k)=>mix(v,B[k],u)),S.map((v,k)=>mix(v,R[k],u))]
  }
 }
+// Nights take a hue from the land, so no two regions share one.
+const dusk=[[1,1.04,1.06],[1.22,.98,.86],[.88,1.12,1.14],[1.12,1.12,.88],[1.16,1,.92],[.78,1.16,.98],[1.34,.84,.76],[1.04,1.08,1]]
 const smokey=[.80,.86,.95],lamps=[],spot=new T.Vector3(),hearth=[1,.62,.27]
 // Push the climate into the shared shading values. Pass null for indoor scenes
 // and menus, which keep their own light.
@@ -64,8 +66,9 @@ export function applyLight(climate,camera,hero,lights,calm=false){
  if(!climate){dayTint.set(1,1,1);skyMood.tint.set(1,1,1);skyMood.stars=skyMood.cover=skyMood.aurora=skyMood.meteors=skyMood.flash=skyMood.fog=0;nightGlow.value=0;return}
  const [surface,sky]=climate.tint(),{cover,fog,dust,ash}=climate.now,flash=calm?climate.flash*.12:climate.flash,night=climate.night
  const dim=k=>mix(1,smokey[k]*.86,cover)*mix(1,[1.06,.88,.66][k],dust*.8)*mix(1,[1.02,.88,.84][k],ash*.6)
- dayTint.set(...surface.map((v,k)=>v*dim(k)+flash*.5))
- skyMood.tint.set(...sky.map((v,k)=>v*mix(1,smokey[k]*.68,cover)+flash*.16))
+ const land=dusk[climate.zone]??dusk[0]
+ dayTint.set(...surface.map((v,k)=>v*dim(k)*mix(1,land[k],night)+flash*.5))
+ skyMood.tint.set(...sky.map((v,k)=>v*mix(1,smokey[k]*.68,cover)*mix(1,land[k],night)+flash*.16))
  skyMood.cover=cover*.82;skyMood.stars=ease(clamp(night*1.4-.4))*(1-cover);skyMood.flash=flash;skyMood.fog=fog
  skyMood.aurora=climate.zone===2?skyMood.stars:0;skyMood.meteors=climate.zone===3?skyMood.stars:skyMood.stars*.2
  const glow=clamp(night*1.25+cover*.22);nightGlow.value=glow
@@ -98,27 +101,55 @@ export class Showers{
   this.offset=new T.Vector3()
   this.u={offset:{value:this.offset},box:{value:new T.Vector3(...BOX)},eye:{value:new T.Vector3()},fall:{value:new T.Vector3(0,-1,0)},size:{value:new T.Vector2(.01,.4)},hue:{value:new T.Color()},alpha:{value:0},soft:{value:0},clock:{value:0}}
   this.mesh=new T.Mesh(g,new T.ShaderMaterial({uniforms:this.u,transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:`
-   attribute vec2 corner;uniform vec3 offset,box,eye,fall;uniform vec2 size;uniform float soft,clock;varying vec2 at;varying float fade;
+   attribute vec2 corner;uniform vec3 offset,box,eye,fall;uniform vec2 size;uniform float soft,clock;varying vec2 at;varying float fade,own;
    void main(){
+    own=fract(position.x*57.+position.z*31.);
     vec3 p=fract(position+offset/box-eye/box)*box-box*.5;
     // Flakes drift from side to side. Drops fall straight.
     p.xz+=soft*.55*vec2(sin(clock*1.3+position.x*40.),cos(clock*1.1+position.z*40.));
     float d=length(p);fade=smoothstep(.9,3.4,d)*(1.-smoothstep(8.,10.,length(p.xz)));
     vec4 v=viewMatrix*vec4(p+eye,1.);
     vec2 along=normalize((viewMatrix*vec4(fall,0.)).xy+vec2(.0001,0.)),side=vec2(-along.y,along.x);
-    v.xy+=side*corner.x*size.x+along*corner.y*size.y;at=corner;gl_Position=projectionMatrix*v;
+    
+    // Mostly small ones, and a few large and faint.
+    float big=soft>.5?.55+1.7*own*own*own:.6+1.1*own*own;
+    v.xy+=side*corner.x*size.x*big+along*corner.y*size.y*big;fade*=1.25-.55*own;at=corner;gl_Position=projectionMatrix*v;
    }`,fragmentShader:`
-   uniform vec3 hue;uniform float alpha,soft;varying vec2 at;varying float fade;
+   uniform vec3 hue;uniform float alpha,soft;varying vec2 at;varying float fade,own;
    void main(){
-    float a=soft>.5?1.-smoothstep(.2,1.,dot(at,at)):(1.-abs(at.x))*(1.-at.y*at.y);
+    // A flake has a bright heart. A drop is a brush stroke, thick at its head and drawn out behind.
+    float y=at.y*.5+.5,a=soft>.5?(1.-smoothstep(.12,1.,dot(at,at)))*(.7+.3*own):(1.-smoothstep(.2+.7*y*y,.35+.65*y*y,abs(at.x)))*y*y*(1.-smoothstep(.93,1.,y))*1.35;
     gl_FragColor=vec4(hue,a*alpha*fade);
     #include <colorspace_fragment>
    }`}))
   this.mesh.frustumCulled=false;this.mesh.visible=false;this.mesh.renderOrder=6;scene.add(this.mesh)
   // Rain meets the ground as short rings near the hero.
-  this.rings=new T.InstancedMesh(new T.RingGeometry(.72,1,14).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xd8ecf8,transparent:true,opacity:.34,depthWrite:false}),44)
+  const splash=new T.InstancedBufferGeometry(),own=new Float32Array(44*4)
+  // Two quads to a drop: a ripple lying flat and a crown standing up.
+  splash.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0,-1,-1,1,1,-1,1,1,1,1,-1,1,1],3));splash.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);splash.instanceCount=44
+  splash.setAttribute('drop',this.dropAt=new T.InstancedBufferAttribute(own,4).setUsage(T.DynamicDrawUsage))
+  this.rings=new T.Mesh(splash,new T.ShaderMaterial({uniforms:{tint:{value:dayTint}},transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:`
+   attribute vec4 drop;varying vec2 at;varying float age,up;
+   void main(){
+    at=position.xy;up=position.z;age=drop.w;vec4 v;
+    if(up<.5)v=viewMatrix*vec4(drop.xyz+vec3(at.x,.0,at.y)*(.05+age*.3),1.);
+    else{v=viewMatrix*vec4(drop.xyz+vec3(0.,.13,0.),1.);v.xy+=at*vec2(.2,.17);}
+    gl_Position=projectionMatrix*v;
+   }`,fragmentShader:`
+   uniform vec3 tint;varying vec2 at;varying float age,up;
+   void main(){
+    float a;
+    if(up<.5){float d=length(at);a=(smoothstep(.62,.78,d)*(1.-smoothstep(.82,.98,d))+.5*smoothstep(.3,.4,d)*(1.-smoothstep(.42,.52,d)))*(1.-age)*.6;}
+    else{
+     // Seven droplets leave the middle and fall back.
+     a=0.;for(int i=0;i<7;i++){float k=(float(i)-3.)/3.,t=age,h=t*(1.-t)*4.*(1.-.45*k*k)*(.72+.28*fract(k*7.3+.4));vec2 q=at-vec2(k*(.25+t*.7),h*1.5-.9);a=max(a,1.-smoothstep(.05,.13,length(q*vec2(1.,.75))));}
+     a*=.8*smoothstep(.06,.22,age)*(1.-smoothstep(.6,.85,age));
+    }
+    if(a<.01)discard;
+    gl_FragColor=vec4(vec3(.82,.93,1.)*max(tint,vec3(.4)),a);
+    #include <colorspace_fragment>
+   }`}))
   this.rings.frustumCulled=false;this.rings.visible=false;scene.add(this.rings);this.drops=Array.from({length:44},(_,i)=>({born:-i*.013,x:0,z:0,y:-9}))
-  this.m=new T.Matrix4()
  }
  update(dt,t,climate,camera,hero,level){
   const {rain,snow,ash,dust,wind}=climate.now
@@ -126,7 +157,7 @@ export class Showers{
   this.mesh.visible=amount>.03
   this.rings.visible=kind==='rain'&&rain>.15&&level>0
   if(!this.mesh.visible)return
-  const look={rain:[[.021,.62],[.80,.90,1],.6,0,[wind*4.2,-17,wind*1.5]],snow:[[.062,.062],[.95,.98,1],.92,1,[.4+wind*5.5,-1.5-wind*1.9,wind*2]],
+  const look={rain:[[.026,.74],[.78,.90,1],.62,0,[1.6+wind*5.4,-18,wind*2]],snow:[[.075,.075],[.95,.98,1],.92,1,[.4+wind*5.5,-1.5-wind*1.9,wind*2]],
    ash:[[.056,.044],[.66,.55,.52],.7,1,[.3+wind*2.2,-.9,wind]],dust:[[.02,.62],[.88,.68,.42],.26,0,[15,-.7,4]]}[kind]
   const [size,hue,alpha,soft,v]=look,bright=max(.42,(dayTint.x+dayTint.y+dayTint.z)/3)
   this.offset.x=(this.offset.x+v[0]*dt)%(BOX[0]*64);this.offset.y=(this.offset.y+v[1]*dt)%(BOX[1]*64);this.offset.z=(this.offset.z+v[2]*dt)%(BOX[2]*64)
@@ -136,8 +167,8 @@ export class Showers{
   for(let i=0;i<this.drops.length;i++){
    const d=this.drops[i];let age=t-d.born
    if(age>.42||age<0){const a=random()*6.283,r=1+random()**.6*11;d.x=hero.x+cos(a)*r;d.z=hero.z+sin(a)*r;d.y=height(d.x,d.z)+.045;d.born=t-(age>9||age<0?random()*.4:0);age=t-d.born}
-   const k=.03+age*.42;this.m.makeScale(i<44*rain?k:0,1,k).setPosition(d.x,d.y,d.z);this.rings.setMatrixAt(i,this.m)
+   this.dropAt.setXYZW(i,d.x,i<44*rain?d.y:-99,d.z,age/.42)
   }
-  this.rings.instanceMatrix.needsUpdate=true
+  this.dropAt.needsUpdate=true
  }
 }

@@ -127,7 +127,9 @@ export class Soundscape{
    // A town keeps its tune until the hero is well outside, so a walk along the edge does not swap music.
    const [a,b]=centres[zone],d=hypot(x-a,z-b)
    if(this.home!==zone&&d<26||this.home===zone&&d>44||this.home!=null&&this.home!==zone)this.home=d<26?zone:null
-   audio.music((this.home===zone?'t':'r')+zone,{night:night>.6,fade:3})
+   // The region changes to its second piece after dark, and back at first light.
+   if(night>.7)this.dusk=true;else if(night<.35)this.dusk=false
+   audio.music((this.home===zone?'t':this.dusk?'n':'r')+zone,{night:night>.6,fade:3})
   }
   audio.update(dt,{menu:view.menu,hold:!!view.talk,fighting:run||field?fighting:0,fury:boss&&boss.hp<boss.max*.5?1:0,space:run?.34:.05})
   if(!field)return

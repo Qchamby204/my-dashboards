@@ -3,9 +3,12 @@
 import {centres,allowed,road,height,block} from './world.js'
 import {props,lantern,lute,broom,basket,pack} from './props.js'
 import {makeHero,makeBeast} from './models.js'
+import {townsperson,adventurer} from './figures.js'
+const roamer=q=>adventurer(makeHero(q),q)
 import {pets,makePet,posePet} from './pets.js'
 import {diversions} from './diversions.js'
 import {Fireside} from './firesides.js'
+import {Bond,bondOf,bonds,hail} from './bonds.js'
 import {places as sunvale} from './sunvale.js'
 import {people,remarks,rovers,pedlar,bright,strings,caravans,after,banter,callings,lanterns} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
@@ -52,7 +55,7 @@ const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','l
 
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
- constructor(game){this.g=game;this.fireside=new Fireside(this);this.reset()}
+ constructor(game){this.g=game;this.fireside=new Fireside(this);this.bond=new Bond(this);this.reset()}
  reset(){this.hushed=0;this.nextEvent=95+random()*40;this.rolled=this.resume=null;this.praise=0;this.carry=null;this.fest=null;this.renew(false)}
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
@@ -93,7 +96,7 @@ export class LivingWorld{
   const add=(who,at,dir,speed,extra)=>{const q=path[at%n],e=g.unit({x:q.x,z:q.z,i:g.zone(q.x,q.z),name:who.name,cls:who.cls,race:who.race,far:36,...extra});Object.assign(e,{step:at%n,dir,speed,road:true,poi:'folk',lines:who.lines||who.hail,turn:0,who,v:at});this.travellers.push(e);return e}
   const seed=(g.p.id||1)%n
   const m=add(pedlar,floor(seed+n*.2),1,1.9,{folk:'pedlar'});m.verb='Trade with ';m.use=()=>this.trade(m);m.build=()=>this.dress(m)
-  rovers.forEach((who,k)=>{const e=add(who,floor(seed+n*(k+.5)/rovers.length),k%2?1:-1,2.5,{folk:'rover'});e.verb='Speak with ';e.use=()=>this.meet(e);e.build=()=>makeHero({cls:who.cls,race:who.race,name:who.name,simple:true,gear:{shoulders:{tier:2+k,rarity:3},chest:{tier:2+k,rarity:3},weapon:{rarity:2+k%2}}})})
+  rovers.forEach((who,k)=>{const e=add(who,floor(seed+n*(k+.5)/rovers.length),k%2?1:-1,2.5,{folk:'rover'});e.verb='Speak with ';e.use=()=>this.meet(e);e.build=()=>roamer({cls:who.cls,race:who.race,name:who.name,simple:true,gear:{shoulders:{tier:2+k,rarity:3},chest:{tier:2+k,rarity:3},weapon:{rarity:2+k%2}}})})
   caravans.forEach((c,k)=>{
    const lead=add(c.driver,floor(seed+n*(k?.7:.35)),k?-1:1,1.5,{folk:'carter'});lead.stay=50;lead.wheels=true;const back=k=>(lead.step-lead.dir*k+n)%n
    const cart=add({name:c.cart,lines:[]},back(1),0,0,{folk:'prop'}),guard=add(c.guard,back(2),0,0,{folk:'escort'})
@@ -101,22 +104,28 @@ export class LivingWorld{
    for(const e of [lead,guard]){e.verb='Talk to ';e.use=()=>this.chat(e);e.build=()=>this.dress(e)}
   })
   if(this.carry&&g.p.fieldParty)this.carry=null
-  if(this.carry){const e=this.travellers.find(e=>e.who===this.carry.who),at=settle(g.p.x+2,g.p.z+1);e.x=at.x;e.z=at.z;this.enlist(e,this.carry.leaveAt);this.carry=null}
+  if(this.carry){const e=this.travellers.find(e=>e.who===this.carry.who),at=settle(g.p.x+2,g.p.z+1);e.x=at.x;e.z=at.z;this.enlist(e,this.carry.leaveAt);if(this.bond.e)this.bond.e=e;this.carry=null}
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
-  const m=makeHero({race:e.race,name:e.name,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',carter:'drover',escort:'warden',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer'),town:e.i}),{limbs,body}=m.userData.rig
+  const trade={smith:'smith',guard:'warden',keeper:'keeper',child:e.i%2?'farmer':'courier',pedlar:'drover',carter:'drover',escort:'warden',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer')
+  const m=makeHero({race:e.race,name:e.name,trade,town:e.i}),{limbs,body}=m.userData.rig,held=[]
   // Trade tools come with the clothes. Some hands need something else, or nothing.
   if(['keeper','child','pedlar','stranded','bard','carter'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}
-  const hold=(thing,hand=0,y=-.55,z=.16)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
+  // Whatever they carry stays when the sculpted clothes arrive, and moves to the new hand or back.
+  const own=(thing,node,place)=>{thing.traverse(o=>{o.userData.sculpted=true});node.add(thing);held.push([thing,place]);return thing}
+  const hold=(thing,hand=0,y=-.55,z=.16)=>{thing.position.set(0,y,z);return own(thing,limbs[hand].arm,'hand'+(hand?'L':'R'))}
+  m.userData.dressed=()=>{for(const [thing,place] of held){if(place!=='back'&&place!=='front'){const hand=limbs[place==='handL'?1:0].elbow.getObjectByName(place);hand.add(thing);thing.position.set(0,-.085,.035)}else if(place==='front')thing.position.set(.02,.13,-.31*-1);else thing.position.z-=.06}}
   if(e.folk==='child')m.scale.setScalar(.64)
   if(e.folk==='keeper')hold(broom())
-  if(e.folk==='bard'){const l=lute();l.position.set(.02,.2,.33);l.rotation.z=-1.05;body.add(l);m.userData.lute=l}
+  if(e.folk==='bard'){const l=lute();l.position.set(.02,.2,.33);l.rotation.z=-1.05;own(l,body,'front');m.userData.lute=l}
   if(e.folk==='seller'&&sellers[e.i]!=='herbalist')hold(basket(),1)
   if(e.folk==='guard'||e.folk==='pedlar'){
    const l=m.userData.lantern=hold(lantern(),1);l.visible=this.g.night()>.35
-   if(e.folk==='pedlar')body.add(pack())
+   if(e.folk==='pedlar')own(pack(),body,'back')
   }
+  const line={bard:'singer',seller:'trader',pedlar:'trader',carter:'bearer',child:'child'}[e.folk]
+  townsperson(m,{race:e.race,name:e.name,trade:e.folk==='seller'&&['baker','herbalist'].includes(sellers[e.i])?sellers[e.i]:line||trade,town:e.i,child:e.folk==='child'})
   return m
  }
  goalFor(e){
@@ -425,15 +434,15 @@ export class LivingWorld{
  // --- Adventurers ---
  meet(e){
   const {g}=this;this.face(e,g.p);e.pause=g.time()+7
-  const line=e.lines[e.turn++%e.lines.length];this.say(e,line,6)
+  const line=e.turn++%2===0&&hail(g.p,e.name)||e.lines[e.turn%e.lines.length],known=bondOf(g.p,e.name),all=bonds[e.name]?.length;this.say(e,line,6)
   const can=!g.p.fieldParty&&!this.guest
-  g.dialog(e.name,'<p>'+line+'</p><p class="tile">'+(this.guest?this.guest.name+' already travels with you.':g.p.fieldParty?'Your field companions already travel with you.':'Adventurers fight beside you for a while, then return to their own road.')+'</p><div class="row">'+(can?g.button('folk-join','Travel together'):'')+g.button('close','Farewell')+'</div>')
+  g.dialog(e.name,'<p>'+line+'</p><p class="tile">'+(this.guest?this.guest.name+' already travels with you.':g.p.fieldParty?'Your field companions already travel with you.':'Adventurers fight beside you for a while, then return to their own road.')+(all?known>=all?' You are true friends.':' They have '+(known?'more of ':'')+'a story to tell on the way.':'')+'</p><div class="row">'+(can?g.button('folk-join','Travel together'):'')+g.button('close','Farewell')+'</div>')
   this.speaking=e
  }
  join(){
   const e=this.speaking,{g}=this
   if(!e||this.guest||g.p.fieldParty)return g.close()
-  this.enlist(e,g.time()+420);this.say(e,e.who.join,5);g.close();g.sting('event');g.announce(e.name+' joins you','Your companion for the next seven minutes in the open world.',3400)
+  const friend=bondOf(g.p,e.name)>=bonds[e.name]?.length;this.enlist(e,g.time()+(friend?600:420));this.bond.start(e);this.say(e,e.who.join,5);g.close();g.sting('event');g.announce(e.name+' joins you','Your companion for the next '+(friend?'ten':'seven')+' minutes in the open world.',3400)
  }
  part(){
   const e=this.guest,{g}=this
@@ -502,7 +511,7 @@ export class LivingWorld{
    foe(3,k=>({name:'Road prowler',kind:g.beast(i,k),factor:1.05,force:.8}))
   }else if(kind==='stand'){
    const who=any(rovers.filter(r=>r!==this.guest?.who)),s=settle(at.x,at.z),m=g.unit({...s,i,name:who.name,cls:who.cls,race:who.race,folk:'rover',far:44})
-   ev.goal='Fight beside '+(who.name.startsWith('Ser ')?who.name.split(' ').slice(0,2).join(' '):who.name.split(' ')[0]);m.hold=true;m.lines=who.lines;m.build=()=>makeHero({cls:who.cls,race:who.race,name:who.name,simple:true,gear:{shoulders:{tier:3,rarity:3},chest:{tier:3,rarity:3},weapon:{rarity:3}}});ev.units.push(m);ev.saved=m
+   ev.goal='Fight beside '+(who.name.startsWith('Ser ')?who.name.split(' ').slice(0,2).join(' '):who.name.split(' ')[0]);m.hold=true;m.lines=who.lines;m.build=()=>roamer({cls:who.cls,race:who.race,name:who.name,simple:true,gear:{shoulders:{tier:3,rarity:3},chest:{tier:3,rarity:3},weapon:{rarity:3}}});ev.units.push(m);ev.saved=m
    this.say(m,'A little help? There were only two a minute ago.',9)
    foe(4,k=>({name:'Road prowler',kind:g.beast(i,k),factor:1.15,force:.7}))
   }else if(kind==='star'){
@@ -518,7 +527,7 @@ export class LivingWorld{
    ev.goal='Follow the light';ev.hops=4;const w=thing('wisp',{name:'Will-o’-wisp'});w.wisp=true;ev.wisp=w;ev.until+=60
   }else if(kind==='duel'){
    const who=any(rovers.filter(r=>r!==this.guest?.who));ev.goal='Speak to '+who.name.split(' ')[0]
-   const s=settle(at.x,at.z),m=g.unit({...s,i,name:who.name+', challenger',cls:who.cls,race:who.race,folk:'rover',far:44});m.poi='folk';m.verb='Duel ';m.pause=1e9;m.build=()=>makeHero({cls:who.cls,race:who.race,name:who.name,simple:true,gear:{shoulders:{tier:4,rarity:3},weapon:{rarity:3}}});ev.units.push(m);m.lines=who.lines
+   const s=settle(at.x,at.z),m=g.unit({...s,i,name:who.name+', challenger',cls:who.cls,race:who.race,folk:'rover',far:44});m.poi='folk';m.verb='Duel ';m.pause=1e9;m.build=()=>roamer({cls:who.cls,race:who.race,name:who.name,simple:true,gear:{shoulders:{tier:4,rarity:3},weapon:{rarity:3}}});ev.units.push(m);m.lines=who.lines
    this.say(m,'You there! Care to test that arm?',9)
    m.use=()=>{
     g.drop(m);const e=g.unit({x:m.x,z:m.z,i,enemy:true,name:who.name,level,bg:true,cls:who.cls,race:who.race,factor:2.3,force:.72,event:true});e.duel=true;e.active=true;ev.units.push(e);ev.foes.push(e);ev.goal='Win the duel';ev.until=g.time()+100;g.sting('event')
@@ -584,7 +593,7 @@ export class LivingWorld{
  step(dt){
   const {g}=this,{p}=g,now=g.time();this.clock+=dt
   if(this.clock>.5){this.distant(this.clock);this.clock=0}
-  this.festivity(dt);this.chatter();this.fireside.step(dt)
+  this.festivity(dt);this.chatter();this.fireside.step(dt);this.bond.step(dt)
   if(this.scenery)for(const m of this.scenery)m.visible=hypot(m.position.x-p.x,m.position.z-p.z)<62
   if(this.guest&&(now>this.guest.leaveAt&&g.calm()))this.part()
   const ev=this.event

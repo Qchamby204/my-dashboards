@@ -2,6 +2,7 @@
 import {allowed} from './world.js'
 import {makeGoat,posePet} from './pets.js'
 import {makeHero} from './models.js'
+import {adventurer} from './figures.js'
 const {sin,cos,atan2,hypot,min,max,random,PI,floor}=Math,any=a=>a[floor(random()*a.length)]
 export const GOATS=4,PEN=3.4
 const free=(x,z)=>allowed(x,z)&&allowed(x+.4,z)&&allowed(x-.4,z)
@@ -47,7 +48,7 @@ export const diversions={
    const dir=[1,-1].find(s=>g.zone(path[(from+s*17+n)%n].x,path[(from+s*17+n)%n].z)===ev.i)||1
    ev.track=Array.from({length:18},(_,k)=>path[(from+dir*k+n)%n]);const who=any(rovers.filter(r=>r!==w.guest?.who)),s=settle(ev.track[0].x+1.2,ev.track[0].z+1)
    ev.x=s.x;ev.z=s.z;ev.goal='Speak to '+who.name.split(' ')[0]
-   const m=g.unit({...s,i:ev.i,name:who.name,cls:who.cls,race:who.race,folk:'rover',far:130});Object.assign(m,{poi:'folk',verb:'Race ',pause:1e9,lines:['Last one to the flag buys supper.'],leg:1,racer:true,build:()=>makeHero({cls:who.cls,race:who.race,simple:true,gear:{chest:{tier:3,rarity:2}}})})
+   const m=g.unit({...s,i:ev.i,name:who.name,cls:who.cls,race:who.race,folk:'rover',far:130});Object.assign(m,{poi:'folk',verb:'Race ',pause:1e9,lines:['Last one to the flag buys supper.'],leg:1,racer:true,build:()=>{const q={cls:who.cls,race:who.race,simple:true,gear:{chest:{tier:3,rarity:2}}};return adventurer(makeHero(q),q)}})
    ev.units.push(m);ev.rival=m;w.say(m,'You look quick. Race me?',9)
    m.use=()=>{
     const end=ev.track.at(-1);m.poi=null;ev.start=g.time()+3.2;ev.count=4;ev.until=g.time()+60;const f=thing('flag',{name:'Finish'});f.x=end.x;f.z=end.z;f.far=110;ev.flag=f;ev.x=end.x;ev.z=end.z;ev.goal='Get ready'

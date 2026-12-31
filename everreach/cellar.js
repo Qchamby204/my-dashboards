@@ -5,6 +5,7 @@
 import * as T from './three.js'
 import {Mason,shapes,STONE,WOOD,MOSS,PLAIN} from './mason.js'
 import {clearView} from './world.js'
+import {dressCellar} from './crypts.js'
 const {PI,sin,cos,abs,max,min,hypot,sqrt,atan2,floor}=Math,TAU=PI*2
 const {cube,rock,gem,tube,cone}=shapes
 const clamp=(v,a=0,b=1)=>min(b,max(a,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,f)=>a+(b-a)*f
@@ -166,7 +167,7 @@ function build(scene,done){
   // Mail and prints lead the way when the interface is hidden.
   for(const [x,z] of [[.8,12],[-1.3,9.4],[.6,6.2],[-.7,2.4],[.4,-2.6],[-5.6,-9.2],[-6.2,-15.6],[-5.4,-24],[-3.2,-30.6],[.7,-35.2],[-.8,-38.6],[1.6,-43.4],[-2.4,-46]])letter(x,z)
   for(let i=0,s=1;i<34;i++){s=-s;const z=12-i*1.28,x=z<-7&&z>-31?-5.9+.3*sin(i):sin(i*.7)*.4;if(z<-31&&z>-7)continue;paw(x+s*.25,z,PI)}
-  add()
+  const plain=add()
 
   // --- Moving parts ----------------------------------------------------------
   // The breach: planks and roots over an old coal chute, backed by daylight.
@@ -220,7 +221,7 @@ function build(scene,done){
     }`}),lights.length)
   const mat=new T.Matrix4();halo.frustumCulled=false
   lights.forEach(([x,y,z,s,cool],i)=>{halo.setMatrixAt(i,mat.makeScale(s,s,s).setPosition(x,y,z));halo.setColorAt(i,new T.Color(cool?0x3fe8d0:0xffa648))});scene.add(halo)
-  return {planks,day,rear,pantry,braces,props,hoard,jam,water,glints,material,m}
+  return {plain,halo,lamps,planks,day,rear,pantry,braces,props,hoard,jam,water,glints,material,m}
 }
 // The cistern floor drops beneath the water line. Everything else is level.
 export function ground(x,z){
@@ -241,7 +242,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   scene.fog=new T.FogExp2(0x1b2232,.021);scene.background=new T.Color(0x0b0e18)
   const hemi=new T.HemisphereLight(0xcfe0ff,0x6a4a44,1.65),key=new T.DirectionalLight(0xffdcae,1.75),rim=new T.DirectionalLight(0x74d8ff,.75)
   key.position.set(-4,9,5);rim.position.set(3,5,-8);scene.add(hemi,key,rim)
-  const art=build(scene),{braces,props,rear,pantry,planks,day,water,glints}=art
+  const art=build(scene),look=g.plain?null:dressCellar(scene,art,{ground,posts,pillars,den:DEN}),{braces,props,rear,pantry,planks,day,water,glints}=art
   let pantryOpen=opened,sealed=false,cine=null,beast=null,phase='wait',since=0,next=0,shake=0,nap=0,dir={x:0,z:1},hit=false,charges=0,double=0,howled=false,rocks=[],rockAt=0,pell=null,told={},shaft=null,open=0,exposedUntil=0,lane=null,time=0,wet=false,mark=null
   pantry.visible=!opened
   // A single pool of tumbling timber and stone, and a pool of dust puffs.
@@ -577,6 +578,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       const a=i*2.4,z=-7.4-((i*7.31+time*.22)%24.6),x=sin(a*3.1)*3.5+.2*sin(time*.8+i),w=.2+.5*abs(sin(time*.9+i*1.7))
       dummy.position.set(x,-.115,z);dummy.rotation.set(-PI/2,0,.3*sin(i));dummy.scale.set(w,.045,1);dummy.updateMatrix();glints.setMatrixAt(i,dummy.matrix)
     }
+    look?.tick(time,g.p,camera,g.detail)
     glints.instanceMatrix.needsUpdate=true;water.material.opacity=.44+.05*sin(time*1.4)
     if(pantryOpen&&pantry.visible){pantry.scale.y=max(.001,pantry.scale.y-dt*1.6);if(pantry.scale.y<.01)pantry.visible=false}
     // Each room keeps its own temperature on the people who walk through it.

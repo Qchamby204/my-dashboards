@@ -1,0 +1,111 @@
+// Sculpted creatures on the joints the game already moves. A file brings more joints
+// than the old shapes had: knees, hocks and a second length of tail. They follow the
+// leg and tail they hang from, so stride, charge, bite and death need no new clips.
+//   fleshed(model,who)   dresses a creature from makeBeast() when its file is here
+import * as T from './three.js'
+import {request,ready,hot} from './sculpt.js'
+
+const FILES={
+ Briarwolf:{url:'models/briarwolf.glb?v=b80fefe9b8f4'},
+ Thornboar:{url:'models/thornboar.glb?v=203ea2eff96b'},
+ Iceclaw:{url:'models/iceclaw.glb?v=517495e8171d'},
+ Shardling:{url:'models/shardling.glb?v=557c9da60849'},
+ Goldmane:{url:'models/goldmane.glb?v=03b321850c03'},
+ Vinefang:{url:'models/vinefang.glb?v=1eac6d141f37'},
+ Coalhide:{url:'models/coalhide.glb?v=9d8657675af9'},
+ Sunscale:{url:'models/sunscale.glb?v=48f8daa4870d'},
+ Cairnmaw:{url:'models/cairnmaw.glb?v=c65b1be246a2',size:2.36},
+ 'The Copper Hart':{url:'models/hart.glb?v=b7fdae4fe85f',size:2.3},
+ 'Skeld the Pale':{url:'models/skeld.glb?v=e1ba41175e9c',size:2.2},
+ 'Vesper':{url:'models/vesper.glb?v=0920e6579d07',size:2.2},
+ 'Aurum':{url:'models/aurum.glb?v=56107bce6cf4',size:2.5},
+ 'Mother Thorn':{url:'models/thorn.glb?v=15dc338d2973',size:2.1},
+ 'The Bellows':{url:'models/bellows.glb?v=ce2d26111426',size:2.35},
+ 'Asterion':{url:'models/asterion.glb?v=8c3faf67b657',size:2.25}
+}
+// The beast of each land, and what stands in for a kind seen away from home.
+const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
+export function fileFor({name='',kind=0,i=0,boss=false}){
+ if(boss)return FILES[name]
+ if(kinds[i]===kind&&FILES[native[i]])return FILES[native[i]]
+ return FILES[native[kinds.indexOf(kind)]]
+}
+// Fetch a land's creatures on arrival, so none changes shape in front of you.
+const lords=['Cairnmaw','The Copper Hart','Skeld the Pale','Vesper','Aurum','Mother Thorn','The Bellows','Asterion']
+let primed=-1
+export function prime(i){
+ if(i===primed)return;primed=i
+ for(const def of new Set([fileFor({kind:kinds[i],i}),FILES[lords[i]]]))if(def)request(def.url)
+}
+export function fleshed(model,who){
+ const def=fileFor(who);if(!def||!model?.userData.rig?.beast)return model
+ const put=asset=>{if(asset&&!model.userData.figure)fit(model,asset,def)}
+ const now=ready(def.url);if(now)put(now);else request(def.url).then(put)
+ return model
+}
+// Every joint by the name the sculptor gave it.
+const LEGS=['hindN','foreN','hindP','foreP']
+function read(asset){
+ if(asset.joints)return asset.joints
+ asset.scene.updateMatrixWorld(true)
+ const at=new Map(),up=new Map(),list=[]
+ asset.scene.traverse(o=>{
+  if(o.isBone){at.set(o.name,new T.Vector3().setFromMatrixPosition(o.matrixWorld));up.set(o.name,o.parent?.isBone?o.parent.name:'')}
+  if(o.isSkinnedMesh){
+   // The file's bones may lean any way. Ours start upright, so carry the difference in the binding.
+   const inv=o.skeleton.bones.map((b,i)=>new T.Matrix4().makeTranslation(at0(b).negate()).multiply(b.matrixWorld).multiply(o.skeleton.boneInverses[i]))
+   list.push({mesh:o,inv,names:o.skeleton.bones.map(b=>b.name)})
+  }
+ })
+ const s=asset.box.getBoundingSphere(new T.Sphere());s.radius*=1.25
+ return asset.joints={at,up,list,sphere:s}
+}
+const at0=b=>new T.Vector3().setFromMatrixPosition(b.matrixWorld)
+function fit(model,asset,def){
+ const f=model.userData.rig,rig=f.rig,{at,up,list,sphere}=read(asset),node=new Map()
+ rig.traverse(o=>{if(o.isMesh||o.isSprite)o.visible=false})
+ if(def.size)rig.scale.setScalar(def.size);else rig.scale.setScalar(1)
+ const known={body:f.body,head:f.head,jaw:f.jaw,tail:f.tail};LEGS.forEach((n,i)=>known[n]=f.legs?.[i])
+ f.limbs?.forEach((l,i)=>{const s='NP'[i];known['leg'+s]=l.leg;known['arm'+s]=l.arm});f.wings?.forEach((w,i)=>known['wing'+'NP'[i]]=w)
+ f.head.scale.setScalar(1)
+ const place=n=>{
+  if(node.has(n))return node.get(n)
+  const above=up.get(n),parent=above?place(above):rig,o=known[n]||new T.Group();o.name=n
+  if(o.parent!==parent)parent.add(o)
+  o.position.copy(at.get(n));if(above)o.position.sub(at.get(above))
+  node.set(n,o);return o
+ }
+ for(const n of at.keys())place(n)
+ if(!f.jaw&&node.has('jaw'))f.jaw=node.get('jaw')
+ const worn=list.map(({mesh,inv,names})=>{
+  const g=new T.SkinnedMesh(mesh.geometry,mesh.material);g.name=mesh.name;g.userData.lod=mesh.userData.lod||0;g.layers.mask=mesh.layers.mask
+  rig.add(g);g.bind(new T.Skeleton(names.map(n=>node.get(n)),inv),new T.Matrix4());g.boundingSphere=sphere;g.boundingBox=asset.box
+  g.visible=!g.userData.lod;return g
+ })
+ const steps=asset.steps,knees=LEGS.map((n,i)=>({leg:node.get(n),shin:node.get(n.slice(0,4)+'shin'+n[4]),foot:node.get(n.slice(0,4)+'foot'+n[4]),fore:i%2,base:at.get(n)?.y-at.get('body').y})).filter(k=>k.shin)
+ const tails=[];for(let i=2;node.has('tail'+i);i++)tails.push(node.get('tail'+i))
+ // Upright keepers bend at the knee and elbow. Great wings trail at the wrist.
+ const stood=f.limbs?.map((l,i)=>({leg:l.leg,arm:l.arm,shin:node.get('shin'+'NP'[i]),hand:node.get('hand'+'NP'[i]),was:0,bend:0})).filter(k=>k.shin)
+ const tips=['wingN2','wingP2'].map(n=>node.get(n))
+ f.flex=time=>{
+  if(stood)for(const k of stood){
+   const r=k.leg.rotation.x,on=r<k.was-.002?Math.min(1,(k.was-r)*14):0;k.was=r;k.bend+=(on-k.bend)*.3
+   k.shin.rotation.x=.06+.5*Math.max(0,r)+.55*k.bend
+   k.hand.rotation.x=-.22-.42*Math.max(0,Math.min(1.4,-k.arm.rotation.x))
+  }
+  if(tips[0])f.wings.forEach((w,i)=>{const s=i?1:-1;tips[i].rotation.z=s*(.12+.2*Math.sin(time*3.166-.95));tips[i].rotation.y=w.rotation.y*.6})
+  for(const k of knees){
+   const lift=Math.max(0,Math.min(1.2,(k.leg.position.y-f.body.position.y-k.base)/.115)),r=k.leg.rotation.x
+   if(k.fore){k.shin.rotation.x=-.62*lift+.16*Math.max(0,-r);k.foot.rotation.x=1.25*lift-.45*(r+k.shin.rotation.x)}
+   else{k.shin.rotation.x=.72*lift-.18*Math.min(0,r);k.foot.rotation.x=-.8*lift-.4*(r+k.shin.rotation.x)*(1-lift*.6);k.leg.rotation.x-=.3*lift}
+  }
+  tails.forEach((t,i)=>{t.rotation.y=f.tail.rotation.y*.9+.16*Math.sin(time*4.12-1.1*(i+1));t.rotation.x=f.tail.rotation.x*.7+.07*Math.sin(time*2.91-.9*(i+1))})
+ }
+ let lit=false,shown=0
+ model.userData.flash=v=>{
+  if(v>.004){for(const m of worn){const cool=m.userData.cool??=m.material,h=hot(cool);h.userData.jolt.value.w=v;m.material=h}lit=true}
+  else if(lit){for(const m of worn)m.material=m.userData.cool;lit=false}
+ }
+ model.userData.figure={asset,meshes:worn,size:def.size||1,far(k){k=Math.min(k,steps[steps.length-1]);if(k===shown)return;shown=k;for(const m of worn)m.visible=m.userData.lod===k}}
+ model.userData.dressed?.(model)
+}
