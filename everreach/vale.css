@@ -1,0 +1,27 @@
+#talk{position:absolute;left:50%;bottom:calc(var(--B) + 10px);translate:-50% 0;width:min(680px,calc(100vw - var(--L) - var(--R)));display:grid;gap:8px;z-index:6;text-shadow:0 1px 3px #000}
+.speech{display:flex;gap:14px;align-items:center;background:linear-gradient(100deg,#0b1c2ef5,#0a1524ee);border:1px solid #c7a45e;border-radius:8px;padding:12px 18px}
+.speech .portrait{width:clamp(54px,14vh,84px);border-radius:50%;border:2px solid var(--gold)}
+.speech b{font:700 17px Cinzel,serif;color:#ffda84}
+.speech p{font:400 clamp(15px,2.3vh,19px)/1.45 Lora,serif;color:#fff3da}
+.answers{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+#talk button{pointer-events:auto;background:linear-gradient(#1c4560f7,#0c2a3ff7);border:1px solid #d8b468;border-radius:6px;padding:10px 14px;min-height:46px;font-weight:600;font-size:15px;color:#ffecc6;text-align:center}
+#talk button small{display:block;font:400 13px/1.35 Inter,sans-serif;color:#b9d6e6;margin-top:2px}
+#talk .more{margin-left:auto;min-width:112px}
+#bark{position:absolute;left:calc(var(--L) + 4px);top:calc(var(--crown) + var(--face) + 84px);max-width:min(340px,31vw);background:#071523d9;border-left:3px solid var(--gold);border-radius:3px 8px 8px 3px;padding:8px 14px;font:400 15px/1.4 Lora,serif;color:#fff1d6;z-index:4}
+#bark b{font:700 14px Cinzel,serif;color:#ffda84;margin-right:4px}
+#play.quiet #hud>*:not(#talk):not(#bark):not(#boon):not(#notice){opacity:0;pointer-events:none!important;transition:opacity .25s}
+#play.letter:before,#play.letter:after{content:'';position:absolute;left:0;right:0;height:9vh;background:#02060a;z-index:3;animation:bars .5s both}
+#play.letter:before{top:0}#play.letter:after{bottom:0}
+@keyframes bars{from{height:0}}
+#boon{position:absolute;left:calc(var(--L) + 6px);bottom:calc(var(--B) + 14px);width:min(370px,44vw);display:grid;gap:9px;padding:14px 18px;background:linear-gradient(110deg,#0c1d30f5,#1a1530ec);border:1px solid #d69aff;border-radius:8px;z-index:6;box-shadow:0 0 34px #a04ff044}
+#boon h2{color:#e0b4ff;font-size:clamp(20px,3.4vh,28px)}
+#boon p{font:400 15px/1.45 Lora,serif;color:#f4e8d6}
+#boon small{color:#aee6ff;font-size:14px}
+#boon button{pointer-events:auto}
+#boon .btn{padding:10px 18px}
+#telegraph.open{background:#0e6f8ecc}
+@media(max-height:540px) and (orientation:landscape){.speech{padding:8px 14px}#talk button{padding:7px 10px;font-size:14px}.speech p{font-size:15px}#boon{padding:10px 14px;gap:7px}#bark{font-size:14px;padding:6px 11px;top:calc(var(--crown) + var(--face) + 66px)}}
+@media(orientation:portrait){.answers{grid-auto-flow:row}#bark{max-width:66vw;top:calc(var(--T) + 208px)}#boon{width:auto;right:calc(var(--R) + 6px)}}
+@media(prefers-reduced-motion:reduce){#play.letter:before,#play.letter:after{animation:none}}
+#play.letter #bark{display:none}
+#play.letter #notice{top:auto;bottom:11vh}

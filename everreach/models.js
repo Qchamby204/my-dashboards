@@ -938,12 +938,12 @@ function proportion(rig,head,race){
   rig.scale.x*=.835;rig.scale.z*=.866;
   if(race===3)head.scale.multiplyScalar(1.131);
 }
-function makeVillager(race,trade){
+function makeVillager(race,trade,town){
   const root=new T.Group(),rig=new T.Group(),cls=trade==='scribe'||trade==='keeper'?6:0;root.add(rig);
   rig.userData.cls=cls;
-  const {body,cape,limbs,top}=dress({part,lock},rig,trade,shade(tones[race][0]),shade(tones[race][1]));
+  const {body,cape,limbs,top}=dress({part,lock},rig,trade,shade(tones[race][0]),shade(tones[race][1]),town);
   body.userData.detail=0;
-  const head=part(body,'head',0,.935,.012),covered=!['scribe','herbalist','smith','lenser'].includes(trade);
+  const head=part(body,'head',0,.935,.012),covered=!['scribe','herbalist','smith','lenser','child'].includes(trade);
   sculptFace(head,race,cls,true);coif(head,race,cls,true,covered,gold);top(head,false);head.finish();
   proportion(rig,head.node,race);
   const f={rig,cls,body,head:head.node,cape,limbs,trade};
@@ -954,9 +954,9 @@ function makeVillager(race,trade){
   return root;
 }
 
-export function makeHero({race=0,cls=0,gear={},simple=false,trade=''}={}){
+export function makeHero({race=0,cls=0,gear={},simple=false,trade='',town=0}={}){
   race=Math.min(8,Math.max(0,race|0));cls=Math.min(8,Math.max(0,cls|0));
-  if(trades.includes(trade))return makeVillager(race,trade);
+  if(trades.includes(trade))return makeVillager(race,trade,town);
   const root=new T.Group(),rig=new T.Group();root.add(rig);
   rig.userData.detail=simple?0:2;
   rig.userData.cls=cls;

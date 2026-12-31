@@ -1,4 +1,6 @@
 import * as T from './three.js';
+import {buildSunvale,townClear} from './sunvale.js';
+import {dayTint,nightGlow} from './light.js';
 
 // World units are metres. The two coasts share one height field. Contact queries
 // use the same triangle split as the terrain, including both bridge landings.
@@ -21,7 +23,7 @@ const palette=[
 ].map(row=>row.map(c=>new T.Color(c)));
 const step=1.5,W=480,H=240,S=W+1,heights=new Float32Array(S*(H+1));
 const colliders=new Map(),blockKey=(x,z)=>floor((x+360)/12)+64*floor((z+180)/12);
-function block(x,z,r){
+export function block(x,z,r){
   for(let i=floor((x+360-r)/12);i<=floor((x+360+r)/12);i++)
     for(let j=floor((z+180-r)/12);j<=floor((z+180+r)/12);j++){
       let id=i+j*64;
@@ -41,6 +43,24 @@ export function allowed(x,z){
   }
   return true;
 }
+// Where the camera looks: the hero's chest in world space. Set w to 0 to turn the clearing off.
+export const heroView={value:new T.Vector4()};
+// How far a line of sight runs from the hero before it enters a building.
+// Trees and posts are thin, so they fade instead of pushing the camera.
+export function clearance(x,z,dx,dz,reach){
+  let near=reach;const seen=new Set();
+  for(let s=0;s<=reach;s+=3){
+    const id=blockKey(x+dx*s,z+dz*s);
+    if(seen.has(id))continue;
+    seen.add(id);
+    for(const [a,b,r] of colliders.get(id)||[]){
+      if(r<2.6)continue;
+      const u=a-x,v=b-z,along=u*dx+v*dz,off=u*u+v*v-along*along;
+      if(along>0&&off<r)near=min(near,max(0,along-sqrt(r-off)));
+    }
+  }
+  return near;
+}
 export function road(x,z){
   const [a,b]=centres[zoneAt(x,z)],u=x-a,v=z-b;
   const s=sin(u*PI/90),t=sin(v*PI/90);
@@ -55,6 +75,9 @@ function inBasin(x,z,k=zoneAt(x,z)){
   const [a,b]=pools[k];
   return (x-a)**2*.045+(z-b)**2*.074;
 }
+// Zero at the middle of a region's pool, about 1.5 at the waterline.
+export function poolAt(x,z){return inBasin(x,z)}
+poolAt.centre=k=>pools[k];
 function land(x,z){
   const [cx,cz]=centres[zoneAt(x,z)],u=x-cx,v=z-cz;
   let r=smooth((hypot(u,v)-14)/30);
@@ -119,13 +142,25 @@ export function buildWorld(scene){
   const material=new T.MeshBasicMaterial({vertexColors:true});
   const cutout=material.clone();
   cutout.onBeforeCompile=(shader)=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+    shader.uniforms.heroView=heroView;
+    shader.vertexShader='varying vec3 seePos;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      seePos=(modelMatrix*vec4(transformed,1.)).xyz;`);
+    shader.fragmentShader='varying vec3 seePos;uniform vec4 heroView;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      float keep=1.;
       #ifdef USE_FOG
-      if(vFogDepth<5.35) {
-        float alpha=smoothstep(1.6,5.35,vFogDepth);
-        if(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))) > alpha)discard;
+      keep=smoothstep(3.1,4.1,vFogDepth);
+      #endif
+      // Clear a widening path from the camera to the hero.
+      if(heroView.w>0.){
+        vec3 sight=heroView.xyz-cameraPosition,part=seePos-cameraPosition;
+        float len=dot(sight,sight),f=dot(part,sight)/len;
+        if(f>0.&&f<1.-.75/sqrt(len)){
+          part-=sight*f;part.y*=.72;
+          float wide=.3+.8*f;
+          keep=min(keep,smoothstep(wide*.8,wide*1.3,length(part)));
+        }
       }
-      #endif`);
+      if(keep<1.&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))>=keep)discard;`);
   };
   class Triples {
     constructor(ArrayType){this.data=new ArrayType(2304);this.n=0}
@@ -817,8 +852,12 @@ export function buildWorld(scene){
     }
     part(oct,x,y+h+w,z+.96,.59,1,.42,p[5],0,0,0,2.3);
   }
+  const kit={scene,height,road,select,block,shadow,box,part,line,turn,tri,face,blade,lancet,pennant,lamp,mill,foliage,lamplight,mix,tint,
+    cobble:(...a)=>cobble(...a),shapes:{cube,oct,rock,tube,spike},setLod:v=>{lod=v},setFabric:v=>{fabric=v}};
   for(let k=0;k<8;k++){
     let [x,z]=centres[k],p=palette[k];
+    // Sunvale has its own town. The other seven regions share a keep.
+    if(k===0){buildSunvale(kit,p);continue}
     castle(x,z,p,k);
     cottage(x-16,z+8,p,.72,1.13);
     cottage(x+16,z+10,p,-.54,.94);
@@ -1084,14 +1123,17 @@ export function buildWorld(scene){
     let a=j*2.4,r=19+j*2.13;
     clearings.push([sin(a)*r,cos(a)*r,2.5]);
   }
+  let town=false;
   function wild(u,v){
     if(hypot(u,v)<=31||hypot(abs(u)-46,v+43)<=13)return false;
     if(abs(u)<17&&v>25&&v<44||abs(u-11)<13&&v<-22&&v>-44)return false;
     for(let [x,z,r] of clearings)if((x-u)**2+(z-v)**2<r*r)return false;
+    if(town)for(let [x,z,r] of townClear)if((x-u)**2+(z-v)**2<r*r)return false;
     return true;
   }
   for(let k=0;k<8;k++){
     let [cx,cz]=centres[k],p=palette[k];
+    town=k===0;
     for(let i=0;i<158;i++){
       let u=range(-83,83),v=range(-83,83),x=cx+u,z=cz+v;
       if(road(x,z)<5.7||!wild(u,v)||shore(x,z)<12||inBasin(x,z)<2.23)continue;
@@ -1099,7 +1141,10 @@ export function buildWorld(scene){
       if(chance<(k===6?.76:k===4?.51:.215))stone(x,z,s*1.19,p,k);
       else tree(x,z,s,p,k,k===2||rnd()<.35);
     }
-    for(let d of [-1,1]){
+    if(town){
+      // Oaks behind the gate wall and orchard rows frame the approach.
+      for(const [u,v,q,big] of [[-13.5,40,1.5,true],[15.5,40.5,1.5,true],[-9.5,21.5,1.05,false],[29.5,2.2,1.3,false],[-28,1.5,1.2,false],[-3,-23,1,false],[-12.5,48,1.2,false],[13.5,51,1.25,false],[27,-19,1.3,true],[-8.5,-29,1.2,false]])tree(cx+u,cz+v,q,p,k,false,big);
+    }else for(let d of [-1,1]){
       tree(cx+d*9.17,cz+21.87,k===2?1.17:1.43,p,k,k===2,true);
       tree(cx+d*24,cz+12,1.43,p,k,false,false);
       tree(cx+d*17.52,cz-14.5,1.17,p,k,true,true);
@@ -1113,7 +1158,7 @@ export function buildWorld(scene){
       }
     }
     // Silver bark and jewel gardens around the keeper's threshold.
-    for(let i=0;i<11;i++){
+    if(!town)for(let i=0;i<11;i++){
       let a=TAU*i/11,t=range(7.1,9.2),x=cx-46+cos(a)*t,z=cz-45+sin(a)*t;
       if(z<cz-44||x<cx-52)tree(x,z,range(.82,1.53),p,k,true);
     }
@@ -1230,8 +1275,8 @@ export function buildWorld(scene){
   }
   for(let k=0;k<8;k++){
     let [cx,cz]=centres[k],p=palette[k];
-    trail(cx,cz,p,k);
-    for(let d of [-1,1]){
+    if(k)trail(cx,cz,p,k);
+    for(let d of k?[-1,1]:[]){
       fence(cx+d*4.38,cz+24.21,cx+d*5.28,cz+31.88,4);
       for(let j=0;j<9;j++)fern(cx+d*(4.62+.551*sin(j*3.74)),cz+21.33+j*1.26,.749+.163*cos(j*3.26),p);
       for(let j=0;j<6;j++)fern(cx+d*(8.36+1.88*sin(j*1.75)),cz+23.34+1.61*cos(j*1.75),.86,p);
@@ -1525,11 +1570,11 @@ export function buildWorld(scene){
   }
   sectors.clear();
   const water=new T.Mesh(new T.PlaneGeometry(1700,1300),new T.ShaderMaterial({
-    uniforms:{clock:{value:0},mist:{value:scene.fog.color}},
+    uniforms:{clock:{value:0},mist:{value:scene.fog.color},dayTint:{value:dayTint}},
     vertexShader:`varying vec2 uvSea;varying float fog;
       void main(){vec4 p=modelMatrix*vec4(position,1.);uvSea=p.xz;
       vec4 cameraSpace=viewMatrix*p;fog=max(0.,-cameraSpace.z);gl_Position=projectionMatrix*cameraSpace;}`,
-    fragmentShader:`uniform float clock; uniform vec3 mist;varying vec2 uvSea;varying float fog;
+    fragmentShader:`uniform float clock; uniform vec3 mist,dayTint;varying vec2 uvSea;varying float fog;
       void main(){vec2 q=uvSea;
         float crest=sin(q.y*4.+sin(q.x*1.29+clock*1.2)+clock*1.05)+sin(q.y*7.6+q.x*.22-clock*1.34);
         float shore=min(abs(q.x)-13.,min(360.-abs(q.x),180.-abs(q.y)));
@@ -1537,6 +1582,7 @@ export function buildWorld(scene){
         vec3 c=mix(vec3(.015,.24,.51),vec3(.09,.72,.72),nearBeach);
         c+=vec3(.23,.24,.19)*smoothstep(1.62,1.92,crest);
         c=mix(c,vec3(.87,1.,1.),smoothstep(2.8,4.1,shore+.51*crest)*.76);
+        c*=dayTint;
         c=mix(c,mist,1.-exp(-fog*fog*.0000757));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -1547,14 +1593,14 @@ export function buildWorld(scene){
   // Amber glass and firelit window bloom share one draw. Each billboard
   // sits just in front of its source, still depth tested against foreground.
   const halos=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
-    uniforms:{flameColor:{value:new T.Color(0xffaf43)},lightTime:{value:0}},
+    uniforms:{flameColor:{value:new T.Color(0xffaf43)},lightTime:{value:0},nightGlow},
     depthWrite:false,transparent:true,blending:T.AdditiveBlending,
-    vertexShader:`varying vec2 spot;varying float flicker;uniform float lightTime;
+    vertexShader:`varying vec2 spot;varying float flicker;uniform float lightTime,nightGlow;
       void main(){
         vec4 v=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
         float f=instanceMatrix[0][0];
         float t=lightTime*5.74+instanceMatrix[3][0];
-        flicker=(.73+.035*sin(t)+.049*sin(t*2.62))*smoothstep(1.5,5.,-v.z);
+        flicker=(.73+.035*sin(t)+.049*sin(t*2.62))*smoothstep(1.5,5.,-v.z)*(.72+.75*nightGlow);
         spot=uv-.5;
         v.xy+=position.xy*3.87*f;
         v.z+=.43*f;
@@ -1630,6 +1676,7 @@ export function buildWorld(scene){
       }
     }
     wingBuffer.needsUpdate=true;
+    birds.material.color.setRGB(dayTint.x,dayTint.y,dayTint.z);
   }
   // The same point stream carries each region's airborne particles. Use
   // stable world-space seeds so the flakes don't pan with the camera.
@@ -1710,5 +1757,6 @@ export function buildWorld(scene){
     sunlight(time,x,z);
     weather(time,x,z,quality)
   }
+  stepWorld.lamps=lamplight;
   return stepWorld;
 }
