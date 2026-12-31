@@ -45,16 +45,17 @@ function route(){
 }
 const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'Lost on the road',frenzy:'Frenzied beast',wisp:'A light in the dark',duel:'A friendly challenge'}
 
-const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','lenser']
-
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
  constructor(game){this.g=game;this.reset()}
  reset(){this.hushed=0;this.nextEvent=95+random()*40;this.praise=0;this.carry=null;this.renew(false)}
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
+  // An abandoned event still earns the usual quiet spell.
+  if(keep&&this.event){this.kind=this.event.kind;this.nextEvent=135+random()*125}
+  if(!keep){this.kind=null;this.goods=this.stockDay=null}
   if(keep&&this.guest)this.carry={who:this.guest.who,leaveAt:this.guest.leaveAt}
-  this.event=null;this.travellers=[];this.folk=[];this.kind=null;this.guest=null;this.clock=0
+  this.event=null;this.travellers=[];this.folk=[];this.guest=null;this.clock=0
  }
  furnish(scene,i){
   if(built.has(i))return
@@ -89,14 +90,15 @@ export class LivingWorld{
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
-  const m=makeHero({race:e.race,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer'),town:e.i}),{limbs,body}=m.userData.rig
-  // Trade tools come with the clothes. Some hands need something else, or nothing.
-  if(['keeper','child','pedlar','stranded','bard'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}
-  const hold=(thing,hand=0,y=-.55,z=.16)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
+  const trade={smith:'smith',guard:'warden',child:'child',pedlar:'drover',seller:['farmer','baker','herbalist'][e.i%3],keeper:['baker','scribe','lenser'][e.i%3],stranded:'farmer',bard:'lenser'}[e.folk]
+  const m=makeHero({cls:e.cls,race:e.race,simple:true,gear:{},trade,town:e.i}),{limbs,body}=m.userData.rig
+  // A hidden tool would still cast a shadow, so take it out of the hand.
+  if(!['guard','smith'].includes(e.folk))for(const l of limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}
+  const hold=(thing,hand=0,y=-.5,z=.14)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
   if(e.folk==='child')m.scale.setScalar(.64)
   if(e.folk==='keeper')hold(broom())
   if(e.folk==='bard'){const l=lute();l.position.set(.02,.2,.33);l.rotation.z=-1.05;body.add(l);m.userData.lute=l}
-  if(e.folk==='seller'&&sellers[e.i]!=='herbalist')hold(basket(),1)
+  if(e.folk==='seller')hold(basket(),1)
   if(e.folk==='guard'||e.folk==='pedlar'){
    const l=m.userData.lantern=hold(lantern(),1);l.visible=this.g.night()>.35
    if(e.folk==='pedlar')body.add(pack())
@@ -124,7 +126,7 @@ export class LivingWorld{
  stand(q,e){
   const off={forge:[1.05,1.75],stall:[0,-1.9],well:[1.7,1],bench:[.4,1.5],inn:[0,0],square:[0,0],post:[0,0]}[q.kind]||[0,0]
   // Listeners make a half circle in front of the bard.
-  if(q.kind==='song'){const b=this.folk.find(f=>f.i===e.i&&f.folk==='bard'),at=b?this.stand({...q,kind:'bench'},b):q,a=atan2(centres[e.i][0]-at.x,centres[e.i][1]-at.z)+({smith:-.9,seller:-.3,keeper:.85,child:.3}[e.folk]??0);return settle(at.x+3.1*sin(a),at.z+3.1*cos(a))}
+  if(q.kind==='song'){const at=settle(q.x+.4,q.z+1.5),a=atan2(centres[e.i][0]-at.x,centres[e.i][1]-at.z)+({smith:-.9,seller:-.3,keeper:.85,child:.3}[e.folk]??0);return settle(at.x+3.1*sin(a),at.z+3.1*cos(a))}
   // People who share a spot stand around it, never inside each other.
   const own={smith:0,seller:1.26,keeper:2.51,child:3.77,guard:5.03,bard:.6}[e.folk]??0,shared=['square','post','inn'].includes(q.kind)||q.kind==='well'&&e.folk==='smith'
   return settle(q.x+off[0]+(shared?1.25*sin(own):0),q.z+off[1]+(shared?1.25*cos(own):0))
@@ -251,7 +253,7 @@ export class LivingWorld{
   const {g}=this
   if(goal.kind==='song'){
    const b=this.folk.find(f=>f.i===e.i&&f.folk==='bard');if(b)this.face(e,b)
-   if((e.beat??0)<now){e.beat=now+6+random()*16;if(b?.playing&&random()<.3)this.say(e,any(remarks.song),3)}
+   if((e.beat??0)<now){e.beat=now+6+random()*16;if(b?.playing&&random()<.3&&this.hushed<now){this.hushed=now+4;this.say(e,any(remarks.song),3)}}
    return false
   }
   if(e.folk==='bard'&&e.playing){this.face(e,{x:centres[e.i][0],z:centres[e.i][1]});return false}
@@ -347,7 +349,7 @@ export class LivingWorld{
   if(kind==='ambush'){
    ev.goal='Defend the cart';thing('cart',{name:'Merchant cart'})
    const s=settle(at.x+1.9,at.z),m=g.unit({...s,i,name:any(['Bettany','Joss','Old Rennick','Farida']),cls:7,race:0,folk:'stranded',far:40});m.build=()=>this.dress(m);m.pause=1e9;m.lines=['You came out of nowhere!'];ev.units.push(m);ev.saved=m;this.say(m,'Over here! Help!',12)
-   foe(3,k=>({name:'Road prowler',kind:g.beast(i,k),factor:1.05,force:.8}));ev.foes.forEach(e=>e.active=true)
+   foe(3,k=>({name:'Road prowler',kind:g.beast(i,k),factor:1.05,force:.8}))
   }else if(kind==='star'){
    ev.goal='Reach the star before it cools';const s=thing('star',{name:'Fallen star'});s.poi='folk';s.verb='Touch the ';s.use=()=>ev.foes.some(e=>!e.wait)?g.notify('The Shardlings guard it. Defeat them first.'):this.finish('The star gives up its light.')
    foe(2,()=>({name:'Starborn Shardling',kind:3,factor:1.25,force:.9}));g.play('star',{x:at.x,z:at.z,reach:60,priority:true})
@@ -434,6 +436,8 @@ export class LivingWorld{
    if(this.nextEvent<=0){const at=this.site();if(at)this.begin(this.choose(),at);else this.nextEvent=12}
    return
   }
+  // Raiders notice the hero on arrival. Any earlier and they would give up the chase.
+  if(ev.kind==='ambush'&&!ev.roused&&hypot(p.x-ev.x,p.z-ev.z)<19){ev.roused=true;for(const f of ev.foes)f.active=true}
   if(ev.wisp?.m&&!ev.done){
    const w=ev.wisp,d=hypot(p.x-w.x,p.z-w.z)
    if(w.to&&hypot(w.to.x-w.x,w.to.z-w.z)>.4){const a=atan2(w.to.x-w.x,w.to.z-w.z),s=min(8*dt,hypot(w.to.x-w.x,w.to.z-w.z));w.x+=sin(a)*s;w.z+=cos(a)*s}
