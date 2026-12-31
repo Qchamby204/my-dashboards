@@ -69,3 +69,6 @@
 .choices .tile{text-align:left;font-weight:600}
 .choices .tile small{display:block;margin-top:4px;font-weight:400}
 .list .tile.active{border-color:#ffd77f}
+
+/* Short screens: two columns, so the last row stays clear of the movement stick. */
+@media(max-height:400px) and (orientation:landscape){#party{grid-template-columns:repeat(2,118px);width:auto}.large #party{grid-template-columns:repeat(2,140px);width:auto}}

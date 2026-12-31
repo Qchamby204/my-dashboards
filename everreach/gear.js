@@ -24,7 +24,7 @@ const choose=a=>a[Math.floor(Math.random()*a.length)];
 const tierName=(p,t)=>orders[t-1]+' '+titles[p.cls];
 const price=i=>Math.max(1,Math.round(i.ilvl*.3*(1+i.rarity)));
 const isArm=s=>s!=='weapon';
-const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier+(i.look?'-'+i.look:'');
+const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier+(i.look?'-'+i.look:'')+(i.relic?'-'+i.relic:'');
 // One of a kind. These items cannot be sold.
 const treasured=i=>i.rarity===4||!!i.look;
 // A relic grows with its owner. At 60 it can match the armour tier the hero has reached.
