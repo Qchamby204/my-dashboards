@@ -10,4 +10,4 @@ Every file here is built from free art whose licence allows a public game.
 
 CC0 asks for no credit. It is given here because it is due.
 
-`prop-stall.glb` was generated for this game with Higgsfield, then trimmed with `tools/pack.mjs`.
+The `prop-*.glb` street furniture and `landmark-*.glb` monuments were generated for this game with Higgsfield, then trimmed with `tools/pack.mjs`.

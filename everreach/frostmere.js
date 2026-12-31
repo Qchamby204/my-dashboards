@@ -7,6 +7,7 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard} from './carve.js'
+import {monument} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
@@ -50,23 +51,6 @@ function timbers(kit){
  carve(kit,'Tooth',[[horn([[0,.2,0],[.05,-.8,.12],[0,-1.9,.5]],.34,.03,{rings:6,sides:6}),'RockTrim']])
  carve(kit,'RibBone',[[horn([[6,-1.3,0],[7,2.6,.2],[6.1,6.6,.5],[3.2,9.3,.3],[.5,9.9,0]],.36,.52,{rings:14,sides:7}),'RockTrim'],[horn([[6.2,-1,0],[6.05,-.2,0],[6.3,.5,0]],.62,.4,{rings:3,sides:7}),'RockTrim']])
  carve(kit,'Vertebra',[[new T.CylinderGeometry(.75,.9,1.5,8).rotateX(PI/2).translate(0,10.1,0),'RockTrim',5],[horn([[0,10.6,.2],[0,12,-.1],[0,13.3,-1]],.42,.06,{rings:6,sides:5,flat:.6}),'RockTrim'],...[-1,1].map(e=>[horn([[e*.6,10.2,0],[e*1.7,10.7,-.2],[e*2.4,10.5,-.5]],.3,.08,{rings:4,sides:5}),'RockTrim'])])
- // The skull. Rows run from the back of the head to the snout: [z, half width, height, base].
- const rows=[[-7,4.2,3.4,4.6],[-5.5,5.8,5,4.2],[-3,6.7,5.9,4.4],[-.5,6.5,5.3,5],[1.5,5.3,3.9,5.9],[4.5,4.2,2.7,6.5],[8,3.6,2.3,6.6],[10.4,3.1,2.2,6.3],[11.9,1.9,1.4,6.2]]
- const row=r=>{const q=r*(rows.length-1),i=min(rows.length-2,Math.floor(q)),f=q-i;return rows[i].map((v,k)=>v+(rows[i+1][k]-v)*f)}
- const shell=inner=>(r,c)=>{const [z,w,h,b]=row(r),a=-.42+c*(PI+.84),e=abs(cos(a)),brow=(z>-2.4&&z<1.4&&e>.62&&e<.9?.62:0),ridge=(abs(cos(a))<.2?.34:0)+(z>3&&e>.35&&e<.62?.25:0),k=inner?.86:1;return [cos(a)*(w*k+brow),b+sin(a)*h*k+(inner?0:ridge+brow*.6),z*(inner?.985:1)]}
- const skull=[[sheet(shell(false),24,16,{flip:false}),'RockTrim'],[sheet(shell(true),12,10,{flip:true}),'RockTrim',3,'#8f8a86']]
- const edge=[];for(const c of [0,1])for(let k=0;k<12;k++){const A=shell(false)(k/12,c),B=shell(false)((k+1)/12,c);edge.push([beam(A,B,.62,.62),'RockTrim'])}
- for(let k=0;k<9;k++){const A=shell(false)(0,k/9),B=shell(false)(0,(k+1)/9);edge.push([beam(A,B,.7,.7),'RockTrim'])}
- for(let k=0;k<9;k++){const A=shell(false)(1,k/9),B=shell(false)(1,(k+1)/9);edge.push([beam(A,B,.7,.7),'RockTrim'])}
- for(const e of [-1,1]){
-  const eye=new T.SphereGeometry(1.35,10,7).scale(.45,.72,1);eye.rotateY(-e*.25);eye.translate(e*6.15,6.75,-.3);edge.push([eye,'Snow',3,'#101820']);const orb=new T.OctahedronGeometry(.85,1).toNonIndexed().scale(.75,1,1).translate(e*6.8,6.8,.55);orb.computeVertexNormals();edge.push([orb,'Ice'])
-  edge.push([new T.SphereGeometry(.6,7,5).scale(.7,.5,1.3).translate(e*1.5,8.45,10),'Snow',3,'#101820'])
-  // Horns sweep back from the brow, and the jaw lies open along the road.
-  edge.push([horn([[e*4.4,8.6,-3.6],[e*6.6,11.4,-6],[e*7.6,14.6,-9.4],[e*6.2,17.6,-11.6]],1.15,.07,{rings:16,sides:8,bands:3}),'RockTrim',3,'#a9a094'],[horn([[e*5.8,6.6,-4.4],[e*8.6,7.4,-6.6],[e*10.4,9.6,-8.6]],.8,.06,{rings:12,sides:7,bands:3}),'RockTrim',3,'#a9a094'],[horn([[e*2.4,9.9,-4.6],[e*2.9,12.2,-7.6],[e*2.6,13.6,-10.6]],.62,.05,{rings:10,sides:6,bands:3}),'RockTrim',3,'#a9a094'])
-  edge.push([horn([[e*6,5,-5.6],[e*6.7,2.2,-5.4],[e*6.8,.5,-3.6],[e*6.5,.35,1.5],[e*5.7,.3,6.4],[e*4.7,1.4,9.4]],1.02,.42,{rings:16,sides:8}),'RockTrim'])
- }
- carve(kit,'Skull',[...skull,...edge])
- kit.jaw=shell(false)
 }
 const seeded=n=>abs(sin(n*127.1+3.7)*43758.5)%1
 function mounds(j,h,x,z,r,n,s=1){for(let k=0;k<n;k++){const a=k*TAU/n+seeded(k+x)*.8,q=r+seeded(k*3+z)*.6,X=x+sin(a)*q,Z=z+cos(a)*q,w=(.9+seeded(k*7+x)*1.1)*s;j.frame(X,h(X,Z)-.05,Z,a);j.put('Mound',0,0,0,0,{s:[w*1.3,w*.55,w]})}}
@@ -78,21 +62,17 @@ function longhouse(j,h,x,z,a,s,n){
  j.put('Stairs_Exterior_Straight_Center',0,-.18,5.55,0,{s:[1.1,.9,.9],tint:ice})
  stack(j,h,x,z,a,[['Barrel',2.5*s,5.5*s,.4,{s:1.1}],['Crate_Wooden',-2.6*s,5.5*s,.2],['Barrel',-3.4*s,5.2*s,1,{s:1}]]);mounds(j,h,x,z,4.7*s,7)
 }
+// The skull lies west of the road. Its ribs still stand over the way.
+export const SKULL=[-14,50]
 function dragon(j,h){
  // Ribs line the road behind the skull.
  const z0=CZ+31;j.eave=null
  for(let i=0;i<5;i++){const z=z0-11+i*4.6,s=.9+.06*i;for(const e of [-1,1]){j.frame(CX,h(CX+e*5.6,z),z,0,s);j.put('RibBone',0,0,0,0,{s:[e*5.6/6/s,1,1],rx:(i%2?.05:-.04),tint:bone})}
   j.frame(CX,h(CX,z)+.3*i,z,0,s);j.put('Vertebra',0,-.25,0,0,{tint:bone});j.put('Vertebra',0,-.12,2.5,0,{s:[.9,1,.9],tint:bone})
   if(i%2===0){j.put('Lantern_Wall',0,6.6,-.95,0,{s:1.5});glow(j,0,7.05,.5,.2);j.lathe('Trim_Metal',0,7.4,.45,[[0,.03],[2.2,.03]],{sides:4})}}
- const x=CX-1,z=CZ+47,y=h(x,z)-.1;j.frame(x,y,z,0);j.put('Skull',0,0,0,0,{tint:bone})
- for(const e of [0,1])for(let k=0;k<11;k++){const p=j.kit.jaw(.4+k*.057,e),big=k===7||k===3?1.7:1+.3*seeded(k);j.put('Tooth',p[0]*.97,p[1]+.1,p[2],e?-.3:.3,{s:[big*.95,big,big*.95],tint:'#fff8e4'})}
- for(let k=0;k<5;k++)j.put('Tooth',-1.7+k*.85,5.75,11.7,0,{s:[1.1,k===1||k===3?1.9:1.1,1.1],tint:'#fff8e4'})
- for(const e of [-1,1])for(let k=0;k<8;k++)j.put('Tooth',e*(6.65-.016*k*k-.05*k),.8+.1*(k>6?4:0),-2.4+k*1.45,0,{s:[1.05,-.85-.35*(k%3===1),1.05],tint:'#fff8e4'})
- // Snow and ice have settled on the old bones.
- for(let k=0;k<9;k++){const p=j.kit.jaw(.12+k*.085,.5);j.put('Mound',.5*sin(k*2),p[1]+.05,p[2],k,{s:[2.5-.14*k,.55,1.7]})}
- for(const e of [0,1])for(let k=0;k<10;k++){const p=j.kit.jaw(.08+k*.09,e),l=.6+1.1*seeded(k+e*9);j.lathe('Ice',p[0]*.93,p[1]-l,p[2]+.4,[[0,0],[l,.13]],{sides:5})}
- for(const [u,v,s,a] of [[-9.6,2.5,1.5,.3],[9.4,-1.5,1.8,2],[-9,-6.5,1.2,1],[10,5,1.1,4]]){const X=x+u,Z=z+v;j.frame(X,h(X,Z)-.2,Z,a);j.put('Shard',0,0,0,0,{s,rz:.12})}
- for(const e of [-1,1])for(const v of [-5.5,-1,4,8]){const X=x+e*7.4,Z=z+v;j.frame(X,h(X,Z)-.15,Z,v);j.put('Mound',0,0,0,0,{s:[1.7,.8,2.3]})}
+ const x=CX+SKULL[0],z=CZ+SKULL[1]
+ for(const [u,v,s,a] of [[-10.6,3.5,1.5,.3],[9.6,5,1.3,2],[-10,-6.5,1.2,1]]){const X=x+u,Z=z+v;j.frame(X,h(X,Z)-.2,Z,a);j.put('Shard',0,0,0,0,{s,rz:.12})}
+ for(const e of [-1,1])for(const v of [-5.5,4]){const X=x+e*9.2,Z=z+v;j.frame(X,h(X,Z)-.15,Z,v);j.put('Mound',0,0,0,0,{s:[1.7,.8,2.3]})}
 }
 // The bell light. A cold fire burns on top, for boats that never came home.
 function beacon(j,h,x,z){
@@ -131,6 +111,7 @@ export async function raiseFrostmere(scene,{height:h,road}){
   else if(kind==='bell')beacon(j,h,x,z)
  }
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
+ await monument(group,h,'frostmere',CX+SKULL[0],CZ+SKULL[1],.5,2.1)
  group.add(lay(kit,h,[CX,CZ],(x,z)=>flags(x,z,road),cobbled))
  const lair=raiseLair(2,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
  return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level)}}

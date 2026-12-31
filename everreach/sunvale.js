@@ -503,10 +503,9 @@ export function buildSunvale(kit,p){
       }
     }
     const x=CX,z=CZ-7.4,y=height(x,z);select(x,z);block(x,z,2.75);shadow(x+.6,z+1,3.2,2.6,.62);
-    turn(x,y,z,[[-.5,2.1],[.3,2.05,p[4],0],[.34,1.75,cream,0],[.66,1.7,tint(p[4],1.2),0],[.7,1.4,brass],[1.25,.95,cream,0,1.15],[1.4,1.1,gold],[1.55,.6,slate,0],[1.6,0,slate]],12,PI/12);
-    for(const s of [-1,1]){line([x+s*.42,y+1.4,z],[x+s*1.35,y+2.9,z],.24,brass,255);part(oct,x+s*.95,y+1.75,z+.4,.2,.3,.2,gold,0,0,0,1.3)}
+    turn(x,y,z,[[-.5,2.1],[.3,2.05,p[4],0],[.34,1.75,cream,0],[.66,1.7,tint(p[4],1.2),0],[.7,0,cream]],12,PI/12);
     // Fallen gnomon, sheared off the night the sun broke.
-    line([x-.1,y+1.5,z],[x+.05,y+2.55,z+.1],.2,gold,255);line([x+1.2,y+.5,z+2.1],[x+2.9,y+.24,z+1.5],.2,gold,255);
+    line([x+1.2,y+.5,z+2.1],[x+2.9,y+.24,z+1.5],.2,gold,255);
     const poles=[[-10.3,5.6],[10.3,5.2],[9.6,-7.2],[-10.6,-6.2]],top=([u,v],h=4.7)=>[CX+u,G(u,v)+h,CZ+v];
     for(const q of poles){const [X,Y,Z]=top(q,0);select(X,Z);line([X,Y-.4,Z],[X,Y+4.9,Z],.17,oak);part(oct,X,Y+5.1,Z,.2,.34,.2,gold,0,0,0,1.4);shadow(X,Z,.7,.7,.4)}
     kit.setPlain(false);bunting(top(poles[0]),top(poles[1]),24,1.0);bunting(top(poles[2]),top(poles[3]),22,.7);

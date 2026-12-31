@@ -8,12 +8,14 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard} from './carve.js'
+import {monument} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
 const {PI,sin,cos,max,min,abs,hypot,atan2}=Math,TAU=PI*2
 const CX=-90,CZ=90,brick='#c98a72',dark='#7a4a34'
-export const FOREMAN=[3.6,42]
+// East of the south road, facing whoever comes up it.
+export const FOREMAN=[15.4,44]
 export const setts=yard([CX,CZ])
 const seeded=n=>abs(sin(n*91.7+2.3)*43758.5)%1
 const both=f=>[-1,1].flatMap(f)
@@ -44,38 +46,7 @@ const barrel=(rows,sides=14,lip=.16)=>{
 }
 const stud=(x,y,z,r=.2)=>[new T.OctahedronGeometry(r,0).translate(x,y,z),'Copper',3,'#ffd9a8']
 function foreman(kit){
- const g=[],C='Copper',deep='#b8754a'
- g.push([barrel([[-9.4,.4,.4,10.4],[-9.1,2.6,2.2,10.4],[-7,3.6,2.8,10.4],[-4.4,3.2,2.4,10.9],[-1.6,3.9,2.9,11.5],[1.6,5,3.4,12],[4.4,5.1,3.3,11.9],[6.2,3.4,2.4,11.5],[6.9,.6,.5,11.2]],16),C])
- // A belt, a spine of fins, and rivets along every plate.
- g.push([barrel([[-5.1,3.4,2.6,10.8],[-5,3.75,2.95,10.8],[-4,3.7,2.9,11],[-3.9,3.3,2.5,11]],14,0),'WoodTrim',3,'#7a4630'])
- for(let k=0;k<6;k++){const z=-7+k*2.2,y=13.1+1.1*sin((k+1)/7*PI)+k*.18;g.push([slab([[-.8,-.6],[.9,-.6],[.5,.5],[-.5,1.5]],.3,.1).rotateY(PI/2).translate(0,y,z),C,3,'#ffc48a'])}
- for(let k=0;k<11;k++){const a=.15+k/10*(PI-.3);g.push(stud(cos(a)*5.18,12+sin(a)*3.55,1.85),stud(cos(a)*3.8,10.4+sin(a)*3,-6.75,.17))}
- // The furnace in the chest still burns. It can be seen from below.
- g.push([new T.CylinderGeometry(1.7,1.5,.5,12).translate(0,8.75,2),C,3,deep],[new T.CylinderGeometry(1.35,1.35,.2,12).translate(0,8.45,2),'Flame'])
- for(let k=-1;k<2;k++)g.push([beam([k*.75,8.3,.5],[k*.75,8.3,3.5],.16,.16),'Copper',3,deep])
- for(const e of [-1,1]){
-  // Arms like tree trunks, planted either side of the road.
-  g.push([new T.SphereGeometry(2.75,12,8).scale(1,.95,1.05).translate(e*5.5,12.1,3.9),C],[new T.TorusGeometry(2.7,.3,5,16).rotateY(PI/2).rotateZ(e*-.35).translate(e*6.2,11.7,3.9),C,3,'#ffc48a'])
-  g.push([horn([[e*5.8,13.9,3.6],[e*7.2,15.6,3],[e*8.4,18,2.6]],.85,.08,{rings:8,sides:7,bands:2}),C,3,'#ffc48a'],[horn([[e*7.2,13.2,4],[e*8.9,14.2,3.8],[e*10.3,16,3.6]],.65,.07,{rings:7,sides:6,bands:2}),C,3,'#ffc48a'])
-  g.push([horn([[e*6.2,11.6,4],[e*7.5,9.2,4.2],[e*7.9,6.8,4.8]],1.55,1.25,{rings:6,sides:10,bands:3}),C],[new T.SphereGeometry(1.6,10,7).translate(e*7.9,6.6,4.8),C,3,deep])
-  g.push([horn([[e*7.9,6.7,4.8],[e*7.6,4.4,5.6],[e*7.1,1.4,6.4]],1.45,2.05,{rings:8,sides:10,bands:2}),C]);g.push([new T.CylinderGeometry(2.3,2.35,.8,12).translate(e*7.1,2.2,6.2),C,3,'#ffc48a'])
-  g.push([new T.BoxGeometry(3.3,1.5,2.6).translate(e*7,.7,7.2),C,3,deep]);for(let k=0;k<4;k++)g.push([horn([[e*(5.8+k*.85),1.1,8],[e*(5.7+k*.9),1.3,9.3],[e*(5.6+k*.95),.1,10.2]],.46,.36,{rings:5,sides:7,bands:2}),C]);g.push([horn([[e*5.5,1,6.8],[e*4.4,.9,7.8],[e*4,.1,8.8]],.5,.38,{rings:5,sides:7}),C])
-  // Legs folded under it.
-  g.push([new T.SphereGeometry(2.1,10,7).translate(e*3.7,10,-7.2),C,3,deep],[horn([[e*3.9,10,-7],[e*5.6,6.4,-5.4],[e*6.4,2,-4]],1.95,1.6,{rings:7,sides:10,bands:3}),C]);g.push([new T.SphereGeometry(2,10,7).scale(1,.9,1.1).translate(e*6.4,1.6,-3.8),C,3,'#ffc48a'])
-  g.push([horn([[e*6.4,1.2,-4.4],[e*6.5,1.3,-8],[e*6.4,1,-12]],1.7,1.15,{rings:7,sides:9,bands:2}),C],[new T.SphereGeometry(1.7,10,7).scale(.95,1.15,.8).translate(e*6.4,.9,-12.6),C,3,deep])
-  // Boiler pipes on the back.
-  g.push([horn([[e*2.2,13.4,-2.4],[e*2.3,16,-3],[e*2.3,19+e,-3.2]],.8,.68,{rings:8,sides:9,bands:2}),C,3,deep],[new T.CylinderGeometry(1.15,.75,.9,10).translate(e*2.3,19.2+e,-3.2),C,3,'#ffc48a'],[new T.CylinderGeometry(.85,.6,.2,10).translate(e*2.3,19.6+e,-3.2),'Flame'])
- }
- // The head hangs over the road: miner's helm, one great lamp, tired eyes, a beard of plates.
- const X=0,Y=10.6,Z=9
- g.push([horn([[0,11.4,5.8],[0,11.2,7.2],[0,Y,Z]],1.7,1.5,{rings:4,sides:10}),C,3,deep],[new T.SphereGeometry(2.6,14,10).scale(.95,1.02,1).translate(X,Y,Z),C])
- g.push([new T.SphereGeometry(2.85,14,5,0,TAU,0,PI/2).translate(X,Y+.75,Z-.1),C,3,'#ffc48a'],[new T.CylinderGeometry(3.5,3.65,.32,16).translate(X,Y+.75,Z+.15),C,3,'#ffc48a'],[slab([[-2.9,0],[2.9,0],[1.6,1.1],[0,2.3],[-1.6,1.1]],.25,.1).rotateX(-.35).rotateY(PI/2).translate(X,Y+3.1,Z-.2),C])
- g.push([new T.CylinderGeometry(1.15,1.3,.9,12).rotateX(PI/2).translate(X,Y+2.15,Z+2.6),C,3,deep],[new T.CylinderGeometry(.95,.95,.12,12).rotateX(PI/2).translate(X,Y+2.15,Z+3.08),'Flame'])
- g.push([slab([[-.5,1.2],[.5,1.2],[.75,-.9],[0,-1.3],[-.75,-.9]],.8,.15).rotateX(-.12).translate(X,Y-.35,Z+2.65),C,3,'#ffc48a'])
- for(const e of [-1,1]){g.push([slab([[-.85,.45],[.8,-.05],[.8,.42],[-.8,.95]].map(([a,b])=>[a*-e,b]),.7,.1).translate(e*1.32,Y+.1,Z+2.35),C,3,deep],[slab([[-.6,-.3],[.6,-.3],[.6,.1],[-.6,.35]].map(([a,b])=>[a*-e,b]),.3,.04).translate(e*1.3,Y-.05,Z+2.33),'Flame'])
-  g.push([new T.CylinderGeometry(.75,.75,.5,10).rotateZ(PI/2).translate(e*2.6,Y-.3,Z),C,3,deep])}
- for(let row=0;row<3;row++)for(let k=0;k<5-row;k++){const u=(k-(4-row)/2)*.98,z=Z+2.35-abs(u)*.42-row*.12;g.push([slab([[-.5,.9],[.5,.9],[.42,-.7],[0,-1.5],[-.42,-.7]],.24,.08).rotateX(.12).translate(u,Y-1.7-row*1.15,z),C,3,row%2?'#ffc48a':'#d88a58'])}
- carve(kit,'Foreman',g)
+ const deep='#b8754a'
  // Its pick, dropped where it knelt.
  carve(kit,'Pick',[[horn([[0,-1.5,0],[0,6,0],[0,14.6,0]],.62,.5,{rings:10,sides:8}),'WoodTrim',3,'#a86a42'],...[3,7.4,11].map(y=>[new T.CylinderGeometry(.78,.78,.5,9).translate(0,y,0),'Copper']),
   [slab([[-1.1,-1],[1.1,-1],[1.1,1.1],[-1.1,1.1]],1.5,.2).translate(0,13.4,0),'Copper',3,deep],...both(e=>[[horn([[e*.7,13.5,0],[e*3.6,13.3,0],[e*6.4,12,0],[e*8.2,9.9,0]],.95,.06,{rings:12,sides:6,bands:4}),'Copper']])])
@@ -164,9 +135,9 @@ export async function raiseCopperwood(scene,{height:h,road}){
   else if(kind==='headframe')winder(j,h,x,z)
   else if(kind==='ore')heap(j,h,x,z)
  }
- const [X,Z]=[CX+FOREMAN[0],CZ+FOREMAN[1]];j.eave=null;j.frame(X,h(X,Z)-.35,Z,0);j.put('Foreman',0,0,0)
- {const x=X-13.5,z=Z+3;j.frame(x,h(x,z),z,.5);j.put('Pick',0,0,0,0,{rz:.2,rx:-.1});for(const [u,v,q] of [[1.3,.4,1],[-1,1,.8],[0,-1.2,.9]]){j.frame(x+u,h(x+u,z+v)-.2,z+v,u);j.put('Boulder',0,0,0,0,{s:q})}}
- for(const [u,v,q] of [[-10,-9,.7],[10.5,1,.8]])heap(j,h,X+u,Z+v,q)
+ const [X,Z]=[CX+FOREMAN[0],CZ+FOREMAN[1]];await monument(group,h,'copperwood',X,Z,-.5,2.2)
+ {const x=X-26,z=Z+1;j.eave=null;j.frame(x,h(x,z),z,.5);j.put('Pick',0,0,0,0,{rz:.2,rx:-.1});for(const [u,v,q] of [[1.3,.4,1],[-1,1,.8],[0,-1.2,.9]]){j.frame(x+u,h(x+u,z+v)-.2,z+v,u);j.put('Boulder',0,0,0,0,{s:q})}}
+ for(const [u,v,q] of [[-26,-8,.7],[10.5,-3,.8]])heap(j,h,X+u,Z+v,q)
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>setts(x,z,road),leafy))
  const lair=raiseLair(1,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)

@@ -4,6 +4,7 @@
 // quest marks and a plain version that shows until these files arrive.
 import * as T from './three.js'
 import {request} from './sculpt.js'
+import {monument} from './wares.js'
 import {lightShader,carveRelief} from './light.js'
 import {paving} from './sunvale.js'
 import {CASTER} from './sun.js'
@@ -390,6 +391,6 @@ export async function raiseSunvale(scene,{height,road,planted}){
   else{const k=s*range(.55,.8);Object.assign(q,{kind:'Rock_Medium_'+(1+floor(rnd()*3)),size:[k*range(.9,1.2),k*range(.8,1.25),k],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12)})}
   spots.push(q)
  }
- const grove=new Grove(wild,group,spots);scene.add(group)
+ const grove=new Grove(wild,group,spots);await monument(group,(x,z)=>height(x,z)+.62,'sunvale',-270,82.6,0,.97);scene.add(group)
  return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level);thin(street,camera,level)}}
 }
