@@ -1,3 +1,4 @@
+import {discoveryNote,lootNote} from './inscriptions.js'
 import {introduce,bondsPanel,assist,bondGoal,bondUse} from './bonds.js'
 import {hallMenu,hallRun} from './echoes.js'
 import {collectionPanel,encounter} from './collections.js'
@@ -773,7 +774,7 @@ function earn(xp,gold=0){
  }
 }
 function loot(opts={},quiet=false){
- const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item)&&!quiet)notify('Found '+item.name+' · Open Gear to compare',2800);return item
+ const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item)&&!quiet)notify('Found '+item.name+lootNote(p,item),2800);return item
 }
 // Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
 function offerGear(item){
@@ -845,7 +846,7 @@ function interact(){
   selectedMode='Vault';launch('Vault',true);return
  }else if(locationTypes.includes(e.poi)){
   const first=!p.scouted.includes(e.poi+i);let rest=''
-  if(first){p.scouted.push(e.poi+i);sound('discover');earn(.12*need(Math.min(p.level,levels[i+1]-1)),5+levels[i])}
+  if(first){p.scouted.push(e.poi+i);if(e.poi==='scout'&&p.cls%8===i)notify(discoveryNote(p,i,'scout'),4200);sound('discover');earn(.12*need(Math.min(p.level,levels[i+1]-1)),5+levels[i])}
   if(e.poi==='camp'&&t>aggro){heal(st.maxHp);rest=climate.hour>5.5&&climate.hour<19?'nightfall':'morning';climate.passUntil(rest==='morning'?7.2:20.4)}
   if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see '+wonders[i].name.replace(/^The/,'the')+' and the keeper’s arch. '+wonders[i].name+' is on your map.'})[e.poi])
  }else if(e.poi==='cave'){selectedMode='Dungeon';openPanel('Journey')}
@@ -862,7 +863,7 @@ function wonderWatch(){
 }
 function findWonder(i){
  const w=wonders[i];p.far??=[];if(p.far.includes(i))return
- p.far.push(i);const e=entities.find(e=>e.poi==='wonder'&&e.i===i);if(e){e.dead=true;removeUnit(e)}
+ p.far.push(i);notify(discoveryNote(p,i,'wonder'),4200);const e=entities.find(e=>e.poi==='wonder'&&e.i===i);if(e){e.dead=true;removeUnit(e)}
  sound('discover');flash(p,0xffdd7c,1.6);p.gold+=20+levels[i]*3;earn(.18*need(Math.min(p.level,levels[i+1]-1)));const item=loot({level:Math.min(p.level,levels[i+1]-1),rarity:2},true)
  announce(w.name,item.name+' · Recipe learned · '+recipes[i+3].name,2800)
  // The story waits for the title to clear, so both can be wide on a small phone.
