@@ -54,6 +54,7 @@
 
 /* Companions and people under protection. */
 #party{position:absolute;left:var(--L);display:grid;gap:4px;width:138px;pointer-events:none}
+.lefty #party{left:auto;right:var(--R)}
 #party button{pointer-events:auto;position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-height:26px;padding:3px 8px 6px;border:1px solid #d9b56a66;border-radius:5px;background:#081426d9;color:#fff4d9;font:600 12px/1.2 Inter;text-align:left}
 #party button:after{content:'';position:absolute;inset:-3px 0}
 #party .order{border-style:dashed;padding:4px 8px;background:#12233bd9}
@@ -62,7 +63,8 @@
 #party .low i{background:#ff8b5e}
 #party .down{opacity:.65}
 #party .chosen{border-color:#ffe08a;box-shadow:0 0 8px #ffd56a88}
-.large #party{width:166px}.large #party button{font-size:14px}.large #party small{font-size:12px}
+#party.pair{grid-template-columns:1fr 1fr;width:252px}#party.trio{grid-template-columns:repeat(3,1fr);width:252px}#party.trio small{display:none}#party.pair b,#party.trio b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.large #party{width:166px}.large #party button{font-size:14px}.large #party small{font-size:12px}.large #party.pair,.large #party.trio{width:292px}
 .spoken{font-size:17px;line-height:1.6;max-width:56ch}
 .spoken small{color:#b9cbe0;font-size:14px}
 .choices{display:grid;gap:10px;margin-top:12px}
