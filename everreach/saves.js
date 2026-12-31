@@ -43,6 +43,7 @@ export function mend(raw){
  if(h.talents.reduce((a,b)=>a+b,0)>Math.floor(h.level/2))h.talents.fill(0)
  for(const k of ['marks','caches','bountyDone'])if(h[k]!=null)h[k]=whole(h[k],0,1e6)
  h.maxTier=whole(h.maxTier,1,8)
+ if(h.omens!=null){const o=obj(h.omens)?h.omens:{};h.omens={};for(const k of ['Tower','Heroic','Raid'])if(o[k])h.omens[k]=whole(o[k],0,20)}
  for(const s of Object.keys(h.gear)){const i=item(h.gear[s],s);if(i)h.gear[s]=i;else delete h.gear[s]}
  h.inventory=(Array.isArray(h.inventory)?h.inventory:[]).filter(goodItem).map(i=>item(i))
  for(const k of Object.keys(h.collection)){const i=item(h.collection[k]);if(i)h.collection[k]=i;else delete h.collection[k]}
