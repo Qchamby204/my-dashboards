@@ -223,11 +223,77 @@
     }
   }
 
+  /* Your life clock: a life of your planning age read as one day, birth at 6 AM and that age at
+     midnight, the same day the sky behind the wheel shows. Reckoning gets an arc across its sky
+     pane with a sun at your place; each mark in Ahead of you gets its time. Read only: it asks
+     the page's own ageNow(), healthyAge(), birthDate() and lifeMarks(). */
+  const clockAt = (age, H) => {
+    const m = Math.round(360 + Math.max(0, Math.min(1, age / H)) * 1080), hh = Math.floor(m / 60) % 24, mm = m % 60;
+    if (m >= 1440) return 'Midnight';
+    return (hh % 12 || 12) + ':' + String(mm).padStart(2, '0') + (hh < 12 ? ' AM' : ' PM');
+  };
+  const ARC = 'M18 104A132 88 0 0 1 282 104';
+  function lifeClock() {
+    let H, a;
+    try { H = healthyAge(); a = ageNow(); } catch { return; }
+    if (!(H > 0) || !(a >= 0)) return;
+    const hero = document.querySelector('#app .hgr-hero');
+    if (hero) {
+      const f = Math.max(0, Math.min(1, a / H)), time = clockAt(a, H), sig = time + '|' + H;
+      let box = hero.querySelector(':scope>.hd-clock');
+      if (!box) { box = document.createElement('div'); box.className = 'hd-clock'; box.setAttribute('role', 'img'); hero.append(box); }
+      if (box.dataset.sig !== sig) {
+        box.dataset.sig = sig;
+        box.setAttribute('aria-label', 'Your life clock reads ' + time + '. Birth is 6 AM and age ' + H + ' is midnight.');
+        const x = 150 - 132 * Math.cos(Math.PI * f), y = 104 - 88 * Math.sin(Math.PI * f);
+        box.style.setProperty('--hd-f', f.toFixed(4));
+        box.innerHTML = '<svg viewBox="0 0 300 118" aria-hidden="true" focusable="false"><defs><linearGradient id="hd-clock-g" x1="0" x2="1"><stop offset="0" stop-color="#ffc7a6"/><stop offset=".5" stop-color="#fff1c9"/><stop offset="1" stop-color="#ffb070"/></linearGradient></defs>' +
+          '<path class="hd-clock-track" d="' + ARC + '" pathLength="1"/><path class="hd-clock-lived" d="' + ARC + '" pathLength="1" style="stroke-dasharray:' + f.toFixed(4) + ' 1"/>' +
+          '<circle class="hd-clock-halo" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="16"/><circle class="hd-clock-sun" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="7"/>' +
+          '<line class="hd-clock-ground" x1="6" x2="294" y1="104" y2="104"/></svg>' +
+          '<div class="hd-clock-read" aria-hidden="true"><small>Your life clock</small><strong></strong></div>' +
+          '<div class="hd-clock-ends" aria-hidden="true"><span>6 AM · birth</span><span>Midnight · ' + H + '</span></div>';
+        box.querySelector('strong').textContent = time;
+      }
+    }
+    const list = document.querySelectorAll('#app .hgx-tl>li:not([data-clock])');
+    if (!list.length) return;
+    let marks = [], born;
+    try { marks = lifeMarks(); born = birthDate().getTime(); } catch { return; }
+    for (const li of list) {
+      const label = li.querySelector('.hgx-tl-main strong')?.textContent, line = li.querySelector('.hgx-tl-main span');
+      if (!label || !line) continue;
+      const when = line.textContent.split(' · ')[0];
+      const m = marks.find(k => k.label === label && k.d && typeof niceDate === 'function' && niceDate(k.d) === when);
+      li.dataset.clock = m ? '1' : '0';
+      if (!m) continue;
+      const c = document.createElement('span'); c.className = 'hd-tl-clock';
+      c.textContent = clockAt((m.d.getTime() - born) / (DAYS_YR * MS_DAY), H);
+      const said = document.createElement('span'); said.className = 'hd-said'; said.textContent = ' on your life clock'; c.append(said);
+      line.after(c);
+    }
+  }
+  /* Tap the glass to turn it over: it glows, flips and settles, the way it does when a week turns.
+     It is play only: the sand still shows the true week, and nothing is saved. */
+  function tapGlass() {
+    for (const g of document.querySelectorAll('#app .hourglass-opening .hg-sand:not([data-tap])')) {
+      g.dataset.tap = '1';
+      g.addEventListener('click', () => {
+        if (g.dataset.turn) return;
+        if (reduce.matches) { g.dataset.turn = 'still'; setTimeout(() => { if (g.dataset.turn === 'still') delete g.dataset.turn; }, 1200); return; }
+        g.dataset.turn = 'glow';
+        setTimeout(() => { if (g.dataset.turn === 'glow') g.dataset.turn = 'flip'; }, 450);
+        setTimeout(() => { if (g.dataset.turn === 'flip') g.dataset.turn = 'after'; }, 1250);
+        setTimeout(() => { if (g.dataset.turn === 'after') delete g.dataset.turn; }, 2250);
+      });
+    }
+  }
+
   // The sky reaches past the title card, so the first card on each page rests on the dunes.
   let sizing = 0;
   function size() {
     sizing = 0;
-    stat(); frost(); grains(); lifeSky();
+    stat(); frost(); grains(); lifeSky(); lifeClock(); tapGlass();
     const settings = document.querySelector('.suite-settings-sheet:not([hidden]) .suite-settings-head');
     const opening = document.querySelector('#app .hourglass-opening');
     // Reckoning's count of days sits on the sky too; the next card rests on the dunes below it.
