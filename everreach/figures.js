@@ -278,6 +278,7 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
   // Step 3 is the far shape with fewer triangles still. Only the lowest picture setting asks for it.
   const top=asset.steps[asset.steps.length-1]
   for(const m of worn){m.visible=m.userData.lod===Math.min(k,top);if(m.visible&&m.userData.lod===2)lighten(m,k>2)}
+  this.step=k;model.userData.wield?.(k)
   if(this.slim!==k>2){this.slim=k>2;for(const l of f.limbs)l.weapon?.traverse(o=>{if(o.isMesh)lighten(o,k>2)})}}}
  // Others arrive in their lightest shape. The next frame looks at how near they are.
  if(wear||simple)model.userData.figure.far(2)
@@ -305,13 +306,17 @@ function arm(model,asset){
  // A bow keeps its string, which each archer draws for themselves.
  for(const w of [hold.handr,hold.handl]){let some=false;w?.traverse(o=>{if(o.userData.forged){o.visible=false;some=true}});if(!some)w?.traverse(o=>{if(o!==w)o.visible=false})}
  asset.scene.updateMatrixWorld(true)
- const list=[]
+ const list=[],held=[]
  asset.scene.traverse(o=>{if(o.isSkinnedMesh)list.push(o)})
  for(const m of list){
   tide(m.material)
   const g=new T.SkinnedMesh(m.geometry,m.material);g.name=m.name;g.userData.lod=m.userData.lod||0;g.castShadow=g.receiveShadow=true
   g.onBeforeRender=tick;g.userData.sculpted=true;model.userData.rig.rig.add(g)
-  g.bind(new T.Skeleton(m.skeleton.bones.map(b=>hold[b.name.toLowerCase()]||hold.handr),m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.visible=!g.userData.lod
+  g.bind(new T.Skeleton(m.skeleton.bones.map(b=>hold[b.name.toLowerCase()]||hold.handr),m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.visible=!g.userData.lod;held.push(g)
  }
  model.userData.arms=asset
+ // Weapons step down with the body that carries them.
+ const steps=Math.max(...held.map(g=>g.userData.lod))
+ model.userData.wield=k=>{for(const g of held)g.visible=g.userData.lod===Math.min(k,steps)}
+ if(model.userData.figure?.step)model.userData.wield(model.userData.figure.step)
 }
