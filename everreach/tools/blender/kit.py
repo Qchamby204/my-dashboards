@@ -103,7 +103,7 @@ class Piece:
     def __init__(s,name,mat,p,f,col,w,uv=None):
         assert np.isfinite(np.asarray(p,float)).all(),'bad points in '+name
         s.name,s.mat=name,mat;s.p=np.asarray(p,float);s.f=[list(q) for q in f];s.w=w;s.uv=uv
-        c=np.asarray(col,float);s.col=np.broadcast_to(c,(len(s.p),3)).copy();s.mirror=False;s.luv=None;s.dens=None;s.glow=0;s.art=None;s.crown=False;PIECES.append(s)
+        c=np.asarray(col,float);s.col=np.broadcast_to(c,(len(s.p),3)).copy();s.mirror=False;s.luv=None;s.dens=None;s.glow=0;s.art=None;PIECES.append(s)
 def fill(a,closed):
     # patch misses by diffusing neighbours
     a=a.copy();bad=np.isnan(a)
@@ -308,7 +308,7 @@ def show(pieces,suffix=''):
         uv.uv.foreach_set('vector',co.ravel());x=me.attributes.new('dens','FLOAT','FACE');x.data.foreach_set('value',np.asarray(q.dens if q.dens else [1]*len(me.polygons),'f4'))
         if q.art is not None:
             u2=me.uv_layers.new(name='Art');vi=np.empty(nl,int);me.loops.foreach_get('vertex_index',vi);u2.uv.foreach_set('vector',np.asarray(q.art,'f4')[vi].ravel());me.uv_layers.active_index=0;me.uv_layers[0].active_render=True
-        a=me.color_attributes.new('Col','FLOAT_COLOR','POINT');a.data.foreach_set('color',np.concatenate([q.col,(np.asarray(q.glow,float).reshape(-1,1) if np.ndim(q.glow) else np.full((len(q.p),1),float(q.glow)))],1).ravel().astype('f4'))
+        a=me.color_attributes.new('Col','FLOAT_COLOR','POINT');a.data.foreach_set('color',np.concatenate([q.col,np.full((len(q.p),1),float(q.glow))],1).ravel().astype('f4'))
         me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.materials.append(material(q.mat))
         o=bpy.data.objects.new(q.name+suffix,me);bpy.context.collection.objects.link(o)
         for i,b in enumerate(BONES):
