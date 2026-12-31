@@ -134,5 +134,9 @@ console.log('Motion passed for 9 classes and 5 creature types at both detail lev
     pose(m,5,false,0,-1,0,.8);assert.ok(f.face.now[0]>.9,'eyes close on defeat')
     m.userData.meet(false);assert.ok(!f.face);pose(m,6,true)
   }
+  // A face built in the middle of a hit flash must not keep the glow.
+  const m=makeHero({race:0,simple:true}),cool=new Set();m.traverse(o=>o.isMesh&&cool.add(o.material))
+  m.userData.flash(.5);m.userData.meet(true);m.userData.flash(0)
+  m.traverse(o=>{if(o.isMesh)assert.ok(cool.has(o.material))})
   console.log('Townspeople and faces passed')
 }

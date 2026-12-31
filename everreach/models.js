@@ -923,7 +923,8 @@ function acquaint(root,f,sculpt){
       fine=p.node;built=true;
       settle(fine,.5);
       f.portrait=faceOf(fine.children.find(n=>n.isMesh),p.marks);
-      struck(root);
+      // Cool any flash first, or the hot copy would be taken for the real one.
+      root.userData.flash?.(0);struck(root);
     }
     if(fine)fine.visible=close;
     for(const n of plain)n.visible=!close;

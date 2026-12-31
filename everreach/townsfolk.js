@@ -86,7 +86,8 @@ export class LivingWorld{
  dress(e){
   const trade={smith:'smith',guard:'warden',child:'child',pedlar:'drover',seller:['farmer','baker','herbalist'][e.i%3],keeper:['baker','scribe','lenser'][e.i%3]}[e.folk]
   const m=makeHero({cls:e.cls,race:e.race,simple:true,gear:{},trade,town:e.i}),{limbs,body}=m.userData.rig
-  for(const l of limbs)if(l.weapon)l.weapon.visible=e.folk==='guard'
+  // A hidden tool would still cast a shadow, so take it out of the hand.
+  if(e.folk!=='guard')for(const l of limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}
   const hold=(thing,hand=0,y=-.5,z=.14)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
   if(e.folk==='child')m.scale.setScalar(.64)
   if(e.folk==='smith')hold(hammer())
