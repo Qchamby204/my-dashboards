@@ -1,0 +1,302 @@
+/* Le Chef in Daylight: the look Life Ledger, Forge, Meridian and The Herald share. A sky that
+   follows the time of day sits behind the top of each page (shared/chef-daylight.js draws it);
+   the page below rests on the ground, with soft paper cards in light and night glass in dark.
+   One type family, no grid, no cut corners, no gold brackets. The food photos keep their full
+   colour. Every rule is scoped to html[data-chef-look="daylight"], so ?look=kitchen shows the
+   older kitchen look untouched. */
+@font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-style:normal;font-display:swap;src:url("fonts/hanken-grotesk-var.ttf") format("truetype");}
+
+/* ── Sky phases. s0 to s3 run from the top of the sky to the horizon; h1 to h4 are the hills
+   from far to near; ground is the page below the hills. ─────────────────────────────────── */
+html[data-chef-look="daylight"]{
+  --cd-s0:#3d77ad;--cd-s1:#79a6c8;--cd-s2:#e8c79c;--cd-s3:#f3ae78;
+  --cd-h1:#a9b9c0;--cd-h2:#7e9ba0;--cd-h3:#54797a;--cd-h4:#2f5a56;--cd-ground:#173f3c;
+  --cd-sun:#fff3cf;--cd-glow:#fff3cf;--cd-sky-ink:#ffffff;--cd-sky-soft:rgba(255,255,255,.86);--cd-sky-faint:rgba(255,255,255,.7);
+  --cd-glass:rgba(255,255,255,.18);--cd-glass-line:rgba(255,255,255,.28);--cd-peach:#ffc29b;
+}
+html[data-chef-look="daylight"][data-chef-sky="morning"]{
+  --cd-s0:#4f74ad;--cd-s1:#8d9fc4;--cd-s2:#eab7a2;--cd-s3:#f6a77e;
+  --cd-h1:#a6b0c6;--cd-h2:#8191ad;--cd-h3:#5b6d8d;--cd-h4:#3a4d6c;--cd-ground:#22344f;
+  --cd-sun:#fff1d6;--cd-glow:#ffe0c0;
+}
+html[data-chef-look="daylight"][data-chef-sky="evening"]{
+  --cd-s0:#1c1b4b;--cd-s1:#553a7c;--cd-s2:#c4607f;--cd-s3:#ffab74;
+  --cd-h1:#7a4a7e;--cd-h2:#53366b;--cd-h3:#352757;--cd-h4:#201b41;--cd-ground:#141233;
+  --cd-sun:#ffe0b0;--cd-glow:#ffb98a;
+}
+html[data-chef-look="daylight"][data-chef-sky="night"]{
+  --cd-s0:#061632;--cd-s1:#0e2c55;--cd-s2:#24507f;--cd-s3:#3f6a96;
+  --cd-h1:#284667;--cd-h2:#1d3656;--cd-h3:#152a46;--cd-h4:#0f2039;--cd-ground:#0a182d;
+  --cd-sun:#f2f0e6;--cd-glow:#9fc0ea;
+}
+
+/* ── Card material follows Appearance: paper in light, night glass in dark. Le Chef's own
+   tokens are pointed at it, so every card, sheet and list takes the new material. ──────── */
+html[data-chef-look="daylight"]{
+  --cd-card:#fbfaf6;--cd-card2:#f0eee8;--cd-card3:#e4e1d9;--cd-ink:#1c2a2f;--cd-muted:#566568;--cd-faint:#6b787b;
+  --cd-line:rgba(28,42,47,.12);--cd-line2:rgba(28,42,47,.22);--cd-accent:#b6472a;--cd-accent-ink:#ffffff;--cd-green:#2f7a52;
+  --cd-shadow:0 18px 40px rgba(4,16,20,.28);
+  --bg:var(--cd-card2);--bg2:var(--cd-card);--surface:var(--cd-card);--surface2:var(--cd-card2);--surface3:var(--cd-card3);
+  --line:var(--cd-line);--line2:var(--cd-line2);--text:var(--cd-ink);--text2:var(--cd-muted);--text3:var(--cd-faint);
+  --accent:var(--cd-accent);--accent-ink:var(--cd-accent-ink);--accent-soft:color-mix(in srgb,var(--cd-accent) 12%,var(--cd-card));
+  --cyan:var(--cd-accent);--cyan-soft:color-mix(in srgb,var(--cd-accent) 9%,var(--cd-card));--green:var(--cd-green);--mint:#2f6b57;--ice:#3a6f8f;--red:#b23b2c;
+  --radius:24px;--radius-sm:18px;--cut:0px;
+  --font:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--display:var(--font);--mono:var(--font);
+  background:var(--cd-ground);
+}
+html[data-chef-look="daylight"][data-theme="dark"]{
+  --cd-card:color-mix(in srgb,var(--cd-ground),#ffffff 9%);--cd-card2:color-mix(in srgb,var(--cd-ground),#ffffff 5%);--cd-card3:color-mix(in srgb,var(--cd-ground),#ffffff 14%);
+  --cd-ink:#f6f3ee;--cd-muted:#bcc3cc;--cd-faint:#a3acb6;--cd-line:rgba(255,255,255,.11);--cd-line2:rgba(255,255,255,.2);
+  --cd-accent:#ffb787;--cd-accent-ink:#2a1306;--cd-green:#7fd3a3;--cd-shadow:0 18px 44px rgba(0,0,0,.34);
+  --mint:#9fd6c2;--ice:#a9cdea;--red:#ff9c8c;
+}
+/* The page itself is the ground under the sky, in both appearances, so words that sit
+   straight on it (titles, section heads, the week bar, aisle names) are light. */
+html[data-chef-look="daylight"] :is(main,.prep-body){
+  --text:var(--cd-sky-ink);--text2:var(--cd-sky-soft);--text3:var(--cd-sky-faint);--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.26);
+  --accent:var(--cd-peach);--accent-ink:#2a1306;--accent-soft:rgba(255,255,255,.14);--cyan:var(--cd-peach);--cyan-soft:rgba(255,255,255,.12);--bg:var(--cd-ground);
+  color:var(--text);
+}
+html[data-chef-look="daylight"] :is(main,.prep-body) :is(.hero,.feature,.day,.plan-card,.list,.checklist,.meal-day,.step,.pack-row,.eat-list,.facts div,.keeps div,.callout,.search,.add-item input,.stepper,.now,.day-chip,.empty-card){
+  --text:var(--cd-ink);--text2:var(--cd-muted);--text3:var(--cd-faint);--line:var(--cd-line);--line2:var(--cd-line2);
+  --accent:var(--cd-accent);--accent-ink:var(--cd-accent-ink);--accent-soft:color-mix(in srgb,var(--cd-accent) 12%,var(--cd-card));
+  --cyan:var(--cd-accent);--cyan-soft:color-mix(in srgb,var(--cd-accent) 9%,var(--cd-card));--bg:var(--cd-card2);
+  color:var(--text);
+}
+
+/* ── The page: sky on top, ground below. ───────────────────────────────────────────── */
+html[data-chef-look="daylight"] body{background:var(--cd-ground);font-family:var(--font);}
+html[data-chef-look="daylight"] body::before{display:none!important;}
+html[data-chef-look="daylight"] .cd-sky{position:absolute;left:0;right:0;top:0;height:380px;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,var(--cd-s0) 0,var(--cd-s1) 46%,var(--cd-s2) 72%,var(--cd-s3) 88%);}
+html[data-chef-look="daylight"] .cd-sky-prep{height:300px;position:absolute;}
+:is(html[data-chef-look="daylight"]) :is(.cd-sky,.cd-m-sky) .cd-air{position:absolute;left:0;top:0;width:100%;height:100%;}
+:is(html[data-chef-look="daylight"]) :is(.cd-sky,.cd-m-sky) .cd-hills{position:absolute;left:0;bottom:0;width:100%;height:min(200px,52%);}
+html[data-chef-look="daylight"] .cd-sky .cd-orb{position:absolute;left:70%;top:120px;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--cd-sun);
+  box-shadow:0 0 34px 12px color-mix(in srgb,var(--cd-glow) 55%,transparent),0 0 110px 56px color-mix(in srgb,var(--cd-glow) 26%,transparent);}
+html[data-chef-look="daylight"] .cd-sky .cd-orb.cd-moon{width:24px;height:24px;margin:-12px 0 0 -12px;box-shadow:0 0 30px 14px color-mix(in srgb,var(--cd-glow) 30%,transparent);}
+:is(html[data-chef-look="daylight"]) :is(.cd-sky,.cd-m-sky) .cd-stars{display:none;}
+html[data-chef-look="daylight"]:is([data-chef-sky="night"],[data-chef-sky="evening"]) :is(.cd-sky,.cd-m-sky) .cd-stars{display:inline;}
+html[data-chef-look="daylight"][data-chef-sky="evening"] :is(.cd-sky,.cd-m-sky) .cd-stars{opacity:.5;}
+:is(html[data-chef-look="daylight"]) :is(.cd-sky,.cd-m-sky) .cd-clouds{opacity:.28;}
+html[data-chef-look="daylight"]:is([data-chef-sky="night"],[data-chef-sky="evening"]) :is(.cd-sky,.cd-m-sky) .cd-clouds{opacity:.07;}
+html[data-chef-look="daylight"] .app{position:relative;z-index:1;}
+
+/* ── The kitchen skin, switched off: no cut corners, brackets, grid or gold rules. ───── */
+html[data-chef-look="daylight"] :is(.cut,.hero,.plan-card,.day,.feature,.meal-day,.btn.primary,.thumb.big){clip-path:none!important;}
+html[data-chef-look="daylight"] .hero::before,html[data-chef-look="daylight"] .hero::after{display:none!important;}
+html[data-chef-look="daylight"] .hud-label{padding-left:0;}
+html[data-chef-look="daylight"] .hud-label::before{display:none;}
+html[data-chef-look="daylight"] :is(.hero,.plan-card,.day,.feature,.meal-day){border-radius:var(--radius);}
+html[data-chef-look="daylight"] :is(.list,.checklist,.eat-list){border-radius:20px;}
+
+/* ── Type: one family, lighter display weights, sentence case. ─────────────────────── */
+html[data-chef-look="daylight"] .large-title{padding:10px 4px 18px;}
+html[data-chef-look="daylight"] .large-title h1{font:300 38px/1.05 var(--font);letter-spacing:-.02em;color:var(--cd-sky-ink);}
+html[data-chef-look="daylight"] .eyebrow{font:500 14px/1.3 var(--font);letter-spacing:0;color:var(--cd-sky-soft);margin-bottom:4px;}
+html[data-chef-look="daylight"] .section-head h2{font:500 21px/1.2 var(--font);letter-spacing:-.01em;color:var(--cd-sky-ink);}
+html[data-chef-look="daylight"] :is(.hero-title,.plan-name,.sheet-title,.recipe-title,.empty-title,.day-name,.meal-day-name){font-family:var(--font);letter-spacing:-.015em;}
+html[data-chef-look="daylight"] .hero-title{font-weight:500;}
+html[data-chef-look="daylight"] :is(.sheet-title,.recipe-title){font-weight:500;}
+html[data-chef-look="daylight"] :is(.hud-label,.hud-meta,.slot-label,.today-slot,.tl-time,.tl-comp,.count,.check-qty,.aisle-head,.sub-head,.field-label,.plan-cuisine,.feature-kicker,.feature-meta,.feature-next,.now-comp,.now-meta span,.prep-count,.stats b,.facts dd,.keep-badge,.pack-n,.step-n,.day-chip b,.stepper output,.ingredients .q,.tc-time,.plan-badge,.day-badge,.staples summary){font-family:var(--font);letter-spacing:0;}
+html[data-chef-look="daylight"] .hud-label{font-weight:600;font-size:14px;color:var(--accent);}
+html[data-chef-look="daylight"] :is(.aisle-head,.sub-head){font-weight:600;font-size:14px;}
+html[data-chef-look="daylight"] .stats b{font-weight:500;font-size:22px;}
+html[data-chef-look="daylight"] :is(.btn,.seg button,.chip){font-family:var(--font);letter-spacing:0;}
+html[data-chef-look="daylight"] .rcard-title{font-family:var(--font);font-weight:600;}
+
+/* ── Header on the sky. ────────────────────────────────────────────────────────────── */
+html[data-chef-look="daylight"] .topbar{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--cd-sky-ink);transition:background .25s;}
+html[data-chef-look="daylight"] .topbar.scrolled{background:color-mix(in srgb,var(--cd-ground) 74%,transparent);backdrop-filter:saturate(150%) blur(18px);-webkit-backdrop-filter:saturate(150%) blur(18px);border-bottom-color:rgba(255,255,255,.08);}
+html[data-chef-look="daylight"] .topbar :is(.back,.icon-btn){color:var(--cd-sky-ink);}
+html[data-chef-look="daylight"] .topbar-title{font:600 17px/1 var(--font);letter-spacing:0;}
+html[data-chef-look="daylight"] .topbar .icon-btn{background:var(--cd-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+html[data-chef-look="daylight"] .topbar .icon-btn:active{background:var(--cd-glass-line);}
+
+/* ── Cards: paper or night glass, soft shadow, no frame. ───────────────────────────── */
+html[data-chef-look="daylight"] :is(main,.prep-body) :is(.hero,.day,.plan-card,.list,.checklist,.meal-day,.eat-list,.now,.pack-row,.step){background:var(--cd-card);border:0;box-shadow:var(--cd-shadow);}
+html[data-chef-look="daylight"] .hero{padding:18px;}
+html[data-chef-look="daylight"] .prep-hero{background:linear-gradient(170deg,color-mix(in srgb,var(--hue) 10%,var(--cd-card)),var(--cd-card));}
+html[data-chef-look="daylight"] .prep-cover{margin:-18px -18px 14px;}
+html[data-chef-look="daylight"] .prep-cover::after{background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--hue) 10%,var(--cd-card)));}
+html[data-chef-look="daylight"] .day.is-today{box-shadow:var(--cd-shadow),inset 0 0 0 2px color-mix(in srgb,var(--cd-accent) 55%,transparent);}
+html[data-chef-look="daylight"] .day-badge{background:var(--accent-soft);color:var(--accent);}
+html[data-chef-look="daylight"] .today-meal{background:var(--cd-card2);border:0;border-radius:16px;}
+html[data-chef-look="daylight"] .stats div{background:var(--cd-card2);border:0;border-radius:16px;}
+html[data-chef-look="daylight"] .prep-banner{border-radius:16px;border:0;background:color-mix(in srgb,var(--hue,var(--cd-accent)) 12%,var(--cd-card2));}
+html[data-chef-look="daylight"] .prep-banner.ghost{--hue:var(--cd-accent);}
+html[data-chef-look="daylight"] .slot{border-radius:14px;position:relative;}
+html[data-chef-look="daylight"] .slot:active{background:var(--cd-card2);}
+html[data-chef-look="daylight"] .plan-card{overflow:hidden;}
+html[data-chef-look="daylight"] .plan-card .plan-name{font-weight:600;}
+html[data-chef-look="daylight"] .plan-badge{background:var(--cd-accent);color:var(--cd-accent-ink);border-radius:99px;padding:4px 10px;}
+html[data-chef-look="daylight"] .thumb{border-radius:14px;}
+html[data-chef-look="daylight"] .thumb.big{border-radius:18px;}
+html[data-chef-look="daylight"] .rcard .thumb.big{box-shadow:0 12px 28px rgba(0,0,0,.28);}
+html[data-chef-look="daylight"] .row{border-bottom-color:var(--line);}
+
+/* Photo feature on the Week tab: the photo leads, with a soft night at its foot. */
+html[data-chef-look="daylight"] .feature{border:0;box-shadow:var(--cd-shadow);border-radius:28px;}
+html[data-chef-look="daylight"] .feature::after{background:linear-gradient(180deg,rgba(6,16,24,.42) 0%,rgba(6,16,24,0) 24%,rgba(6,16,24,.5) 46%,rgba(6,16,24,.86) 66%,rgba(6,16,24,.94) 100%);}
+html[data-chef-look="daylight"] .feature-kicker{color:#fff;border:0;border-radius:99px;padding:7px 12px;background:rgba(10,20,30,.38);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-weight:600;font-size:13px;}
+html[data-chef-look="daylight"] .feature-next{color:#fff;border:0;border-radius:99px;background:rgba(10,20,30,.38);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-weight:600;font-size:13px;}
+html[data-chef-look="daylight"] .feature-meta{color:rgba(255,255,255,.86);font-weight:500;}
+html[data-chef-look="daylight"] .feature h2{font:400 31px/1.08 var(--font);letter-spacing:-.02em;color:#fff;}
+html[data-chef-look="daylight"] .feature p{color:rgba(255,255,255,.86);}
+html[data-chef-look="daylight"] .feature .btn.primary{background:#ffb787;color:#2a1306;}
+html[data-chef-look="daylight"] .feature .btn:not(.primary){background:rgba(255,255,255,.16);color:#fff;border-color:transparent;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+
+/* ── Controls. One warm filled button leads each card. ─────────────────────────────── */
+html[data-chef-look="daylight"] .btn{border-radius:999px;font-weight:600;border:0;background:var(--cd-card2);color:var(--cd-ink);}
+html[data-chef-look="daylight"] :is(main,.prep-body) .btn:not(:is(.hero,.feature,.now,.empty-card,.pack-row) .btn){background:var(--cd-glass);color:var(--cd-sky-ink);}
+html[data-chef-look="daylight"] .btn.primary,html[data-chef-look="daylight"] :is(main,.prep-body) .btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 22px -10px color-mix(in srgb,var(--accent) 80%,transparent);}
+html[data-chef-look="daylight"] .btn.quiet,html[data-chef-look="daylight"] :is(main,.prep-body) .btn.quiet{background:transparent;color:var(--text2);box-shadow:none;}
+html[data-chef-look="daylight"] .btn.danger{color:var(--red);}
+html[data-chef-look="daylight"] .chip{background:var(--cd-glass);border:0;color:var(--cd-sky-ink);}
+html[data-chef-look="daylight"] .chip.on{background:var(--cd-sky-ink);color:#1c2a2f;box-shadow:none;}
+html[data-chef-look="daylight"] .seg{background:var(--cd-glass);border:0;border-radius:16px;}
+html[data-chef-look="daylight"] .seg button{color:var(--cd-sky-soft);}
+html[data-chef-look="daylight"] .seg button:is([aria-selected=true],[aria-pressed=true]){background:var(--cd-card);color:var(--cd-ink);box-shadow:0 4px 14px -6px rgba(0,0,0,.4)!important;}
+html[data-chef-look="daylight"] dialog .seg{background:var(--cd-card2);}
+html[data-chef-look="daylight"] dialog .seg button{color:var(--cd-muted);}
+html[data-chef-look="daylight"] dialog .chip{background:var(--cd-card2);color:var(--cd-ink);}
+html[data-chef-look="daylight"] dialog .chip.on{background:var(--cd-ink);color:var(--cd-card);}
+html[data-chef-look="daylight"] .search{background:var(--cd-card);border:0;box-shadow:var(--cd-shadow);color:var(--cd-muted);}
+html[data-chef-look="daylight"] .search input{color:var(--cd-ink);}
+html[data-chef-look="daylight"] .search:focus-within{box-shadow:var(--cd-shadow),0 0 0 2px var(--cd-accent);}
+html[data-chef-look="daylight"] .search-wrap{background:linear-gradient(var(--cd-ground) 60%,transparent);}
+html[data-chef-look="daylight"] .add-item input{background:var(--cd-card);border:0;color:var(--cd-ink);box-shadow:var(--cd-shadow);}
+html[data-chef-look="daylight"] .add-item input::placeholder{color:var(--cd-faint);}
+html[data-chef-look="daylight"] .icon-btn.solid{background:var(--accent);color:var(--accent-ink);}
+html[data-chef-look="daylight"] .link{color:var(--accent);}
+html[data-chef-look="daylight"] .week-nav .icon-btn{background:var(--cd-glass);color:var(--cd-sky-ink);}
+html[data-chef-look="daylight"] .progress{background:var(--cd-card3);}
+html[data-chef-look="daylight"] .progress span{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#ffd38f));transform-origin:0 50%;}
+html[data-chef-look="daylight"] .check-row.on .box{background:var(--cd-green);border-color:var(--cd-green);color:#fff;}
+html[data-chef-look="daylight"][data-theme="dark"] .check-row.on .box{color:#0b2117;}
+html[data-chef-look="daylight"] .box{border-radius:50%;}
+html[data-chef-look="daylight"] .aisle-head{color:var(--cd-sky-soft);display:flex;align-items:center;gap:8px;}
+html[data-chef-look="daylight"] .staples summary{color:var(--cd-sky-soft);}
+html[data-chef-look="daylight"] .timeline::before{background:rgba(255,255,255,.22);}
+html[data-chef-look="daylight"] .tl-dot{box-shadow:0 0 0 4px var(--cd-ground);}
+html[data-chef-look="daylight"] .pick-banner{background:var(--cd-peach);color:#2a1306;}
+
+/* ── Tab bar: glass of the card material, with a light that glides to the tab. ────── */
+html[data-chef-look="daylight"] .tabbar{background:color-mix(in srgb,var(--cd-card) 84%,transparent);border:0;box-shadow:0 16px 36px -14px rgba(0,0,0,.5);}
+html[data-chef-look="daylight"] .tabbar button{color:var(--cd-muted);z-index:1;}
+html[data-chef-look="daylight"] .tabbar button[aria-current=page]{color:var(--cd-accent);background:transparent;}
+html[data-chef-look="daylight"] .tabbar button[aria-current=page]::after{display:none;}
+html[data-chef-look="daylight"] .tabbar button[aria-current=page] svg{color:var(--cd-accent);}
+html[data-chef-look="daylight"] .tabbar .cd-pill{position:absolute;left:0;top:6px;border-radius:20px;background:color-mix(in srgb,var(--cd-accent) 13%,var(--cd-card));pointer-events:none;transition:transform .48s cubic-bezier(.34,1.3,.64,1);}
+
+/* ── Sheets and prep mode. ──────────────────────────────────────────────────────────── */
+html[data-chef-look="daylight"] .sheet{background:var(--cd-card);border:0;box-shadow:0 -12px 40px rgba(0,0,0,.3);}
+html[data-chef-look="daylight"] .sheet-bar{background:linear-gradient(var(--cd-card) 70%,transparent);}
+html[data-chef-look="daylight"] :is(.facts div,.keeps div,.stepper,.day-chip){background:var(--cd-card2);border:0;}
+html[data-chef-look="daylight"] .day-chip.on{background:var(--cd-accent);color:var(--cd-accent-ink);}
+html[data-chef-look="daylight"] .icon-btn.heart{background:var(--cd-card2);border:0;position:relative;}
+html[data-chef-look="daylight"] .step{box-shadow:none;background:var(--cd-card2);}
+html[data-chef-look="daylight"] .star{color:var(--cd-card3);}
+html[data-chef-look="daylight"] .star.on{color:var(--cd-accent);}
+html[data-chef-look="daylight"] .fullsheet{background:var(--cd-ground);}
+html[data-chef-look="daylight"] .prep-body{position:relative;z-index:1;}
+html[data-chef-look="daylight"] .prep-top{color:var(--cd-sky-ink);}
+html[data-chef-look="daylight"] .prep-top .hud-label{color:var(--cd-sky-ink);font-size:16px;font-weight:600;}
+html[data-chef-look="daylight"] .prep-top .icon-btn{color:var(--cd-sky-ink);background:var(--cd-glass);}
+html[data-chef-look="daylight"] .prep-count{color:var(--cd-sky-soft);font-size:13px;}
+html[data-chef-look="daylight"] .prep-body .progress{background:rgba(255,255,255,.26);}
+html[data-chef-look="daylight"] .prep-body .progress span{background:linear-gradient(90deg,#fff,var(--cd-peach));}
+html[data-chef-look="daylight"] .now{padding:22px;border-radius:26px;}
+html[data-chef-look="daylight"] .now-text{font-weight:500;}
+html[data-chef-look="daylight"] .now-meta span{background:var(--cd-card2);border:0;}
+html[data-chef-look="daylight"] .now-comp::before{box-shadow:none;}
+html[data-chef-look="daylight"] .timer-chip{background:var(--cd-glass);border:0;color:var(--cd-sky-ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+html[data-chef-look="daylight"] .timer-chip svg{color:var(--cd-sky-ink);}
+html[data-chef-look="daylight"] .timer-chip .tc-name{color:var(--cd-sky-soft);}
+html[data-chef-look="daylight"] .timer-chip.ring{background:var(--cd-peach);color:#2a1306;}
+html[data-chef-look="daylight"] .pack-n,html[data-chef-look="daylight"] .keep-badge{border-radius:14px;}
+html[data-chef-look="daylight"] .callout{border-radius:16px;}
+
+/* Toast and the save warning. */
+html[data-chef-look="daylight"] .toast{background:color-mix(in srgb,#0c1a24 90%,transparent);color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 16px 36px -12px rgba(0,0,0,.5);}
+html[data-chef-look="daylight"] .toast .link{color:#2a1306;background:var(--cd-peach);}
+html[data-chef-look="daylight"] .banner{background:var(--cd-card);color:var(--cd-ink);border:0;box-shadow:inset 4px 0 0 var(--red),var(--cd-shadow);}
+
+/* ── Motion. Base styles are the finished picture; keyframes say where things start. ── */
+html.cd-arrive[data-chef-look="daylight"] .cd-sky-page{animation:cd-fade .9s ease-out both;}
+html.cd-arrive[data-chef-look="daylight"] .cd-sky-page .cd-orb{animation:cd-orb-rise 1.6s cubic-bezier(.2,.8,.2,1) .1s both;}
+html.cd-arrive[data-chef-look="daylight"] .cd-sky-page .cd-hills{animation:cd-hills-rise 1.2s cubic-bezier(.2,.8,.2,1) both;}
+html.cd-arrive[data-chef-look="daylight"] .cd-sky-page .cd-clouds{animation:cd-drift 1.8s cubic-bezier(.2,.8,.2,1) both;}
+html.cd-arrive[data-chef-look="daylight"] #view>*{animation:cd-rise .6s cubic-bezier(.2,.8,.2,1) both;}
+html.cd-arrive[data-chef-look="daylight"] #view>:nth-child(1){animation-delay:.18s;}
+html.cd-arrive[data-chef-look="daylight"] #view>:nth-child(2){animation-delay:.28s;}
+html.cd-arrive[data-chef-look="daylight"] #view>:nth-child(3){animation-delay:.36s;}
+html.cd-arrive[data-chef-look="daylight"] #view>:nth-child(n+4){animation-delay:.44s;}
+@keyframes cd-fade{from{opacity:0}}
+@keyframes cd-orb-rise{from{opacity:0;transform:translateY(90px) scale(.9)}}
+@keyframes cd-hills-rise{from{transform:translateY(26px)}}
+@keyframes cd-drift{from{opacity:0;transform:translateX(-40px)}}
+@keyframes cd-rise{from{opacity:0;transform:translateY(16px)}}
+html[data-chef-look="daylight"] .cd-landed::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px var(--cd-accent);background:color-mix(in srgb,var(--cd-accent) 10%,transparent);opacity:0;animation:cd-glow 1.5s ease-out both;}
+html[data-chef-look="daylight"] .today-meal{position:relative;}
+@keyframes cd-glow{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+html[data-chef-look="daylight"] .timer-chip.ring{box-shadow:0 0 0 0 color-mix(in srgb,var(--cd-peach) 60%,transparent);animation:ring 1s ease-in-out infinite,cd-halo 1.4s ease-out infinite;}
+@keyframes cd-halo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--cd-peach) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+
+/* A tick that rises from the Done button in prep mode. */
+.cd-tick{position:fixed;z-index:70;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--cd-green);color:#fff;pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.3);transform:translate(-50%,-50%);}
+.cd-tick svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+/* A short tag on the sky. */
+.cd-tag{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:70;transform:translate(-50%,0);padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.92);color:#1c2a2f;font:600 15px/1.2 var(--font);box-shadow:0 12px 30px -10px rgba(0,0,0,.45);pointer-events:none;animation:cd-tag-in .5s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes cd-tag-in{from{opacity:0;transform:translate(-50%,-14px) scale(.9)}}
+.cd-aisle-done{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--cd-green);color:#fff;font:600 12px/1.5 var(--font);animation:cd-tag-fade 2.6s ease-in 1.2s forwards;}
+html[data-theme="dark"] .cd-aisle-done{color:#0b2117;}
+@keyframes cd-tag-fade{to{opacity:0}}
+.cd-burst{position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--red);pointer-events:none;}
+
+/* The full-sky moment. */
+.cd-moment{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;justify-content:flex-end;background:var(--cd-ground);color:#fff;cursor:pointer;animation:cd-fade .35s ease-out both;overflow:hidden;}
+.cd-m-sky{position:absolute;inset:0 0 34% 0;background:linear-gradient(180deg,var(--cd-s0) 0,var(--cd-s1) 46%,var(--cd-s2) 72%,var(--cd-s3) 90%);}
+.cd-m-sky .cd-hills{height:min(220px,46%)!important;}
+.cd-m-glow{position:absolute;left:50%;top:56%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cd-glow) 70%,transparent),transparent 62%);animation:cd-glow-in 1.4s ease-out .2s both;}
+.cd-m-sun{position:absolute;left:50%;top:56%;width:min(190px,46vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;background:var(--cd-sun);box-shadow:0 0 0 6px rgba(255,255,255,.55),0 24px 60px rgba(0,0,0,.35);display:grid;place-items:center;animation:cd-sun-up 1.2s cubic-bezier(.2,.9,.25,1.08) .15s both;}
+.cd-m-sun img{width:100%;height:100%;object-fit:cover;}
+.cd-m-sun svg{width:66%;height:66%;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.cd-m-sun .cd-bowl{fill:#2f5a56;}
+.cd-m-sun .cd-steam{stroke:#2f5a56;stroke-width:8;animation:cd-steam 2.2s ease-in-out .9s both;}
+.cd-m-cart .cd-m-sun{background:#fff;}
+.cd-m-cart .cd-m-sun svg{stroke:#2f5a56;stroke-width:1.7;width:56%;height:56%;animation:cd-cart-in .9s cubic-bezier(.34,1.4,.64,1) .45s both;}
+.cd-m-cart .cd-tick-path{stroke:var(--cd-green,#2f7a52);stroke-width:2.2;}
+.cd-m-steam{position:absolute;left:50%;top:calc(56% - min(95px,23vw) - 62px);width:110px;height:56px;margin-left:-55px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:5;stroke-linecap:round;animation:cd-steam 2.6s ease-in-out 1s both;}
+.cd-m-copy{position:relative;z-index:2;padding:24px 24px calc(28px + env(safe-area-inset-bottom,0px));text-align:center;max-width:560px;margin:0 auto;width:100%;}
+.cd-m-copy>*{animation:cd-rise .55s cubic-bezier(.2,.8,.2,1) both;}
+.cd-m-copy>:nth-child(1){animation-delay:.55s}.cd-m-copy>:nth-child(2){animation-delay:.65s}.cd-m-copy>:nth-child(3){animation-delay:.75s}.cd-m-copy>:nth-child(4){animation-delay:.9s}
+.cd-m-kicker{margin:0 0 6px;font:600 15px/1.3 var(--font);color:var(--cd-peach,#ffc29b);}
+.cd-moment h2{margin:0 0 8px;font:300 40px/1.05 var(--font);letter-spacing:-.02em;color:#fff;text-wrap:balance;}
+.cd-m-sub{margin:0 auto 18px;max-width:30ch;font:400 16px/1.45 var(--font);color:rgba(255,255,255,.86);}
+.cd-m-close{min-height:44px;padding:0 22px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font:600 15px var(--font);border:0;}
+.cd-m-days{position:absolute;left:0;right:0;bottom:18%;display:flex;justify-content:center;gap:10px;list-style:none;margin:0;padding:0;}
+.cd-m-days li{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;color:#1c2a2f;font:700 13px var(--font);box-shadow:0 0 22px 4px color-mix(in srgb,var(--cd-glow) 60%,transparent);animation:cd-day-on .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(.5s + var(--i) * .12s);}
+.cd-m-week .cd-m-sun{display:none;}
+.cd-m-week .cd-m-glow{top:70%;}
+@keyframes cd-glow-in{from{opacity:0;transform:scale(.6)}}
+@keyframes cd-sun-up{from{opacity:0;transform:translate(-50%,40%) scale(.82)}}
+@keyframes cd-steam{0%{opacity:0;transform:translateY(14px)}30%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes cd-cart-in{from{opacity:0;transform:translateX(-60%) rotate(-8deg)}}
+@keyframes cd-day-on{from{opacity:0;transform:translateY(16px) scale(.5)}}
+.cd-m-sun .cd-steam,.cd-m-steam{opacity:0;}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-chef-look="daylight"] .tabbar .cd-pill{transition:none;}
+  .cd-moment,.cd-moment *,.cd-tag,.cd-aisle-done{animation:none!important;}
+  .cd-m-sun .cd-steam,.cd-m-steam{opacity:.85;}
+}
+@media (prefers-reduced-transparency:reduce){
+  html[data-chef-look="daylight"] :is(.topbar.scrolled,.tabbar,.toast){backdrop-filter:none;-webkit-backdrop-filter:none;}
+  html[data-chef-look="daylight"] .topbar.scrolled{background:var(--cd-ground);}
+  html[data-chef-look="daylight"] .tabbar{background:var(--cd-card);}
+}
+@media (prefers-contrast:more){
+  html[data-chef-look="daylight"]{--cd-line:rgba(28,42,47,.32);--cd-line2:rgba(28,42,47,.5);--cd-muted:#3c4a4d;--cd-faint:#46555a;--cd-sky-soft:#fff;--cd-sky-faint:rgba(255,255,255,.92);}
+  html[data-chef-look="daylight"][data-theme="dark"]{--cd-line:rgba(255,255,255,.32);--cd-line2:rgba(255,255,255,.5);--cd-muted:#e3e8ee;--cd-faint:#d0d7de;}
+}
