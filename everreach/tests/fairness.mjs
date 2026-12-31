@@ -28,12 +28,12 @@ function compare(){
   run={i:0,mode:'Dungeon',solo:true,tier:1,total:1,wave:0,between:0}
   scene=new T.Scene()
   p=initGear({cls,spec,level,race:0,name:'Pilot',x:0,z:3,angle:Math.PI,completed:[],wins:{},kills:0,progress:Array(8).fill(0)})
-  for(const slot of slots)p.gear[slot]=roll(p,{slot,level,rarity:2})
+  for(const slot of slots){p.gear[slot]=roll(p,{slot,level,rarity:2});delete p.gear[slot].lean}
   t=1;frame=0;yaw=0;guard=0;auto=0;castLock=0;spawnTime=0;aggro=5
   healTime=Infinity;screen='';death=false;cooldown.fill(0)
   fight.reset();restat();p.hp=st.maxHp;makePlayer();companion()
   assert.equal(st.score,(level+10)*9)
-  const enemy=unit({i:0,x:0,z:-3,kind:0,level,enemy:true,active:true,name:'Sparring beast',factor:3,force:2})
+  const enemy=unit({i:0,x:0,z:-3,kind:0,level,enemy:true,active:true,name:'Sparring beast',calm:true,factor:3,force:2})
   updateNear();setUI('play');select(enemy)
   seed=4367+trial*9173
   restored=potions=0

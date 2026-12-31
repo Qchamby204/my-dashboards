@@ -84,3 +84,13 @@ console.log('Relics, tempering, marks, set powers, bounties and saved heroes pas
  for(let cls=0;cls<9;cls++){assert.match(sheetFor(cls,8+cls%8,0,1),/^items-recruit-/);assert.equal(sheetFor(cls,8,5,3),'items');assert.equal(sheetFor(cls,8,0,4),'items')}
  console.log('Item pictures match the armour of all nine classes')
 }
+
+// Ordinary pieces of one level differ. Set pieces and old items carry no lean.
+{const {leanText,leanSwap,leanPowers}=await import('../gear.js')
+ const p=initGear({cls:0,race:0,level:30,spec:0,talents:[]}),seen=new Set();for(const s in p.gear)assert(!p.gear[s].lean)
+ for(let k=0;k<200;k++){const i=give(p,{slot:'chest',rarity:1+k%3,level:30});assert(i.lean.length>=1&&i.lean.length<=2);assert(leanText(p,i));seen.add(leanText(p,i))}
+ assert(seen.size>15);assert(!give(p,{slot:'chest',tier:2}).lean)
+ const base=stats(p),was=p.gear.chest;p.gear.chest={...was,lean:[['pow',.1],['hp',-.1]]};assert(stats(p).power>base.power&&stats(p).maxHp<base.maxHp)
+ p.gear.chest={...was,lean:[['d1',.05]]};assert.deepEqual(leanPowers(p),[{m:{d1:.05}}]);assert.equal(leanSwap(p,p.gear.chest,was).length,1)
+ p.gear.chest={...was,lean:'x'};assert.equal(stats(p).power,base.power)
+ console.log('Leans on ordinary gear passed')}

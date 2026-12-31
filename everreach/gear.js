@@ -50,9 +50,36 @@ function make(p,{level=p.level,tier=0,rarity,slot,relic}={}){
   const ilvl=tier?75+tier*10:level+[0,3,10,16,110][rarity];
   const type=isArm(slot)?pieces[slots.indexOf(slot)]:weapons[p.cls];
   const name=tier?tierName(p,tier)+' '+type:rarity===4?legends[p.cls][0]:choose(!rarity&&!isArm(slot)?['Roadworn','Iron','Steel']:prefix[rarity])+' '+type;
-  const item={tier,level,rarity,slot,name,ilvl};
+  const item={tier,level,rarity,slot,name,ilvl},lean=tier?undefined:leaning(rarity);
+  if(lean)item.lean=lean;
   p.collection[styleID(item)]={...item};
   return item;
+}
+// Ordinary pieces lean one way or another, so two of the same level are a choice.
+// `lean` on an item lists [what, how much]. Older items have none and stay as they were.
+const leans={pow:['power',.012],hp:['health',.018],def:['defence',.007],haste:['haste',.01],crit:['critical chance',.012],skill:['',.05]};
+const stat5=['pow','hp','def','haste','crit'],skillLean=k=>/^d[125]$/.test(k);
+export function leaning(rarity){
+  if(!rarity||rarity>3)return undefined;
+  const all=Object.keys(leans),take=()=>all.splice(Math.floor(Math.random()*all.length),1)[0];
+  const put=(k,n)=>[k==='skill'?choose(['d1','d2','d5']):k,+(leans[k][1]*n).toFixed(4)];
+  if(rarity===1)return [put(take(),1)];
+  // Half of the better pieces are specialists: far more of one thing, less of another.
+  if(Math.random()<.5){const first=take();if(all.includes('skill'))all.splice(all.indexOf('skill'),1);return [put(first,rarity===3?3.4:2.6),put(take(),-1)]}
+  const n=rarity===3?1.5:1.1;return [put(take(),n),put(take(),n)];
+}
+const leansOf=i=>Array.isArray(i?.lean)?i.lean.filter(a=>Array.isArray(a)&&(stat5.includes(a[0])||skillLean(a[0]))&&Math.abs(a[1])<=.25):[];
+const leanLine=(p,[k,v])=>(v>0?'+':'−')+ +(Math.abs(v)*100).toFixed(1)+'% '+(skillLean(k)?skillOf(kitOf(p),+k[1]).n+' damage':leans[k][0]);
+export const leanText=(p,i)=>leansOf(i).map(a=>leanLine(p,a)).join(' · ');
+// What changing from one piece to another gives and takes, gains first.
+export function leanSwap(p,from,to){
+  const sum={};for(const [k,v] of leansOf(to))sum[k]=(sum[k]||0)+v;for(const [k,v] of leansOf(from))sum[k]=(sum[k]||0)-v;
+  return Object.entries(sum).filter(a=>Math.abs(a[1])>=.0005).sort((a,b)=>b[1]-a[1]).map(a=>leanLine(p,a));
+}
+// Leans on a skill join the talents and relics in the fight.
+export function leanPowers(p){
+  const m={};for(const i of Object.values(p.gear||{}))for(const [k,v] of leansOf(i))if(skillLean(k))m[k]=(m[k]||0)+v;
+  return Object.keys(m).length?[{m}]:[];
 }
 export {make as roll};
 export function initGear(p){
@@ -110,6 +137,7 @@ export function stats(p){
     if(isArm(i.slot))armor+=i.ilvl;
     else weapon=i.ilvl;
     if(i.rarity===4)add(legends[p.cls][1]);
+    for(const [k,v] of leansOf(i))if(stat5.includes(k))a[stat5.indexOf(k)]+=v;
     if(i.look==='shardclasp')add([.01,.01],shardsLit(p));
   }
   const {m}=gather(p);
@@ -220,7 +248,7 @@ const field=(a,b=[])=>Object.keys(a).map((k,j)=>{
  return '<span>'+ico(['weapon','health','defence','haste','crit','score'][j])+['Power','Health','Defence','Haste','Critical','Score'][j]+'<b>'+(pct?+(x*100).toFixed(1)+'%':x)+diff+'</b></span>'
 }).join('');
 const label=i=>(i.relic?'Relic · ':'')+(i.tier?'T'+i.tier+' · ':'')+ranks[i.rarity]+' · '+cap(i.slot)+' · iLvl '+i.ilvl;
-const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name:cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small></span>'+extra;
+const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name:cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small>'+(leansOf(i).length?'<small class="g-lean">'+leanText(p,i)+'</small>':'')+'</span>'+extra;
 const pane=(a,b)=>'<section class="g-pane">'+a+'</section><section class="g-pane">'+b+'</section>';
 const button=(id,name,cls='',disabled=false,hint='')=>'<button type="button" '+(hint?'aria-label="'+hint+'" title="'+hint+'" ':'')+'class="'+cls+'" data-gear-action="'+id+'" '+(disabled?'disabled':'')+'>'+name+'</button>';
 const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t:'')+'</div>').join('')+'</div>';
@@ -283,6 +311,8 @@ export function gearPanel(el,p,tab,onChange){
       }else right+='<div class="g-actions">'+button('style','Appearance'+(p.transmog[slot]?' · Active':''))+'</div>';
     }else right+='<div class="g-row g-detail">'+(bag?classGlyph(p):glyph(p,null,slot))+'<h4>'+(bag?'Character stats':cap(slot)+' · Empty')+'</h4></div>';
     right+='<div class="g-stats">'+field(old,bag&&pick?test(pick):undefined)+'</div>';
+    const swap=bag&&pick?leanSwap(p,equipped,pick).filter(s=>s.endsWith(' damage')):[]; // the grid shows the rest
+    if(swap.length)right+='<p class="g-swap">'+swap.map(s=>'<span class="'+(s[0]==='+'?'gain':'loss')+'">'+s+'</span>').join('')+'</p>';
     if(pick?.rarity===4)right+='<p class="g-power">'+legendPowers[p.cls].t+' '+desc(legends[p.cls][1])+'.</p>';
     if(pick?.look)right+='<p class="g-gold">'+shardsLit(p)+' of 8 rays lit · +'+shardsLit(p)+'% power and health. Each recovered shard lights another and tempers the cloak to your level.</p>';
     if(relics[pick?.relic]){
