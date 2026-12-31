@@ -15,6 +15,8 @@ def load(f):
     o=bpy.context.object;o.modifiers.clear();bpy.ops.object.transform_apply(location=True,rotation=True,scale=True);return o
 def co(o):a=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',a);return a.reshape(-1,3)
 def setco(o,a):o.data.vertices.foreach_set('co',np.asarray(a,'f4').ravel());o.data.update()
+import os
+V_='/tmp/hf/_v%d.png'%os.getpid()
 def view(path,o,angles=((0,8),(90,8),(180,8),(35,15)),res=520,look=None,span=None,samples=8):
     """One strip of pictures; angle 0 is the front."""
     from PIL import Image
@@ -26,7 +28,7 @@ def view(path,o,angles=((0,8),(90,8),(180,8),(35,15)),res=520,look=None,span=Non
     ims=[]
     for a,e in angles:
         a,e=math.radians(a),math.radians(e);d=Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e)));cam.location=look+d*span*4;cam.data.clip_end=span*20;cam.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler()
-        sun.rotation_euler=(-(d+Vector((-.5,0,.8)))).to_track_quat('-Z','Y').to_euler();S.render.filepath='/tmp/hf/_v.png';bpy.ops.render.render(write_still=True);ims.append(Image.open('/tmp/hf/_v.png').convert('RGB').copy())
+        sun.rotation_euler=(-(d+Vector((-.5,0,.8)))).to_track_quat('-Z','Y').to_euler();S.render.filepath=V_;bpy.ops.render.render(write_still=True);ims.append(Image.open(V_).convert('RGB').copy())
     s=Image.new('RGB',(res*len(ims),res))
     for i,m in enumerate(ims):s.paste(m,(i*res,0))
     s.save(path);bpy.data.objects.remove(cam);bpy.data.objects.remove(sun)

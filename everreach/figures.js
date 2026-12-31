@@ -9,24 +9,24 @@ import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
- 'recruit-rogue':'models/recruit-rogue.glb?v=84bf95fc96d5',
+ 'recruit-rogue':'models/recruit-rogue.glb?v=b30bdbbcc526',
  'recruit-shaman-w':'models/recruit-shaman-w.glb?v=47eae34aa305',
- 'recruit-shaman':'models/recruit-shaman.glb?v=0d6ffabc58c0',
+ 'recruit-shaman':'models/recruit-shaman.glb?v=026734f3df9f',
  'recruit-druid-w':'models/recruit-druid-w.glb?v=b40790773590',
- 'recruit-druid':'models/recruit-druid.glb?v=8ec4b8549e45',
+ 'recruit-druid':'models/recruit-druid.glb?v=dc40298253bd',
  'recruit-priest-w':'models/recruit-priest-w.glb?v=73a18cef9c3c',
- 'recruit-priest':'models/recruit-priest.glb?v=f7cfb01c0957',
+ 'recruit-priest':'models/recruit-priest.glb?v=72afc0505e09',
  'recruit-warlock-w':'models/recruit-warlock-w.glb?v=c8dbf273c3a9',
- 'recruit-warlock':'models/recruit-warlock.glb?v=f5f7ca59011e',
+ 'recruit-warlock':'models/recruit-warlock.glb?v=1920c1243215',
  'recruit-mage-w':'models/recruit-mage-w.glb?v=c9a3e4d68095',
- 'recruit-mage':'models/recruit-mage.glb?v=792c352e211a',
+ 'recruit-mage':'models/recruit-mage.glb?v=5f843fec78d0',
  'recruit-rogue-w':'models/recruit-rogue-w.glb?v=ed84fcca506c',
  'recruit-hunter-w':'models/recruit-hunter-w.glb?v=35348f17d7e1',
- 'recruit-hunter':'models/recruit-hunter.glb?v=cd513753f281',
+ 'recruit-hunter':'models/recruit-hunter.glb?v=288ab9bf5480',
  'recruit-paladin-w':'models/recruit-paladin-w.glb?v=85f8d8fa8955',
- 'recruit-paladin':'models/recruit-paladin.glb?v=20ef324756bd',
+ 'recruit-paladin':'models/recruit-paladin.glb?v=907751652ff5',
  'recruit-warrior-w':'models/recruit-warrior-w.glb?v=214f1d3e8100',
- 'recruit-warrior':'models/recruit-warrior.glb?v=7dfa8062a0ff',
+ 'recruit-warrior':'models/recruit-warrior.glb?v=13252bc9fbba',
  'warrior-plate':'models/warrior-plate.glb?v=897085f8661a',
  'warrior-plate-w':'models/warrior-plate-w.glb?v=87d9ea5ce8c6',
  'warrior-sunlion':'models/warrior-sunlion.glb?v=5111b34ef4dd',
@@ -86,6 +86,16 @@ export const bodies={
  'set-winterglass-plate-w':'models/set-winterglass-plate-w.glb?v=34b8f0b461df',
  'set-winterglass-leather':'models/set-winterglass-leather.glb?v=2078048098af',
  'set-winterglass-leather-w':'models/set-winterglass-leather-w.glb?v=63804b2d26fd',
+ // Each class sets out with arms of its own.
+ 'arms-recruit-warrior':'models/arms-recruit-warrior.glb?v=b31e75e43952',
+ 'arms-recruit-paladin':'models/arms-recruit-paladin.glb?v=9746da48bb04',
+ 'arms-recruit-hunter':'models/arms-recruit-hunter.glb?v=3f86ead43570',
+ 'arms-recruit-rogue':'models/arms-recruit-rogue.glb?v=4348fd66c5c5',
+ 'arms-recruit-mage':'models/arms-recruit-mage.glb?v=bca9af4966f4',
+ 'arms-recruit-warlock':'models/arms-recruit-warlock.glb?v=85de78d9436e',
+ 'arms-recruit-priest':'models/arms-recruit-priest.glb?v=83de3aaa2096',
+ 'arms-recruit-druid':'models/arms-recruit-druid.glb?v=1a018763ac12',
+ 'arms-recruit-shaman':'models/arms-recruit-shaman.glb?v=4b5439d60046',
  'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce',
  // One weapon for each way of fighting. Hammers and axes bring the shield of their set.
  'arms-wayfarer-blade':'models/arms-wayfarer-blade.glb?v=18697aee6469',
@@ -142,7 +152,7 @@ const folk=[['human',1,1,1,'#d49173'],['highelf',.93,1.03,.96,'#f0c39c'],['darke
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['recruit-rogue','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
+const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
 // A full mask covers the face as well, beard and all.
 const masked=new Set(['set-wayfarer','set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
 
@@ -165,9 +175,10 @@ export function bodyFor({cls=0,gear={}}){
 
 // The weapons that belong to a set, for the hands that hold them.
 const kinds=['blade','hammer','bow','knives','staff','staff','staff','staff','axe'],armoury=['','wayfarer','copperthorn','winterglass','astral','sunlion','wildroot','cinder','firstlight']
+const callings=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
 export const armsFor=({cls=0,gear={}})=>{
  const tier=gear.weapon?.tier
- return cls===0&&tier===5?'arms-sunlion':armoury[tier]?'arms-'+armoury[tier]+'-'+kinds[cls]:''
+ return cls===0&&tier===5?'arms-sunlion':armoury[tier]?'arms-'+armoury[tier]+'-'+kinds[cls]:gear.weapon&&callings[cls]?'arms-recruit-'+callings[cls]:''
 }
 
 // A person of the town in the clothes of their trade and region.

@@ -50,13 +50,13 @@ for(const node of root.listNodes()){
  for(const ratio of opt('lods','.45,.16').split(',').map(Number).filter(Boolean)){
   k++
   const twin=doc.createMesh(name+'_lod'+k),n=doc.createNode(name+'_lod'+k).setMesh(twin).setSkin(node.getSkin()).setMatrix(node.getMatrix())
-  for(const p of mesh.listPrimitives()){const q=p.clone();twin.addPrimitive(q);F.simplifyPrimitive(q,{simplifier:k>1&&opt('loose',0)?torn:MeshoptSimplifier,ratio,error:k===1?.02:+opt('loose',.06),lockBorder:false});if(k>1&&opt('loose',0))mend(p,q)}
+  for(const p of mesh.listPrimitives()){const q=p.clone();twin.addPrimitive(q);F.simplifyPrimitive(q,{simplifier:(k>1||opt('tear',0))&&opt('loose',0)?torn:MeshoptSimplifier,ratio,error:k===1?.02:+opt('loose',.06),lockBorder:false});if((k>1||opt('tear',0))&&opt('loose',0))mend(p,q)}
   ;(node.getParentNode()||root.listScenes()[0]).addChild(n)
  }
 }
 // Colour keeps the full size. Bumps and shine read as well at half of it.
 const full=+opt('size',1024),half=full/2
-await doc.transform(F.textureCompress({encoder:sharp,targetFormat:'webp',slots:/^(baseColor|emissive|diffuse)/,resize:[full,full],quality:84}),F.textureCompress({encoder:sharp,targetFormat:'webp',slots:/^(?!baseColor|emissive|diffuse)/,resize:[half,half],quality:88}),F.prune({keepLeaves:true,keepAttributes:false}),F.reorder({encoder:MeshoptEncoder}),F.quantize({quantizePosition:14,quantizeNormal:8,quantizeTexcoord:12,quantizeWeight:8}))
+await doc.transform(F.textureCompress({encoder:sharp,targetFormat:'webp',slots:/^(baseColor|emissive|diffuse)/,resize:[full,full],quality:+opt('paint',84)}),F.textureCompress({encoder:sharp,targetFormat:'webp',slots:/^(?!baseColor|emissive|diffuse)/,resize:[half,half],quality:+opt('bump',88)}),F.prune({keepLeaves:true,keepAttributes:false}),F.reorder({encoder:MeshoptEncoder}),F.quantize({quantizePosition:14,quantizeNormal:8,quantizeTexcoord:12,quantizeWeight:8}))
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE})
 await io.write(output,doc)
 console.log(output,(statSync(output).size/1024).toFixed(0)+' KB',Math.round(before)+' triangles in, '+root.listMeshes().map(m=>m.getName()+' '+Math.round(m.listPrimitives().reduce((n,p)=>n+count(p),0))).join(', '),'clips: '+(root.listAnimations().map(a=>a.getName()).join(', ')||'none'))
