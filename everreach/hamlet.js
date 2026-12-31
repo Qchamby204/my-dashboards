@@ -4,7 +4,7 @@
 // quest marks and a plain version that shows until these files arrive.
 import * as T from './three.js'
 import {request} from './sculpt.js'
-import {lightShader} from './light.js'
+import {lightShader,carveRelief} from './light.js'
 import {paving} from './sunvale.js'
 import {CASTER} from './sun.js'
 import {Joiner,Grove,thin,openKit,dressMaterial,breeze} from './joiner.js'
@@ -286,10 +286,10 @@ function pave(kit,h,road){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('paved',new T.Float32BufferAttribute(c,1));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere()
  const m=new T.MeshStandardMaterial({roughness:.86,metalness:0,envMapIntensity:.6,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
  m.onBeforeCompile=s=>{
-  lightShader(s,'0.')
+  lightShader(s,'0.');carveRelief(s,'float h0=tall,d1=dFdx(tall),d2=dFdy(tall);',1.5)
   Object.assign(s.uniforms,{setts:{value:kit.materials.get('UnevenBrick').map},rings:{value:kit.materials.get('Brick').map}})
   s.vertexShader='attribute float paved;varying float vPaved;varying vec2 vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPaved=paved;vLay=position.xz;')
-  s.fragmentShader='varying float vPaved;varying vec2 vLay;uniform sampler2D setts,rings;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader='varying float vPaved;varying vec2 vLay;uniform sampler2D setts,rings;float tall;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    vec2 lay=vLay/3.1,from=vLay-vec2(-270.,90.);float r=length(from),turn=atan(from.x,from.y)*.15915494+.5;
    vec3 stone=texture2D(setts,lay).rgb;
    float gap=smoothstep(.16,.34,dot(stone,vec3(.3,.5,.2)));
@@ -303,20 +303,36 @@ function pave(kit,h,road){
     vec3 dye=mix(vec3(1.66,1.44,1.14),vec3(2.15,1.42,.55),edge);dye=mix(dye,vec3(.78,1.12,1.75),min(1.,rim));
     stone=mix(stone*tone,ring*dye,plaza);gap=mix(gap,smoothstep(.12,.3,dot(ring,vec3(.3,.5,.2))),plaza);
    }else stone*=tone;
-   float worn=.9+.14*sin(vLay.x*.9+vLay.y*.4)*sin(vLay.y*.7-vLay.x*.3);
+   tall=dot(stone,vec3(.3,.55,.15))*.62;
+   // Each stone has its own shade, the joints are deep, and feet have polished the middle of the way.
+   vec3 mood=texture2D(setts,vLay/3.1/6.2+.37,2.5).rgb;stone*=.76+.62*dot(mood,vec3(.33));stone=mix(stone*vec3(.50,.43,.40),stone,smoothstep(0.,.8,gap));
+   float trod=smoothstep(.35,1.,vPaved);stone=mix(stone*vec3(.70,.80,.58),stone,.35+.65*trod);
+   float worn=.80+.16*sin(vLay.x*.9+vLay.y*.4)*sin(vLay.y*.7-vLay.x*.3);
    diffuseColor.rgb=stone*worn;
-   diffuseColor.a=smoothstep(0.,.16,vPaved*1.12-(1.-gap)*.62-.1);
+   float whole=smoothstep(.2,.42,dot(texture2D(setts,lay,2.4).rgb,vec3(.3,.5,.2)));
+   diffuseColor.a=smoothstep(0.,.42,vPaved*1.12-(1.-whole)*.5-.1);
    if(diffuseColor.a<.01)discard;`)
  }
- m.customProgramCacheKey=()=>'setts'
+ m.customProgramCacheKey=()=>'setts2'
  const mesh=new T.Mesh(g,m);mesh.name='Paving';mesh.renderOrder=-1;return mesh
 }
 
 // Two materials and one ornament the kit does not have: gilding, lamp flame and the eight-rayed sun of Sunvale.
 export function forge(kit){
  // Windows are dim by day and burn gold after dark.
- const glass=kit.materials.get('WindowGlass'),was=glass.onBeforeCompile
- glass.onBeforeCompile=(s,r)=>{was.call(glass,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=.45+2.6*nightGlow;')}
+ // The towns share one kit, so the glass is leaded once.
+ const glass=kit.materials.get('WindowGlass'),was=glass.onBeforeCompile,old=glass.customProgramCacheKey
+ if(!glass.userData.leaded){glass.userData.leaded=true
+ glass.onBeforeCompile=(s,r)=>{was.call(glass,s,r);
+  s.vertexShader='varying vec3 vPane,vOut;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPane=position;vOut=normal;')
+  // Leaded panes: sky in the glass, a warm room behind it, and lead lines between.
+  s.fragmentShader='varying vec3 vPane,vOut;float lead;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 across=normalize(vOut.xz+1e-4);vec2 q=vec2(dot(vPane.xz,vec2(-across.y,across.x)),vPane.y)*vec2(2.7,2.1),cell=floor(vec2(q.x+q.y,q.x-q.y)),f=abs(fract(vec2(q.x+q.y,q.x-q.y))-.5);
+   float w=fwidth(q.x)+fwidth(q.y);lead=smoothstep(.5-.05-w,.5-.02,max(f.x,f.y))*(1.-smoothstep(.25,.6,w));
+   float tilt=fract(sin(dot(cell,vec2(12.7,78.2)))*437.5),band=smoothstep(.3,.7,fract(q.x*.21+q.y*.16));
+   if(abs(vOut.y)>.7)lead=0.;else diffuseColor.rgb=mix(mix(vec3(.035,.075,.13),vec3(.20,.38,.52),band*.65+.35*tilt),vec3(.03,.025,.03),lead*.85);`)
+  .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=(.10+.16*fract(sin(dot(floor(vPane.xz*.3),vec2(3.1,7.7)))*91.7)+2.8*nightGlow)*(1.-lead*.85);')}
+ glass.roughness=.22;glass.envMapIntensity=1.2;glass.customProgramCacheKey=()=>old.call(glass)+'|leaded'}
  const gold=new T.MeshStandardMaterial({color:0xffb62e,name:'Gold',emissive:0x3a1c00}),flame=new T.MeshStandardMaterial({color:0xffb347,name:'Flame',emissive:0xff8a1c,emissiveIntensity:1.5})
  for(const m of [gold,flame]){m.onBeforeCompile=s=>lightShader(s,m===flame?'1.':'0.');m.customProgramCacheKey=()=>'forged'+m.name;dressMaterial(m);kit.materials.set(m.name,m)}
  gold.metalness=.62;gold.roughness=.36;gold.envMapIntensity=1.1
@@ -338,7 +354,7 @@ export async function raiseSunvale(scene,{height,road,planted}){
  for(const m of wild.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
  forge(kit);
  const j=new Joiner(kit,height);town(j,height,[]);const street=j.raise(group);group.add(pave(kit,height,road))
- const spots=[],greens=['#83c92c','#9ad436','#69b52f','#b4dc3c','#88c832'],golds=['#ffc21f','#ffa01c','#ffd23a','#ff8a26']
+ const spots=[],greens=['#5fa52e','#76b23a','#4a9038','#93b640','#66a236'],golds=['#f5ae1c','#f08e1a','#f7be34','#ee7a22']
  // Stones banked over the cellar, with the oak standing on them.
  {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
   for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Rock_Medium_'+(1+(t*3|0)%3),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}

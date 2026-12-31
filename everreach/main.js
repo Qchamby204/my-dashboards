@@ -31,7 +31,7 @@ import {drawArms,tickArms} from './arms.js'
 import * as T from './three.js'
 import {tend} from './sculpt.js'
 import {castSun,gradeColour,casts} from './sun.js'
-import {skyMood} from './light.js'
+import {skyMood,relief} from './light.js'
 import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
@@ -668,8 +668,8 @@ function objectModel(e){
   for(const x of [-.64,0,.64])part(new T.BoxGeometry(.15,.95,1.09),0xffb845,x,.48,0)
   part(new T.BoxGeometry(1.69,.12,1.1),0xffda77,0,.61,0)
  }else{
-  part(new T.OctahedronGeometry(.43),e.poi==='herb'?0x7dffa8:0xffdc72,0,1,0,true).scale.y=1.7
-  let r=ring(0xffe897,.58);r.position.y=1;r.rotation.x=.4;m.add(r)
+  const g=part(new T.OctahedronGeometry(.24),e.poi==='herb'?0x3fd67a:0xffb52e,0,1,0);g.scale.y=1.8;Object.assign(g.material,{roughness:.2,flatShading:true});g.material.emissive.set(e.poi==='herb'?0x0c6a34:0x8a4a00)
+  let r=ring(0xffe897,.38);r.position.y=1;r.rotation.x=.4;m.add(r)
  }return m
 }
 function showUnit(e){
@@ -1819,6 +1819,7 @@ function loop(now){
  else spells.reset()
  scene.userData.paintTick?.(t,run?run.i:ui==='create'?0:here(),level)
  tend(renderer)
+ relief.value=level?1:0
  // Outdoors the sun throws every shadow. Indoors, and on a struggling phone, each figure draws its own.
  const lit=castSun(renderer,scene,camera,ui==='create'||!model?camera.position:model.position,{level,night:outside?climate.night:0,cover:outside?skyMood.cover:0,on:!run&&!!scene.userData.field||!!run?.crawl,indoors:!!run})
  model?.userData.castShadowAt?.(t,lit?99:0)

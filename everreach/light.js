@@ -33,7 +33,10 @@ vec3 sunShade(){
 }
 `
 // selfLit is a GLSL value from 0 to 1 that keeps windows bright after dark.
-export function lightShader(shader,selfLit='0.',level=false){
+// How deep the painted stone and wood look, 0 to 1. Off at the lowest quality.
+export const relief={value:1}
+// figure: a narrow warm edge from the sun behind, so heroes stand clear of what is behind them.
+export function lightShader(shader,selfLit='0.',level=false,figure=false){
  shader.uniforms.dayTint={value:dayTint};shader.uniforms.nightGlow=nightGlow;shader.uniforms.lampSpots={value:lampSpots}
  Object.assign(shader.uniforms,{sunMap:sunlight.map,sunView:sunlight.view,sunTexel:sunlight.texel,sunOn:sunlight.on,sunGlow:sunlight.glow,sunHaze:sunlight.haze})
  shader.uniforms.castEnergy={value:energy}
@@ -53,8 +56,12 @@ export function lightShader(shader,selfLit='0.',level=false){
    vSpellBounce+=(i==0?vec3(.62,.74,1.):vec3(1.,.60,.25))*(lampSpots[i].w*pool*pool);
  }`)
  // level: thin blades take the sun as the ground beneath them does.
- shader.fragmentShader=(level?'#define SUN_LEVEL\n':'')+varying+sunCode+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ shader.fragmentShader=(level?'#define SUN_LEVEL\n':'')+(figure?'#define FIGURE\n':'')+varying+sunCode+shader.fragmentShader.replace('#include <opaque_fragment>',`
  outgoingLight*=sunShade();
+ #ifdef FIGURE
+ {vec3 eyeward=normalize(vViewPosition);float brink=1.-clamp(dot(eyeward,normal),0.,1.),crown=clamp(dot(normal,(viewMatrix*vec4(-.42,.72,-.55,0.)).xyz)*.7+.45,0.,1.);
+ outgoingLight+=vec3(1.,.80,.52)*(smoothstep(.5,.92,brink)*crown*1.15*(.35+.65*sunHaze)*(1.-smoothstep(11.,20.,vViewPosition.z)))*(.35+diffuseColor.rgb);}
+ #endif
  outgoingLight*=mix(dayTint,vec3(1.18),clamp(${selfLit},0.,1.)*nightGlow);
  outgoingLight+=(vec3(.105)*(1.-nightGlow*.7)+diffuseColor.rgb*.79)*vSpellBounce;
  #include <opaque_fragment>`).replace('#include <fog_fragment>',`
@@ -65,4 +72,18 @@ export function lightShader(shader,selfLit='0.',level=false){
   vec3 air=fogColor+(vec3(.46,.27,.09)*pow(toward,5.)+vec3(.05,.03,0.)*toward)*sunHaze;
   gl_FragColor.rgb=mix(gl_FragColor.rgb,air,murk);
  #endif`)
+}
+
+// Lets a painted texture catch the sun: its light and dark are read as high and low.
+// Take the slope with screen derivatives, and let it go before it can shimmer.
+export function carveRelief(shader,sample,depth=1){
+ shader.uniforms.reliefOn=relief
+ shader.fragmentShader='uniform float reliefOn;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {float fade=reliefOn*(1.-smoothstep(9.,17.,vViewPosition.z));
+ if(fade>.01){
+  vec3 weigh=vec3(.3,.55,.15);${sample}
+  vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);
+  vec3 slope=sign(det)*(d1*r1+d2*r2)*${(.085*depth).toFixed(4)}*fade;
+  normal=normalize(abs(det)*normal-slope);
+ }}`)
 }

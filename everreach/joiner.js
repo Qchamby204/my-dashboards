@@ -3,6 +3,7 @@
 // by texture and by district, so a street of forty houses costs a few draws.
 import * as T from './three.js'
 import {CASTER} from './sun.js'
+import {carveRelief} from './light.js'
 import {clearView} from './world.js'
 const {max,min,floor,hypot,abs}=Math,smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
 
@@ -17,6 +18,7 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
  if(view){const was=m.alphaToCoverage;clearView(m,leaf?2.6:1.5);cut=m.onBeforeCompile;if(leaf)m.alphaToCoverage=was}
  m.onBeforeCompile=(s,r)=>{
   base?.call(m,s,r);cut(s,r)
+  if(m.map&&!leaf&&/Brick|Rock|Tiles|WoodTrim|Plaster/.test(m.name))carveRelief(s,'float h0=dot(texture2D(map,vMapUv).rgb,weigh),d1=dot(texture2D(map,vMapUv+dFdx(vMapUv)).rgb,weigh)-h0,d2=dot(texture2D(map,vMapUv+dFdy(vMapUv)).rgb,weigh)-h0;',/Brick|Tiles/.test(m.name)?1.35:/Plaster/.test(m.name)?.6:/Wood/.test(m.name)?.55:1)
   if(!leaf)return
   s.uniforms.breeze=breeze
   s.vertexShader='uniform float breeze;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -30,7 +32,7 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
   // A leaf card lit the same on both faces reads as part of a round crown.
   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',evenLight)
  }
- m.customProgramCacheKey=()=>key+'|joined'+leaf+view
+ m.customProgramCacheKey=()=>key+'|joined2'+(m.map?m.name:'')+leaf+view
  return m
 }
 

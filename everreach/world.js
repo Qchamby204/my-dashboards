@@ -29,7 +29,7 @@ export function zoneAt(x,z){
 }
 // low/meadow, light/meadow, darker leaf, lighter leaf, mineral, pennant, roof, wall, blossom
 const palette=[
- ['#4f953d','#b6d847','#154f4b','#a4d83e','#6e7e92','#1759c5','#1d5290','#ffdf9e','#ffde49'],
+ ['#3a7f3c','#93b53c','#154f4b','#a4d83e','#6e7e92','#1759c5','#1d5290','#ffdf9e','#ffde49'],
  ['#b87838','#eeb951','#a94321','#f48e23','#705d57','#cf3821','#8a392a','#f4c88e','#ffce37'],
  ['#94bad1','#ecfbff','#255b6c','#46978f','#60859c','#30b9ca','#32709d','#c7e9e9','#a1e9ff'],
  ['#604995','#b16fac','#523295','#bd65d9','#635389','#8457ff','#672988','#e4c8f4','#efbcff'],
@@ -169,9 +169,9 @@ export function buildWorld(scene){
   scene.background=new T.Color(0xb8e4ec);
   scene.fog=new T.FogExp2(0xadcfe6,.0074);
   const sunDir=new T.Vector3(-.53,.88,-.52).normalize();
-  const sun=new T.DirectionalLight(0xffe7bc,2.25);
+  const sun=new T.DirectionalLight(0xffe2b0,2.75);
   sun.position.copy(sunDir).multiplyScalar(60);
-  scene.add(sun,new T.HemisphereLight(0xebfaff,0xc2a1c9,2.03));
+  scene.add(sun,new T.HemisphereLight(0xdcecff,0xa98fb8,1.62));
 
   const sky=new T.Mesh(new T.SphereGeometry(365,36,20),new T.ShaderMaterial({
     depthWrite:false,side:T.BackSide,

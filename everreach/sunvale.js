@@ -354,14 +354,14 @@ export function buildSunvale(kit,p){
   }
   function print(x,z,a,s=1){
     select(x,z,1);
-    const o=(u,v)=>{const X=x+u*cos(a)+v*sin(a),Z=z+v*cos(a)-u*sin(a);return [X,height(X,Z)+.078,Z]},c=0x2b2130;
+    const o=(u,v)=>{const X=x+u*cos(a)+v*sin(a),Z=z+v*cos(a)-u*sin(a);return [X,height(X,Z)+.078,Z]},c=0x6b5138;
     const pad=(u,v,r,R)=>{const m=o(u,v);for(let i=0;i<6;i++){const b=i*TAU/6,d=b+TAU/6;tri(m,o(u+sin(b)*r,v+cos(b)*R),o(u+sin(d)*r,v+cos(d)*R),c,255,.9)}};
     pad(0,-.05*s,.17*s,.15*s);for(let i=-1;i<=1;i++)pad(i*.15*s,(.2-.04*abs(i))*s,.065*s,.1*s);
   }
   function scrap(x,z,a,s=1){
     const y=height(x,z);select(x,z);setFabric(true);
     const f=frame(x,y+.12,z,a,s);
-    for(let i=0;i<3;i++){const A=f(-.4+i*.3,.02,.3),B=f(-.1+i*.3,.08,.34),C=f(-.12+i*.3,.12,-.3+.1*i),D=f(-.42+i*.3,.05,-.28);face(A,B,C,D,flag,255,.9,1.25);face(B,A,D,C,flag,255,.7,.9)}
+    for(let i=0;i<3;i++){const A=f(-.4+i*.3,.02,.3),B=f(-.1+i*.3,.08,.34),C=f(-.12+i*.3,.12,-.3+.1*i),D=f(-.42+i*.3,.05,-.28);face(A,B,C,D,0x7e2620,255,.55,1.1);face(B,A,D,C,0x7e2620,255,.5,.7)}
     setFabric(false);
   }
 
@@ -489,7 +489,7 @@ export function buildSunvale(kit,p){
       const t=i/n,c=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t];
       select(q[0],q[2]);line(q,c,.035,cream,255);
       const m=[(q[0]+c[0])/2,(q[1]+c[1])/2-.52,(q[2]+c[2])/2];
-      setFabric(true);blade([q[0],q[1]-.02,q[2]],[c[0],c[1]-.02,c[2]],m,[blue,cream,flag,gold][i%4],255,1.15,1.15,.85);setFabric(false);q=c;
+      setFabric(true);blade([q[0],q[1]-.02,q[2]],[c[0],c[1]-.02,c[2]],m,[0x1f4a80,0xcdb88c,0x8e2a24,0xb97a22][i%4],255,1.1,1.1,.5);setFabric(false);q=c;
     }
   }
   function square(){
