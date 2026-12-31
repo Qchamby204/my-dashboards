@@ -2,6 +2,7 @@
 // The fallback uses the same camera, animated meshes, depth and AI simulation.
 import * as T from './three.js'
 import {artSamples} from './paint.js'
+import {dayTint} from './light.js'
 function sample(map,u,v){
  let x=(u*256|0)&511,y=(v*256|0)&511
  if(x>255)x=511-x;if(y>255)y=511-y
@@ -86,6 +87,11 @@ export class SoftwareRenderer{
   })
   for(let a of alpha)this.draw(a)
   this.ctx.putImageData(this.im,0,0)
+  // Without shaders, the hour and the weather tint the finished frame.
+  if(isField&&dayTint.x+dayTint.y+dayTint.z<2.97&&this.ctx.fillRect){
+   const c=this.ctx,tone=v=>Math.round(255*Math.min(1,Math.max(0,v))**.4545)
+   c.save();c.globalCompositeOperation='multiply';c.fillStyle='rgb('+tone(dayTint.x)+','+tone(dayTint.y)+','+tone(dayTint.z)+')';c.fillRect(0,0,w,h);c.restore()
+  }
   if(lights.length&&this.ctx.createRadialGradient)this.glow(lights)
  }
  // Billboards are composited after the geometry pass. Reject hidden sources

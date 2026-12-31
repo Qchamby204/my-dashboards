@@ -1,5 +1,6 @@
 // Small, walkable discoveries. Props are built behind and beside the marker,
 // then flattened to one draw per site. The approach is open toward +Z.
+import {lightShader} from './light.js'
 import * as T from './three.js';
 import {makeHero} from './models.js';
 
@@ -14,6 +15,7 @@ const ink='#2a2031', metal='#3c4859',wood=woods[0], cedar=woods[3],
       cream='#ffedc3', twine='#cd9558', slate='#525673', pale='#8092a8';
 const edges=[-1,1],pi=Math.PI,tau=2*pi;
 const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+material.onBeforeCompile=shader=>lightShader(shader,'step(.85,max(vColor.r,max(vColor.g,vColor.b)))*.7');
 material.userData.shared=true;
 const templates={};
 function primitive(name,factory){

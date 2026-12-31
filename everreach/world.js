@@ -1,5 +1,6 @@
 import * as T from './three.js';
 import {buildSunvale,townClear} from './sunvale.js';
+import {dayTint,nightGlow} from './light.js';
 
 // World units are metres. The two coasts share one height field. Contact queries
 // use the same triangle split as the terrain, including both bridge landings.
@@ -56,6 +57,9 @@ function inBasin(x,z,k=zoneAt(x,z)){
   const [a,b]=pools[k];
   return (x-a)**2*.045+(z-b)**2*.074;
 }
+// Zero at the middle of a region's pool, about 1.5 at the waterline.
+export function poolAt(x,z){return inBasin(x,z)}
+poolAt.centre=k=>pools[k];
 function land(x,z){
   const [cx,cz]=centres[zoneAt(x,z)],u=x-cx,v=z-cz;
   let r=smooth((hypot(u,v)-14)/30);
@@ -1536,11 +1540,11 @@ export function buildWorld(scene){
   }
   sectors.clear();
   const water=new T.Mesh(new T.PlaneGeometry(1700,1300),new T.ShaderMaterial({
-    uniforms:{clock:{value:0},mist:{value:scene.fog.color}},
+    uniforms:{clock:{value:0},mist:{value:scene.fog.color},dayTint:{value:dayTint}},
     vertexShader:`varying vec2 uvSea;varying float fog;
       void main(){vec4 p=modelMatrix*vec4(position,1.);uvSea=p.xz;
       vec4 cameraSpace=viewMatrix*p;fog=max(0.,-cameraSpace.z);gl_Position=projectionMatrix*cameraSpace;}`,
-    fragmentShader:`uniform float clock; uniform vec3 mist;varying vec2 uvSea;varying float fog;
+    fragmentShader:`uniform float clock; uniform vec3 mist,dayTint;varying vec2 uvSea;varying float fog;
       void main(){vec2 q=uvSea;
         float crest=sin(q.y*4.+sin(q.x*1.29+clock*1.2)+clock*1.05)+sin(q.y*7.6+q.x*.22-clock*1.34);
         float shore=min(abs(q.x)-13.,min(360.-abs(q.x),180.-abs(q.y)));
@@ -1548,6 +1552,7 @@ export function buildWorld(scene){
         vec3 c=mix(vec3(.015,.24,.51),vec3(.09,.72,.72),nearBeach);
         c+=vec3(.23,.24,.19)*smoothstep(1.62,1.92,crest);
         c=mix(c,vec3(.87,1.,1.),smoothstep(2.8,4.1,shore+.51*crest)*.76);
+        c*=dayTint;
         c=mix(c,mist,1.-exp(-fog*fog*.0000757));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -1558,14 +1563,14 @@ export function buildWorld(scene){
   // Amber glass and firelit window bloom share one draw. Each billboard
   // sits just in front of its source, still depth tested against foreground.
   const halos=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
-    uniforms:{flameColor:{value:new T.Color(0xffaf43)},lightTime:{value:0}},
+    uniforms:{flameColor:{value:new T.Color(0xffaf43)},lightTime:{value:0},nightGlow},
     depthWrite:false,transparent:true,blending:T.AdditiveBlending,
-    vertexShader:`varying vec2 spot;varying float flicker;uniform float lightTime;
+    vertexShader:`varying vec2 spot;varying float flicker;uniform float lightTime,nightGlow;
       void main(){
         vec4 v=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
         float f=instanceMatrix[0][0];
         float t=lightTime*5.74+instanceMatrix[3][0];
-        flicker=(.73+.035*sin(t)+.049*sin(t*2.62))*smoothstep(1.5,5.,-v.z);
+        flicker=(.73+.035*sin(t)+.049*sin(t*2.62))*smoothstep(1.5,5.,-v.z)*(.72+.75*nightGlow);
         spot=uv-.5;
         v.xy+=position.xy*3.87*f;
         v.z+=.43*f;
@@ -1641,6 +1646,7 @@ export function buildWorld(scene){
       }
     }
     wingBuffer.needsUpdate=true;
+    birds.material.color.setRGB(dayTint.x,dayTint.y,dayTint.z);
   }
   // The same point stream carries each region's airborne particles. Use
   // stable world-space seeds so the flakes don't pan with the camera.
@@ -1721,5 +1727,6 @@ export function buildWorld(scene){
     sunlight(time,x,z);
     weather(time,x,z,quality)
   }
+  stepWorld.lamps=lamplight;
   return stepWorld;
 }

@@ -348,7 +348,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       if(gap(e,to)<.5){e.leg*=-1;e.stop=time+1.9;return false}
       return g.chase(e,to,2.05,dt,.3)
     }})
-    beast=g.unit({x:-8,z:-49,i:0,enemy:true,boss:true,kind:0,name:'Cairnmaw',level:g.level+1,factor:g.party?24:19,force:.86,escape:true})
+    beast=g.unit({x:-8,z:-49,i:0,enemy:true,boss:true,kind:0,name:'Cairnmaw',level:g.level+1,factor:g.party?20:15.5,force:.8,escape:true})
     beast.script=boss;beast.soak=.8
     if(first){pell=g.unit({x:route==='door'?-12.6:0,z:route==='door'?-60.5:-69.2,i:0,cls:2,race:4,name:'Pell',ally:'Damage',guest:true,held:true})}
   }
@@ -440,6 +440,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     }
     if(phase==='turn'){if(time>since+nap)brace(e);return false}
     if(phase==='skid'){if(time>since+nap){phase='prowl';posture(null);next=time+(howled?4.6:6)}return false}
+    if(e.afraid>g.t)return false
     // Prowling: bites up close, and picks its line when the hero gives it room.
     if(time>next&&d>3){brace(e);return false}
     if(time>next+3){brace(e);return false}

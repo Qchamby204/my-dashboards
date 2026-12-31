@@ -15,7 +15,7 @@ function fakedoc(){return {createElement:stub,querySelector:stub}}
 var document=fakedoc();globalThis.document=document;globalThis.innerHeight=390;globalThis.innerWidth=844
 `
 const run=`
-muted=true;notify=noop;announce=noop;uiTick=noop;save=noop;refreshUI=()=>{st=stats(p)};floatAt=noop;flash=noop
+muted=true;notify=noop;announce=noop;uiTick=noop;save=noop;refreshUI=()=>{restat()};floatAt=noop;flash=noop
 let fell=false;defeatedPanel=()=>{fell=true}
 worldScene=new T.Scene();stepWorld=buildWorld(worldScene);camera=new T.PerspectiveCamera(54,2,.11,420);scene=worldScene
 let seed=823
@@ -23,20 +23,20 @@ Math.random=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
 function hero(cls,level,v={}){
  stopScene()
  p=initGear({cls,level,spec:0,race:0,name:'Test',x:-270,z:120,angle:Math.PI,trial:false,timers:{},found:[],picked:[0,1,2],progress:[7,0,0,0,0,0,0,0],zones:[0],rares:[],bosses:[],completed:[],wins:{},gold:0,xp:0,kills:0,played:0,floors:0,legend:0,scouted:[],vale:{path:'door',writer:false,pell:false,hoard:false,opened:false,...v}})
- st=stats(p);p.hp=st.maxHp;makePlayer();populate();setUI('play');selectedMap=0;screen='';death=false;fell=false;frame=0;auto=0;castLock=0;cooldown.fill(0)
+ fight.reset();restat();p.hp=st.maxHp;makePlayer();populate();setUI('play');selectedMap=0;screen='';death=false;fell=false;frame=0;auto=0;castLock=0;cooldown.fill(0)
 }
 function step(){frame++;t+=.05;if(run)run.tick(t,camera);stepPlay(.05);assert(Number.isFinite(p.hp+p.x+p.z+camera.position.x+camera.position.y));if(run?.crawl)assert(run.crawl.free(p.x,p.z),'hero left the floor at '+[p.x,p.z]);stick.x=stick.z=0}
 // Push the stick toward a point, relative to the camera.
 function push(x,z){const l=Math.hypot(x,z)||1,a=Math.atan2(x,z)+yaw;stick.x=Math.sin(a);stick.z=Math.cos(a)}
 function go(to,stop=.8,limit=900){
  for(let i=0;i<limit&&dist(p,to)>stop&&!death;i++){
-  if(target||near.some(e=>e.enemy&&e.active&&!e.wait&&!e.boss)){fight();continue}
+  if(target||near.some(e=>e.enemy&&e.active&&!e.wait&&!e.boss)){brawl();continue}
   const o=run.crawl.steer(p,to)||to;push(o.x-p.x,o.z-p.z);step();if(run.crawl.cine)return
  }
 }
-function fight(){
+function brawl(){
  if(!target||target.wait)cast(0)
- if(target){if(t>=cooldown[2])cast(2);else if(t>=cooldown[1])cast(1);if(p.hp<st.maxHp*.7)cast(3);if(p.hp<st.maxHp*.5)cast(4)}
+ const k=target?fight.suggest():0;if(k&&t>=castLock)cast(k)
  step()
 }
 // The skilled pilot stands behind a post. The careless one just fights.
@@ -53,7 +53,7 @@ function battle(skill){
    if(dist(p,to)>.5){const o=c.steer(p,to)||to;push(o.x-p.x,o.z-p.z)}
    step()
   }else if(skill&&rock){push(p.z+56,-p.x);step()}
-  else fight()
+  else brawl()
   low=Math.min(low,p.hp/st.maxHp)
  }
  return {time:+(t-start).toFixed(0),low:+low.toFixed(2),posts:c.braces.filter(o=>o.broken).length,won:!!run.done}
@@ -63,7 +63,7 @@ function crawl(route,solo,skill=true){
  const c=run.crawl
  step()
  if(route==='drain'){
-  go({x:-17,z:-24.4});for(let i=0;i<200&&near.some(e=>e.enemy&&e.active&&!e.wait);i++)fight()
+  go({x:-17,z:-24.4});for(let i=0;i<200&&near.some(e=>e.enemy&&e.active&&!e.wait);i++)brawl()
   assert.equal(c.use()?.prompt.startsWith('Open'),true);interact();assert(p.vale.hoard)
   go({x:-10.6,z:-22});assert(!c.free(-9,-22));interact();assert(c.pantryOpen&&p.vale.opened)
  }
@@ -78,7 +78,8 @@ for(const cls of classesUsed)for(const [route,solo,skill] of [['door',true,true]
  hero(cls,lv,{path:route,writer:route==='drain'})
  const r=crawl(route,solo,skill)
  console.log(classes[cls].padEnd(12),route.padEnd(5),solo?'alone':'party',skill?'careful ':'careless',JSON.stringify(r))
- if(skill&&r.won){
+ assert(!skill||r.won,'a careful player lost');
+ if(skill){
   assert.equal(p.progress[0],8);assert(p.completed.includes(0));assert(p.vale.pell);assert.equal(mantle(p)?.look,'shardclasp')
   for(let i=0;i<9;i++)step()
   assert(p.inventory.includes(mantle(p)));const before=st.maxHp;wearBoon();assert.equal(p.gear.back.look,'shardclasp');assert(st.maxHp>=before)
