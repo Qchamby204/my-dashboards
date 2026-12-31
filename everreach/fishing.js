@@ -2,6 +2,7 @@ import {poolAt} from './world.js'
 import {land} from './lore.js'
 import {weatherName} from './weather.js'
 import {angle} from './angling.js'
+import {banner,fishPic,pic} from './panelart.js'
 
 const waters=[
  ['Mill dace','Lantern loach','Rain perch','Old Pip','rain','clear'],
@@ -54,18 +55,19 @@ export function fishingGoal(p){
 export function fishingPanel({p,pane,i,climate:c,run,save,close}){
  const book=catches(p),s=p.fishing
  let cancel
- const button=(id,label)=>`<button data-fishing="${id}">${label}</button>`
+ const button=(id,label,look='edge')=>`<button class="${look}" data-fishing="${id}">${label}</button>`
  function draw(msg=''){
   const target=fishingGoal(p),here=canCast(p,i)
   const rows=fishList.filter(f=>f.i===i).map(f=>{
    const r=book[f.id]
-   return `<p><b>${f.rank===3?'Legendary · ':''}${f.name}</b><br>${f.hint}${feeding(f,c)?' · Feeding now':''}<br><small>${num(r?.count)?num(r.count)+' caught · Best '+num(r.best)+' g':'Uncaught'}</small></p>`
+   const n=num(r?.count)
+   return `<article class="tile rank${f.rank}">${fishPic(f.i,f.rank,n>0)}<b>${f.name}</b><small>${f.rank===3?'Legendary · ':''}${f.hint}</small>${feeding(f,c)?'<small class="now">Feeding now</small>':''}<small>${n?n+' caught · Best '+num(r.best)+' g':'Not caught yet'}</small></article>`
   })
-  pane.innerHTML=run?'<p>Fish at a regional pool in the open world.</p>':`<section class="requests fishing"><h2>${land[i]} pool · ${Math.floor(c.hour)}h · ${weatherName[c.kind]}</h2>
-   <p role="status">${msg||'Day runs from 06:00 to 19:00. Rest at a road camp to change the hour.'}</p>
-   ${here?button('cast','Cast line'):button('track','Track this pool')}
-   ${target?button('stop','Stop tracking · '+target[0]):''}
-   <div>${rows.map(row=>'<article>'+row+'</article>').join('')}</div></section>`
+  const h=Math.floor(c.hour)
+  pane.innerHTML=run?'<p>Fish at a regional pool in the open world.</p>':`<section class="work fishing">${banner(i,land[i]+' pool','Fishing',`<span>${String(h).padStart(2,'0')}:00 · ${weatherName[c.kind]}</span>`)}
+   <div class="goodsRow">${pic('rod')}<div><p class="say" role="status">${msg||'Day runs from 06:00 to 19:00. Rest at a road camp to change the hour.'}</p></div>
+   ${here?button('cast','Cast line','btn'):button('track','Track this pool','btn')}${target?button('stop','Stop tracking · '+target[0]):''}</div>
+   <div class="fishRow">${rows.join('')}</div></section>`
   pane.scrollTop=0
  }
  function click(e){

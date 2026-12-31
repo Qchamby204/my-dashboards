@@ -5,6 +5,7 @@ import {wonders} from './wonders.js'
 import {notesHTML,sights} from './fieldnotes.js'
 import {fishList} from './fishing.js'
 import {recipes,learnedRecipe} from './trades.js'
+import {banner,fishPic,recipePic,beastPic,pic} from './panelart.js'
 
 function book(p){
  if(!p.book||typeof p.book!=='object'||Array.isArray(p.book))p.book={}
@@ -55,15 +56,18 @@ export function equipAward(p,n){
  book(p).award=n
  return true
 }
+const picture=(page,k,done)=>page==='Fish'?fishPic(Math.floor(k/4),k%4,done):page==='Recipes'?recipePic(k,done?'':'unknown'):
+ page==='Creatures'&&k%5<3?beastPic(k%5===2?[3,1,5,3,4,2,3,4][Math.floor(k/5)]:[0,1,2,3,0,2,1,4][Math.floor(k/5)],done):
+ page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod'][k],done?'':'unknown'):''
 export function collectionPanel({p,pane,i,save}){
  let page='Notes'
- const button=(key,text,on=false)=>`<button data-book="${key}" aria-pressed="${on}">${text}</button>`
+ const button=(key,text,on=false)=>`<button class="edge" data-book="${key}" aria-pressed="${on}">${text}</button>`
  function draw(){
   const pages=catalog(p),rows=pages[page],n=book(p).award
   const worn=Number.isInteger(n)&&pages.Feats[n]?.done?n:-1
   const body=page==='Notes'?notesHTML(p,i):`<h3>${page} · ${rows.filter(r=>r.done).length} of ${rows.length}</h3>
-   <div class="folios">${rows.map((r,k)=>`<article class="${r.done?'ink':''}"><b>${r.done?'Complete · ':''}${r.name}</b><p>${r.detail}</p>${page==='Feats'?(r.done?button(k,worn===k?'Remove title and cover':'Wear title · '+covers[k]+' cover',worn===k):'<small>Title and '+covers[k]+' cover</small>'):''}</article>`).join('')}</div>`
-  pane.innerHTML=`<section class="codex cover${worn}"><h2>${p.name}${worn>=0?' · '+pages.Feats[worn].name:''}</h2>
+   <div class="folios">${rows.map((r,k)=>`<article class="tile ${r.done?'ink':''}"><div class="lead">${picture(page,k,r.done)}<div><b>${r.name}</b><small>${r.done?'Complete · ':''}${r.detail}</small></div></div>${page==='Feats'?(r.done?button(k,worn===k?'Remove title and cover':'Wear title · '+covers[k]+' cover',worn===k):'<small>Title and '+covers[k]+' cover</small>'):''}</article>`).join('')}</div>`
+  pane.innerHTML=`<section class="work codex cover${worn}">${banner(i,'Field notes',p.name+(worn>=0?' · '+pages.Feats[worn].name:''))}
    <div class="ribbon">${['Notes',...Object.keys(pages)].map(k=>button(k,k,page===k)).join('')}</div>${body}</section>`
   pane.scrollTop=0
  }

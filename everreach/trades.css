@@ -1,8 +1,0 @@
-.trades{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:940px;margin:auto;padding:4px;font:15px/1.42 system-ui;color:var(--bone)}
-.trades :is(h2,h3,b){color:var(--gold)}
-.trades p{margin:7px 0}
-.trades button{width:100%;min-height:48px;padding:7px 5px;margin:4px 0;font:600 14px/1.3 system-ui;color:#ffe8b2;border:1px solid #a38052;border-radius:9px;background:linear-gradient(#28455f,#122541);touch-action:manipulation}
-.trades button:disabled{color:#c2c8d3;opacity:.78;background:#101e30;border-color:#455164}
-.trades small{display:block;color:#badbec;font:13px/1.4 system-ui}
-.tradeRow{display:flex;gap:4px}
-@media(max-width:540px){.trades{grid-template-columns:1fr}}

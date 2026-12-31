@@ -1,8 +1,0 @@
-/* Keep context actions comfortably tappable without changing the equipment UI. */
-#play #use{min-height:48px;min-width:48px;line-height:1.2;touch-action:manipulation}
-#pane [data-act="courier"],#pane [data-act="companions"],#pane [data-act="Bonds"],#pane [data-act="Standing"]{min-height:48px;white-space:normal}
-@media(orientation:landscape) and (max-height:430px){
- #pane .requests,#pane .codex,#pane .trades,#pane .tg{padding-bottom:12px;touch-action:pan-y}
- #pane .requests>div{grid-template-columns:repeat(2,minmax(0,1fr))}
- #pane .requests button,#pane .trades button{white-space:normal;overflow-wrap:anywhere}
-}

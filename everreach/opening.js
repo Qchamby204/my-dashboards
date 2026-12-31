@@ -39,7 +39,7 @@ export function resumeStory(p){
  if(p.pacts)p.pacts.active=-1
  if(p.standing)p.standing.task=''
 }
-export const resumeButton=(p,run,btn)=>!run&&!p.trial&&p.progress[0]<8?btn('courier','Follow the courier story','setting'):''
+export const resumeButton=(p,run,btn)=>!run&&!p.trial&&p.progress[0]<8?btn('courier','Follow the courier story','edge'):''
 
 // Keep the next region legible even when the local contract is still open.
 export function afterCellar(p,road){

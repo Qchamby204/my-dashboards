@@ -16,10 +16,10 @@ function page(p,difficulty,tier){
 }
 export function hallMenu(p,tier,btn){
  if(p.level!==60)return ''
- return '<section class="requests"><h3>Hall of Echoes · Tier '+tier+'</h3><p>The keepers have fallen silent. Free their voices before the hall learns to speak with all eight. Four bosses with an AI party. Each victory saves a checkpoint for this tier.</p>'+
+ return '<section class="tile stackUp"><span class="eyebrow">Four-boss raid · Tier '+tier+'</span><h3>Hall of Echoes</h3><p>The keepers have fallen silent. Free their voices before the hall learns to speak with all eight. Four bosses with an AI party. Each victory saves a checkpoint for this tier.</p>'+
  ['normal','hard'].map(mode=>{
   const {next,clears}=page(p,mode,tier)
-  return btn('echo-'+mode,(mode==='hard'?'Hard · +2 marks':'Normal')+' · '+(next?'Resume ':'Start ')+(next+1)+'/4 · '+clears+' clears')+'<p>'+hall[next].join(' · ')+'</p>'
+  return btn('echo-'+mode,(mode==='hard'?'Hard · +2 marks':'Normal')+' · '+(next?'Resume ':'Start ')+(next+1)+'/4 · '+clears+' clears')+'<small>'+hall[next].join(' · ')+'</small>'
  }).join('')+'<small>Hard shortens warnings and increases damage. Both use the raid loot table. Weekly omens apply only to the short raid.</small></section>'
 }
 export function mechanic(index,turn){return index&&turn%2?index-1:index}

@@ -2,6 +2,7 @@ import {stories} from './bondtext.js'
 import {moves,bondMove} from './bondmoves.js'
 import {requests} from './requesttext.js'
 import {land} from './lore.js'
+import {banner,facePic,beastPic,pic,meter} from './panelart.js'
 
 const byName=new Map(stories.map((s,i)=>[s.name,i]))
 const dict=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{}
@@ -56,7 +57,10 @@ export function resolveBond(p,i,entities){
  return next[3]
 }
 const meet=i=>i<2?'Match field companions from the Journal.':i<4?'Match an AI party for a dungeon.':i===4?'Match a raid party.':i<11?'Invite this adventurer on the road.':i===11?'Travel as a Beastkeeper Hunter.':'Travel as a Binder Warlock.'
-const button=(k,label)=>`<button data-bond="${k}">${label}</button>`
+const button=(k,label,look='edge')=>`<button class="${look}" data-bond="${k}">${label}</button>`
+// The party's trades, in the order of the stories. Bramble is a wolf and Wisp a spirit.
+const trades=[0,2,0,6,2,1,2,0,6,8,4]
+const face=i=>i<11?facePic(trades[i]):i===11?beastPic(0):pic('lantern')
 export function bondsPanel({p,pane,entities,save,close,run}){
  const b=bonds(p)
  let i=valid(b.active)?b.active:stories.findIndex((_,n)=>step(p,n))
@@ -67,12 +71,14 @@ export function bondsPanel({p,pane,entities,save,close,run}){
   const tracking=b.active===i,ready=tracking&&bondUse(p,entities)
   const site=cur&&entities.find(e=>e.i===cur[0]&&e.poi===cur[1])
   const task=!known?meet(i):!cur?'Story complete. '+moves[i].name+' is active while this ally fights beside you.':
-   `<b>${land[cur[0]]} · ${site?.name||cur[1]}</b><p>${cur[2]}</p>${run?'Return to the open world to travel.':ready?button('resolve','Follow the clue'):button('track',tracking?'Resume journey':'Track this request')}${tracking?button('stop','Stop tracking'):''}`
+   `<b>${land[cur[0]]} · ${site?.name||cur[1]}</b><p class="story">“${cur[2]}”</p>${run?'Return to the open world to travel.':ready?button('resolve','Follow the clue','btn'):button('track',tracking?'Resume journey':'Track this request',tracking?'edge':'btn')}${tracking?button('stop','Stop tracking'):''}`
   const memory=known?s.steps.slice(0,n).reverse().map(a=>'<p>'+a[3]+'</p>').join(''):''
-  pane.innerHTML=`<section class="requests"><h2>${s.name} · ${known?n+'/3':'Not met'}</h2>
-   <div><article>${task}<p><small>${moves[i].name} · ${moves[i].desc}</small></p>${memory}</article>
-   <article><h3>Company</h3>${known?'<b>'+requests[s.request].title+'</b><p>'+(talk||'Decide this local request in '+land[Math.floor(s.request/2)]+' to hear their thoughts.')+'</p>':''}
-   ${stories.map((v,k)=>button(k,v.name+' · '+(Number.isInteger(b.paths[k])?b.paths[k]+'/3':'Meet'))).join('')}</article></div></section>`
+  pane.innerHTML=`<section class="work pacts">${banner(cur?cur[0]:0,'Companion story',s.name,'<span>'+(known?n+' of 3 chapters':'Not met yet')+'</span>')}
+   <div class="pair"><div><article class="tile"><div class="lead">${face(i)}<div><h3>${s.name}</h3>${meter(known?n:0,3,(known?n:0)+' of 3 chapters')}</div></div><div class="stackUp">${task}</div></article>
+   <article class="tile${n===3?' active':' locked'}"><b>${moves[i].name}</b><small>${moves[i].desc}${n===3?'':' Finish the story to earn it.'}</small></article>
+   ${memory?'<article class="tile"><h3>So far</h3>'+memory+'</article>':''}
+   ${known?'<article class="tile"><b>'+requests[s.request].title+'</b><p>'+(talk?'“'+talk+'”':'Decide this local request in '+land[Math.floor(s.request/2)]+' to hear their thoughts.')+'</p></article>':''}</div>
+   <div><h3>Company</h3><div class="company">${stories.map((v,k)=>button(k,face(k)+'<span><b>'+v.name+'</b><small>'+(Number.isInteger(b.paths[k])?b.paths[k]+' of 3':'Not met')+'</small></span>',k===i?'tile active':'tile')).join('')}</div></div></div></section>`
   pane.scrollTop=0
  }
  function click(e){

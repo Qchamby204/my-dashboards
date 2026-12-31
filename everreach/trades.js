@@ -1,5 +1,6 @@
 import {startGame} from './tradegames.js'
 import {land,beasts} from './lore.js'
+import {banner,pic,recipePic} from './panelart.js'
 
 const materials=['herbs','ore','hides']
 const skills=[...materials,'alchemy','smithing','cooking']
@@ -100,7 +101,7 @@ export function finishTrade(p,{node,recipe,item,kind},quality){
  s.practice[kind]++
  return result
 }
-const button=(id,name,off=false)=>`<button data-trade="${id}" ${off?'disabled':''}>${name}</button>`
+const button=(id,name,off=false,look='edge')=>`<button class="${look}" data-trade="${id}" ${off?'disabled':''}>${name}</button>`
 export function tradesPanel({p,pane,save,refresh,close,run,node,retire}){
  let cancel,slot=0
  const s=stock(p)
@@ -120,21 +121,22 @@ export function tradesPanel({p,pane,save,refresh,close,run,node,retire}){
   slot=Math.min(slot,Math.max(0,gear.length-1))
   const cards=recipes.filter(r=>learnedRecipe(p,r)).map(r=>{
    const forge=r.kind==='smithing',food=r.kind==='cooking'
-   const text=forge?'+'+r.power+' item levels':food?r.power+'s recovery':r.power+' potion doses'
-   const cost=r.cost.map((n,i)=>n?n+' '+materials[i]:'').filter(Boolean).join(' + ')
-   return button('make'+r.id,`${r.name} · ${cost}<small>${r.region<0?r.kind:land[r.region]+' · '+r.kind} · ${text}</small>`,!affordable(s,r)||forge&&!gear.length||food&&fed>0)
+   const text=forge?'+'+r.power+' item levels':food?r.power+' s of faster recovery':r.power+' potion doses'
+   const cost=r.cost.map((n,i)=>n?`<span class="${s[materials[i]]<n?'short':''}">${pic(materials[i],'small')}${n} ${materials[i]}</span>`:'').join('')
+   return button('make'+r.id,`${recipePic(r.id)}<div><b>${r.name}</b><small>${text}${r.region<0?'':' · From '+land[r.region]}</small><div class="costs">${cost}</div></div>`,!affordable(s,r)||forge&&!gear.length||food&&fed>0,'tile recipe')
   }).join('')
-  pane.innerHTML=`<section class="trades"><div><h2>Field trades</h2>
-   <p role="status">${message||'A clean attempt gives a bonus. A miss costs nothing.'}</p>
-   <b>${s.herbs} herbs · ${s.ore} ore · ${s.hides} hides</b>
-   <div class="tradeRow">${materials.map(k=>button(k,(s.track===k?'Stop ':'Find ')+k,run)).join('')}</div>
-   ${button('cut','Skin a pelt · '+s.pelts+' ready',!s.pelts)}
-   <p>Hunt local beasts for pelts. Gather at marked sites. Find a rare recipe at each hidden landmark.</p>
-   <p>${s.tonic} doses · +6% max health on your next potion per dose. Meals boost recovery outside combat. ${fed?fed+'s left.':''}</p>
-   <small>Practice · ${skills.map(k=>k+' '+s.practice[k]).join(' · ')}</small></div>
+  const hint={herbs:'Dewleaf beds by each town',ore:'Ore seams by each town',hides:s.pelts?s.pelts+(s.pelts===1?' pelt':' pelts')+' ready to skin':'Hunt local beasts for pelts'}
+  pane.innerHTML=`<section class="work trades">${banner(5,'Six trades','Field trades',materials.map(k=>`<span>${pic(k,'small')}${s[k]} ${k}</span>`).join(''))}
+   <p class="say" role="status">${message||'A clean attempt gives a bonus. A miss costs nothing.'}</p>
+   <div class="pair"><div><h3>Gather</h3>
+   ${materials.map(k=>`<div class="tile goodsRow">${pic(k)}<div><b>${k[0].toUpperCase()+k.slice(1)}</b><small>${hint[k]}</small></div>${k==='hides'&&s.pelts?button('cut','Skin a pelt',false,'btn'):button(k,(s.track===k?'Stop ':'Find ')+k,run)}</div>`).join('')}
+   <h3>On you now</h3>
+   <div class="tile goodsRow">${pic(6)}<div><b>${s.tonic} potion ${s.tonic===1?'dose':'doses'}</b><small>Your next potion heals 6% more of your health. One dose each.</small></div></div>
+   <div class="tile goodsRow">${pic('cooking')}<div><b>${fed?'Well fed · '+fed+' s':'Not fed'}</b><small>A meal speeds up recovery outside combat.</small></div></div>
+   <h3>Practice</h3><div class="practice">${skills.map(k=>`<div>${pic(k)}<b>${s.practice[k]}</b>${k}</div>`).join('')}</div></div>
    <div><h3>Workbench</h3>
-   ${gear.length?button('pick','Smithing target · '+gear[slot].name+' · '+gear[slot].ilvl+'<small>Tap to cycle equipped pieces</small>'):'<p>Equip a common or uncommon piece to smith it once.</p>'}
-   ${cards}</div></section>`
+   ${gear.length?button('pick',`${pic('smithing')}<div><b>${gear[slot].name}</b><small>Smithing target · Item level ${gear[slot].ilvl} · Tap to change</small></div>`,false,'tile recipe active'):'<p class="say">Equip a common or uncommon piece to smith it once.</p>'}
+   ${cards}<p class="say">Each hidden landmark holds a rare recipe.</p></div></div></section>`
   pane.scrollTop=0
  }
  function click(e){

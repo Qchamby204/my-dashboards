@@ -1,5 +1,6 @@
 // Short, self-contained field games. Only the host can spend or award items.
 import {calm} from './settings.js'
+import {pic} from './panelart.js'
 
 const roll=n=>Math.floor(Math.random()*n)
 function shuffle(a){
@@ -60,8 +61,8 @@ export function startGame(container,kind,finish){
    correct=i=>timed?Math.abs(position-centre)<=15:i===zone
   }else throw new Error('Unknown trade game')
 
-  const buttons=choices.map((word,i)=>'<button type="button" data-tg="'+i+'"'+(word?'':' disabled')+'>'+(word||'Picked')+'</button>').join('')
-  container.innerHTML='<section class="tg"><div class="tg-head"><span role="status">'+step+'/3 · '+(miss?'Miss! One try left':'Clean so far')+'</span><button type="button" data-tg="cancel">Cancel</button></div>'+
+  const buttons=choices.map((word,i)=>'<button type="button" class="edge'+(kind==='herbs'?' leaf '+word:choices.length===1?' btn':'')+'" data-tg="'+i+'"'+(word?'':' disabled')+'>'+(word||'Picked')+'</button>').join('')
+  container.innerHTML='<section class="tg"><div class="tg-head">'+pic(kind)+'<span role="status">'+step+'/3 · '+(miss?'Miss! One try left':'Clean so far')+'</span><button type="button" class="edge" data-tg="cancel">Cancel</button></div>'+
    '<div aria-live="polite">'+prompt+(detail?'<div class="tg-cue">'+detail+'</div>':'')+'</div>'+
    '<div class="tg-keys">'+buttons+'</div></section>'
   if(timed){
