@@ -20,7 +20,11 @@ vec3 sunShade(){
  if(sunOn<.01)return vec3(1.);
  highp vec3 at=(sunView*vec4(vEyeAt,1.)).xyz;
  // Faces turned from the sun are already dark, so a shadow adds nothing there.
+ #ifdef SUN_LEVEL
+ float face=1.;
+ #else
  float face=smoothstep(.02,.36,normalize(cross(dFdx(at),dFdy(at))).z);
+ #endif
  vec2 far=abs(at.xy)/25.;float inside=(1.-smoothstep(.82,.98,max(far.x,far.y)))*face;
  if(inside<.01)return mix(vec3(1.),vec3(1.,1.02,1.06),sunOn);
  vec3 q=vec3(at.xy/50.+.5,(-at.z-1.06)/149.);
@@ -29,7 +33,7 @@ vec3 sunShade(){
 }
 `
 // selfLit is a GLSL value from 0 to 1 that keeps windows bright after dark.
-export function lightShader(shader,selfLit='0.'){
+export function lightShader(shader,selfLit='0.',level=false){
  shader.uniforms.dayTint={value:dayTint};shader.uniforms.nightGlow=nightGlow;shader.uniforms.lampSpots={value:lampSpots}
  Object.assign(shader.uniforms,{sunMap:sunlight.map,sunView:sunlight.view,sunTexel:sunlight.texel,sunOn:sunlight.on,sunGlow:sunlight.glow,sunHaze:sunlight.haze})
  shader.uniforms.castEnergy={value:energy}
@@ -48,7 +52,8 @@ export function lightShader(shader,selfLit='0.'){
    float pool=max(0.,1.-dot(reach,reach)*(i==0?.0085:.0125));
    vSpellBounce+=(i==0?vec3(.62,.74,1.):vec3(1.,.60,.25))*(lampSpots[i].w*pool*pool);
  }`)
- shader.fragmentShader=varying+sunCode+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ // level: thin blades take the sun as the ground beneath them does.
+ shader.fragmentShader=(level?'#define SUN_LEVEL\n':'')+varying+sunCode+shader.fragmentShader.replace('#include <opaque_fragment>',`
  outgoingLight*=sunShade();
  outgoingLight*=mix(dayTint,vec3(1.18),clamp(${selfLit},0.,1.)*nightGlow);
  outgoingLight+=(vec3(.105)*(1.-nightGlow*.7)+diffuseColor.rgb*.79)*vSpellBounce;

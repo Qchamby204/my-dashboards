@@ -415,6 +415,7 @@ export function buildWorld(scene){
       if(light<.91)c.lerp(col(0x536484),(.91-light)*.39);
       c.multiplyScalar(light);c.toArray(colours,k*3);
     }
+    stepWorld.land={colours,worn,heights,S,rows:H+1,step,open:allowed};
     for(let sy=0;sy<H;sy+=40)for(let sx=0;sx<W;sx+=40){
       let positions=[],colors=[],roads=[];
       for(let j=sy;j<=sy+40;j++)for(let i=sx;i<=sx+40;i++){
