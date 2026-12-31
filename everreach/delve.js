@@ -266,7 +266,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  const hemi=new T.HemisphereLight(0xe6efff,tone.wall,1.75),key=new T.DirectionalLight(0xffe6c4,1.7),rim=new T.DirectionalLight(tone.glow,.8)
  key.position.set(-4,9,5);rim.position.set(3,5,-8);scene.add(hemi,key,rim)
  const art=build(scene,i,plan),{keys,blocks,bars,secret}=art
- let open=deep,sealed=false,found=false,phase='wait',cine=null,beast=null,time=0,shake=0,told={},wins=0,rung=0,goal=-1,looted=false,hurtAt=0
+ let open=deep,sealed=false,found=false,phase='wait',cine=null,beast=null,time=0,shake=0,told={},wins=0,rung=0,looted=false,hurtAt=0
  if(deep)for(const k of keys)k.done=true
  bars.position.y=open?-4.9:0
 
@@ -300,12 +300,19 @@ export function buildDelve(scene,g,i,{deep=false}={}){
   return true
  }
  const xs=[...plan.rooms,...plan.hidden.rooms],OX=floor(min(hx-18,...xs.map(r=>r[0]))-1),OZ=floor(min(hz-18,...xs.map(r=>r[2]))-1),W=ceil(max(hx+18,...xs.map(r=>r[1]))+1)-OX,H=ceil(max(...xs.map(r=>r[3]))+1)-OZ
- const field=new Int16Array(W*H),queue=new Int16Array(W*H),cell=o=>floor(o.x-OX)+W*floor(o.z-OZ),mid=k=>({x:OX+k%W+.5,z:OZ+floor(k/W)+.5})
+ // Route maps are kept for the last few goals, since the hero, the friends and
+ // the foes all ask in turn. A door that opens or shuts clears them.
+ const maps=Array.from({length:6},()=>({goal:-1,used:0,field:new Int16Array(W*H)})),ways=new Uint8Array(W*H);let field=maps[0].field,surveyed=false,asked=0
+ const forget=()=>{surveyed=false;for(const m of maps)m.goal=-1}
+ const queue=new Int16Array(W*H),cell=o=>floor(o.x-OX)+W*floor(o.z-OZ),mid=k=>({x:OX+k%W+.5,z:OZ+floor(k/W)+.5})
  function flood(o){
-  let c=cell(o);if(c===goal)return;goal=c;field.fill(-1);field[c]=0;queue[0]=c;let n=1
+  const c=cell(o);let m=maps.find(m=>m.goal===c)
+  if(m){m.used=++asked;field=m.field;return}
+  if(!surveyed){surveyed=true;for(let j=0;j<W*H;j++){const s=mid(j);ways[j]=+free(s.x,s.z)}}
+  m=maps.reduce((a,b)=>b.used<a.used?b:a);m.goal=c;m.used=++asked;field=m.field;field.fill(-1);field[c]=0;queue[0]=c;let n=1
   // A goal inside a pillar or a wall is reached from the ground around it.
   if(!free(mid(c).x,mid(c).z))for(let u=-3;u<4;u++)for(let v=-3;v<4;v++){const j=c+u+v*W;if(j<0||j>=W*H||field[j]>=0)continue;const s=mid(j);if(gap(s,o)<2.6&&free(s.x,s.z)){field[j]=1;queue[n++]=j}}
-  for(let k=0;k<n;k++){const q=queue[k];for(const d of [1,-1,W,-W]){const j=q+d;if(j<0||j>=W*H||field[j]>=0)continue;const s=mid(j);if(!free(s.x,s.z))continue;field[j]=field[q]+1;queue[n++]=j}}
+  for(let k=0;k<n;k++){const q=queue[k];for(const d of [1,-1,W,-W]){const j=q+d;if(j<0||j>=W*H||field[j]>=0)continue;if(!ways[j])continue;field[j]=field[q]+1;queue[n++]=j}}
  }
  function straight(a,b){
   const d=gap(a,b)||1,n=ceil(d/.5),sx=(b.z-a.z)/d*.4,sz=-(b.x-a.x)/d*.4
@@ -344,7 +351,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  }
  const stance=(kind,length)=>{if(beast?.m)beast.m.userData.stance=kind?{kind,start:time,length}:null}
  function intro(e){
-  phase='intro';sealed=true;goal=-1;g.select(null);const p=g.p
+  phase='intro';sealed=true;forget();g.select(null);const p=g.p
   const inX=art.gw?hx:hx-13.4,inZ=art.gw?hz+13.4:hz
   if(gap(p,centre)>14.8){p.x=inX;p.z=inZ}
   for(const f of g.friends()){f.x=p.x+(f.pet?1.3:-1.3);f.z=p.z+(art.gw?.6:0)}
@@ -361,7 +368,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  }
  // --- Things to do --------------------------------------------------------------
  function unlock(){
-  if(open)return;open=true;goal=-1;g.play('doorCreak',{x:art.gx,z:art.gz});shake=.4;g.announce('The keeper’s door is open','',2200)
+  if(open)return;open=true;forget();g.play('doorCreak',{x:art.gx,z:art.gz});shake=.4;g.announce('The keeper’s door is open','',2200)
  }
  function finish(k){k.done=true;k.part.visible=true;g.play(i===4?'bell':'chest',k);g.pulse(k,tone.glow)}
  function touch(k){
@@ -382,7 +389,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  }
  const uses=[
   ...keys.map(k=>({x:k.x,z:k.z,reach:3.1,prompt:plan.key,ok:()=>!k.done&&!open,act(){touch(k)}})),
-  {x:(w[0]+w[1])/2,z:(w[2]+w[3])/2,reach:2.8,prompt:i===5?'Part the briars':'Push the loose wall',ok:()=>!found,act(){found=true;goal=-1;told.sink=time;g.play('doorCreak',g.p);shake=.3;g.say('',plan.secret+' It gives way.')}},
+  {x:(w[0]+w[1])/2,z:(w[2]+w[3])/2,reach:2.8,prompt:i===5?'Part the briars':'Push the loose wall',ok:()=>!found,act(){found=true;forget();told.sink=time;g.play('doorCreak',g.p);shake=.3;g.say('',plan.secret+' It gives way.')}},
   {x:plan.hidden.chest[0],z:plan.hidden.chest[1],reach:2.6,prompt:'Open the hidden chest',ok:()=>!looted,act(){looted=true;art.chest.scale.y=.7;g.play('chest',g.p);g.pulse({x:plan.hidden.chest[0],z:plan.hidden.chest[1]},gold);g.hoard()}},
   {x:0,z:10.6,reach:2,prompt:'Leave',ok:()=>phase==='wait',act(){g.leave()}}
  ]
@@ -434,7 +441,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
   plan,free,ground:()=>0,steer,clear,step,tick,populate,scene:scene_,keys,get braces(){return keys.map(k=>({x:k.x,z:k.z,broken:k.done||open}))},map:{rects:plan.rooms,den:{x:hx,z:hz,r:16}},
   entry:deep?art.gw?{x:gate[0]/2+gate[1]/2,z:gate[3]+3,angle:PI,yaw:0}:{x:gate[0]-3,z:art.gz,angle:PI/2,yaw:PI/2}:{x:0,z:8.4,angle:PI,yaw:0},
   get cine(){return cine},get phase(){return phase},get beast(){return beast},get open(){return open},get found(){return found},get sealed(){return sealed},
-  slain(e){if(e!==beast)return;phase='gone';sealed=false;goal=-1;wins=time+1.5;for(const f of g.foes())if(f.enemy&&!f.wait&&f!==e)g.sweep(f)},
+  slain(e){if(e!==beast)return;phase='gone';sealed=false;forget();wins=time+1.5;for(const f of g.foes())if(f.enemy&&!f.wait&&f!==e)g.sweep(f)},
   skip(){if(cine&&time-cine.start>.4){const c=cine;c.update(1,c.len);cine=null;c.end()}},
   use:()=>cine||g.dead()?null:uses.find(u=>u.ok()&&gap(u,g.p)<u.reach)||null,
   exposed:()=>false,
