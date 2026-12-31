@@ -164,7 +164,7 @@ function hero(f,p,action,variant,move){
   let lean=track(-.133,.244,.206),roll=sign*track(-.076,-.018,-.148)
   if(guard){twist=rogue ? .18:-.46;lean=.21;roll=-.043}
   else if(heal){twist=.072;lean=track(.165,-.157,-.093);roll=.048}
-  else if(bow){twist=track(.75,.98,.714);lean=area?-.17:-.07;roll=.046}
+  else if(bow){twist=track(.75,.98,.714);lean=area?-.17:variant&&action===0?.1:-.07;roll=variant&&action===0?-.1:.046}
   else if(staff){
     twist=track(.34,-.412,-.59)
     lean=track(-.13,area?-.098:.14,.044)
@@ -206,7 +206,7 @@ function hero(f,p,action,variant,move){
     const elevation=area ? .318:power ? .105:.036
     const bx=variant?-.144:-.104,by=.68+elevation*.58,bz=.892-elevation*.22
     const distance=.282+.438*draw
-    reach(f,0,w,bx,by,bz,-elevation,0,variant ? .068:-.042,.19)
+    reach(f,0,w,bx,by,bz,-elevation,0,variant&&action===0?-.66:variant ? .068:-.042,.19)
     reach(f,1,w,bx+release*.487,by-distance*sin(elevation)-.054+release*.14,
       bz-distance*cos(elevation)-.125*release,0,0,0,2.6)
     drawString(f.limbs[0].weapon,.438*pull*w)
@@ -216,7 +216,15 @@ function hero(f,p,action,variant,move){
     // Distinct silhouettes for the elemental, occult, radiant and wild paths.
     const high=area||cls===6&&!power
     const occult=cls===5,wild=cls===7
-    const tilt=variant ? .12:-.13
+    if(variant){
+      // The off beat is led by the staff: its head dips at the target while
+      // the free hand draws back.
+      reach(f,0,w,track(-.5,-.2,-.34),track(high?.86:.62,high?.8:.56,.46),track(.02,.72,.5),
+        track(-.34,wild?1.32:1.08,.72),track(-.5,wild ? .3:-.02,occult ? .7:.24),occult?-.3:.06)
+      reach(f,1,w,track(.3,.62,.6),track(.52,.36,.34),track(.6,-.12,-.02),0,0,0,.8)
+      return
+    }
+    const tilt=-.13
     const height=high?1.09:occult ? .412:wild ? .354:power ? .947:.735
     reach(f,0,w,track(-.59,-.687,-.76),track(.56,height,height-.144),
       track(.31,.043,-.058),track(.14,high ? .08:wild ? .65:.29,.21),
@@ -237,7 +245,7 @@ function hero(f,p,action,variant,move){
   }
   // Shield arm counterbalances a descending hammer, a sword cut or an axe cast.
   const hammer=cls===1,axe=cls===8
-  const high=hammer||area&&cls===0||variant&&!power||move==='slam'||move==='leap'
+  const high=(hammer?!(variant&&action===0):area&&cls===0||variant&&!power)||move==='slam'||move==='leap'
   const wide=power||axe&&area||finisher
   const pitch=track(high?-.31:.809,axe&&area ? .81:1.583,high?2.165:1.79)
   const yaw=track(high?-.568:-1.304,wide ? .132:.044,high ? .54:wide?1.42:1.136)
@@ -280,6 +288,45 @@ function flourish(f,p,move){
     reach(f,1,w,.42,1.12,.2,0,0,0,.8)
     rig.position.y+=sy*.16*w
     if(cape)cape.rotation.x+=.4*w
+  }else if(move==='power'){
+    // A deep kneeling draw, held a moment longer, that rocks the archer back.
+    const w=ease(0,.22,p)*(1-ease(.72,1,p)),kick=pulse(.46,.53,.82,p)
+    rig.position.y-=sy*.2*w;rig.position.z-=.1*rig.scale.z*kick
+    body.rotation.x-=.12*w+.16*kick;head.rotation.x+=.06*w
+    kneel(f,w)
+    if(cape)cape.rotation.x+=.45*kick
+  }else if(move==='cross'){
+    // Both blades start wide and high, then scissor through the same point.
+    const w=ease(0,.257,p)*(1-ease(.673,1,p)),go=lash(.24,.485,p),out=ease(.485,.72,p)
+    const t=(a,b,c)=>mix(mix(a,b,go),c,out),hop=pulse(.12,.3,.47,p)
+    turn(body,w,t(-.2,.42,.5),0,0);turn(head,w,t(.1,-.34,-.4),0,0);chest.copy(body.quaternion)
+    for(let i=0;i<2;i++){
+      const s=i?1:-1
+      reach(f,i,w,s*t(.78,.06,-.3),t(i?.98:1.06,i?.5:.6,i?.24:.32),t(-.12,.84,.55),
+        t(-.2,1.45,1.95),s*t(.7,-.35,-1.1),-s*.3,.9)
+    }
+    rig.position.y+=sy*.3*hop
+    for(let i=0;i<2;i++){const {leg,shin}=f.limbs[i];leg.rotation.x-=.7*hop;if(shin)shin.rotation.x+=1.2*hop}
+    if(cape)cape.rotation.x+=.6*hop
+  }else if(move==='burst'){
+    // Gather power overhead in both hands, then drive the staff at the foe.
+    const w=ease(0,.257,p)*(1-ease(.673,1,p)),go=lash(.27,.485,p),out=ease(.5,.74,p)
+    const t=(a,b,c)=>mix(mix(a,b,go),c,out),rise=pulse(.1,.32,.52,p),radiant=f.cls===6
+    turn(body,w,t(-.26,radiant?-.06:.3,.12),t(-.3,.24,.1),0)
+    turn(head,w,t(-.1,-.2,-.08),t(.24,-.2,-.08),0);chest.copy(body.quaternion)
+    const pitch=radiant?t(-.2,.1,.05):t(-.7,1.42,1.1)
+    reach(f,0,w,t(-.26,radiant?-.2:-.12,-.2),t(1.06,radiant?1.16:.6,.5),t(.24,radiant ? .42:.82,.6),pitch,0,0,.8)
+    reach(f,1,w,t(.26,radiant ? .5:.16,.24),t(1.0,radiant?1.12:.46,.4),t(.3,radiant ? .4:.56,.42),0,0,0,.8)
+    rig.position.y+=sy*(radiant ? .3:.14)*rise
+    if(cape)cape.rotation.x+=.5*rise+.4*pulse(.42,.52,.85,p)
+  }
+}
+// One knee to the ground, the other foot flat in front.
+function kneel(f,w){
+  for(let i=0;i<2;i++){
+    const {leg,shin,ankle}=f.limbs[i]
+    if(!shin)continue
+    leg.rotation.x+=(i?-.72:.1)*w;shin.rotation.x+=(i?1.02:.75)*w;ankle.rotation.x+=(i?-.3:.45)*w
   }
 }
 const endings=['spin','slam','power','cross','burst','burst','burst','spin','slam']

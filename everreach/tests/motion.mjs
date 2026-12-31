@@ -140,3 +140,17 @@ console.log('Motion passed for 9 classes and 5 creature types at both detail lev
   m.traverse(o=>{if(o.isMesh)assert.ok(cool.has(o.material))})
   console.log('Townspeople and faces passed')
 }
+{
+  // Every class chains three different blows, and the last one flows as
+  // smoothly as the others and comes back to rest.
+  const turns=(m,v,p)=>{pose(m,9,false,p,0,0,0,v);const out=[];m.userData.rig.rig.traverse(n=>n.isGroup&&out.push(n.quaternion.clone()));return out}
+  for(let cls=0;cls<9;cls++)for(const simple of [false,true]){
+    const m=makeHero({race:0,cls,simple,gear:{weapon:{tier:0,rarity:4,level:60}}}),gap=(a,b)=>Math.max(...a.map((q,i)=>q.angleTo(b[i])))
+    const at=[0,1,2].flatMap(v=>[.3,.5].map(p=>turns(m,v,p)))
+    for(const [a,b] of [[0,1],[1,2],[0,2]])assert.ok(Math.max(gap(at[a*2],at[b*2]),gap(at[a*2+1],at[b*2+1]))>.2,`class ${cls} blows ${a} and ${b} look alike`)
+    let last=turns(m,2,0);const rest=last
+    for(let i=1;i<=100;i++){const now=turns(m,2,i/100);const g=gap(last,now);assert.ok(g<.82,`class ${cls} finisher jumps ${g} at ${i}`);last=now}
+    assert.ok(gap(rest,last)<.01,'finisher returns to rest')
+  }
+  console.log('Three distinct blows for every class')
+}
