@@ -28,6 +28,10 @@
   // Automated browsers get no tags or full-sky moments, so a test's next tap is never covered;
   // ?moments=1 turns them back on for the test that checks them.
   const quietAuto = navigator.webdriver && query.get('moments') !== '1';
+  // ?motion=slow (or a number) plays Le Chef's motion slower, to look at it closely.
+  const slowAsk = query.get('motion'), SLOW = slowAsk === 'slow' ? 6 : Math.max(1, Math.min(20, +slowAsk || 1));
+  const slowAll = () => { if (SLOW > 1 && document.getAnimations) for (const a of document.getAnimations()) if (a.playbackRate === 1) a.playbackRate = 1 / SLOW; };
+  const later = (fn, ms) => setTimeout(fn, ms * SLOW);
   const $ = (s, el = document) => el.querySelector(s);
 
   /* Sun times for Winnipeg, close enough to set the sky: day length from about 8 h in
@@ -103,7 +107,7 @@
     if (!sky.ideal || !sky.el.isConnected) return;
     const Wd = sky.el.clientWidth || innerWidth, H = sky.el.offsetHeight || 380, R = 22, top = sky.el.getBoundingClientRect().top;
     const boxes = [], range = document.createRange();
-    const add = (q, bar) => { if (q.width > 2 && q.height > 2 && q.top - top < H && q.bottom - top > 0) boxes.push([q.left, q.top - top, q.right, q.bottom - top, bar]); };
+    const add = (q, bar) => { const g = bar ? 8 : 2; if (q.width > 2 && q.height > 2 && q.top - top < H && q.bottom - top > 0) boxes.push([q.left - g, q.top - top - g, q.right + g, q.bottom - top + g, bar]); };
     const walk = document.createTreeWalker(scope, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {acceptNode(n) {
       if (n.nodeType === 3) return n.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
       if (n === sky.el || n.hidden || /^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName) || (n.tagName === 'DIALOG' && n !== scope) || n.classList.contains('tabbar') || n.classList.contains('toast')) return NodeFilter.FILTER_REJECT;
@@ -167,7 +171,10 @@
 
   /* ── Motion ─────────────────────────────────────────────────────────────────────── */
   const EASE = 'cubic-bezier(.2,.8,.2,1)', SPRING = 'cubic-bezier(.34,1.56,.64,1)';
-  const play = (el, frames, opts) => { if (!el || still() || !el.animate) return null; try { return el.animate(frames, {easing: EASE, fill: 'backwards', ...opts}); } catch (e) { return null; } };
+  const play = (el, frames, opts) => {
+    if (!el || still() || !el.animate) return null;
+    try { const o = {easing: EASE, fill: 'backwards', ...opts}; o.duration *= SLOW; if (o.delay) o.delay *= SLOW; return el.animate(frames, o); } catch (e) { return null; }
+  };
   const scopeEl = () => { const p = document.getElementById('prepmode'); if (p && p.open) return p; const s = document.getElementById('sheet'); return s && s.open ? s : document.body; };
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
@@ -196,8 +203,8 @@
     if (quietAuto) return;
     const t = document.createElement('div');
     t.className = 'cd-tag'; t.setAttribute('role', 'status'); t.textContent = text;
-    where.append(t);
-    setTimeout(() => { if (still() || !t.animate) { t.remove(); return; } t.animate([{opacity: 1, transform: 'translate(-50%,0)'}, {opacity: 0, transform: 'translate(-50%,-10px)'}], {duration: 320, easing: EASE, fill: 'forwards'}).finished.then(() => t.remove(), () => t.remove()); }, 2200);
+    where.append(t); slowAll();
+    later(() => { if (still() || !t.animate) { t.remove(); return; } t.animate([{opacity: 1, transform: 'translate(-50%,0)'}, {opacity: 0, transform: 'translate(-50%,-10px)'}], {duration: 320 * SLOW, easing: EASE, fill: 'forwards'}).finished.then(() => t.remove(), () => t.remove()); }, 2200);
   }
 
   /* A full-sky moment: the sun (or the meal) rises over the hills with one line of words.
@@ -216,14 +223,14 @@
     const dots = days ? `<ol class="cd-m-days">${days.map((d, i) => `<li style="--i:${i}"><span>${esc(d)}</span></li>`).join('')}</ol>` : '';
     m.innerHTML = `<div class="cd-m-sky" aria-hidden="true">${AIR}<div class="cd-m-glow"></div><div class="cd-m-sun">${art}</div>${photo ? '<svg class="cd-m-steam" viewBox="0 0 120 60"><path d="M40 58 C28 44 52 36 40 18 M80 58 C68 44 92 36 80 18"/></svg>' : ''}${hills()}${dots}</div>` +
       `<div class="cd-m-copy"><p class="cd-m-kicker">${esc(kicker)}</p><h2>${esc(title)}</h2>${sub ? `<p class="cd-m-sub">${esc(sub)}</p>` : ''}<button type="button" class="cd-m-close">Close</button></div>`;
-    where.append(m);
+    where.append(m); slowAll();
     let done = false;
     const close = (now) => {
       if (done) return; done = true; open = null;
       document.removeEventListener('keydown', key, true); clearTimeout(timer);
       if (dlg) dlg.removeEventListener('cancel', cancel);
       if (now || still() || !m.animate) { m.remove(); return; }
-      m.animate([{opacity: 1}, {opacity: 0}], {duration: 320, easing: EASE, fill: 'forwards'}).finished.then(() => m.remove(), () => m.remove());
+      m.animate([{opacity: 1}, {opacity: 0}], {duration: 320 * SLOW, easing: EASE, fill: 'forwards'}).finished.then(() => m.remove(), () => m.remove());
     };
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
     // Escape closes the moment, never prep mode or the sheet underneath it.
@@ -231,7 +238,7 @@
     document.addEventListener('keydown', key, true);
     if (dlg) dlg.addEventListener('cancel', cancel);
     m.addEventListener('click', e => { e.stopPropagation(); close(); });
-    const timer = setTimeout(close, days ? 5200 : 4600);
+    const timer = later(close, days ? 5200 : 4600);
     open = {close};
     return m;
   }
@@ -331,7 +338,7 @@
       t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
       t.style.left = (tap.rect.left + tap.rect.width / 2) + 'px'; t.style.top = (tap.rect.top + tap.rect.height / 2) + 'px';
       dlg.append(t);
-      const a = t.animate([{opacity: 0, transform: 'translate(-50%,-50%) scale(.4)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1.15)', offset: .3}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .55}, {opacity: 0, transform: 'translate(-50%,-140%) scale(.9)'}], {duration: 1000, easing: EASE, fill: 'forwards'});
+      const a = t.animate([{opacity: 0, transform: 'translate(-50%,-50%) scale(.4)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1.15)', offset: .3}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .55}, {opacity: 0, transform: 'translate(-50%,-140%) scale(.9)'}], {duration: 1000 * SLOW, easing: EASE, fill: 'forwards'});
       a.finished.then(() => t.remove(), () => t.remove());
     }
     if (total && was < total / 2 && n >= total / 2) tag('Halfway there', dlg);
@@ -347,7 +354,7 @@
     fresh.forEach(([day, meal], i) => {
       for (const el of document.querySelectorAll(`#view [data-date="${day}"][data-meal="${meal}"]:is(.slot.filled,.today-meal)`)) {
         play(el, [{opacity: .3, transform: 'scale(.94)'}, {opacity: 1, transform: 'scale(1.02)', offset: .6}, {opacity: 1, transform: 'none'}], {duration: 560, delay: i * 70, easing: EASE});
-        if (!still()) { el.classList.add('cd-landed'); setTimeout(() => el.classList.remove('cd-landed'), 1600 + i * 70); }
+        if (!still()) { el.classList.add('cd-landed'); slowAll(); later(() => el.classList.remove('cd-landed'), 1600 + i * 70); }
       }
     });
   }
@@ -361,7 +368,7 @@
       const aisle = row.closest('.aisle');
       if (aisle && !aisle.matches('.staples') && [...aisle.querySelectorAll('.check-row')].every(r => r.classList.contains('on'))) {
         const head = $('.aisle-head', aisle);
-        if (head) { const s = document.createElement('span'); s.className = 'cd-aisle-done'; s.textContent = 'Done'; head.append(s); play(s, [{opacity: 0, transform: 'scale(.6)'}, {opacity: 1, transform: 'none'}], {duration: 420, easing: SPRING}); }
+        if (head) { const s = document.createElement('span'); s.className = 'cd-aisle-done'; s.textContent = 'Done'; head.append(s); slowAll(); play(s, [{opacity: 0, transform: 'scale(.6)'}, {opacity: 1, transform: 'none'}], {duration: 420, easing: SPRING}); }
         play($('.checklist', aisle), [{transform: 'scale(1)'}, {transform: 'scale(1.015)', offset: .4}, {transform: 'scale(1)'}], {duration: 520});
       }
     }
@@ -381,7 +388,7 @@
     play(h, [{transform: 'scale(1)'}, {transform: 'scale(1.32)', offset: .35}, {transform: 'scale(.94)', offset: .7}, {transform: 'scale(1)'}], {duration: 560});
     if (still()) return;
     const ring = document.createElement('span'); ring.className = 'cd-burst'; ring.setAttribute('aria-hidden', 'true'); h.append(ring);
-    ring.animate([{opacity: .9, transform: 'scale(.5)'}, {opacity: 0, transform: 'scale(1.9)'}], {duration: 620, easing: EASE, fill: 'forwards'}).finished.then(() => ring.remove(), () => ring.remove());
+    ring.animate([{opacity: .9, transform: 'scale(.5)'}, {opacity: 0, transform: 'scale(1.9)'}], {duration: 620 * SLOW, easing: EASE, fill: 'forwards'}).finished.then(() => ring.remove(), () => ring.remove());
   }
   function stars() {
     [...document.querySelectorAll('#sheet .star.on')].forEach((s, i) => play(s, [{transform: 'scale(.6)', opacity: .4}, {transform: 'scale(1.25)', opacity: 1, offset: .55}, {transform: 'scale(1)', opacity: 1}], {duration: 380, delay: i * 70}));
@@ -402,7 +409,7 @@
   function init() {
     main = makeSky('page');
     document.body.prepend(main.el);
-    if (!still()) { root.classList.add('cd-arrive'); setTimeout(() => root.classList.remove('cd-arrive'), 1900); }
+    if (!still()) { root.classList.add('cd-arrive'); slowAll(); later(() => root.classList.remove('cd-arrive'), 1900); }
     paint(); size();
     const view = document.getElementById('view');
     if (view) new MutationObserver(resize).observe(view, {childList: true});

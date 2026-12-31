@@ -17,9 +17,10 @@ const origin='http://127.0.0.1:'+server.address().port,browser=await engines[eng
 // The sun or moon must not touch the app name, the top buttons or a page title.
 const clear=p=>p.evaluate(()=>{
   const orb=document.querySelector('.cd-sky-page .cd-orb').getBoundingClientRect(),hit=[];
-  for(const el of document.querySelectorAll('.topbar-title,.topbar .back,.topbar .icon-btn,#view>.large-title h1,#view>.large-title .eyebrow')){
-    const r=el.getBoundingClientRect();if(r.width&&orb.right>r.left&&orb.left<r.right&&orb.bottom>r.top&&orb.top<r.bottom)hit.push(el.className||el.tagName);
-  }
+  // The words themselves and the top buttons, not the empty width of their blocks.
+  const range=document.createRange(),over=r=>r.width&&orb.right>r.left&&orb.left<r.right&&orb.bottom>r.top&&orb.top<r.bottom;
+  for(const el of document.querySelectorAll('.topbar .back,.topbar .icon-btn'))if(over(el.getBoundingClientRect()))hit.push(el.className);
+  for(const el of document.querySelectorAll('.topbar-title,#view>.large-title h1,#view>.large-title .eyebrow')){range.selectNodeContents(el);if([...range.getClientRects()].some(over))hit.push(el.className||el.tagName);}
   return hit;
 });
 async function frames(p,name,ms=2400,step=110){
