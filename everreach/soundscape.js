@@ -106,6 +106,7 @@ export class Soundscape{
   if(!field)audio.music('title',{rest:false})
   else if(boss)audio.music('boss',{transpose:shift[zone],fade:1.1,rest:false})
   else if(run)audio.music('depths',{transpose:shift[zone],rest:false,fade:2})
+  else if(audio.performing&&!fighting)audio.music(null,{fade:1.6})
   else audio.music('r'+zone,{night:night>.6,fade:3})
   audio.update(dt,{menu:view.menu,fighting:run||field?fighting:0,space:run?.34:.05})
   if(!field)return

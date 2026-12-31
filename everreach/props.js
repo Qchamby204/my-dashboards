@@ -54,6 +54,7 @@ export const props={
 // Small things carried in the hand or on the back. x, y and z follow the rig.
 export const lantern=()=>build([['box','#ffb13a',0,-.2,.04,.15,.19,.15],['cone',brass,0,-.05,.04,.26,.14,.26],['box',iron,0,-.32,.04,.2,.04,.2]])
 export const hammer=()=>build([['box',wood,0,.18,0,.06,.6,.06],['box',iron,0,.5,0,.17,.17,.34]])
+export const lute=()=>build([['ball','#b06a34',0,-.1,0,.34,.42,.17],['ball','#d9a25e',0,-.1,.045,.29,.36,.11],['box',wood,0,.33,.02,.055,.56,.05],['box','#3b2418',0,-.08,.1,.09,.09,.02],['box','#2b1a12',0,.63,-.02,.09,.13,.05],['box','#f2e2b8',0,.12,.065,.022,.72,.008]])
 export const broom=()=>build([['box','#a5713e',0,.1,0,.05,1.5,.05],['cone','#d9b063',0,-.78,0,.36,.42,.2]])
 export const basket=()=>build([['tube','#b98546',0,-.2,.06,.42,.24,.42],...[0,1,2].map(k=>['ball',fruit[k],-.1+k*.1,-.06,.06+(k%2)*.07,.15,.15,.15])])
 export const pack=()=>build([['box','#8a5a34',0,.05,-.32,.62,.72,.34],['tube','#c7a46b',0,.5,-.34,.26,.8,.26,0,0,1.57],['box',brass,.18,.1,-.52,.09,.12,.05]])
