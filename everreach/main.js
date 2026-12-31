@@ -1,3 +1,4 @@
+import {hallMenu,hallRun} from './echoes.js'
 import {collectionPanel,encounter} from './collections.js'
 import {canCast,fishingGoal,fishingPanel} from './fishing.js'
 import {errand,requestsPanel,requestUse} from './requests.js'
@@ -949,7 +950,7 @@ function kill(e){
   earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);run.crawl.slain?.(e);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
   if(!run.crawl.cine)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
  }
- if(run){if(!run.between&&!entities.some(a=>a.enemy&&!a.wait)){run.between=t+1.1;run.wave++}return}
+ if(run){if(!run.between&&!entities.some(a=>a.enemy&&!a.wait)){run.between=t+(run.echo?3:1.1);run.wave++;run.echo?.checkpoint()}return}
  const eligible=p.level===60&&e.level===60&&e.i+1<=p.maxTier
  let i=e.i,n=p.progress[i],delta=e.level-p.level
  const k=(e.boss?7:e.elite||e.rival?3:e.tale?.8:e.champion?3:e.rare?4:1),gain=Math.ceil(xpKill(e.level)*k*cl(1+delta*.12,.09,1.45))
@@ -991,6 +992,7 @@ function launch(mode,solo,route,deep=false){
  const i=here(),tier=cl(selectedTier,1,p.maxTier)
  closePanel();save();clearUnits();remove(model);model=null
  run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0,omen:Math.min(omenPicks[mode]||0,openOmen(p,mode,tier)),traits:omenTraits()}
+ if(mode==='Raid'&&['normal','hard'].includes(route))run.echo=hallRun({p,run,mode:route,time:()=>t,max:()=>st.maxHp,friends:()=>friends,unit,chase,ring,remove,retire,select,add:o=>scene.add(o),update:updateNear,raise:rise,announce,save,hurtAlly,damage,heal})
  if(mode==='Dungeon')return i?enterDelve(deep):enterCellar(route,deep)
  // A Heroic past Sunvale is the same place at level 60, on the usual tiers and omens.
  if(mode==='Heroic'&&i)return enterDelve(deep)
@@ -1056,6 +1058,7 @@ function matchTeam(){
  }
 }
 function spawnWave(){
+ if(run.echo)return run.echo.spawn()
  let {i,mode,tier,wave,total,solo}=run
  const omen=run.omen?omenScale(run.omen):null,traits=run.traits
  const last=wave===total-1,trial=mode!=='Dungeon'&&mode!=='Vault',bg=mode==='Battleground',level=trial?60:Math.max(levels[i]+1,Math.min(p.level+1,levels[i+1]-1))
@@ -1112,6 +1115,7 @@ function victory(){
    const relic=omenRelic(p,run.omen)||strayRelic(p,pay.relic);if(relic){loot({relic:relic.id});more+=' '+relic.n+' dropped too.'}
   }
  }
+ if(run.echo)more+=run.echo.finish()
  save();sting('victory');run.result={item,more};uiTick();results()
 }
 function results(){
@@ -1377,7 +1381,8 @@ function allyAI(e,dt){
   const friend=mostHurt(allies()),bully=friend&&friend!==e&&friend.hp<friend.max*.45&&near.find(f=>f.enemy&&f.active&&!f.wait&&f.foe===friend)
   if(bully){e.saves=t+10;friend.covered=t+coverFor;taunt(bully,e,5,t);floatAt(friend,'Covered','#a9d8ff')}
  }
- let foe=target&&!target.locked?target:near.find(f=>f.active&&!f.wait)
+ const order=run?.echo?.position(e,dt);if(order!==undefined)return order
+ let foe=run?.echo?.focus(e)||(target&&!target.locked?target:near.find(f=>f.active&&!f.wait))
  let j=friends.indexOf(e),side=j%2?-1:1
  const apart=!e.pet&&plan==='Spread'&&foe?.active,close=!e.pet&&plan==='Gather'
  const dest={x:p.x+Math.cos(yaw)*side*(2.55+j*.55)-Math.sin(yaw)*.65,z:p.z+Math.sin(yaw)*side*(2.55+j*.55)+Math.cos(yaw)*.65}
@@ -1507,7 +1512,7 @@ function uiTick(){
   }
   $('#target i').style.width=target.hp/target.max*100+'%';text('#target small',Math.ceil(target.hp)+' HP · '+Math.round(dist(p,target))+' m')
  }
- let obj=run?.crawl?[ruins[run.i],run.crawl.objective(),run.crawl.target()]:run?[run.mode+(['Dungeon','Vault'].includes(run.mode)?'':' · T'+run.tier),'Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · Leave',null]:nextTask()
+ let obj=run?.echo?run.echo.objective():run?.crawl?[ruins[run.i],run.crawl.objective(),run.crawl.target()]:run?[run.mode+(['Dungeon','Vault'].includes(run.mode)?'':' · T'+run.tier),'Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · Leave',null]:nextTask()
  let s='<b>'+obj[0]+'</b>'+obj[1]+(obj[2]?' <small>'+Math.round(dist(p,obj[2]))+' m</small>':'')
  if(s!==task){html('#objective',s);task=s}
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
@@ -1529,7 +1534,7 @@ function uiTick(){
  showSky()
  const warning=near.find(e=>e.zone)
  const winded=!warning&&near.find(e=>e.winded>t&&e.active)
- text('#telegraph',winded?winded.name+' is winded · Strike now':warning?warning.warn&&warning.warn+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:'')||['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
+ text('#telegraph',run?.echo?.warning()||(winded?winded.name+' is winded · Strike now':warning?warning.warn&&warning.warn+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:'')||['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||''))
  $('#telegraph').classList.toggle('open',!!winded||!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
@@ -1812,7 +1817,7 @@ function challenge(){
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
  const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:here()?'Return to '+ruins[here()]+' at full strength. Open the keeper’s door again, then face what waits behind it. Win solo or bring two allies.':'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
- return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+ return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
 }
 // Rank zero is the ordinary fight. The next rank opens when the last one is beaten.
 function omenPick(mode){
@@ -1981,6 +1986,7 @@ doc.addEventListener('click',e=>{
   case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Trades':case 'Requests':case 'Fishing':case 'Menu':openPanel(a);break
   case 'mode':selectedMode=n;openPanel('Journey');break
   case 'travel':if(!run&&(p.zones.includes(selectedMap)||p.level>=levels[selectedMap]))teleport(selectedMap);break
+  case 'echo':launch('Raid',false,n);break
   case 'solo':case 'party':launch(selectedMode,a==='solo'||selectedMode==='Tower');break
   case 'return':leaveRun();break
   case 'revive':if(run)leaveRun();p.hp=st.maxHp;death=false;teleport(here());break
