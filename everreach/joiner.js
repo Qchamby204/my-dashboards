@@ -66,6 +66,8 @@ export function openKit(asset){
 const coarse={RoundTiles:.4,RockTrim:.36,Gold:.2,Trim_Metal:.22,Trim_Props:.2,Trim_Cloth:.22,WindowGlass:.3}
 // Landmark skins, whose carved shapes are large.
 const broad={Copper:.26,Moonstone:.26,Hide:.3,Bark:.24,Marble:.24,Scale:.26,Silk:.24,Snow:.24}
+// A tower can lose more than a barrel before anybody notices.
+const bulk=p=>{let r=0;for(let k=0;k<p.length;k+=3)r=max(r,hypot(p[k],p[k+1],p[k+2]));return min(2.4,max(1,r/6))}
 function plain({p,n,i,m},wall,wide=1){
  const box=(coarse[m]||broad[m]||.15)*wide,round=coarse[m]||wide>1
  const seen=new Map(),to=new Uint32Array(p.length/3),out=[]
@@ -122,8 +124,8 @@ export class Joiner{
    }
    for(const w of o.u)pile.u.push(w)
    o.far??=plain(o,/^(Wall_|Roof_Front|Corner_Exterior_Wood)/.test(name))
-   // The lightest list is for weak phones, and only past the nearest houses.
-   const big=max(a,b,c)>=2.8;if(!big)o.bare??=plain(o,/^(Wall_|Roof_Front|Corner_Exterior_Wood)/.test(name),1.9)
+   // The lightest list is for weak phones, and only past the nearest houses. Walls and roofs would tear, so they keep the light one.
+   const big=max(a,b,c)>=2.8;if(!big)o.bare??=/^(Wall|Corner|Window|Door|Roof|Stair|Floor)/.test(name)&&bulk(o.p)===1?o.far:plain(o,false,1.9*bulk(o.p))
    for(const [from,to] of [[o.i,pile.i],[big?o.i:o.far,pile.far],[big?o.far:o.bare,pile.bare]])for(let k=0;k<from.length;k+=3)flip?to.push(base+from[k],base+from[k+2],base+from[k+1]):to.push(base+from[k],base+from[k+1],base+from[k+2])
   }
   return this
@@ -189,7 +191,7 @@ export function thin(group,camera,level=1){
  const reach=[14,36,60][level],near=[6,15,30][level],close=[4,9,18][level]
  for(const m of group.children)if(m.userData.spots)fill(m,s=>{
   const x=s.x-at.x,z=s.z-at.z,d=hypot(x,z);if(d>26&&x*f.x+z*f.z<-d*.1||!level&&d>s.r+4&&x*f.x+z*f.z<d*side-s.r-2)return null
-  if(!level&&!s.fine&&d>24)return s.bare
+  if(!level&&!s.fine&&d>13)return s.bare
   return s.fine?d<close?s.full:d<reach?s.light:null:d<near?s.full:s.light})
 }
 // Many copies of a few plants. Near ones are drawn in full and far ones light.

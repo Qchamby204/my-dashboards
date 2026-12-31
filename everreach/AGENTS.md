@@ -149,6 +149,7 @@ Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creat
 
 ## Keepers' lairs
 
+- `doors.js` holds the seven dungeon entrances past Sunvale the same way; `raiseLair` raises both.
 - `lairs.js` holds the seven lairs past Sunvale, one entry per region: carved parts, where they stand, and the painted court floor. Each town file calls `raiseLair` before `raise`, so a lair shares the town's draws. `gates.js` keeps the collision shapes, lamps and the plain version shown until the town has loaded.
-- Nothing wild stands within 15 metres of a court (region centre +46, -38). `groves.js` leaves the plants out and `world.js` drops their collision and shade. Keep the two together, and never skip a random call there or the whole world moves.
-- `joiner.js` keeps three triangle lists for every piece: full, light, and bare. Bare is drawn only at the lowest quality, more than 24 metres away. At that quality pieces off to the side of the view are left out too.
+- Nothing wild stands in a court or between a dungeon door and the town: `cleared()` in `lairs.js` says where. `groves.js` leaves the plants out and `world.js` drops their collision and shade. Keep the two together, and never skip a random call there or the whole world moves.
+- `joiner.js` keeps three triangle lists for every piece: full, light, and bare. Bare is drawn only at the lowest quality, more than 13 metres away. At that quality pieces off to the side of the view are left out too.

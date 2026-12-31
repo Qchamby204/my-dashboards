@@ -1,6 +1,7 @@
 // Trees, bushes, stones and crystals for the seven regions beyond Sunvale.
 // world.js sows them and shows plain ones until models/wild.glb arrives.
 // Trees and stones are by Quaternius (CC0). Crystals are cut here.
+import {cleared} from './lairs.js'
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
@@ -96,7 +97,7 @@ export async function raiseGroves(scene,{height,planted}){
  const spots=[]
  for(const [kind,x,z,s,k] of planted){
   const L=lands[k];if(!L)continue
-  const [cx,cz]=centres[k];if(hypot(x-cx-46,z-cz+38)<15||kept[k]?.some(([u,v,r])=>hypot(x-cx-u,z-cz-v)<r))continue
+  const [cx,cz]=centres[k];if(k&&cleared(x-cx,z-cz)||kept[k]?.some(([u,v,r])=>hypot(x-cx-u,z-cz-v)<r))continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12},tone=list=>new T.Color(pick(list)).multiplyScalar(range(.9,1.12))
   const grow=([model,size,wide=1],f)=>{q.kind=model;const g=size*f;q.size=wide===1?g:[g*wide,g*.86,g*wide]}
   if(kind==='great'){grow(L.great,s);q.tone=tone(L.crown)}

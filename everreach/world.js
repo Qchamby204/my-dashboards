@@ -10,7 +10,7 @@ import {raiseCopperwood,setts} from './copperwood.js';
 import {raiseStarfall,starway} from './starfall.js';
 import {raiseGoldsteppe,mosaic} from './goldsteppe.js';
 import {raiseThornwild,mossway} from './thornwild.js';
-import {court} from './lairs.js';
+import {court,cleared} from './lairs.js';
 import {raiseDawnspire,dawnway} from './dawnspire.js';
 import {raiseGroves} from './groves.js';
 import {breeze} from './joiner.js';
@@ -849,7 +849,7 @@ export function buildWorld(scene){
     }
   }
   // Nothing wild stands in a keeper's court: groves.js leaves it out, and it neither blocks nor shades.
-  const inCourt=(x,z)=>{const [u,v]=centres[zoneAt(x,z)];return zoneAt(x,z)>0&&plain>9&&hypot(x-u-46,z-v+38)<15},stop=(x,z,r)=>{if(!inCourt(x,z))block(x,z,r)},dim=(x,z,...o)=>{if(!inCourt(x,z))shadow(x,z,...o)};
+  const inCourt=(x,z)=>{const [u,v]=centres[zoneAt(x,z)];return zoneAt(x,z)>0&&plain>9&&cleared(x-u,z-v)},stop=(x,z,r)=>{if(!inCourt(x,z))block(x,z,r)},dim=(x,z,...o)=>{if(!inCourt(x,z))shadow(x,z,...o)};
   function tree(x,z,s,p,k,fir=false,major=false){
     let y=height(x,z),u=x+s*range(-.16,.16),v=z+s*range(-.18,.18);
     if(plain)planted.push([major?'great':fir?'fir':'tree',x,z,s,sowing()]);
