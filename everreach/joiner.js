@@ -135,7 +135,7 @@ export class Joiner{
     for(const [h,r,s,d] of [[h0,r0,s0,run[j]],[h1,r1,s1,run[j+1]]]){
      at.set(x+sn*r,y+h,z+cs*r).applyMatrix4(this.at);pile.p.push(at.x,at.y,at.z)
      at.set(sn*nr,ny,cs*nr).transformDirection(this.at);pile.n.push(at.x,at.y,at.z)
-     if(flat)pile.u.push(sn*r/tile,cs*r/tile);else pile.u.push(i/sides*wide,-d/tile)
+     if(flat)pile.u.push(sn*r/tile,cs*r/tile);else if(material==='WoodTrim')pile.u.push(d/3,.02+.26*abs(i/sides*2-1));else pile.u.push(i/sides*wide,-d/tile)
      pile.c.push(tone.r*s,tone.g*s,tone.b*s)
     }
     if(i){const k=base+i*2;const t=[k-2,k,k-1,k,k+1,k-1];pile.i.push(...t);pile.far.push(...t)}
