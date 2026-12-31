@@ -51,7 +51,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Fireflies, embers and other specks; the rainbow after rain | `motes.js` |
 | Sea, plunge pools and falls; the shared brush tile | `water.js` |
 | Mountains | `peaks.js` |
-| `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
+| `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. Starfall, Goldsteppe, Thornwild and Dawnspire swap in two painted trees each (`painted`) once the hero is near. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
 | Smooth modelled bodies from blended masses | `flesh.js` |
 | Trades, recipes and gathering spots; the six short games; gathered plants and ore | `trades.js` (`plots` holds open ground checked beside every town), `tradegames.js`, `forage.js` |
 | Local requests; fishing and its line game; collections and titles; town standing | `requests.js`, `fishing.js` and `angling.js`, `collections.js` and `inscriptions.js`, `standing.js` |
