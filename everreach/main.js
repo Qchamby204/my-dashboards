@@ -75,7 +75,11 @@ const free=(x,z)=>run?run.crawl?run.crawl.free(x,z):Math.hypot(x,z)<17:allowed(x
 const sees=(a,b)=>!run?.crawl||run.crawl.clear(a,b)
 const held=()=>talking()||!!run?.crawl?.cine
 function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
-function announce(msg,sub='',ms=2400){clearTimeout(noticeTime);html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
+// A banner raised during a conversation waits for the end of it, so it never covers the speaker's face.
+let waiting=null,banner=null
+function announce(msg,sub='',ms=2400){
+ if(chat){waiting=[msg,sub,ms];return}
+ clearTimeout(noticeTime);banner={msg,sub,ms,at:t};html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
 let critters,festival,incidental
 const scape=new Soundscape(),climate=new Climate()
 let showers
@@ -526,7 +530,7 @@ function playerAttack(foe,k){
 function clearUnits(){
  tale.clear()
  ward=null
- endTalk();chat=null;hush();run?.crawl?.close?.()
+ endTalk();chat=waiting=null;hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
  fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=rollCast=0;dash=null;fight.clear()
 
@@ -634,7 +638,7 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.tow){const cart=storyProp({look:e.tow});cart.position.z=-2.7;e.m.add(cart)}
  if(e.elite)e.m.scale.multiplyScalar(1.27)
@@ -651,7 +655,7 @@ function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted
 function updateNear(){
  near=[]
  for(const e of entities){
-  if(e.guest&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.guest=false}
+  if(e.roadside&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.roadside=false}
   let d=dist(p,e)
   if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion||e.event||e.tale){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
   if(!e.dead&&!e.wait&&!e.away&&(d<(e.far?e.far*(quality?1:.65):e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
@@ -798,13 +802,13 @@ function interact(){
  if(i===0&&(e.poi==='guide'||e.poi==='folk')){
   if(e.poi==='guide')bounty({type:'parcel'},0)
   const helped=e.poi==='guide'&&objective(0,'courier')
-  if(!helped)speak(e,e.guest?odile(p):e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
+  if(!helped)speak(e,e.roadside?odile(p):e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
  }
  if(i===0&&(e.poi==='cave'||e.poi==='drain')){speak(e,descend(p,e.poi==='drain'?'drain':'door',solo=>{selectedMode='Dungeon';launch('Dungeon',solo,e.poi==='drain'?'drain':'door')}));return}
  if(i===0&&e.poi==='rescue'&&!vale(p).writer){
   // She comes out from behind the wagon to talk, and walks to town once the hero has gone.
   const w=wagonAt(e),a=Math.atan2(p.x-w.x,p.z-w.z),stand=validSpot({x:w.x+Math.sin(a)*3.6,z:w.z+Math.cos(a)*3.6})
-  const her=unit({...validSpot({x:stand.x-Math.cos(a)*2.5,z:stand.z+Math.sin(a)*2.5}),i:0,poi:'folk',who:'odile',name:'Odile',cls:6,race:1,guest:true})
+  const her=unit({...validSpot({x:stand.x-Math.cos(a)*2.5,z:stand.z+Math.sin(a)*2.5}),i:0,poi:'folk',who:'odile',name:'Odile',cls:6,race:1,roadside:true})
   updateNear();speak(her,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)},stand);return
  }
  if(e.poi==='guide'){
@@ -882,9 +886,10 @@ function speak(e,words,after,stand){
  if(e.cls!=null&&e.m)e.m.rotation.y=a+Math.PI
  // Too close to see each other: the hero takes a step back.
  const gap=dist(p,e),step=stand||(e.cls!=null&&gap<1.9?{x:p.x-Math.sin(a)*(2.3-gap),z:p.z-Math.cos(a)*(2.3-gap)}:null)
+ if(banner&&t-banner.at<banner.ms/1000&&$('#notice').innerHTML){waiting=[banner.msg,banner.sub,banner.ms];clearTimeout(noticeTime);html('#notice','')}
  chat={e,start:t,step:step&&allowed(step.x,step.z)?step:null,hx:p.x,hz:p.z,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
  // Anyone with a face gets a picture. The software renderer has no time for one.
- talk({...words,face:e.cls!=null&&e.m?.userData.rig?.head&&!(renderer instanceof SoftwareRenderer)?e.cls:null},()=>{chat=null;after?.()})
+ talk({...words,face:e.cls!=null&&e.m?.userData.rig?.head&&!(renderer instanceof SoftwareRenderer)?e.cls:null},()=>{chat=null;const w=waiting;waiting=null;after?.();if(w&&!chat&&!$('#notice').innerHTML)announce(...w)})
 }
 function chatStep(){
  if(!chat)return
