@@ -50,7 +50,7 @@ const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','l
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
  constructor(game){this.g=game;this.reset()}
- reset(){this.nextEvent=95+random()*40;this.praise=0;this.carry=null;this.renew(false)}
+ reset(){this.hushed=0;this.nextEvent=95+random()*40;this.praise=0;this.carry=null;this.renew(false)}
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
   if(keep&&this.guest)this.carry={who:this.guest.who,leaveAt:this.guest.leaveAt}
@@ -227,9 +227,10 @@ export class LivingWorld{
   e.scared=false
   if(e.pause>now){this.face(e,p);return false}
   // A passer-by greets the hero now and then.
-  if(near<5.5&&(e.greet??0)<now&&g.calm()){
+  if(near<5.5&&(e.greet??0)<now&&(this.hushed??0)<now&&g.calm()){
    e.greet=now+50+random()*70
-   if(random()<.7){this.say(e,e.folk==='pedlar'?any(e.lines):this.remark(e)||e.lines[e.turn++%e.lines.length]);e.pause=now+(e.road?2.4:1.6);if(e.folk!=='bard')e.wave=now+1.5;this.face(e,p);return false}
+   // One voice at a time, so greetings never pile up on a small screen.
+   if(random()<.7){this.hushed=now+5.2;this.say(e,e.folk==='pedlar'?any(e.lines):this.remark(e)||e.lines[e.turn++%e.lines.length]);e.pause=now+(e.road?2.4:1.6);if(e.folk!=='bard')e.wave=now+1.5;this.face(e,p);return false}
   }
   if(e.road)return this.travel(e,dt)
   if(e.folk==='stranded')return false
