@@ -1661,7 +1661,7 @@ function stepPlay(dt){
   if(e.m.userData.meet&&met!==frame&&e.m.userData.meet(quality>0&&dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
   if(e.poi==='find'||e.poi==='herb'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
   else if(e.face!=null&&!e.look){e.m.rotation.y=e.face;animateActor(e.m,walk,e.v)}
-  else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||e.folk&&living.fest||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
+  else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||e.folk&&living.fest||e.seat||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
  }
  if(t>aggro&&p.hp<st.maxHp&&t>healTime){healTime=t+1;heal(st.maxHp*.06,false)}
  if(t>saveTimer){saveTimer=t+6;save();if(!run&&t>aggro)turnPage()}

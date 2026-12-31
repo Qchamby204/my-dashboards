@@ -140,7 +140,7 @@ for(let i=0;i<8;i++){
  for(let k=0;k<900;k++){g.t+=.05;w.drive(e,.05);assert(allowed(e.x,e.z))}
  assert(e.duty,'the guard of region '+i+' did nothing');assert(foe.hp>28&&foe.hp<=36,'guard left the foe at '+foe.hp);foe.hp=0;foe.dead=true
  for(let k=0;k<20;k++){g.t+=.05;w.drive(e,.05)}assert(!e.duty)
- foe.dead=false;foe.hp=100;foe.z=z+60;for(let k=0;k<20;k++){g.t+=.05;w.drive(e,.05)}assert(!e.duty,'the guard wandered off after a distant foe')
+ foe.dead=false;foe.hp=100;foe.boss=true;for(let k=0;k<200;k++){g.t+=.05;w.drive(e,.05)}assert.equal(foe.hp,100,'the watch fought a keeper');foe.boss=false;foe.z=z+60;for(let k=0;k<20;k++){g.t+=.05;w.drive(e,.05)}assert(!e.duty,'the guard wandered off after a distant foe')
 }
 // Travellers gather at each camp after dark, tell their tale once for a reward, and leave at dawn.
 {
@@ -149,10 +149,10 @@ for(let i=0;i<8;i++){
  for(let i=0;i<8;i++){
   const camp=g.unit({x:centres[i][0]+53,z:centres[i][1]+11,i,poi:'camp'}),before=units.length;g.p.x=camp.x+3;g.p.z=camp.z+4
   g.h=14;w.step(.1);assert(!w.fireside.now);sky.rain=1;g.h=22;w.step(.1);assert(!w.fireside.now,'a fire in the rain');sky.rain=0;w.step(.1);assert(w.fireside.now)
-  const crew=w.fireside.now.crew,earned=g.earned;crew[0].use();assert(g.earned>earned);const paid=g.earned;crew[0].use();assert.equal(g.earned,paid,'a tale paid twice');assert.deepEqual(g.p.fires.at(-1),i)
-  for(let k=0;k<1200;k++){g.t+=.05;w.step(.05)}
-  g.h=6;for(let k=0;k<700;k++){g.t+=.05;w.step(.05);for(const e of crew)if(!e.dead&&!e.prop)w.drive(e,.05)}
-  assert(!w.fireside.now);assert.equal(units.length,before,'campers stayed behind')
+  const crew=[...w.fireside.now.crew],earned=g.earned;crew[0].use();assert(g.earned>earned);const paid=g.earned;crew[0].use();assert.equal(g.earned,paid,'a tale paid twice');assert.deepEqual(g.p.fires.at(-1),i)
+  assert(crew.every(e=>!e.seat&&Math.hypot(e.x-g.p.x,e.z-g.p.z)>9),'company appeared beside the hero');for(let k=0;k<1200;k++){g.t+=.05;w.step(.05);for(const e of crew)w.drive(e,.05)}assert(crew.every(e=>e.seat))
+  g.h=6;for(let k=0;k<1000;k++){g.t+=.05;w.step(.05);for(const e of crew)if(!e.dead)w.drive(e,.05)}
+  assert(!w.fireside.now);assert.equal(units.length,before+1,'campers stayed behind')
   g.h=22;w.step(.1);assert(w.fireside.now);w.renew();assert(!w.fireside.now);for(const e of units.filter(e=>e.folk==='camper'||e.name===''))g.drop(e);g.drop(camp)
  }
  assert.equal(told,16);assert.equal(g.p.fires.length,8)

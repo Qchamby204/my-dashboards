@@ -335,8 +335,8 @@ export class LivingWorld{
   }
   e.scared=false
   if(e.folk==='guard'){
-   // The watch leaves its post for anything that follows the hero to town.
-   const [a,b]=centres[e.i],threat=g.near().filter(f=>f.enemy&&f.active&&!f.wait&&!f.dead&&f.hp>0&&hypot(f.x-a,f.z-b)<34&&hypot(f.x-e.x,f.z-e.z)<38).sort((m,n)=>hypot(m.x-e.x,m.z-e.z)-hypot(n.x-e.x,n.z-e.z))[0]
+   // The watch leaves its post for common beasts that follow the hero to town. Named foes are the hero's fight.
+   const [a,b]=centres[e.i],threat=g.near().filter(f=>f.enemy&&f.active&&!f.wait&&!f.dead&&f.hp>0&&!f.boss&&!f.elite&&!f.rare&&!f.rival&&!f.champion&&!f.duel&&hypot(f.x-a,f.z-b)<34&&hypot(f.x-e.x,f.z-e.z)<38).sort((m,n)=>hypot(m.x-e.x,m.z-e.z)-hypot(n.x-e.x,n.z-e.z))[0]
    if(threat){
     if(!e.duty){e.duty=true;e.pause=0;this.say(e,any(remarks.alarm),2.6)}
     e.arrived=null;return this.brawl(e,threat,dt,5.6)
