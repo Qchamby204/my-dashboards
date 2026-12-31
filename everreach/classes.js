@@ -453,10 +453,10 @@ export const kits=[
 [ // Shaman
  {res:bar('Charge','#8fdcff',{attack:9,crit:5,decay:3}),
   how:'Every spark builds Charge. Let it go in a Thunderhead.',
-  base:{m:{chain2:0}},
+  base:{m:{chain2:0,hp:.1,def:.06}},
   s:{1:{n:'Spark',hit:1.9,gain:15,cd:3},
    2:{n:'Chain Bolt',hit:2.6,area:[9,1.6],cost:25,cd:8},
-   3:{n:'Earthskin',guard:5,heal:.14,cd:17},
+   3:{n:'Earthskin',guard:5,heal:.18,cd:15},
    5:{n:'Thunderhead',t:'Release all your Charge at once.',hit:1.5,per:.75,all:1,cost:40,cd:7,move:'slam'},
    6:{n:'Gale step',t:'Ride the wind to a foe and scatter its heavy attack.',hit:1.4,leap:1,stop:1,stun:1,gain:20,cd:13},
    7:{n:'Stormcall',t:'The sky takes your side.',self:1,buff:[['haste',.2,14]],storm:[1.1,14],cd:85,move:'channel'}},
