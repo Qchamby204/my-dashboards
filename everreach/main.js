@@ -1004,6 +1004,7 @@ function enterCellar(route,deep){
  scene=new T.Scene()
  const level=Math.max(1,Math.min(p.level,levels[1]-1)),solo=run.solo
  const c=run.crawl=buildCellar(scene,{
+  plain:renderer instanceof SoftwareRenderer,get detail(){return budget.detail(quality)},
   get p(){return p},get t(){return t},level,party:!solo,get reduced(){return calm()},unit,chase,move,ring,remove,select,announce,
   say:remark,play:playSound,friends:()=>friends,moving:()=>striding,dead:()=>death,
   attack,damage,evading,windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,name:e.name,beast:true,boss:true,pattern,length}),
@@ -1030,6 +1031,7 @@ function enterDelve(deep){
  scene=new T.Scene()
  const level=heroic?60:Math.max(levels[i]+1,Math.min(p.level+1,levels[i+1]-1)),chests=p.hoards??=[]
  const c=run.crawl=buildDelve(scene,{
+  plain:renderer instanceof SoftwareRenderer,get detail(){return budget.detail(quality)},
   get p(){return p},get t(){return t},get reduced(){return calm()},level,party:!solo,depth:1+Math.floor(i*.55),beast:beasts[i],kind:kinds[i],keeper:keepers[i],title:'Keeper of '+land[i],guard:'Warden’s '+beasts[i],
   unit,select,announce,say:remark,play:playSound,friends:()=>friends,foes:()=>entities,dead:()=>death,damage,evading,
   pulse:(o,hue)=>flash(o,hue,2.6),camera:(x,y,z,u,w,k)=>{camera.position.set(x,y,z);camera.lookAt(u,w,k)},
