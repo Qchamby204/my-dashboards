@@ -63,6 +63,7 @@ import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './
 import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
 import {buildArena} from './arena.js'
 import {climb,floors} from './spire.js'
+import {muster} from './strife.js'
 import {gems} from './halls.js'
 import {audio,castSound} from './audio.js'
 import {Soundscape} from './soundscape.js'
@@ -1067,6 +1068,7 @@ function launch(mode,solo,route,deep=false){
  // A Heroic past Sunvale is the same place at level 60, on the usual tiers and omens.
  if(mode==='Heroic'&&i)return enterDelve(deep)
  if(mode==='Tower')return enterSpire(deep)
+ if(mode==='Battleground')return enterField()
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
  p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
@@ -1094,6 +1096,14 @@ function enterSpire(from){
   region:n=>n%8,beast:i=>({kind:kinds[i],name:beasts[i]}),omen,guard:omen?traits.guard:undefined,boss:omen&&run.omen>3?traits.keeper:undefined,
   floor:n=>{const best=n>(p.spire||0);p.gold+=20*run.tier;if(best){p.spire=n;addMarks(1)}announce('Floor '+n+' cleared',best?'Your highest yet · 1 order mark':'');sting('discover');save()}
  },{tier,start:from?.floor||0}))
+}
+function enterField(){
+ scene=new T.Scene()
+ arriveAt(muster(scene,{__proto__:lent(),hue:gems[run.tier-1],region:run.i,party:!run.solo,retire,drop,lose:routed},{tier:run.tier}))
+}
+function routed(){
+ run.done=true;sting('fallen');save()
+ dialog('The field is lost','<p>Your rivals reached 100 first. Take a second flag early, and leave a flag only when nobody is coming for it.</p><div class="row">'+btn('replay','Try again','btn')+btn('return','Return to world')+'</div>')
 }
 // Lend the cellar the game's own combat, sound and camera.
 function enterCellar(route,deep){
@@ -1626,7 +1636,7 @@ function showSky(){
 }
 function uiTick(){
  text('#hpText',Math.ceil(p.hp)+' / '+st.maxHp);$('#hp').style.width=100*p.hp/st.maxHp+'%'
- text('#region',run?run.mode:land[here()])
+ text('#region',run?run.crawl?.label?.()||run.mode:land[here()])
  if(target?.wait||target&&!target.m)select(null)
  if(target){
   if($('#notice').textContent)html('#notice','')
@@ -1796,7 +1806,7 @@ function stepPlay(dt){
  for(const e of near){
   if(!e.m||e.wait||e.dead)continue
   e.m.userData.ready=!!(e.active||e.ally&&t<aggro)
-  let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.folk?living.drive(e,dt):e.wander?wander(e,dt):false
+  let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.folk?living.drive(e,dt):e.wander?wander(e,dt):e.squad?run.crawl.drive(e,dt):false
   if(death||ui!=='play'||held())return
   if(!e.m)continue
   let h=ground(e.x,e.z)
@@ -1955,7 +1965,7 @@ function challenge(){
  if(run?.crawl)return '<div class="flow"><h2>'+(run.crawl.title||ruins[run.i])+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return',run.crawl.title?'Leave '+run.crawl.title.replace('The','the'):run.i?'Leave the dungeon':'Leave the cellar')+'</div></div>'
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
- const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Climb floors '+((selectedTier-1)*floors+1)+' to '+selectedTier*floors+' alone. Every floor has its own room, enemies and rule, and a warden holds the last. '+(p.spire?'Your highest floor is '+p.spire+' of 40.':'Your first win also awards a special cape.'),Heroic:here()?'Return to '+ruins[here()]+' at full strength. Open the keeper’s door again, then face what waits behind it. Win solo or bring two allies.':'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
+ const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Climb floors '+((selectedTier-1)*floors+1)+' to '+selectedTier*floors+' alone. Every floor has its own room, enemies and rule, and a warden holds the last. '+(p.spire?'Your highest floor is '+p.spire+' of 40.':'Your first win also awards a special cape.'),Heroic:here()?'Return to '+ruins[here()]+' at full strength. Open the keeper’s door again, then face what waits behind it. Win solo or bring two allies.':'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Raise three flags across the Banner Fields and hold them. Each one earns points, and the first side to 100 wins. Three soldiers fight beside you, solo or with your party.'}
  return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
 }
 // Rank zero is the ordinary fight. The next rank opens when the last one is beaten.
