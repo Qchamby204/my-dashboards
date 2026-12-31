@@ -256,9 +256,10 @@ export function landmark(type,region=0,empty=false){
     traveller.updateMatrixWorld(true);
     traveller.traverse(o=>{
       if(o.isMesh){
-        const a=o.geometry.attributes;
+        // Triangles are written out one by one here, so unshare the corners first.
+        const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,a=g.attributes;
         put(a.position,cream,o.matrixWorld,a.color);
-        o.geometry.dispose();
+        o.geometry.dispose();g.dispose();
       }
     });
     gem(gold,1.427,2.503,-.396,.086,.088,.086);
