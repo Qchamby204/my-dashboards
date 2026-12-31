@@ -1424,7 +1424,9 @@ export function buildWorld(scene){
     for(const id in remade){
       const k=+id,[cx,cz]=centres[k],off=max(abs(x-cx),abs(z-cz));
       if(!asked[k]&&!stepWorld.simple&&off<(k?140:300))settle(k);
-      const v=towns[k];if(v){v.group.visible=off<(quality===0?160:k?162:300);const floor=v.floor??=v.group.getObjectByName('Paving');if(floor)floor.visible=off<120;if(!k&&sundial)sundial.visible=v.group.visible||quality>0;if(v.group.visible)v.tick(time,camera,quality)}
+      const v=towns[k];if(v){v.group.visible=off<(quality===0?160:k?162:300);const floor=v.floor??=v.group.getObjectByName('Paving');if(floor)floor.visible=off<120;if(!k&&sundial)sundial.visible=v.group.visible||quality>0;
+      // From the next town over, haze hides Sunvale's beams, gilding and flower beds.
+      if(!k){const plain=off>152;if(v.plain!==plain){v.plain=plain;v.group.traverse(o=>{if(o.isMesh&&/^(WoodTrim|RockTrim|Gold|Trim_|RoundTilesGold|WindowGlass|Bush_)/.test(o.name)){if(plain){o.userData.kept=o.layers.mask;o.layers.mask=0}else if(o.userData.kept!==undefined)o.layers.mask=o.userData.kept}})}}if(v.group.visible)v.tick(time,camera,quality)}
     }
     if(!sown&&!stepWorld.simple)sow();
     if(groves){breeze.value=time;groves.tick(camera,quality)}
