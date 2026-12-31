@@ -91,7 +91,7 @@ export function prepare(file,url=''){
 }
 
 // Painted surfaces take the same daylight, lamps, spells and hit flash as the rest of the world.
-function finish(m){
+export function finish(m){
  m.userData.shared=true
  for(const k of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap']){
   const tex=m[k];if(!tex||queue.includes(tex))continue
