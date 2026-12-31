@@ -142,7 +142,7 @@ export class Soundscape{
   const coast=max(0,min(abs(abs(x)-13),360-abs(x),180-abs(z)))
   if(coast<48)audio.bed('sea',(1-coast/48)**1.5*(zone===2?.5:1))
   const [px,pz]=poolAt.centre(zone),fall=hypot(px-x,pz-7-z)
-  if(fall<62)audio.bed(zone===6?'lava':'falls',1/(1+(fall/15)**2),this.pan(px,pz-7),'falls-here')
+  if(fall<62)audio.bed(zone===6?'lava':'falls',1/(1+(fall/15)**2),this.pan(px,pz-7),zone===6?'lava-here':'falls-here')
   const camp=near.find(e=>e.poi==='camp')
   if(camp)audio.bed('hearth',1/(1+(hypot(camp.x-x,camp.z-z)/7)**2),this.pan(camp.x,camp.z),'camp-fire')
   if(town<44)audio.bed('crowd',(1-town/44)*day*(1-wet*.6)*.9)
