@@ -10,7 +10,7 @@ const trim={talk0:.34,talk1:.32,talk2:.28,talk3:.26,tap:.22,open:.3,close:.26,pa
  fire:.5,frost:.4,holy:.36,shadow:.46,nature:.42,storm:.56,arcane:.34,burst:.6,warn:.5,
  call0:.5,call1:.55,call2:.36,call3:.6,call4:.5,pain0:.36,pain1:.42,pain2:.3,pain3:.5,pain4:.42,howl:.3,growlBig:.75,roar:.85,keep1:.7,keep2:.8,keep3:.62,keep4:.85,keep5:.75,keep6:.85,keep7:.85,
  thunder:.9,thunderNear:1,grass:.17,dirt:.2,cobble:.2,plank:.26,snow:.22,sand:.16,ash:.2,wade:.26,paw:.12,stomp:.5,mail:.07,heart:.6,
- flutter:.3,bark:.3,meow:.22,purr:.5,bird0:.09,bird1:.075,bird2:.08,bird3:.085,owl:.13,crow:.16,gull:.12,frog:.14,insect:.05,crystal:.14,iceCreak:.24,ember:.2,windchime:.1,cattle:.26,anvil:.2,chop:.3,broom:.1,wagon:.3,star:.4}
+ flutter:.3,bark:.3,meow:.22,purr:.5,firework:.6,bleat:.26,bird0:.09,bird1:.075,bird2:.08,bird3:.085,owl:.13,crow:.16,gull:.12,frog:.14,insect:.05,crystal:.14,iceCreak:.24,ember:.2,windchime:.1,cattle:.26,anvil:.2,chop:.3,broom:.1,wagon:.3,star:.4}
 const beds={breeze:.42,gale:.34,leaves:.26,water:.34,falls:.42,sea:.4,rain:.42,hearth:.4,night:.2,cave:.42,lava:.5,hum:.16,crowd:.34}
 const castSound=['swingHeavy','holy','bow','stab','fire','shadow','holy','nature','storm']
 
@@ -219,16 +219,17 @@ export class Soundstage{
   }
  }
  // --- A musician in the world. Call each frame while they play. ---
- perform(name,inst,x,z,night){
+ // band adds the drums and the second player, for a festival.
+ perform(name,inst,x,z,night,band=false){
   if(!this.live||this.ctx.state!=='running')return
   const now=this.time,dx=x-this.ear.x,dz=z-this.ear.z,far=Math.hypot(dx,dz)
   let s=this.solo
   // Two tunes take turns.
   const list=[].concat(name);name=list[(this.set??=0)%list.length]
-  if(!s||s.key!==name+inst){
+  if(!s||s.key!==name+inst+band){
    s?.g.disconnect();const g=this.ctx.createGain(),pan=this.ctx.createStereoPanner?.();g.gain.value=0
    if(pan){g.connect(pan);pan.connect(this.bus.music)}else g.connect(this.bus.music)
-   s=this.solo={key:name+inst,g,pan,inst,reading:new Reading(name,{night}),index:0,next:now+2.2,events:[],store:new Set()}
+   s=this.solo={key:name+inst+band,g,pan,inst,band,reading:new Reading(name,{night:night&&!band}),index:0,next:now+2.2,events:[],store:new Set()}
    // Pick the tune up where it stopped.
    if(this.encore?.key===s.key)s.index=this.encore.index
    for(let i=0;i<s.reading.bars;i++)for(const e of this.part(s,i))s.store.add(this.noteOf(e).id)
@@ -238,7 +239,10 @@ export class Soundstage{
   s.pan?.pan.setTargetAtTime(clamp((dx*Math.cos(this.ear.yaw)+dz*Math.sin(this.ear.yaw))/Math.max(4,far),-1,1)*.6,now,.1)
  }
  // The tune, the bass and every other note of the figure fit under one hand.
- part(s,i){return s.reading.bar(i,0).filter(e=>['lead','bass','arp'].includes(e.role)&&instruments[e.inst]).map(e=>({...e,inst:s.inst,level:e.level*(e.role==='lead'?1.5:e.role==='bass'?.85:.6),role:'solo'}))}
+ part(s,i){
+  const crowd=s.band?s.reading.bar(i,0).filter(e=>e.role==='drum').map(e=>({...e,level:e.level*.8})):[]
+  return crowd.concat(s.reading.bar(i,0).filter(e=>['lead','bass','arp'].includes(e.role)&&instruments[e.inst]).map(e=>({...e,inst:s.inst,level:e.level*(e.role==='lead'?1.5:e.role==='bass'?.85:.6),role:'solo'})))
+ }
  get performing(){return !!this.solo&&this.solo.near>.25&&this.time-this.solo.seen<.6}
  runSolo(){
   const s=this.solo,now=this.time

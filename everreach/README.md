@@ -40,6 +40,8 @@ The journal lists three bounties for the region you are in. Every third one earn
 
 A day lasts 24 minutes. Smiths and stallholders open in the morning, a bard plays near the bench from late afternoon, and most people go indoors in a storm. Speak to everyone in a town for a reward. Marlo the Pedlar walks a circuit of all eight towns with three offers for your weakest slots. Two guarded carts keep the towns supplied. Six adventurers travel the roads, and one can join you for seven minutes at a time. Townsfolk change their tune once you finish their region's story. From level 3, trouble finds the roads: a caravan ambush, a fallen star, a lost traveller, a frenzied beast, a wandering light, an outnumbered adventurer or a friendly duel.
 
+Every town has a cat or dog to greet, and it will follow you around for a while. Some evenings a town holds a lantern night with music, dancing and fireworks. Out in the fields, hares, foxes, deer, gazelles and birds keep their distance, so walk up slowly. On the road you may be asked to round up goats or race to a flag.
+
 Each region has its own music, wildlife and weather. **Menu** has separate volume sliders for music, ambience and effects.
 
 ## Test the endgame now

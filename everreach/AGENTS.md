@@ -33,6 +33,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Time of day and weather | `weather.js`, with light in `light.js` and sky in `paint.js` |
 | Townsfolk, the pedlar, adventurers and road events; who they are; their props | `townsfolk.js`, `folk.js`, `props.js` |
 | Wild animals and birds; town cats and dogs | `critters.js`, `pets.js` |
+| Goat herding and road races; lantern night lights and fireworks | `diversions.js`, `festival.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
