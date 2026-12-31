@@ -50,7 +50,7 @@ const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','l
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
  constructor(game){this.g=game;this.reset()}
- reset(){this.nextEvent=95+random()*40;this.praise=0;this.carry=null;this.renew(false)}
+ reset(){this.hushed=0;this.nextEvent=95+random()*40;this.praise=0;this.carry=null;this.renew(false)}
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
   if(keep&&this.guest)this.carry={who:this.guest.who,leaveAt:this.guest.leaveAt}
@@ -89,9 +89,9 @@ export class LivingWorld{
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
-  const m=makeHero({race:e.race,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer')}),{limbs,body}=m.userData.rig
+  const m=makeHero({race:e.race,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer'),town:e.i}),{limbs,body}=m.userData.rig
   // Trade tools come with the clothes. Some hands need something else, or nothing.
-  if(['keeper','child','pedlar','stranded','bard'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon)l.weapon.visible=false
+  if(['keeper','child','pedlar','stranded','bard'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}
   const hold=(thing,hand=0,y=-.55,z=.16)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
   if(e.folk==='child')m.scale.setScalar(.64)
   if(e.folk==='keeper')hold(broom())
@@ -178,7 +178,9 @@ export class LivingWorld{
  walk(e,to,speed,dt,stop=.3){
   const d=hypot(to.x-e.x,to.z-e.z)
   if(d<=stop)return false
-  const straight=atan2(to.x-e.x,to.z-e.z),reach=min(1.3,d),ok=a=>allowed(e.x+sin(a)*reach,e.z+cos(a)*reach)&&allowed(e.x+sin(a)*.45,e.z+cos(a)*.45)
+  const straight=atan2(to.x-e.x,to.z-e.z),reach=min(1.3,d),{p}=this.g,gap=hypot(p.x-e.x,p.z-e.z)
+  // Step around walls, and around the hero.
+  const ok=a=>allowed(e.x+sin(a)*reach,e.z+cos(a)*reach)&&allowed(e.x+sin(a)*.45,e.z+cos(a)*.45)&&(to===p||gap>2.2||hypot(p.x-e.x-sin(a)*.5,p.z-e.z-cos(a)*.5)>min(1.1,gap-.02))
   let a=straight
   if(!ok(a)){
    e.side??=random()<.5?1:-1;let found=false
@@ -225,9 +227,10 @@ export class LivingWorld{
   e.scared=false
   if(e.pause>now){this.face(e,p);return false}
   // A passer-by greets the hero now and then.
-  if(near<5.5&&(e.greet??0)<now&&g.calm()){
+  if(near<5.5&&(e.greet??0)<now&&(this.hushed??0)<now&&g.calm()){
    e.greet=now+50+random()*70
-   if(random()<.7){this.say(e,e.folk==='pedlar'?any(e.lines):this.remark(e)||e.lines[e.turn++%e.lines.length]);e.pause=now+(e.road?2.4:1.6);if(e.folk!=='bard')e.wave=now+1.5;this.face(e,p);return false}
+   // One voice at a time, so greetings never pile up on a small screen.
+   if(random()<.7){this.hushed=now+5.2;this.say(e,e.folk==='pedlar'?any(e.lines):this.remark(e)||e.lines[e.turn++%e.lines.length]);e.pause=now+(e.road?2.4:1.6);if(e.folk!=='bard')e.wave=now+1.5;this.face(e,p);return false}
   }
   if(e.road)return this.travel(e,dt)
   if(e.folk==='stranded')return false

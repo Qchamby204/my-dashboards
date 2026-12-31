@@ -32,8 +32,11 @@ import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,
 import {buildArena} from './arena.js'
 import {audio,castSound} from './audio.js'
 import {Soundscape} from './soundscape.js'
-import {LivingWorld} from './townsfolk.js'
+import {setPlaces,LivingWorld} from './townsfolk.js'
+import {townPlaces} from './towns.js'
 import {Climate,Showers,applyLight,weatherName} from './weather.js'
+// Townsfolk live where each region's houses stand.
+centres.forEach((c,k)=>{if(k)setPlaces(k,townPlaces(k,c),false)})
 
 const $=s=>document.querySelector(s),doc=document,world=$('#world')
 const cl=(a,l,h)=>Math.min(h,Math.max(l,a)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),int=n=>Math.floor(Math.random()*n),choose=a=>a[int(a.length)]
@@ -466,6 +469,7 @@ function advanceCombat(){
    const far=Math.min(action===2?1.5:.9,range()-.15-dist(p,victim))
    if(far>.05)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far})
   }
+  lastCrit=false
   if(death||ui!=='play'||screen)return
  }
 }
@@ -531,14 +535,14 @@ function population(i){
  unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:home?1:(i+2)%9})
  unit({...pos(i,-46,-40),i,poi:'cave',name:ruins[i]})
  if(!p.found.includes(i))unit({...validSpot(pos(i,38,35)),i,poi:'chest',name:'Lost coffer'})
- ;(home?clueSpots:[[-9,12],[10,8],[-22,-20]]).forEach(([x,z],j)=>{if(!tales[i]&&!p.picked.includes(i*3+j))unit({...validSpot(pos(i,x,z)),i,j,poi:'find',name:home?clues[j][0]:finds[i]})})
+ ;(home?clueSpots:[[-9,12],[10,8],[-22,-20]]).forEach(([x,z],j)=>{if(!tales[i]&&!p.picked.includes(i*3+j))unit({...validSpot(pos(i,x,z)),i,j,poi:'find',name:home?clues[j][0]:finds[i],verb:home?'Examine ':undefined})})
  if(home)valePeople()
  for(let j=0;j<25;j++){
   // Sunvale's pack keeps to the fields once the gate is clear.
   let a=j*2.4,r=home?Math.max(37,30+j*1.75):19+j*2.13
-  if(home&&Math.hypot(r*Math.sin(a)-4,r*Math.cos(a)-46)<15)a+=.6
+  if(home&&Math.hypot(r*Math.sin(a)-4,r*Math.cos(a)-46)<19)a+=.75
   let place=validSpot(j<3&&!saved?pos(i,...(home?pack[j]:[[-2,22],[3,16],[-6,16]][j])):pos(i,r*Math.sin(a),r*Math.cos(a)))
-  unit({...place,i,enemy:true,level:lvl+Math.floor((end-lvl)*j/25),kind:kinds[i],name:beasts[i]})
+  unit({...place,i,enemy:true,level:lvl+Math.floor((end-lvl)*j/25),kind:kinds[i],name:beasts[i],pack:j<3})
  }
  unit({...validSpot(pos(i,-48,42)),i,enemy:true,kind:4,level:lvl+3,name:rare[i],rare:true,factor:2.3,force:1.35})
  unit({...validSpot(pos(i,home?-66:-43,home?-26:-36)),i,enemy:true,kind:3,level:lvl+3,name:'Shard Warden',elite:true,factor:3,force:1.5})
@@ -621,7 +625,7 @@ function nextTask(i=here()){
   const [n,d]=bountyText(hunt,words)
   return [n,(hunt.type==='champion'?'Hunt the '+affixes[hunt.affix].n.toLowerCase()+' champion':d)+(hunt.goal>1?' · '+hunt.count+'/'+hunt.goal:''),hunt.type==='champion'?a.find(e=>e.champion):hunt.type==='gather'?nearest(a.filter(e=>e.poi==='herb')):hunt.type==='parcel'?entities.find(e=>e.poi==='guide'&&e.i===hunt.to):hunt.type==='delve'?a.find(e=>e.poi==='cave'):hunt.type==='break'?a.find(e=>e.elite)||null:nearest(a.filter(e=>e.enemy&&!e.boss&&!e.elite))]
  }
- if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
+ if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.pack))||nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
 
  if(p.trial&&!p.trackSide)return ['The eight orders','Tier '+p.maxTier+' · Open Challenges',null]
  if(p.trackSide&&!q.done){
@@ -687,7 +691,8 @@ function objective(i,event){
  const current=contract(p,i)
  earn(need(Math.min(p.level,levels[i+1]-1))*(result.final?.34:.088),levels[i]*4+5)
  if(result.final){p.trackSide=false;loot({rarity:2,level:Math.min(p.level+2,levels[i+1]+2)})}
- announce(result.name,result.final?'Contract complete · Rare gear earned':current.detail,3900)
+ // The courier's trail comes first. The letters wait in the journal until it is told.
+ if(i!==0||p.trackSide||result.final||p.progress[0]>7)announce(result.name,result.final?'Contract complete · Rare gear earned':current.detail,3900)
  return true
 }
 function earn(xp,gold=0){
@@ -797,6 +802,7 @@ function chatStep(){
  if(!chat)return
  // Companions step out of the shot. clearSight() brings them back afterwards.
  for(const o of near)if(o!==chat.e&&o.ally&&o.m&&dist(o,p)<8)o.m.visible=false
+ if(chat.e.m)chat.e.m.visible=true
  const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q),y=ground(p.x,p.z),d=dist(p,e)
  // A two-shot from beside the hero. Faces stay above the speech card.
  const tall=innerHeight>innerWidth,back=tall?3.1:1.5,side=tall?1.5:2.5,far=Math.min(d,4.2)
@@ -1276,7 +1282,7 @@ function uiTick(){
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.folk?1.6:0)-(b.folk?1.6:0))[0]
- display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^The /,'the '))
+ display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  tickResource();tickParty()
  const story=run?null:living.banner(yaw);display('event',!!story)
  if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
@@ -1303,9 +1309,12 @@ function uiTick(){
 }
 function guideTick(){
  if(offer&&(t>offerUntil||!p.inventory.includes(offer)))offer=null
- display('gain',!!offer)
+ // The offer waits its turn while someone is being heard.
+ const heard=!$('#bark').hidden
+ if(offer&&heard)offerUntil=Math.max(offerUntil,t+4)
+ display('gain',!!offer&&!heard)
  if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line='<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line)}}
- const next=$('#notice').textContent||run||looting?'':lesson({loot:p.inventory.length>0&&!offer,fighting:!!target&&dist(p,target)<range()+2})
+ const next=$('#notice').textContent||run||looting?'':lesson({loot:p.inventory.length>0&&!offer,fighting:!!target&&dist(p,target)<range()+2,busy:!!target||t<aggro})
  if(next!==hint){hint=next;$('#coach').className='at-'+hint;$('#hud').dataset.hint=hint}
  text('#coach',lessonText(hint,keyboard))
 }
@@ -1413,7 +1422,7 @@ function stepPlay(dt){
   e.m.position.set(e.x,h,e.z)
   if(e.wisp)e.m.position.y+=.25*Math.sin(t*2.2)
   // Faces come alive within speaking distance, one new face per frame.
-  if(e.m.userData.meet&&quality>0&&met!==frame&&e.m.userData.meet(dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
+  if(e.m.userData.meet&&met!==frame&&e.m.userData.meet(quality>0&&dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
   if(e.poi==='find'||e.poi==='herb'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
   else if(e.face!=null&&!e.look){e.m.rotation.y=e.face;animateActor(e.m,walk,e.v)}
   else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
@@ -1422,8 +1431,8 @@ function stepPlay(dt){
  if(t>saveTimer){saveTimer=t+6;save()}
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
- // In the den, stand back and look up at the keeper, so both fighters stay in view.
- const crawl=run?.crawl,loom=crawl&&target?.boss?closingIn:0,reach=cameraDist+closingIn*.95+loom*1.5
+ // Stand back and look up at a keeper, so both fighters stay in view.
+ const crawl=run?.crawl,loom=target?.boss?closingIn:0,reach=cameraDist+closingIn*.95+loom*1.5
  const a=cl(tilt+closingIn*.37-loom*.27,-.05,1.18)
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
@@ -1468,8 +1477,8 @@ function labels(){
    if(sx!==X||sy!==Y)e.label.style.transform='translate('+sx+'px,'+sy+'px) translate(-50%,-100%)'
    placed.push({x:sx,y:sy,w});continue
   }
-  const len=Math.max(45,e.name.length*3.3+18)
-  if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<136&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
+  const len=Math.max(talking?105:45,e.name.length*3.3+18)
+  if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
   if(e!==target&&(Y>innerHeight-150&&(X-len<142||X+len>innerWidth-(innerHeight>innerWidth?142:210))||(Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
   placed.push({x:X,y:Y,w:len})
   e.label.classList.toggle('chosen',target===e)
@@ -1659,7 +1668,7 @@ doc.addEventListener('click',e=>{
   case 'skill':cast(+n);break
   case 'answer':answer(n);break
   case 'wear':wearBoon();break
-  case 'dodge':dodge();break
+  case 'dodge':if(!e.detail)dodge();break // Touch and mouse rolled on the way down.
   case 'companions':{
    if(run)break
    living.part();p.fieldParty=!p.fieldParty
