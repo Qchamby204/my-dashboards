@@ -14,11 +14,12 @@ for(const [name,url] of Object.entries(bodies)){
 }
 const wear=(tier,rarity=1)=>({chest:{tier,rarity},weapon:{tier,rarity}})
 assert.equal(bodyFor({gear:wear(0)}),'warrior-starter');assert.equal(bodyFor({gear:{}}),'warrior-starter')
-assert.equal(bodyFor({gear:wear(3)}),'warrior-plate');assert.equal(bodyFor({gear:wear(5)}),'warrior-sunlion')
+assert.equal(bodyFor({gear:wear(3)}),'set-winterglass-plate');assert.equal(bodyFor({gear:wear(5)}),'warrior-sunlion')
 assert.equal(bodyFor({gear:wear(7)}),'warrior-cinder')
 for(let race=0;race<9;race++)assert.ok(bodies[faceFor({race})],'a face for ancestry '+race);for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++)assert.ok(bodies[bodyFor({cls,gear:wear(tier)})],'a body for class '+cls+' in tier '+tier)
 assert.equal(bodyFor({cls:4,gear:wear(3)}),'mage-winterglass')
 assert.equal(armsFor({gear:wear(5)}),'arms-sunlion');assert.equal(armsFor({gear:wear(1)}),'')
+for(let cls=0;cls<9;cls++)for(const tier of [4,7,8])assert.ok(bodies[armsFor({cls,gear:wear(tier)})],'a weapon for class '+cls+' in set '+tier)
 for(const name of Object.keys(bodies))if(!name.endsWith('-w')&&!name.startsWith('arms')&&name!=='folk-hats')assert.ok(bodies[name+'-w'],name+' for a woman')
 // Every region dresses its people its own way, and one set of hats fits everyone.
 {const {wearFor}=await import('../townwear.js'),seen=new Set(),hats=new Set()
@@ -29,5 +30,4 @@ assert.equal(seen.size,8,'eight regional colours');assert.ok(hats.size>=8,'a hat
 lighten(m,true);assert.notEqual(m.geometry,g);const n=m.geometry.index.count;assert.ok(n>300&&n<full*.5,'cheaper: '+n/3+' of '+full/3);m.geometry.computeBoundingBox();assert.ok(m.geometry.boundingBox.max.y>.8)
 assert.equal(m.geometry.attributes.position,g.attributes.position);lighten(m,false);assert.equal(m.geometry,g);assert.equal(g.index.count,full)
 const loose=new T.Mesh(g.toNonIndexed());lighten(loose,true,{cell:.2});assert.ok(loose.geometry.index.count<full*.5)}
-for(let cls=0;cls<9;cls++)for(const tier of [4,7,8])assert.ok(bodies[armsFor({cls,gear:wear(tier)})],'a weapon for class '+cls+' in set '+tier)
 console.log('Figures passed:',Object.keys(bodies).length,'files')

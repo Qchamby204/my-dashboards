@@ -5,6 +5,7 @@ from base import *
 from sets import *
 from cinder import *
 from heavens import *
+from cuts import *
 from weapons import *
 import os;os.makedirs('/tmp/work/out',exist_ok=True)
 kind=sys.argv[1];bpy.ops.wm.read_factory_settings(use_empty=True)

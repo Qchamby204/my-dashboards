@@ -75,7 +75,7 @@ console.log('Relics, tempering, marks, set powers, bounties and saved heroes pas
 // The bag draws the armour the hero will wear.
 {
  const {sheetFor}=await import('../itemart.js'),{bodyFor}=await import('../figures.js'),{existsSync}=await import('node:fs')
- const drawn={'warrior-plate':'items','robe-fine':'items-robe','leather-fine':'items-leather','mage-winterglass':'items-winterglass','warrior-sunlion':'items-sunlion','warrior-cinder':'items-cinder','set-astral':'items-astral','set-firstlight':'items-firstlight','set-wayfarer':'items-wayfarer','set-copperthorn':'items-copperthorn','set-wildroot':'items-wildroot'}
+ const drawn={'warrior-plate':'items','robe-fine':'items-robe','leather-fine':'items-leather','mage-winterglass':'items-winterglass','warrior-sunlion':'items-sunlion','warrior-cinder':'items-cinder','set-sunlion-robe':'items-sunlion-robe','set-sunlion-leather':'items-sunlion-leather','set-cinder-robe':'items-cinder-robe','set-cinder-leather':'items-cinder-leather','set-winterglass-plate':'items-winterglass-plate','set-winterglass-leather':'items-winterglass-leather','set-astral':'items-astral','set-firstlight':'items-firstlight','set-wayfarer':'items-wayfarer','set-copperthorn':'items-copperthorn','set-wildroot':'items-wildroot'}
  for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++){
   const body=bodyFor({cls,gear:{chest:{tier,rarity:3}}}),name=sheetFor(cls,2,tier)
   assert.equal(name,drawn[body],`class ${cls} in set ${tier} wears ${body} and is drawn from ${name}`)

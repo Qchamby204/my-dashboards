@@ -6,10 +6,11 @@ let waiting=[]
 // The sheet an item is drawn on. It follows bodyFor() in figures.js, so the bag shows the armour
 // the hero will wear. Sets with their own sculpt keep their own colours, the rest are dyed.
 const sets={1:'wayfarer',2:'copperthorn',4:'astral',6:'wildroot',8:'firstlight'}
+const tailored={3:['winterglass-plate','winterglass','winterglass-leather'],5:['sunlion','sunlion-robe','sunlion-leather'],7:['cinder','cinder-robe','cinder-leather']}
 export function sheetFor(cls,tile,tier){
  if(tile>7)return 'items'
- const own=sets[tier]||(tier===3&&robed.has(cls)?'winterglass':tier===5&&plated.has(cls)?'sunlion':tier===7&&plated.has(cls)?'cinder':'')
- return own?'items-'+own:plated.has(cls)?'items':robed.has(cls)?'items-robe':'items-leather'
+ const cut=plated.has(cls)?0:robed.has(cls)?1:2,own=sets[tier]||tailored[tier]?.[cut]
+ return own?'items-'+own:['items','items-robe','items-leather'][cut]
 }
 function dyeTile(name,tile,colours){
  const c=document.createElement('canvas');c.width=c.height=size

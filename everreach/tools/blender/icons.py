@@ -6,6 +6,7 @@ from base import *
 from cinder import *
 from sets import *
 from heavens import *
+from cuts import *
 from PIL import Image,ImageFilter
 kind=sys.argv[1];S=336
 bpy.ops.wm.read_factory_settings(use_empty=True);b=Body(W,1.0,heroic);hz=b.j['head'][2]
