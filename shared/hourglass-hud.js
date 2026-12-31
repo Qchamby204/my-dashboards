@@ -1,12 +1,17 @@
 /* The Hourglass HUD. Decorative layer only: it reads the rendered page and never
    touches dates, milestones, bonds or settings. Everything it adds is aria-hidden and pointer-transparent,
    pauses when the page is hidden, and holds still under reduced motion.
-   Shares its engine with shared/hud-core.js. */
+   Shares its engine with shared/hud-core.js.
+   In the Daylight look (shared/hourglass-daylight.js) only the life wall and the motion run:
+   the wall, the page sweep, panels rising, bars filling and the ripple on save. The field,
+   frame, boot, scanlines, reactor rings and telemetry clock stay off. */
 (() => {
   'use strict';
   const root = document.documentElement;
   if (!root || root.dataset?.atlasApp !== 'the-hourglass' || !window.AtlasHUDCore || window.HourglassHUD) return;
   window.HourglassHUD = {replayBoot: () => boot(true)};
+  const daylight = root.dataset.hourglassLook === 'daylight';
+  const WALL_FONT = daylight ? "'Hanken Grotesk',system-ui,sans-serif" : "'JetBrains Mono',ui-monospace,monospace";
 
   const hud = window.AtlasHUDCore.engine({title: 'The Hourglass', tagline: 'OS 5.0 // Chronometer', bootKey: 'hourglass:hud-boot', bootLines: ['Calibrating the chronometer', 'Counting your weeks', 'Marking what matters', 'All systems nominal'], tilt: '#app .hourglass-opening'});
   const {node, svgNode, still, pad, started, automated, startExtras, startField, startFrame, frameTick, buildReactor, paintArcs, burstAt, boot} = hud;
@@ -93,7 +98,7 @@
     if (!canvas.__pick) { canvas.__pick = true; canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Life wall. Tap a week to read it. Use the time rail beside it, or the arrow keys, to move through the years.'); wireWall(canvas); }
     const nowAt = types.findIndex(x => x.t === 'now'), keep = wall?.grid === grid;
     wall = {grid, sig, canvas, types, focus: keep ? wall.focus : (nowAt >= 0 ? Math.floor(nowAt / 52) + .5 : 0), vel: 0, drag: false, tween: null,
-      birthYear: +(grid.dataset.birthYear || 0), pick: keep ? wall.pick : -1, pickAt: 0, rows: Math.ceil(types.length / 52), born: first && !still() ? performance.now() : -1e9, glow: wall?.canvas === canvas ? wall.glow : window.AtlasHUDCore.bloom(canvas, {strength: 1.5, threshold: .3})};
+      birthYear: +(grid.dataset.birthYear || 0), pick: keep ? wall.pick : -1, pickAt: 0, rows: Math.ceil(types.length / 52), born: first && !still() ? performance.now() : -1e9, glow: wall?.canvas === canvas ? wall.glow : window.AtlasHUDCore.bloom(canvas, daylight ? {strength: .55, threshold: .5} : {strength: 1.5, threshold: .3})};
     drawWall();
   }
   let wallRaf = 0, wallLast = 0;
@@ -231,7 +236,7 @@
     ctx.globalCompositeOperation = 'source-over';
     const over = layer('top');
     // Age labels down the left edge, every five years, brightest at the focus.
-    over.font = "500 10px 'JetBrains Mono',ui-monospace,monospace"; over.textAlign = 'right';
+    over.font = "500 10px " + WALL_FONT; over.textAlign = 'right';
     for (let v = 0; v <= rows; v += 5) {
       const [x, y, f, vis] = proj(0, v + .5); if (!vis || f < .55) continue;
       over.globalAlpha = (v % 10 ? .45 : 1) * (f - .4) / .6; over.fillStyle = dark ? 'rgba(255,220,170,.9)' : ink; over.fillText(String(v), x - 5, y + 3);
@@ -244,7 +249,7 @@
       if (vis) {
         const g = over.createLinearGradient(xl, 0, xr, 0); g.addColorStop(0, 'rgba(69,216,232,.9)'); g.addColorStop(1, 'rgba(69,216,232,.1)');
         over.globalAlpha = f; over.fillStyle = g; over.fillRect(xl, y - .75, xr - xl, 1.5);
-        over.font = "600 10px 'JetBrains Mono',ui-monospace,monospace"; over.textAlign = 'left'; over.fillStyle = dark ? 'rgba(69,216,232,.95)' : '#1f7f8c';
+        over.font = "600 10px " + WALL_FONT; over.textAlign = 'left'; over.fillStyle = dark ? 'rgba(69,216,232,.95)' : '#1f7f8c';
         over.fillText('Free from ' + v, xl + 4, y + 12); over.globalAlpha = 1;
       }
     }
@@ -252,8 +257,8 @@
     { const placed = [];
       // Keep the reticle's "Age N · year" badge clear: tags are nudged away from it like any other tag.
       { const age = Math.floor(F), label = 'Age ' + age + (wall.birthYear ? ' · ' + ((wall.birthYear || 0) + age) : '');
-        over.font = "700 10px 'JetBrains Mono',ui-monospace,monospace"; const lw = over.measureText(label).width + 12; placed.push([w - lw - 14, cy - 11, lw + 14, 22]); }
-      over.font = "600 9.5px 'JetBrains Mono',ui-monospace,monospace"; over.textAlign = 'left';
+        over.font = "700 10px " + WALL_FONT; const lw = over.measureText(label).width + 12; placed.push([w - lw - 14, cy - 11, lw + 14, 22]); }
+      over.font = "600 9.5px " + WALL_FONT; over.textAlign = 'left';
       const tagged = draws.filter(d => d[8] && d[4] > .6 && d[2] > 14 && d[2] < h - 4).sort((a, b) => b[4] - a[4]);
       for (const d of tagged) {
         const [kind, x, y, s, f, color, , i, tag] = d, c = kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : kind === 'now' ? ink : color;
@@ -275,7 +280,7 @@
     // The reticle: which year sits at the front of the drum.
     { const age = Math.floor(F), yr = (wall.birthYear || 0) + age;
       over.strokeStyle = ink; over.globalAlpha = .55; over.setLineDash([3, 4]); over.beginPath(); over.moveTo(gutter - 2, cy); over.lineTo(w - 4, cy); over.stroke(); over.setLineDash([]);
-      over.globalAlpha = 1; const label = 'Age ' + age + (wall.birthYear ? ' · ' + yr : ''); over.font = "700 10px 'JetBrains Mono',ui-monospace,monospace";
+      over.globalAlpha = 1; const label = 'Age ' + age + (wall.birthYear ? ' · ' + yr : ''); over.font = "700 10px " + WALL_FONT;
       const lw = over.measureText(label).width + 12; over.fillStyle = ink; over.fillRect(w - lw - 4, cy - 8, lw, 16); over.fillStyle = dark ? '#1d1a2e' : '#fffaf2'; over.textAlign = 'left'; over.fillText(label, w - lw + 2, cy + 4);
     }
     stamp2(over.canvas);
@@ -364,8 +369,8 @@
     pending = 0; mutating = true;
     try {
       const hero = document.querySelector('#app .hourglass-opening');
-      if (hero) mountRing(hero);
-      mountTelemetry();
+      if (hero && !daylight) mountRing(hero);
+      if (!daylight) mountTelemetry();
       mountWall();
       const view = document.querySelector('#app .tabbar button.on')?.dataset.tab || hero?.dataset.opening || '';
       if (lastView && view !== lastView) arriveView(view, lastView);
@@ -484,14 +489,17 @@
   }, true);
 
   function init() {
-    root.classList.add('hud-on');
-    startField();
-    startExtras();
-    startFrame();
-    boot();
-    node('div', 'hud-scan', document.body);
+    if (!daylight) {
+      root.classList.add('hud-on');
+      startField();
+      startExtras();
+      startFrame();
+      boot();
+      node('div', 'hud-scan', document.body);
+    }
     watchApp(); schedule();
     afterRender(() => { stackIn(false); const top = document.querySelector('#app .hg-overview'); if (top && motionOK()) setTimeout(() => { decode(top); fill(top); }, 400); });
+    if (daylight) return;
     setInterval(() => { if (!document.hidden) tick(); }, 1000);
     tick();
   }
