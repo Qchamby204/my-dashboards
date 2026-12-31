@@ -108,7 +108,7 @@ export function keeperFight(e,g){
   b.shapes.slice(0,9).forEach(blast)
   if(hit){if(g.evading())g.float('Dodged','#9df0ff');else{g.strike(e,e.dmg*b.force*(cast.hits++?.6:1))}}
   else if(b.haven)g.heal(.1)
-  g.shake(b.shapes[0],b.dash?.5:.35)
+  g.shake(b.shapes[0],b.dash?.5:.35);g.boom?.(b.shapes[0],keeperIndex(e),!!b.dash)
   for(const s of b.shapes)if(s.linger){
    if(!e.safe){e.safe=new T.Group();g.scene.add(e.safe)}
    const m=paint(s,fight.color,g.ground);m.fill(1);e.safe.add(m);pools.push({s,m,until:g.t+s.linger,next:g.t+.9})

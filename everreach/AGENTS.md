@@ -43,6 +43,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Relics, set powers, legendary powers, marks and drop tables | `rewards.js` |
 | Rolling bounties, champions and caches | `bounties.js` |
 | Story chapters two to eight and their objects | `story.js`, `storyprops.js` |
+| What each relic looks like on the hero | `relicwear.js` |
 | Companion health, threat, taunts and healing | `party.js` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
@@ -82,7 +83,7 @@ A class rule is data: `{on, if, do}` in `classes.js`, with the grammar at the to
 
 A story step is `[type, line, options]` in `story.js`. `p.progress[i]` keeps its old meaning: 7 opens the cave and 8 is finished. The detail lives in `p.story[i]`. Places are metres from the town centre and must be open ground, which `tests/story.mjs` checks before it plays every chapter to the end. Set `rival` on a named opponent, `tale` on anything the story spawned, and leave `event` to road events.
 
-Add a companion through `unit()` or `befriend()` so that it receives health. Enemies pick a target with `chooseFoe()`. In a party, `grip` on an enemy scales what it does to companions and tanks.
+Add a companion through `unit()` or `befriend()` so that it receives health. Enemies pick a target with `chooseFoe()`. In a party, `grip` on an enemy scales what it does to companions and tanks. Standing orders are the `plans` table in `party.js`. Keep a cost on each one: `Spread` should save companions from a roar and lose a fight if it is left on.
 
 A day lasts 24 minutes. `climate.hour` decides where each person in `folk.js` should be, through `goalFor()`. A module that rebuilds a town can call `setPlaces(region, [{kind, x, z}])` with its own forge, stall, well, bench, inn, home, square and post positions. Heroes gain three optional fields: `clock`, `met` and `deeds`. An event needs an entry in `eventNames`, `begin()`, `choose()` and `end()`, and must finish and expire in `tests/living.mjs`.
 

@@ -57,4 +57,8 @@ const press=gearAction=>root.onclick({target:{closest:()=>({dataset:{gearAction}
  assert.equal(old.gear.chest.ilvl,38);assert.equal(skillNames(old)[1],'Ice Lance');assert.deepEqual(gearPowers(old),[]);assert(stats(old).maxHp>300)
 }
 for(let l=2;l<60;l++)assert(need(l)>need(l-1))
+{const {shown,wearRelics}=await import('../relicwear.js'),{makeHero}=await import('../models.js'),{relics:all}=await import('../rewards.js')
+// Every relic can be seen on the hero, and an old look hides it.
+assert.deepEqual([...shown].sort(),Object.keys(all).sort())
+for(const r of Object.values(all)){const gear={[r.slot]:{relic:r.id,slot:r.slot,level:60,rarity:3}},m=makeHero({cls:0,race:0,gear});let n=0;wearRelics(m,gear);m.traverse(o=>{if(o.name==='relic')n++});assert.equal(n,['shoulders','hands','legs','feet'].includes(r.slot)?2:1,r.n)}}
 console.log('Relics, tempering, marks, set powers, bounties and saved heroes passed')

@@ -8,7 +8,7 @@ const defaults={music:.7,ambience:.8,effects:.9}
 const trim={talk0:.34,talk1:.32,talk2:.28,talk3:.26,tap:.22,open:.3,close:.26,page:.42,deny:.3,equip:.6,coin:.34,loot0:.3,loot1:.32,loot2:.36,loot3:.42,gather:.36,discover:.42,bell:.5,potion:.4,heal:.3,
  swing:.3,swingHeavy:.42,stab:.3,bow:.46,arrowHit:.5,flesh:.55,armour:.5,stone:.55,crit:.62,guard:.62,hurt:.6,shield:.44,fall:.5,fallBig:.9,
  fire:.5,frost:.4,holy:.36,shadow:.46,nature:.42,storm:.56,arcane:.34,burst:.6,warn:.5,
- call0:.5,call1:.55,call2:.36,call3:.6,call4:.5,pain0:.36,pain1:.42,pain2:.3,pain3:.5,pain4:.42,howl:.3,growlBig:.75,roar:.85,
+ call0:.5,call1:.55,call2:.36,call3:.6,call4:.5,pain0:.36,pain1:.42,pain2:.3,pain3:.5,pain4:.42,howl:.3,growlBig:.75,roar:.85,keep1:.7,keep2:.8,keep3:.62,keep4:.85,keep5:.75,keep6:.85,keep7:.85,
  thunder:.9,thunderNear:1,grass:.17,dirt:.2,cobble:.2,plank:.26,snow:.22,sand:.16,ash:.2,wade:.26,paw:.12,stomp:.5,mail:.07,heart:.6,
  bird0:.09,bird1:.075,bird2:.08,bird3:.085,owl:.13,crow:.16,gull:.12,frog:.14,insect:.05,crystal:.14,iceCreak:.24,ember:.2,windchime:.1,cattle:.26,anvil:.2,chop:.3,broom:.1,wagon:.3,star:.4}
 const beds={breeze:.3,gale:.34,leaves:.26,water:.34,falls:.42,sea:.4,rain:.42,hearth:.4,night:.2,cave:.42,lava:.5,hum:.16,crowd:.34}
@@ -17,7 +17,7 @@ const castSound=['swingHeavy','holy','bow','stab','fire','shadow','holy','nature
 export class Soundstage{
  constructor(){
   this.ctx=null;this.muted=false;this.mix={...defaults};this.store=new Map();this.waiting=new Set();this.voices=0;this.recent=new Map()
-  this.ear={x:0,z:0,yaw:0};this.channels=new Map();this.decks=[];this.battle=0;this.fight=0;this.rest=0;this.wanted=null;this.space=.05;this.queue=[]
+  this.ear={x:0,z:0,yaw:0};this.channels=new Map();this.decks=[];this.battle=0;this.fight=0;this.fury=0;this.takes=new Map();this.rest=0;this.wanted=null;this.space=.05;this.queue=[]
   try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in defaults)if(Number.isFinite(m[k]))this.mix[k]=clamp(m[k])}catch{}
  }
  get live(){return !!this.ctx&&!this.muted}
@@ -167,10 +167,11 @@ export class Soundstage{
  }
  retire(d,fade){d.ending=this.time+fade*1.6;d.g.gain.cancelScheduledValues(this.time);d.g.gain.setTargetAtTime(0,this.time,fade*.36)}
  startDeck(){
-  const {name,transpose}=this.spec,reading=new Reading(name,{night:this.night,transpose}),g=this.ctx.createGain()
-  g.gain.value=1;g.connect(this.bus.music)
+  const {name,transpose}=this.spec,take=this.takes.get(name)??0,reading=new Reading(name,{night:this.night,transpose,take}),g=this.ctx.createGain()
+  this.takes.set(name,take+1);g.gain.value=reading.gain;g.connect(this.bus.music)
   const ids=new Set()
-  for(let i=0;i<reading.bars;i++)for(const e of reading.bar(i,1))ids.add(this.noteOf(e).id)
+  // Read it a few times, because decorations differ from one reading to the next.
+  for(let n=take?4:1;n--;)for(let i=0;i<reading.bars;i++)for(const e of reading.bar(i,1))ids.add(this.noteOf(e).id)
   // Let go of notes that no deck will use again.
   for(const id of this.store.keys())if(id.startsWith('note:')&&!ids.has(id)&&!this.decks.some(d=>d.ids.has(id))&&!this.kept?.has(id)&&!this.solo?.store.has(id))this.store.delete(id)
   this.need([...ids])
@@ -212,7 +213,7 @@ export class Soundstage{
     d.events.sort((a,b)=>a.when-b.when);d.index++;d.next+=d.reading.seconds
    }
    while(d.events.length&&d.events[0].when<now+.22){
-    const e=d.events.shift(),amount=e.fight?this.battle:1
+    const e=d.events.shift(),amount=e.fight?this.battle:e.fury?this.fury:1
     if(amount>.06&&!d.ending)this.sound(e,e.when,e.level*amount,e.span,d.g)
    }
   }
@@ -222,10 +223,14 @@ export class Soundstage{
   if(!this.live||this.ctx.state!=='running')return
   const now=this.time,dx=x-this.ear.x,dz=z-this.ear.z,far=Math.hypot(dx,dz)
   let s=this.solo
+  // Two tunes take turns.
+  const list=[].concat(name);name=list[(this.set??=0)%list.length]
   if(!s||s.key!==name+inst){
    s?.g.disconnect();const g=this.ctx.createGain(),pan=this.ctx.createStereoPanner?.();g.gain.value=0
    if(pan){g.connect(pan);pan.connect(this.bus.music)}else g.connect(this.bus.music)
    s=this.solo={key:name+inst,g,pan,inst,reading:new Reading(name,{night}),index:0,next:now+2.2,events:[],store:new Set()}
+   // Pick the tune up where it stopped.
+   if(this.encore?.key===s.key)s.index=this.encore.index
    for(let i=0;i<s.reading.bars;i++)for(const e of this.part(s,i))s.store.add(this.noteOf(e).id)
    this.need([...s.store])
   }
@@ -238,14 +243,15 @@ export class Soundstage{
  runSolo(){
   const s=this.solo,now=this.time
   if(!s)return
-  if(now-s.seen>.6){s.g.gain.setTargetAtTime(0,now,.3);if(now-s.seen>2.4){s.g.disconnect();this.solo=null}return}
+  if(this.menu)s.seen=now
+  if(now-s.seen>.6){this.encore={key:s.key,index:Math.max(0,s.index-1)};s.g.gain.setTargetAtTime(0,now,.3);if(now-s.seen>2.4){s.g.disconnect();this.solo=null}return}
   if(now+.4>s.next){
    if(now>s.next+.3)s.next=now+.1
    const beat=60/s.reading.bpm
    for(const e of this.part(s,s.index))s.events.push({...e,when:s.next+e.at*beat+Math.random()*.018,span:e.beats*beat})
    s.events.sort((a,b)=>a.when-b.when);s.next+=s.reading.seconds
    // Applause, then a breath before the tune comes round again.
-   if(++s.index>=s.reading.bars){s.index=0;s.next+=7;s.over=s.next-6.2}
+   if(++s.index>=s.reading.bars){s.index=0;s.next+=7;s.over=s.next-6.2;this.set++;this.encore=null}
   }
   while(s.events.length&&s.events[0].when<now+.22){const e=s.events.shift();this.sound(e,e.when,e.level,e.span,s.g)}
  }
@@ -261,13 +267,14 @@ export class Soundstage{
   this.kept=new Set(Object.values(stings).flat().map(([inst,note])=>this.noteOf({inst,note}).id));this.need([...this.kept])
  }
  // Call once per frame, including while a menu is open.
- update(dt,{menu=false,fighting=0,space=.05}={}){
+ update(dt,{menu=false,fighting=0,fury=0,space=.05}={}){
   if(!this.live||this.ctx.state!=='running')return
   if(this.queue.length&&!this.worker){const id=this.queue.shift();if(!this.store.has(id))this.keep(id,render(id))}
   if(!this.kept&&this.time>1.5)this.prepareStings()
   // Drums rise quickly and leave slowly, so a run of small fights feels joined.
   this.fight=fighting?Math.max(fighting,this.fight-dt*.2):Math.max(0,this.fight-dt*.16)
   this.battle+=(clamp(this.fight)-this.battle)*Math.min(1,dt*(this.fight>this.battle?2.6:.5))
+  this.fury+=(fury-this.fury)*Math.min(1,dt*2)
   if(this.menu!==menu){this.menu=menu;this.tone.frequency.setTargetAtTime(menu?1500:16000,this.time,.14)}
   if(this.space!==space){this.space=space;this.send.effects.gain.setTargetAtTime(space,this.time,.3);this.send.ambience.gain.setTargetAtTime(space*.6,this.time,.3)}
   this.runMusic();this.runSolo();this.sweep()
