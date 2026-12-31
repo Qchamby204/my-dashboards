@@ -13,7 +13,8 @@ for(const [name,url] of Object.entries(bodies)){
  assert.ok(statSync(file).size<1.25e6,name+' download')
 }
 const wear=(tier,rarity=1)=>({chest:{tier,rarity},weapon:{tier,rarity}})
-assert.equal(bodyFor({gear:wear(0)}),'warrior-starter');assert.equal(bodyFor({gear:{}}),'warrior-starter')
+assert.equal(bodyFor({gear:wear(0)}),'recruit-warrior');assert.equal(bodyFor({gear:{}}),'recruit-warrior')
+assert.equal(new Set([0,1,2,3,4,5,6,7,8].map(cls=>bodyFor({cls,gear:wear(0)}))).size,9,'every class starts in clothes of its own')
 assert.equal(bodyFor({gear:wear(3)}),'set-winterglass-plate');assert.equal(bodyFor({gear:wear(5)}),'warrior-sunlion')
 assert.equal(bodyFor({gear:wear(7)}),'warrior-cinder')
 for(let race=0;race<9;race++)assert.ok(bodies[faceFor({race})],'a face for ancestry '+race);for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++)assert.ok(bodies[bodyFor({cls,gear:wear(tier)})],'a body for class '+cls+' in tier '+tier)

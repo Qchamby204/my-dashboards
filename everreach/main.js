@@ -191,7 +191,7 @@ function ring(color,r,a=1,solid=false){
  v.rotation.x=-Math.PI/2;v.scale.setScalar(r);return v
 }
 function stopScene(){
- clearUnits();remove(model);model=null;festival?.stop()
+ clearUnits();remove(model);remove(leaving);model=leaving=null;festival?.stop();faceSun(false)
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
@@ -200,7 +200,14 @@ function makePlayer(){
 function newHero(trial){
  if(!init3d())return
  stopScene();preview={cls:0,race:0,she:0,spec:0,level:trial?60:1,trial,name:'',tier:0,choice:'cls'}
- rotation=-.19;scene=worldScene;setUI('create');createUI()
+ rotation=-.19;scene=worldScene;faceSun(true);setUI('create');createUI()
+}
+// By day the sun stands behind the path. On the dais it comes round to light the face.
+function faceSun(front){
+ const sun=worldScene?.children.find(o=>o.isDirectionalLight);if(!sun)return
+ sun.userData.home??=sun.position.clone();sun.userData.power??=sun.intensity
+ if(front){sun.position.set(-26,34,44);sun.intensity=sun.userData.power*1.18}
+ else{sun.position.copy(sun.userData.home);sun.intensity=sun.userData.power}
 }
 function createUI(){
  let q=preview,s2=$('#create .right .flow')?.scrollTop||0
@@ -213,15 +220,20 @@ function createUI(){
  $('#heroSpin').onpointermove=e=>{if(drag&&drag.id===e.pointerId){rotation+=(e.clientX-drag.x)*.015;drag.x=e.clientX}}
  showPreview()
 }
+// The hero on the dais stays until the next one has arrived, so nobody sees an empty stage.
+let leaving=null,leaveBy=0
 function showPreview(){
- spells.reset();remove(model);const q=preview
+ spells.reset();const q=preview,waiting=leaving&&!model?.userData.figure
+ if(waiting)remove(model);else{remove(leaving);leaving=model}
  previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{slot:s,tier:q.tier,rarity:3,level:60}])):initGear({...q}).gear
  model=dressed({...q,gear:previewGear})
- const top=new T.Box3().setFromObject(model,true).max.y
- q.height=cl(top,2.25,3.85)
+ // Tall helms, wings and halos arrive with the sculpted body, so measure again then.
+ const own=model,measure=()=>{if(preview===q&&model===own){own.updateMatrixWorld(true);const at=own.position.y;q.height=cl(new T.Box3().setFromObject(own,true).max.y-at,2.25,3.85)}}
+ measure();if(!model.userData.figure)model.userData.dressed=measure
  // A revolving stone dais separates the figure from the path underfoot.
  model.add(plinth())
  shadow(model);scene.add(model);model.position.set(-270,height(-270,120)+.19,120)
+ leaveBy=t+6;if(leaving&&!model.userData.figure)model.visible=false;else{remove(leaving);leaving=null}
 }
 // The private test page starts a hero in whatever set is being previewed. The live game never does.
 const testing=globalThis.document?.documentElement?.dataset?.trial!==undefined
@@ -262,7 +274,8 @@ function previewAttack(){
 }
 function animatePreview(dt){
  const a=model.position,port=innerHeight>innerWidth
- model.rotation.y=rotation;animateActor(model,false)
+ if(leaving&&(model.userData.figure||t>leaveBy)){remove(leaving);leaving=null;model.visible=true}
+ for(const m of leaving?[leaving,model]:[model]){m.rotation.y=rotation;animateActor(m,false)}
  let d=port?Math.max(7.42,preview.height*3.21):Math.max(4.14,preview.height*1.64,Math.min(5.48,9.55/camera.aspect))
  camera.position.set(a.x,a.y+1.51,a.z+d);camera.lookAt(a.x,a.y+(port?-.78:preview.height*.402),a.z)
 }

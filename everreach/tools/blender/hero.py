@@ -38,6 +38,11 @@ def skin(b,cover):
     for e in(eyeL,eyeR):
         tint(e+V(0,-.02,0),V(.036,.05,.022),hexc('#8f4a3a'),.6);tint(V(e[0]*1.35,nose[1]+.03,nose[2]-.012),V(.034,.06,.03),hexc('#d4705a'),.20 if SHE else .45)
     tint(nose,V(.024,.03,.024),hexc('#d06a55'),.18 if SHE else .4)
+    for e in(eyeL,eyeR):
+        # a dark socket and lit cheekbone, so a face still reads from across a room
+        if not SHE:tint(e+V(0,-.02,.008),V(.031,.05,.016),hexc('#4a2620'),.72)
+        tint(V(e[0]*1.62,nose[1]+.05,nose[2]-.036),V(.020,.06,.026),SKIN*.62,.55);tint(V(e[0]*1.40,nose[1]+.035,nose[2]+.012),V(.022,.05,.012),np.clip(SKIN*1.22,0,1),.45)
+    tint(nose+V(0,.004,.030),V(.007,.03,.030),np.clip(SKIN*1.22,0,1),.5)
     lips=nose+V(0,.018,-.047)
     if SHE:
         lips=(J('oris05____tail')+J('oris01____tail'))/2*V(0,1,1)+V(0,-.0085,0)
@@ -61,7 +66,7 @@ def lashes(b,F):
         e=F['eyeL'] if s>0 else F['eyeR'];path=[]
         for u in np.linspace(0,1,9):
             x=e[0]+s*(-.017+.043*u);z=e[2]+.0015+.0105*math.sin(min(1,u*1.12)*2.75)+.007*max(0,u-.72)/.28;h=bv.ray_cast(Vector((x,-1,z)),Vector((0,1,0)),2);y=h[0][1] if h[0] else e[1]-.02;y=min(y,e[1]-math.sqrt(max(0,F.get('r',.016)**2-(x-e[0])**2-(z-e[2])**2))-.001);path.append(V(x,y-.002-.004*max(0,u-.7),z))
-        tube(b,'lash','eye',path,.0026,hexc('#160c14'),{'head':1},n=5,taper=lambda u:.45+.9*math.sin(math.pi*min(1,u*.75+.05)) if u<.98 else .1)
+        tube(b,'lash','eye',path,.0032 if SHE else .0024,hexc('#160c14'),{'head':1},n=5,taper=lambda u:.45+.9*math.sin(math.pi*min(1,u*.75+.05)) if u<.98 else .1)
 def surface(b,bones=('head',)):return b.bvh(bones)
 def locks(b,F,style='swept',col=HAIR,seed=3):
     """Hair as big carved locks lying over the scalp, each a tapered, bent blade."""
@@ -104,5 +109,5 @@ def brows(b,F,col=HAIR):
     for s in(-1,1):
         e=F['eyeL'] if s>0 else F['eyeR'];path=[]
         for u in np.linspace(0,1,7):
-            x=e[0]+s*(-.024+.056*u);z=e[2]+.021+.012*math.sin(u*2.1)-.006*u;h=bv.ray_cast(Vector((x,-1,z)),Vector((0,1,0)),2);path.append(np.array(h[0])+V(0,-.003,0))
-        tube(b,'brow','hair',path,.0034 if SHE else .0052,col*.7,{'head':1},n=6,taper=lambda u:.55+1.0*math.sin(math.pi*min(1,u*.8+.18)) if u<.98 else .2,flat=.8)
+            x=e[0]+s*(-.024+.056*u);z=e[2]+.0195+.012*math.sin(u*2.1)-.005*u-(.0015 if SHE else .0045)*(1-u)**2;h=bv.ray_cast(Vector((x,-1,z)),Vector((0,1,0)),2);path.append(np.array(h[0])+V(0,-.003,0))
+        tube(b,'brow','hair',path,.0044 if SHE else .0070,col*.50,{'head':1},n=6,taper=lambda u:.55+1.0*math.sin(math.pi*min(1,u*.8+.18)) if u<.98 else .2,flat=.8)

@@ -86,7 +86,7 @@ def head(i):
     g=r.get('glow',0)
     if g:ey.glow=(A|Z).astype(float)*.8
     if g==2:pu=ey.col.sum(1)<.05;wh=~(A|Z|pu);ey.col[wh]=hexc(r['eye'][0],.55);ey.col[pu]=hexc(r['eye'][1],1.2);ey.glow=np.ones(len(ey.p))*.85
-    if SHE:hero.lashes(b,F)
+    hero.lashes(b,F)
     brows(b,F,col if i not in(8,) else hexc('#b8d8f4'))
     if i==0 and not SHE:tuft(b,F,col)
     if i==3 and not SHE:tuft(b,F,col,True)

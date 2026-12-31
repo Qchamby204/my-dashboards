@@ -9,26 +9,42 @@ import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
- 'warrior-starter':'models/warrior-starter.glb?v=e724c83fa7b5',
+ 'recruit-rogue':'models/recruit-rogue.glb?v=fe98e05b8e2a',
+ 'recruit-shaman-w':'models/recruit-shaman-w.glb?v=dd66974d300b',
+ 'recruit-shaman':'models/recruit-shaman.glb?v=0d6ffabc58c0',
+ 'recruit-druid-w':'models/recruit-druid-w.glb?v=5142d0acb5c3',
+ 'recruit-druid':'models/recruit-druid.glb?v=8ec4b8549e45',
+ 'recruit-priest-w':'models/recruit-priest-w.glb?v=17ed155500ee',
+ 'recruit-priest':'models/recruit-priest.glb?v=f7cfb01c0957',
+ 'recruit-warlock-w':'models/recruit-warlock-w.glb?v=e4cc79672e17',
+ 'recruit-warlock':'models/recruit-warlock.glb?v=f5f7ca59011e',
+ 'recruit-mage-w':'models/recruit-mage-w.glb?v=77455f519662',
+ 'recruit-mage':'models/recruit-mage.glb?v=792c352e211a',
+ 'recruit-rogue-w':'models/recruit-rogue-w.glb?v=d3e20081830d',
+ 'recruit-hunter-w':'models/recruit-hunter-w.glb?v=da7271b34536',
+ 'recruit-hunter':'models/recruit-hunter.glb?v=cd513753f281',
+ 'recruit-paladin-w':'models/recruit-paladin-w.glb?v=20ef324756bd',
+ 'recruit-paladin':'models/recruit-paladin.glb?v=20ef324756bd',
+ 'recruit-warrior-w':'models/recruit-warrior-w.glb?v=52081aeab249',
+ 'recruit-warrior':'models/recruit-warrior.glb?v=52081aeab249',
  'warrior-plate':'models/warrior-plate.glb?v=1e1ee9ecfba7',
  'warrior-sunlion':'models/warrior-sunlion.glb?v=2b25abe40f61',
  'warrior-cinder':'models/warrior-cinder.glb?v=9e53707facda',
  'mage-winterglass':'models/mage-winterglass.glb?v=f4fd12f910e2',
- 'robe-starter':'models/robe-starter.glb?v=695dbe9c3b4a',
  'robe-fine':'models/robe-fine.glb?v=e593670c4608',
  'leather-fine':'models/leather-fine.glb?v=a621d8ecd70a',
  'set-wayfarer':'models/set-wayfarer.glb?v=6fc0b52717a4',
  'set-copperthorn':'models/set-copperthorn.glb?v=f7b5c23cdf39',
  'set-wildroot':'models/set-wildroot.glb?v=623928e0db86',
- 'head-human':'models/head-human.glb?v=6dd4e741b891',
- 'head-highelf':'models/head-highelf.glb?v=c79a1a3b291f',
- 'head-darkelf':'models/head-darkelf.glb?v=f7a16c2a9b08',
- 'head-dwarf':'models/head-dwarf.glb?v=a4b8620df20d',
- 'head-orc':'models/head-orc.glb?v=ec3e2d6265a4',
- 'head-undead':'models/head-undead.glb?v=d3e813f65257',
+ 'head-human':'models/head-human.glb?v=1f642388ba26',
+ 'head-highelf':'models/head-highelf.glb?v=778375d3763c',
+ 'head-darkelf':'models/head-darkelf.glb?v=eacd3054505d',
+ 'head-dwarf':'models/head-dwarf.glb?v=3ddabca18472',
+ 'head-orc':'models/head-orc.glb?v=c671d59f04dd',
+ 'head-undead':'models/head-undead.glb?v=6d7c22679286',
  'head-dragonkin':'models/head-dragonkin.glb?v=7e7dc4477731',
- 'head-fellborn':'models/head-fellborn.glb?v=2d2c8e7e35f9',
- 'head-auralin':'models/head-auralin.glb?v=c0ed87fb5bf9',
+ 'head-fellborn':'models/head-fellborn.glb?v=2d2956500b30',
+ 'head-auralin':'models/head-auralin.glb?v=e1899792dcbe',
  'folk-work':'models/folk-work.glb?v=1737aa001061',
  'folk-coat':'models/folk-coat.glb?v=9ea7e14ef27c',
  'folk-gown':'models/folk-gown.glb?v=d3ce89320e84',
@@ -39,23 +55,21 @@ export const bodies={
  'folk-guard-w':'models/folk-guard-w.glb?v=4b7c2e330777',
  'folk-hats':'models/folk-hats.glb?v=61fea460eba7',
  // The same outfits and ancestries on a woman's body.
- 'warrior-starter-w':'models/warrior-starter-w.glb?v=ad3476d196f3',
  'warrior-plate-w':'models/warrior-plate-w.glb?v=280a9db56ec5',
  'warrior-sunlion-w':'models/warrior-sunlion-w.glb?v=0ae77d8d03e3',
  'warrior-cinder-w':'models/warrior-cinder-w.glb?v=44909b86d11d',
  'mage-winterglass-w':'models/mage-winterglass-w.glb?v=4c466b0e80d0',
- 'robe-starter-w':'models/robe-starter-w.glb?v=bcf21393673b',
  'robe-fine-w':'models/robe-fine-w.glb?v=453d2de929c3',
  'leather-fine-w':'models/leather-fine-w.glb?v=41ac6dc243a0',
- 'head-human-w':'models/head-human-w.glb?v=b6a4c9f732e2',
- 'head-highelf-w':'models/head-highelf-w.glb?v=da78eb32b490',
- 'head-darkelf-w':'models/head-darkelf-w.glb?v=ed750b56bf93',
- 'head-dwarf-w':'models/head-dwarf-w.glb?v=739fd7cdf8bc',
- 'head-orc-w':'models/head-orc-w.glb?v=e2afa81ab375',
- 'head-undead-w':'models/head-undead-w.glb?v=f3b1115eeff9',
+ 'head-human-w':'models/head-human-w.glb?v=2f91930afe98',
+ 'head-highelf-w':'models/head-highelf-w.glb?v=996b545a5c18',
+ 'head-darkelf-w':'models/head-darkelf-w.glb?v=a928320d9325',
+ 'head-dwarf-w':'models/head-dwarf-w.glb?v=1522a5728892',
+ 'head-orc-w':'models/head-orc-w.glb?v=5b289029a248',
+ 'head-undead-w':'models/head-undead-w.glb?v=931e25faa503',
  'head-dragonkin-w':'models/head-dragonkin-w.glb?v=54945f350b87',
- 'head-fellborn-w':'models/head-fellborn-w.glb?v=092f2662e540',
- 'head-auralin-w':'models/head-auralin-w.glb?v=c175d59a5b1c',
+ 'head-fellborn-w':'models/head-fellborn-w.glb?v=7167dff0176a',
+ 'head-auralin-w':'models/head-auralin-w.glb?v=5ff35159ded3',
  'set-wayfarer-w':'models/set-wayfarer-w.glb?v=a5587f65dc40',
  'set-copperthorn-w':'models/set-copperthorn-w.glb?v=e8d2c3cc4f49',
  'set-wildroot-w':'models/set-wildroot-w.glb?v=4c210ca402a3',
@@ -102,7 +116,7 @@ const folk=[['human',1,1,1,'#e2a077'],['highelf',.93,1.03,.96,'#f0c39c'],['darke
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
+const helmed=new Set(['recruit-rogue','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
 // A full mask covers the face as well, beard and all.
 const masked=new Set(['set-copperthorn','set-astral','set-firstlight'])
 
@@ -113,13 +127,14 @@ const plated=new Set([0,1,8]),robed=new Set([4,5,6])          // the rest wear l
 const shared={1:'set-wayfarer',2:'set-copperthorn',4:'set-astral',6:'set-wildroot',8:'set-firstlight'}
 // These orders are cut three ways: plate, robe, leather.
 const tailored={3:['set-winterglass-plate','mage-winterglass','set-winterglass-leather'],5:['warrior-sunlion','set-sunlion-robe','set-sunlion-leather'],7:['warrior-cinder','set-cinder-robe','set-cinder-leather']}
+// What each class wears on its first day.
+const recruits=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
 export function bodyFor({cls=0,gear={}}){
  const chest=gear.chest,fine=chest&&(chest.tier||chest.rarity>1)
  if(shared[chest?.tier])return shared[chest.tier]
  const cut=plated.has(cls)?0:robed.has(cls)?1:2
  if(tailored[chest?.tier])return tailored[chest.tier][cut]
- if(cut===1)return fine?'robe-fine':'robe-starter'
- return fine?plated.has(cls)?'warrior-plate':'leather-fine':'warrior-starter'
+ return fine?['warrior-plate','robe-fine','leather-fine'][cut]:'recruit-'+(recruits[cls]||recruits[0])
 }
 
 // The weapons that belong to a set, for the hands that hold them. The rest carry the painted ones.
@@ -142,7 +157,13 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
  // Body and face arrive together, so nobody stands about without a head.
  const face=cut(faceFor({race}),she),files=[url,face];if(wear?.hat)files.push(bodies['folk-hats'])
  const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,she,bare:!helmed.has(name),hidden:masked.has(name),wear,hats,simple:who?.simple});if(who&&!wear)regalia(model,name,who)}}
- if(files.every(ready))put(files.map(ready));else Promise.all(files.map(request)).then(put)
+ if(files.every(ready))put(files.map(ready))
+ else{
+  // The old plain shapes wait out of sight. They come forward only if the files are lost or very late.
+  const rig=model.userData.rig.rig,show=()=>{rig.visible=true};rig.visible=false
+  const late=setTimeout(show,6000);late.unref?.()
+  Promise.all(files.map(request)).then(put).finally(()=>{clearTimeout(late);show()})
+ }
  if(bodies[arms]){
   const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset)}
   const got=ready(bodies[arms]);if(got)give(got);else request(bodies[arms]).then(give)
