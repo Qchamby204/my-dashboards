@@ -22,12 +22,14 @@ export const layouts=[null,
 ];
 // Radii kept clear of wild trees, per town.
 export const townClearings=layouts.map(l=>l?l.filter(q=>!['ribs','keep','bridge'].includes(q[0])).map(([kind,u,v,s])=>[u,v,(kind==='court'?10:kind==='heart'||kind==='observatory'||kind==='forge'?9:6)*s+1.6]):[]);
+// The lot of each town's inn, east and south of its centre.
+export const inns=[[17,27],[17,11],[14,-31],[19,13.5],[31.5,28],[18,13],[18.5,12.5],[18.5,12.5]];
 const lodging=new Set(['log','hull','dome','tent','stump','basalt','villa']);
 // Doorsteps for townsfolk, replacing the shared list in townsfolk.js.
 export function townPlaces(k,[cx,cz]){
-  const out=[];let n=0;
+  const out=[];
   for(const [kind,u,v,s,tu=0,tv=0] of layouts[k])if(lodging.has(kind)){
-    const a=atan2(tu-u,tv-v);out.push([n++===1?'inn':'home',u+sin(a)*5.6*s,v+cos(a)*5.6*s]);
+    const a=atan2(tu-u,tv-v);out.push([u===inns[k][0]&&v===inns[k][1]?'inn':'home',u+sin(a)*5.6*s,v+cos(a)*5.6*s]);
   }
   out.push(['forge',-9.5,5],['stall',8.4,12.6],['well',8,-5.5],['bench',-8,-5.4],['square',3.4,5],['square',-4,-3.2],['square',5,-2.6],['post',3.9,17],['post',-24,3],['post',24,2.6]);
   return out.map(([kind,x,z])=>({kind,x:cx+x,z:cz+z}));

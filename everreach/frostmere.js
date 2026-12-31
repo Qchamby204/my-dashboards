@@ -7,7 +7,7 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard} from './carve.js'
-import {monument} from './wares.js'
+import {monument,abodes} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
@@ -16,52 +16,24 @@ const CX=-270,CZ=-90,ice='#b4d2e6',slate='#7f9bb4',bone='#f2ecd8'
 
 // The turtled hull: t runs from bow to stern, a from gunwale to keel.
 const wide=t=>3.45*(1-max(0,-t)**3*.9)*(1-max(0,t-.4)*.1),high=t=>5.5+.7*t*t+(t<0?1.3*t*t:0)
-const skin=(t,a,out=0)=>[(cos(a)*wide(t)+cos(a)*out),.75+sin(a)**.86*(high(t)-.75)+sin(a)*out,t*4.7]
 function timbers(kit){
  const snow=new T.MeshStandardMaterial({color:0xf4faff,name:'Snow',roughness:.8}),frost=new T.MeshStandardMaterial({color:0x7fdcff,name:'Ice',emissive:0x1a8fd0,emissiveIntensity:.55})
  snow.onBeforeCompile=s=>lightShader(s,'0.')
  frost.onBeforeCompile=s=>{lightShader(s,'0.');s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','float rim=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.);totalEmissiveRadiance=totalEmissiveRadiance*(.55+1.5*nightGlow)+vec3(.25,.6,.75)*rim;')}
  for(const m of [snow,frost]){m.customProgramCacheKey=()=>'winter'+m.name;dressMaterial(m);kit.materials.set(m.name,m)}
  snow.roughness=.8;snow.envMapIntensity=.6;frost.roughness=.12;frost.envMapIntensity=1.5
- // Overlapping strakes. Every third one is painted.
- const N=8,hull=[],paint=['#8fc4ee','#f0b27c','#d89058','#a8dcf4','#e8a468','#cc8450']
- for(const e of [-1,1]){
-  for(let q=0;q<N;q++){const a0=q/N*PI/2,a1=min(PI/2,(q+1.12)/N*PI/2);hull.push([sheet((r,c)=>{const p=skin(r*2-1,a0+(a1-a0)*c,.17*(1-c));return [p[0]*e,p[1],p[2]]},9,1,{flip:e<0,wide:3.2}),'WoodTrim',3,paint[q%6]])
-   hull.push([sheet((r,c)=>{const p=skin(r*2-1,a0,.17*(1-c)-.02);return [p[0]*e,p[1],p[2]]},9,1,{flip:e>0,wide:3.2}),'WoodTrim',3,'#4a3428'])}
-  for(const t of [-.62,-.1,.42,.9]){for(let k=0;k<5;k++){const A=skin(t,k/5*PI/2,.2),B=skin(t,(k+1)/5*PI/2,.2);hull.push([beam([A[0]*e,A[1],A[2]],[B[0]*e,B[1],B[2]],.3,.26),'WoodTrim',3,'#8a5a3c'])}}
- }
- // Snow lies along the keel and slides down to a ragged edge.
- const drift=[];for(const e of [-1,1])drift.push([sheet((r,c)=>{const t=r*1.96-.98,low=.98+.17*sin(r*21)+.1*sin(r*47+e),p=skin(t,PI/2-(PI/2-low)*c,.36-.2*c*c);return [p[0]*e,p[1],p[2]]},16,3,{flip:e<0}),'Snow'])
- const prow=high(1),keel=[];for(let k=0;k<8;k++){const a=k/4-1,b=(k+1)/4-1;keel.push([beam([0,high(a)+.3,a*4.7],[0,high(b)+.3,b*4.7],.42,.5),'WoodTrim',3,'#7a4c34'])}
- // The bow wall: upright planks cut to the curve of the hull.
- const wall=[];for(let k=-5;k<=5;k++){const x=k*.6,lim=min(1,abs(x)/wide(1)),top=.75+sin(Math.acos(lim))**.86*(high(1)-.75);wall.push([beam([x,.6,4.55],[x,top,4.55],.57,.22),'WoodTrim',3,k%2?'#c98f60':'#b87a4e'])}
- for(const y of [2.95,4.4])wall.push([beam([-2.9+(y>4?.8:0),y,4.72],[2.9-(y>4?.8:0),y,4.72],.3,.24),'WoodTrim',3,'#7a4c34'])
- carve(kit,'Hull',[...hull,...drift,...keel,...wall])
+ const prow=high(1)
  // A carved dragon rears over the door.
  const head=slab([[-.5,-.3],[.5,-.5],[1.5,-.15],[2.7,-.35],[2.85,.05],[1.9,.35],[2.8,.5],[2.75,.95],[1.5,1.15],[.9,1.75],[-.2,1.3],[-1.6,1.75],[-.7,.8]],.62,.2);head.rotateY(-PI/2);head.translate(0,prow+3,6.5)
  carve(kit,'Prow',[[horn([[0,prow-.4,4.2],[0,prow+.3,5.6],[0,prow+1.6,6.4],[0,prow+3.3,6.3]],.46,.42,{rings:9,sides:7,bands:3}),'WoodTrim',3,'#a8683f'],[head,'Gold'],...[-1,1].flatMap(e=>[[horn([[e*.3,prow+4.3,6.2],[e*.75,prow+5,5.4],[e*.7,prow+5.9,5]],.17,.03,{rings:6,sides:5}),'RockTrim',3,bone],[new T.OctahedronGeometry(.17).translate(e*.36,prow+3.95,7.4),'Ice']]),
   [horn([[0,high(-1),-4.4],[0,high(-1)+.8,-5.7],[0,high(-1)+2.3,-6],[0,high(-1)+3,-5.2],[0,high(-1)+2.4,-4.7]],.36,.1,{rings:12,sides:6}),'WoodTrim',3,'#a8683f']])
- const disc=new T.CylinderGeometry(.62,.68,.12,12).rotateZ(PI/2),boss=new T.SphereGeometry(.2,7,4).translate(.1,0,0),rim=new T.TorusGeometry(.63,.06,4,14).rotateY(PI/2)
- for(const [n,c] of [['A','#2f86c9'],['B','#e8e2d0'],['C','#c8503c']])carve(kit,'Shield'+n,[[disc.clone(),'Snow',3,c],[boss,'Gold'],[rim,'Gold']])
- carve(kit,'Plinth',[[new T.BoxGeometry(6.9,2,9.4),'UnevenBrick',2.7]])
- const lip=(w,l)=>sheet((r,c)=>{const a=r*TAU,x=sin(a),z=cos(a),k=1/max(abs(x),abs(z)),f=[1,1.06,.9,.6][Math.round(c*3)],y=[-.1,.05,.26,.24][Math.round(c*3)];return [x*k*w*f,y+.05*sin(r*37),z*k*l*f]},28,3,{flip:true})
- carve(kit,'Drift',[[lip(3.55,4.8),'Snow']])
  carve(kit,'Mound',[[sheet((r,c)=>{const a=r*TAU,d=1-c;return [sin(a)*d*(1+.14*sin(a*3)),.8*(1-d*d)-.12,cos(a)*d*(1+.12*cos(a*2+1))]},12,4,{flip:true}),'Snow']])
  carve(kit,'Shard',[[new T.ConeGeometry(.5,3,5,1).toNonIndexed().translate(0,1.2,0),'Ice'],[new T.ConeGeometry(.3,1.7,5,1).toNonIndexed().rotateZ(-.4).translate(.55,.6,.1),'Ice']])
- carve(kit,'Tooth',[[horn([[0,.2,0],[.05,-.8,.12],[0,-1.9,.5]],.34,.03,{rings:6,sides:6}),'RockTrim']])
  carve(kit,'RibBone',[[horn([[6,-1.3,0],[7,2.6,.2],[6.1,6.6,.5],[3.2,9.3,.3],[.5,9.9,0]],.36,.52,{rings:14,sides:7}),'RockTrim'],[horn([[6.2,-1,0],[6.05,-.2,0],[6.3,.5,0]],.62,.4,{rings:3,sides:7}),'RockTrim']])
  carve(kit,'Vertebra',[[new T.CylinderGeometry(.75,.9,1.5,8).rotateX(PI/2).translate(0,10.1,0),'RockTrim',5],[horn([[0,10.6,.2],[0,12,-.1],[0,13.3,-1]],.42,.06,{rings:6,sides:5,flat:.6}),'RockTrim'],...[-1,1].map(e=>[horn([[e*.6,10.2,0],[e*1.7,10.7,-.2],[e*2.4,10.5,-.5]],.3,.08,{rings:4,sides:5}),'RockTrim'])])
 }
 const seeded=n=>abs(sin(n*127.1+3.7)*43758.5)%1
 function mounds(j,h,x,z,r,n,s=1){for(let k=0;k<n;k++){const a=k*TAU/n+seeded(k+x)*.8,q=r+seeded(k*3+z)*.6,X=x+sin(a)*q,Z=z+cos(a)*q,w=(.9+seeded(k*7+x)*1.1)*s;j.frame(X,h(X,Z)-.05,Z,a);j.put('Mound',0,0,0,0,{s:[w*1.3,w*.55,w]})}}
-function longhouse(j,h,x,z,a,s,n){
- const y=h(x,z);j.eave=null;j.frame(x,y,z,a,s);j.put('Plinth',0,-.15,0,0,{tint:ice});j.put('Drift',0,.8,0);j.put('Hull',0,0,0);j.put('Prow',0,0,0)
- j.put('DoorFrame_Round_WoodDark',0,.72,4.62,0,{s:[1.15,1.05,1.4]});j.put('Door_8_Round',-.6,.75,4.62,0,{s:[1.12,1.02,1.1],tint:'#7fb4d8'});for(const u of [-1,1]){j.put('Window_Thin_Round1',u*1.95,1.35,4.68,0,{s:.95});j.put('Lantern_Wall',u*1.12,2.2,4.75,0,{s:.85});glow(j,u*1.12,2.47,5.6,.1)}
- for(const e of [-1,1])for(let k=0;k<5;k++){const t=-.42+k*.26,p=skin(t,.24,.32);j.put('Shield'+'ABC'[(k+n)%3],p[0]*e,p[1],p[2],e>0?0:PI,{s:1.08,rz:.2})}
- for(let k=0;k<7;k++){const u=-2.4+k*.8;j.lathe('Ice',u,3.02-(.35+.4*seeded(k+n)),4.98,[[0,0],[.35+.4*seeded(k+n),.09]],{sides:5})}
- j.put('Stairs_Exterior_Straight_Center',0,-.18,5.55,0,{s:[1.1,.9,.9],tint:ice})
- stack(j,h,x,z,a,[['Barrel',2.5*s,5.5*s,.4,{s:1.1}],['Crate_Wooden',-2.6*s,5.5*s,.2],['Barrel',-3.4*s,5.2*s,1,{s:1}]]);mounds(j,h,x,z,4.7*s,7)
-}
 // The skull lies west of the road. Its ribs still stand over the way.
 export const SKULL=[-14,50]
 function dragon(j,h){
@@ -99,14 +71,14 @@ const cobbled={key:'whalesend',map:'UnevenBrick',paint:`
    diffuseColor.rgb=mix(g*dye*1.25,vec3(.86,.93,1.),drift*.9);
    diffuseColor.a=smoothstep(.05,.4,vPaved);`}
 export async function raiseFrostmere(scene,{height:h,road}){
- const a=await request(TOWN);if(!a)return null
- const kit=openKit(a),group=new T.Group();group.name='Whalesend'
+ const group=new T.Group(),[a,home]=await Promise.all([request(TOWN),abodes(group,h,'frostmere',2)]);if(!a||!home)return null
+ const kit=openKit(a);group.name='Whalesend'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  forge(kit);timbers(kit)
  const j=new Joiner(kit,h);let n=0
  for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[2]){
   const x=CX+u,z=CZ+v
-  if(kind==='hull')longhouse(j,h,x,z,atan2(tu-u,tv-v),s,n++)
+  if(kind==='hull'){const a=atan2(tu-u,tv-v);home(x,z,a,s);stack(j,h,x,z,a,[['Barrel',2.9*s,5.5*s,.4,{s:1.1}],['Crate_Wooden',-3*s,5.5*s,.2],['Barrel',-3.8*s,5.2*s,1,{s:1}]]);mounds(j,h,x,z,4.7*s,7)}
   else if(kind==='ribs')dragon(j,h)
   else if(kind==='bell')beacon(j,h,x,z)
  }

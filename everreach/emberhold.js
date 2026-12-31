@@ -7,12 +7,12 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,carve,lay} from './carve.js'
-import {monument} from './wares.js'
-import {TOWN,house,stack,forge} from './hamlet.js'
+import {monument,abodes} from './wares.js'
+import {TOWN,stack,forge} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
 const {PI,sin,cos,max,min,abs,hypot,atan2}=Math,TAU=PI*2
-const CX=90,CZ=90,rock='#8d7f96',dark='#5d5266',wood='#7b5a5c',tile='#a8483c',plaster='#a98476'
+const CX=90,CZ=90,rock='#8d7f96',dark='#5d5266',wood='#7b5a5c',tile='#a8483c'
 export const GATE=[1.6,36]
 
 function smithy(kit){
@@ -29,7 +29,6 @@ function smithy(kit){
  iron.metalness=.5;iron.roughness=.46;iron.envMapIntensity=1.1;steel.metalness=.6;steel.roughness=.34;steel.envMapIntensity=1.4
  carve(kit,'Tusk',[[horn([[0,-1,0],[1.5,3.2,0],[1.7,7.4,0],[-.2,11.4,0],[-4.6,14,0]],1.35,.09,{rings:18,sides:9,bands:3}),'RockTrim',2.2]])
  carve(kit,'Horn',[[horn([[0,0,0],[2.6,.7,.3],[4.6,3,.6],[4.5,6.4,.4],[2.9,8.8,-.2]],1.25,.07,{rings:16,sides:8,bands:3}),'RockTrim',2.2]])
- carve(kit,'Fang',[[horn([[0,0,0],[0,.5,.16],[0,1,.12]],.24,.02,{rings:4,sides:5}),'RockTrim',1.5]])
  carve(kit,'Rib',[[slab([[-.3,0],[.3,0],[.22,5.6],[.6,7.1],[-.1,8.6],[-.24,6.4]],.34,.08),'Iron']])
  // The sword: a broken-edged blade with a molten heart, a winged guard and a ring for a pommel.
  carve(kit,'Sword',[
@@ -40,9 +39,6 @@ function smithy(kit){
   [slab([[-1.5,17.4],[0,16.2],[1.5,17.4],[1.3,19.6],[0,20.4],[-1.3,19.6]],1.5,.16),'Gold'],
   [horn([[0,19.5,0],[0,22,0],[0,25,0]],.5,.42,{rings:12,sides:8,bands:2}),'Iron'],
   [new T.TorusGeometry(1.05,.32,6,14).translate(0,26.1,0),'Gold'],[new T.OctahedronGeometry(.72,0).translate(0,26.1,0),'Lava'],[new T.OctahedronGeometry(.8,0).scale(.8,1,1).translate(0,18.3,.75),'Lava'],[new T.OctahedronGeometry(.8,0).scale(.8,1,1).translate(0,18.3,-.75),'Lava']])
- carve(kit,'Maw',[[slab([[-2.5,0],[2.5,0],[2.6,2.6],[1.8,4.4],[0,5.3],[-1.8,4.4],[-2.6,2.6]],.2,.02),'Lava']])
- carve(kit,'Brow',[[slab([[-3.4,2.1],[-.3,0],[.3,0],[3.4,2.1],[3.1,3],[0,1.5],[-3.1,3]],1.1,.2),'RockTrim',2.4]])
- carve(kit,'Eye',[[slab([[-.85,.35],[.75,-.3],[.6,.35],[-.5,.72]],.3,.02),'Lava']])
 }
 // A round stack with hoops of iron and fire at the lip.
 function flue(j,x,y,z,r,h){
@@ -50,28 +46,6 @@ function flue(j,x,y,z,r,h){
  for(const t of [.24,.55,.8])j.lathe('Iron',x,y+h*t,z,[[0,r*(1.1-.42*t)],[.06,r*(1.32-.46*t)],[.42,r*(1.32-.46*t)],[.48,r*(1.08-.42*t)]],{sides:10})
  j.lathe('RockTrim',x,y+h*.9,z,[[0,r*.72],[.2,r*1.05],[.8,r*1.12],[1,r*.95]],{sides:10,tile:1.6,tint:dark});j.lathe('Lava',x,y+h*.9+.7,z,[[0,r*.94],[.22,r*.8],[.23,0]],{sides:10})
 }
-// A square hall with ember tiles, iron ribs up its corners and a hot chimney.
-function hall(j,h,x,z,a,s,o={}){
- const W=o.W||6,D=6,S=s*1.08,f=o.floors||2
- const q=house(j,h,x,z,a,{W,D,s:S,floors:f,stone:o.stone??1,ridge:o.ridge||'z',door:1,rock,wall:plaster,roofTint:tile,shutter:'#7d3a34',leaf:'Door_8_Round',doorTint:'#8a4a3c',chimney:null,vines:0,plain:true})
- j.frame(x,q.y,z,a,S)
- for(const u of [-1,1])for(const v of [-1,1])j.put('Rib',u*(W/2+.12),-.6,v*(D/2+.12),atan2(-v,u)+(u*v>0?0:0),{s:[1,.82*f/2+.12,1]})
- flue(j,(o.side||1)*(W/2-.9),f*3-.4,-1.5,.72,6.2)
- for(const u of [-1,1]){j.put('Eye',u*.75,3.05,D/2+.16,0,{s:[u*.8,.7,1]})}
- j.lathe('Gold',0,f*3+3.9,D/2+.35,[[0,.12],[.3,.2],[1.3,0]],{sides:5})
-}
-// A drum of basalt with a tall ember cap.
-function drum(j,h,x,z,a,s){
- const y=h(x,z);j.eave=null;j.frame(x,y,z,a,s)
- j.lathe('UnevenBrick',0,-1,0,[[0,4.1,.7],[1.6,3.8,.95],[4.8,3.3]],{sides:14,tile:2.6,tint:rock})
- j.lathe('RockTrim',0,3.7,0,[[0,3.3],[.06,3.72],[.5,3.72],[.56,3.2]],{sides:14,tile:1.6,tint:dark});j.lathe('Lava',0,4.24,0,[[0,3.12],[.34,3.08]],{sides:14})
- j.lathe('RockTrim',0,4.55,0,[[0,3.1],[.06,4.15,.8],[.3,4.2],[.36,3.9]],{sides:14,tile:1.6,tint:dark})
- j.lathe('RoundTilesGold',0,4.88,0,[[0,4.05],[1.1,2.7],[2.9,1.35],[4.6,.7]],{sides:14,tile:1.9,tint:tile});flue(j,0,8.6,0,.72,3.2)
- for(let i=0;i<7;i++){const t=(i+.5)*TAU/7;if(cos(t)>.9)continue;j.put('Rib',sin(t)*3.72,-.7,cos(t)*3.72,t-PI/2,{s:[.95,.72,1]})}
- j.put('DoorFrame_Round_Brick',0,-.1,3.46,0,{s:1.2,tint:dark});j.put('Door_1_Round',-.6,0,3.5,0,{s:1.2,tint:'#8a4a3c'})
- for(const t of [-.95,.95])j.put('Eye',sin(t)*3.5,2.2,cos(t)*3.5,t,{s:[t<0?-.9:.9,.9,1]})
-}
-// The Great Furnace. It has a face, and it is always hungry.
 // The sword that split the ground here. Molten rock still wells up around it.
 function sword(j,h,x,z){
  const y=h(x,z);j.eave=null;j.frame(x,y,z,.22,1.02);j.put('Sword',0,-1.2,0,0,{s:[1,1,1.35],rz:.13,rx:-.05})
@@ -124,14 +98,14 @@ const basalt={key:'basalt',glow:'totalEmissiveRadiance+=vec3(1.9,.42,.04)*fire;'
    fire=(1.-joint)*smoothstep(.35,1.,sin(vLay.x*.33+sin(vLay.y*.27)*1.7)*sin(vLay.y*.31+1.)+.75*smoothstep(13.,3.,r))*(.75+.25*sin(breeze*1.4+vLay.x+vLay.y));
    diffuseColor.a=smoothstep(0.,.14,vPaved*1.1-luck*.5-.05);`}
 export async function raiseEmberhold(scene,{height:h,road}){
- const a=await request(TOWN);if(!a)return null
- const kit=openKit(a),group=new T.Group();group.name='Emberhold'
+ const group=new T.Group(),[pack,home]=await Promise.all([request(TOWN),abodes(group,h,'ashenrift',6)]);if(!pack||!home)return null
+ const kit=openKit(pack);group.name='Emberhold'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  forge(kit);smithy(kit)
- const j=new Joiner(kit,h);let n=0
+ const j=new Joiner(kit,h);
  for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[6]){
   const x=CX+u,z=CZ+v,a=atan2(tu-u,tv-v)
-  if(kind==='basalt'){n%3===1?drum(j,h,x,z,a,s):hall(j,h,x,z,a,s,{floors:n===0?3:2,ridge:n%2?'x':'z',side:n%2?1:-1,stone:n%2?2:1});n++
+  if(kind==='basalt'){home(x,z,a,s)
    stack(j,h,x,z,a,[['Barrel',3.7*s,2.6*s,.4,{s:1.1}],['Crate_Wooden',3.9*s,1.3*s,.2],['Bag',-3.7*s,2.8*s,.6,{s:1.2}]])}
   else if(kind==='forge'){await monument(group,h,'ashenrift',x,z,-.42,2.7)
    stack(j,h,x,z,-.42,[['Anvil_Log',-5.5,8.5,.4,{s:1.5}],['Workbench',6,8.2,-.3,{s:1.2}],['WeaponStand',8,6.6,-.6,{s:1.3}],['Whetstone',-7.6,7,.7,{s:1.3}]])}

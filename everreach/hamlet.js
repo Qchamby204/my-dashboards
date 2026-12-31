@@ -4,7 +4,7 @@
 // quest marks and a plain version that shows until these files arrive.
 import * as T from './three.js'
 import {request} from './sculpt.js'
-import {monument} from './wares.js'
+import {monument,abodes} from './wares.js'
 import {lightShader,carveRelief} from './light.js'
 import {paving} from './sunvale.js'
 import {CASTER} from './sun.js'
@@ -77,27 +77,15 @@ function lantern(j,h,x,z,a,lamps,s=1.2){
 }
 export function glow(j,x,y,z,r){j.lathe('Flame',x,y-r,z,[[0,0],[r*.4,r],[r*1.8,r],[r*2.4,0]],{sides:6})}
 
-function town(j,h,lamps){
+function town(j,h,lamps,home){
  const [CX,CZ]=[-270,90],at=(u,v)=>[CX+u,CZ+v]
- // Six homes around the square. Each has its own shape, colour and work.
- const homes=[
-  [-15.5,11.5,2.07,{W:6,D:6,wall:'#ffe9c2',shutter:'#5f97c4',door:1}],
-  [16,12.6,-2.08,{W:6,D:4,ridge:'x',wall:'#ffdcb4',shutter:'#c9604a',leaf:'Door_1_Round',chimney:[1,0]}],
-  [-20.5,-8.5,1.3,{W:4,D:6,floors:2,stone:0,wall:'#ffe3d0',shutter:'#6fae7c',leaf:'Door_1_Round'}],
-  [22.5,-9.2,-1.1,{W:6,D:6,floors:3,stone:1,wall:'#e9f0ff',shutter:'#5f97c4',door:2,chimney:[-1,-1]}],
-  [17,27,-2.35,{W:6,D:8,floors:3,stone:1,s:1.1,wall:'#fff0d0',shutter:'#4f9a6a',door:1,leaf:'Door_8_Round'}],
-  [-16.8,25.6,2.35,{W:6,D:6,floors:2,stone:2,wall:'#f3e2c6',shutter:'#b05a3c',door:0,chimney:[1,1]}]
- ]
- for(const [u,v,a,o] of homes){
-  const [x,z]=at(u,v);house(j,h,x,z,a,o);const f=o.D/2*(o.s||1.12),w=o.W/2*(o.s||1.12)
-  const door=(-o.W/2+1+(o.door||0)*2)*(o.s||1.12)
-  stack(j,h,x,z,a,[['Stairs_Exterior_Straight_Center',door,f+.62,0,{s:[.8,.42,.72],y:-.18}],['Barrel',w-.5,f+.5,.4,{s:1.1}],['Crate_Wooden',w-1.4,f+.6,.2,{s:.8}],['Vase_2',door+(door>0?-1.25:1.25),f+.55,0,{s:1.1}],
-   ['Bench',-w-.45,-.4,PI/2],['Barrel',-w-.5,-1.9,1.4,{s:1.1}],['Prop_Crate',w+.6,-1.3,.3,{s:.85}],['Bag',w+.55,-.2,.7,{s:1.1}]])
-  j.frame(x,h(x,z),z,a,o.s||1.12);j.put('Lantern_Wall',door/(o.s||1.12)+.98,1.75,o.D/2+.1,0,{s:.9});glow(j,door/(o.s||1.12)+.98,2.03,o.D/2+.95,.1)
+ // Five homes and the inn around the square: east, south, the way each faces and its size.
+ for(const [u,v,a,q] of [[-15.5,11.5,2.07,1],[16,12.6,-2.08,.82],[-20.5,-8.5,1.3,.82],[22.5,-9.2,-1.1,1.04],[17,27,-2.35,.84],[-16.8,25.6,2.35,.96]]){
+  const [x,z]=at(u,v),f=4.2*q,w=3.6*q;home(x,z,a,q)
+  stack(j,h,x,z,a,[['Barrel',w-.4,f+.5,.4,{s:1.1}],['Crate_Wooden',w-1.3,f+.6,.2,{s:.8}],['Vase_2',-1.9,f+.55,0,{s:1.1}],['Bench',-w-.75,-.4,PI/2],['Barrel',-w-.8,-1.9,1.4,{s:1.1}],['Prop_Crate',w+.9,-1.3,.3,{s:.85}],['Bag',w+.85,-.2,.7,{s:1.1}]])
  }
- // The inn hangs a banner and sets tables outside. The smith works beside the forge.
- {const [x,z]=at(17,27),a=-2.35;j.frame(x,h(x,z),z,a,1.1);j.put('Sun',0,10.9,4.6,0,{s:.7});j.put('Banner_1',2.2,4.6,4.05,-PI/2,{s:1.35});for(let i=0;i<3;i++)j.put('Balcony_Cross_Straight',-2+i*2,6.05,3.12,0);
-  stack(j,h,x,z,a,[['Table_Large',-1.6,6.3,.2],['Bench',-1.6,7.1,.2],['Bench',-1.5,5.5,.2],['Barrel_Apples',3.2,5.1,0,{s:1.1}]])}
+ // The inn sets tables outside. The smith works beside the forge.
+ {const [x,z]=at(17,27);stack(j,h,x,z,-2.35,[['Table_Large',-1.6,6.3,.2],['Bench',-1.6,7.1,.2],['Bench',-1.5,5.5,.2],['Barrel_Apples',3.2,5.4,0,{s:1.1}]])}
  {const [x,z]=at(-11.2,24.2);stack(j,h,x,z,.6,[['Anvil_Log',0,0,.4,{s:1.15}],['Whetstone',-1.5,-.7,.7,{s:1.1}],['WeaponStand',-2.2,.9,1.8,{s:1.1}],['Workbench',-1.1,-2.1,.1],['Cauldron',.9,-1.4,0]])}
  cellar(j,h,...at(-46,-45));mill(j,h,...at(-31,13));dovecote(j,h,...at(-6.4,-18));
  post(j,h,...at(12,-30),lamps);gate(j,h,CX+2.8,CZ+35);square(j,h,CX,CZ)
@@ -368,14 +356,14 @@ function greatTree(kit){
 
 // planted: the trees, bushes and stones that world.js sowed, as [kind, x, z, size].
 export async function raiseSunvale(scene,{height,road,planted}){
- const [a,b]=await Promise.all([request(TOWN),request(WILD)])
- if(!a||!b)return null
- const kit=openKit(a),wild=openKit(b),group=new T.Group();group.name='Sunvale'
+ const group=new T.Group(),[a,b,home]=await Promise.all([request(TOWN),request(WILD),abodes(group,height,'sunvale',0)])
+ if(!a||!b||!home)return null
+ const kit=openKit(a),wild=openKit(b);group.name='Sunvale'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  for(const m of ['Trim_Metal','MetalOrnaments'])if(kit.materials.has(m)){kit.materials.get(m).metalness=.35;kit.materials.get(m).roughness=.5}
  for(const m of wild.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
  forge(kit);greatTree(wild)
- const j=new Joiner(kit,height);town(j,height,[]);const street=j.raise(group);group.add(pave(kit,height,road))
+ const j=new Joiner(kit,height);town(j,height,[],home);const street=j.raise(group);group.add(pave(kit,height,road))
  const spots=[],greens=['#5fa52e','#76b23a','#4a9038','#93b640','#66a236'],golds=['#f5ae1c','#f08e1a','#f7be34','#ee7a22']
  // Stones banked over the cellar, with the oak standing on them.
  {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
