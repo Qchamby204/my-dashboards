@@ -1671,8 +1671,9 @@ doc.addEventListener('click',e=>{
   case 'dodge':if(!e.detail)dodge();break // Touch and mouse rolled on the way down.
   case 'companions':{
    if(run)break
-   living.part();p.fieldParty=!p.fieldParty
-   for(const e of friends.filter(f=>f.field)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
+   p.fieldParty=!p.fieldParty
+   living.part()
+  for(const e of friends.filter(f=>f.field)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
    fieldParty();updateNear();save();closePanel();announce(p.fieldParty?'Party matched':'Party dismissed',p.fieldParty?friends.filter(e=>e.field).map(e=>e.name+' · '+e.ally).join(' / '):'Exploring alone');break
   }
   case 'bounty':{const b=bounties(p,here())[n];p.trackBounty=p.trackBounty===b?.type?null:b?.type;p.trackSide=false;save();closePanel();break}

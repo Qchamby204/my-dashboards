@@ -114,7 +114,8 @@ export class Soundscape{
   if(run){this.depths(dt,run,zone);return}
   const place=regions[zone],wet=sky.rain??0,wind=sky.wind??.3,[a,b]=centres[zone],town=hypot(x-a,z-b)
   for(const [name,level] of Object.entries(place.beds))audio.bed(name,level*(name==='hum'?.7+.5*night:.55+wind*.9))
-  if(wind>.55)audio.bed('gale',(wind-.55)*2)
+  // Regions with their own gale already rise with the wind.
+  if(wind>.55&&!('gale' in place.beds))audio.bed('gale',(wind-.55)*2)
   if(wet>.03)audio.bed('rain',wet)
   if(night>.35&&zone!==2&&zone!==6)audio.bed('night',(night-.35)*1.5*(1-wet*.8))
   const coast=max(0,min(abs(abs(x)-13),360-abs(x),180-abs(z)))
