@@ -27,6 +27,7 @@ import {SoftwareRenderer} from './software.js'
 import {lend,plinth} from './studio.js'
 import {picture,hydrate} from './itemart.js'
 import {paintGround,ringMark} from './decals.js'
+import {drawArms,tickArms} from './arms.js'
 import * as T from './three.js'
 import {tend} from './sculpt.js'
 import {castSun,gradeColour,casts} from './sun.js'
@@ -150,7 +151,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  gradeColour(renderer)
- paintGround(!!context)
+ paintGround(!!context);drawArms(!!context)
  if(context)lend(renderer,()=>worldScene?.environment)
  camera=new T.PerspectiveCamera(54,1,.11,420)
  resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
@@ -1759,7 +1760,7 @@ function loop(now){
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
  const level=budget.detail(quality)
- t+=dt;frame++;finishClock(calm()?0:t)
+ t+=dt;frame++;finishClock(calm()?0:t);tickArms(calm()?0:t%628)
  if(ui==='create')animatePreview(dt)
  if(ui==='movie')animateMovie(dt)
  if(ui==='play'){p.played+=dt;stepPlay(dt)}
