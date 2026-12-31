@@ -52,6 +52,8 @@ export function mend(raw){
   const key=k+'-'+i.relic;h.collection[key]??=i;delete h.collection[k]
   for(const s in h.transmog)if(h.transmog[s]===k)h.transmog[s]=key
  }
+ // A relic that is still owned can always lend its look.
+ for(const i of [...Object.values(h.gear),...h.inventory])if(i?.relic)h.collection[i.slot+'-'+i.rarity+'-'+(i.tier||0)+'-'+i.relic]??={...i}
  return h
 }
 function parse(text){
