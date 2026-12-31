@@ -54,9 +54,9 @@ for(const node of root.listNodes()){
   ;(node.getParentNode()||root.listScenes()[0]).addChild(n)
  }
 }
-// Colour keeps the full size. Bumps and shine read as well at half of it.
+// Colour keeps the full size. Bumps and shine read as well at half of it. --shine full suits dyed cloth, whose colours are marked there.
 const full=+opt('size',1024),half=full/2
-await doc.transform(F.textureCompress({encoder:sharp,targetFormat:'webp',slots:/^(baseColor|emissive|diffuse)/,resize:[full,full],quality:+opt('paint',84)}),F.textureCompress({encoder:sharp,targetFormat:'webp',slots:/^(?!baseColor|emissive|diffuse)/,resize:[half,half],quality:+opt('bump',88)}),F.prune({keepLeaves:true,keepAttributes:false}),F.reorder({encoder:MeshoptEncoder}),F.quantize({quantizePosition:14,quantizeNormal:8,quantizeTexcoord:12,quantizeWeight:8}))
+await doc.transform(F.textureCompress({encoder:sharp,targetFormat:'webp',slots:opt('shine','half')==='full'?/^(baseColor|emissive|diffuse|metallicRoughness)/:/^(baseColor|emissive|diffuse)/,resize:[full,full],quality:+opt('paint',84)}),F.textureCompress({encoder:sharp,targetFormat:'webp',slots:opt('shine','half')==='full'?/^(?!baseColor|emissive|diffuse|metallicRoughness)/:/^(?!baseColor|emissive|diffuse)/,resize:[half,half],quality:+opt('bump',88)}),F.prune({keepLeaves:true,keepAttributes:false}),F.reorder({encoder:MeshoptEncoder}),F.quantize({quantizePosition:14,quantizeNormal:8,quantizeTexcoord:12,quantizeWeight:8}))
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE})
 await io.write(output,doc)
 console.log(output,(statSync(output).size/1024).toFixed(0)+' KB',Math.round(before)+' triangles in, '+root.listMeshes().map(m=>m.getName()+' '+Math.round(m.listPrimitives().reduce((n,p)=>n+count(p),0))).join(', '),'clips: '+(root.listAnimations().map(a=>a.getName()).join(', ')||'none'))

@@ -27,6 +27,8 @@ if kind=='four':
     m=feet(c,C.get('sole',.09),4);m=m[m[:,1].argsort()];mid=m.mean(0);c[:,:2]-=mid;m=m-mid
 else:
     m=None;c[:,1]-=C.get('back',0)
+for e,*d in C.get('pull',[]):
+    x,y,z=c.T;c=c+np.where(eval(e),1,0)[:,None]*V(*d)
 k=C['size']/2;c=c*k;setco(o,c);S={};q=cloud(c)
 def trace(p,top,r):
     # follow a leg upward by the middle of each slice

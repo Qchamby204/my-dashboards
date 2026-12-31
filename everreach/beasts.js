@@ -6,28 +6,28 @@ import * as T from './three.js'
 import {request,ready,hot} from './sculpt.js'
 
 const FILES={
- Briarwolf:{url:'models/briarwolf.glb?v=4e6a0f50c999'},
- Thornboar:{url:'models/thornboar.glb?v=e71645aeb079'},
- Iceclaw:{url:'models/iceclaw.glb?v=50ec367d41fc'},
- Shardling:{url:'models/shardling.glb?v=e2a09adaa7d1'},
- Goldmane:{url:'models/goldmane.glb?v=66e69fa16d74'},
- Vinefang:{url:'models/vinefang.glb?v=293c471fd8a7'},
- Coalhide:{url:'models/coalhide.glb?v=5841644dbd31'},
- Sunscale:{url:'models/sunscale.glb?v=e72bc9fc0991'},
- Cairnmaw:{url:'models/cairnmaw.glb?v=94493032aa95',size:2.36},
- 'The Copper Hart':{url:'models/hart.glb?v=b58ef36db62c',size:2.3},
+ Briarwolf:{url:'models/briarwolf.glb?v=b40289f812ca'},
+ Thornboar:{url:'models/thornboar.glb?v=ec951bbf250b'},
+ Iceclaw:{url:'models/iceclaw.glb?v=7bb1b1f2aef4'},
+ Shardling:{url:'models/shardling.glb?v=fb7c992a0775'},
+ Goldmane:{url:'models/goldmane.glb?v=2390987a9fcf'},
+ Vinefang:{url:'models/vinefang.glb?v=648d620ec5ea'},
+ Coalhide:{url:'models/coalhide.glb?v=54520e3c3ac0'},
+ Sunscale:{url:'models/sunscale.glb?v=6655ebfcc5a3'},
+ Cairnmaw:{url:'models/cairnmaw.glb?v=0e11985c85fe',size:2.36},
+ 'The Copper Hart':{url:'models/hart.glb?v=093e94dcdae2',size:2.3},
  'Skeld the Pale':{url:'models/skeld.glb?v=04d61f6c5e7d',size:2.2},
- 'Vesper':{url:'models/vesper.glb?v=77c36adb24f9',size:2.2},
- 'Aurum':{url:'models/aurum.glb?v=ccf6f44d9cb0',size:2.5},
- 'Mother Thorn':{url:'models/thorn.glb?v=1edb4dfd3cdf',size:2.1},
- 'The Bellows':{url:'models/bellows.glb?v=ee72ac27c1c6',size:2.35},
+ 'Vesper':{url:'models/vesper.glb?v=1f55586ed677',size:2.2},
+ 'Aurum':{url:'models/aurum.glb?v=8f03f584b4a5',size:2.5},
+ 'Mother Thorn':{url:'models/thorn.glb?v=1752644627f9',size:2.1},
+ 'The Bellows':{url:'models/bellows.glb?v=dcf8ec97286d',size:2.35},
  'Asterion':{url:'models/asterion.glb?v=076168ac7f70',size:2.25},
  // The Hall of Echoes. They stand on the frame of the bull of the last tower.
- 'Orra, the Footfall':{url:'models/orra.glb?v=2e7a82147193',size:2.3},
- 'Cantor Venn':{url:'models/venn.glb?v=8cc0293fe2b7',size:2.0},
- 'Mara of the Chorus':{url:'models/mara.glb?v=76960cbc9c37',size:2.05},
- 'The Borrowed King':{url:'models/king.glb?v=e28de816b64b',size:2.15},
- 'Loose Voice':{url:'models/voice.glb?v=075edc6ab941',size:1.35}
+ 'Orra, the Footfall':{url:'models/orra.glb?v=0c5733ce087a',size:2.3},
+ 'Cantor Venn':{url:'models/venn.glb?v=13b8a2f12225',size:2.0},
+ 'Mara of the Chorus':{url:'models/mara.glb?v=4b701100d4ae',size:2.05},
+ 'The Borrowed King':{url:'models/king.glb?v=399a4e96e132',size:2.15},
+ 'Loose Voice':{url:'models/voice.glb?v=8be1fe6d9ef9',size:1.35}
 }
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
