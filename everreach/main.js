@@ -9,7 +9,7 @@ import {collectionPanel,encounter} from './collections.js'
 import {canCast,fishingGoal,fishingPanel} from './fishing.js'
 import {errand,requestsPanel,requestUse} from './requests.js'
 import {supplies,tradeGoal,tradesPanel,pelt,dose,ration,recipes} from './trades.js'
-import {FrameBudget,frameGap} from './performance.js'
+import {FrameBudget,frameGap,stickPush} from './performance.js'
 import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
 import {addThreat,coverFor,jobs,chooseFoe,downFor,nextPlan,plans,rescueEvery,heroThreat,mostHurt,outfit,raise as rise,strike as strikeAlly,taunt} from './party.js'
 import {opts,loadOptions,keepOptions,applyOptions,changeOption,optionButtons,calm,cameraSpeed} from './settings.js'
@@ -40,7 +40,7 @@ import {picture,hydrate} from './itemart.js'
 import {paintGround,ringMark} from './decals.js'
 import {drawArms,tickArms} from './arms.js'
 import * as T from './three.js'
-import {tend} from './sculpt.js'
+import {tend,warm} from './sculpt.js'
 import {castSun,gradeColour,casts} from './sun.js'
 import {skyMood,relief} from './light.js'
 import {Grass} from './grass.js'
@@ -91,7 +91,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
  if(heroes.some(h=>h.kills>2))skipLessons()
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
-let queued=0,autoTurn=0,closingIn=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let queued=0,autoTurn=0,closingIn=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,seenTier=1,omenPicks={},selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
@@ -152,7 +152,9 @@ function reloadHeroes(){
  if(saved.ok&&(saved.heroes.length||!saved.note)&&persist)heroes=saved.heroes
 }
 function setUI(n){if(n==='title')display('toast',false);ui=n;['title','create','movie','play'].forEach(k=>display(k,k===n));resetInput();frame=0}
-function resetInput(){stick={x:0,z:0};keys={};drag=null;stickId=null;$('#stick i').style.transform='none'}
+let hub=null
+function dropStick(){stickId=hub=null;stick.x=stick.z=0;$('#stick').style.transform='';$('#stick i').style.transform='none'}
+function resetInput(){stick={x:0,z:0};keys={};drag=null;dropStick()}
 function home(){
  if(run)leaveRun(false)
  save();stopScene();p=null;preview=null;screen='';display('panel',false);setUI('title');reloadHeroes()
@@ -168,10 +170,12 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  gradeColour(renderer)
+ // Asking whether each shader compiled makes the phone stop and wait for the answer.
+ if(context)renderer.debug.checkShaderErrors=false
  paintGround(!!context);drawArms(!!context)
  if(context)lend(renderer,()=>worldScene?.environment)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
+ resize();worldScene=new T.Scene();if(context){const add=worldScene.add;worldScene.add=function(...o){for(const k of o)if(k?.traverse)warm(k);return add.apply(this,o)}};stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -189,7 +193,7 @@ function remove(m){
 }
 function shadow(m,size=.74){
  let sh=new T.Mesh(blob,sharedShadow);sh.scale.set(size,size*.84,1);sh.rotation.x=-Math.PI/2;sh.position.y=.055;sh.userData.shadow=true;m.add(sh)
- casts(m);if(!preview)attachShadow(m,size,ground)
+ casts(m);m.userData.mover=true;if(!preview)attachShadow(m,size,ground)
  if(typeof Image!=='undefined'&&!sharedShadow.map){
   const c=doc.createElement('canvas');c.width=c.height=96
   const g=c.getContext('2d'),fade=g.createRadialGradient(48,48,0,48,48,48)
@@ -457,7 +461,7 @@ function animateActor(m,walking,offset=0,down=0,roll=0){
  const data=m.userData,motion=data.dance
  const q=motion?swingPhase(motion,t):0
  flashAt(data,t)
- if(data.figure){const away=farOff(m),fine=budget.detail(quality);const k=(away>[0,13,20][fine]?1:0)+(away>[m===model?14:7,26,40][fine]?1:0);const far=m===model?k:Math.max(k,(away>crowded[0]?1:0)+(away>crowded[1]&&away>[0,7,11][fine]?1:0));data.figure.far(far===2&&!fine&&away>9?3:far)}
+ if(data.figure){const away=farOff(m),fine=budget.detail(quality);const k=(away>(m===model?[0,13,20]:[0,9,14])[fine]?1:0)+(away>(m===model?[14,26,40]:[7,20,30])[fine]?1:0);const far=m===model?k:Math.max(k,(away>crowded[0]?1:0)+(away>crowded[1]&&away>[0,7,11][fine]?1:0));data.figure.far(far===2&&!fine&&away>9?3:far)}
  pose(m,t,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll,offset})
 }
 function support(who,action,hue,scale=1){
@@ -697,14 +701,23 @@ function showUnit(e){
  e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet&&!e.guest&&e.ally!=='Ward'?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
 }
 function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted=null;e.afraid=0;e.stunSafe=0}
-function updateNear(){
+// Dressing a newcomer takes a moment. On the road, people and creatures step in one a frame, nearest first.
+let arriving=[]
+function welcome(){
+ if(!arriving.length)return
+ let k=0;for(let i=1;i<arriving.length;i++)if(dist(p,arriving[i])<dist(p,arriving[k]))k=i
+ const e=arriving.splice(k,1)[0]
+ if(e.m||e.dead||e.wait||e.away||!entities.includes(e))return
+ showUnit(e);near.push(e)
+}
+function updateNear(calmly=false){
  if(!run)prime(here())
- near=[]
+ near=[];arriving=[]
  for(const e of entities){
   if(e.roadside&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.roadside=false}
   let d=dist(p,e)
   if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion||e.event||e.tale){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
-  if(!e.dead&&!e.wait&&!e.away&&(d<(e.far?e.far*(quality?1:.65):e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
+  if(!e.dead&&!e.wait&&!e.away&&(d<(e.far?e.far*(quality?1:.65):e.boss||e.poi?65:34)||e.ally||run)){if(calmly&&!e.m&&!e.ally&&d>14)arriving.push(e);else{showUnit(e);near.push(e)}}
   else if(e.m)removeUnit(e)
  }
 }
@@ -1670,7 +1683,7 @@ function stepPlay(dt){
   if(run.wave>=run.total){victory();return}
   spawnWave()
  }
- if(t>=spawnTime){updateNear();spawnTime=t+.27}
+ if(t>=spawnTime&&(!arriving.length||t>=spawnTime+1)){updateNear(frame>20&&!run);spawnTime=t+.27}else welcome()
  fight.tick(dt,t<aggro);if(!run)tale.tick(dt)
  if(death||ui!=='play'||screen)return
  const old=here()
@@ -1725,7 +1738,7 @@ function stepPlay(dt){
  // Maintain the direction of a committed swing. Ease back into travel on recovery.
  const facing=t<hitTime&&target?.m?Math.atan2(target.x-p.x,target.z-p.z):p.angle
  const turn=facing-model.rotation.y
- model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
+ model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*24))
  model.userData.idles=!held();model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
  thin()
  animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
@@ -1755,7 +1768,7 @@ function stepPlay(dt){
  veil+=(Number(!!veiling)-veil)*(1-Math.exp(-dt*7))
  if(veiling&&!drag){const diff=Math.atan2(veiling.x-p.x,p.z-veiling.z)-yaw;yaw+=Math.sign(Math.atan2(Math.sin(diff),Math.cos(diff)))*dt*3.4}
  const crawl=run?.crawl,loom=(target?.boss?closingIn:0)*(1-veil),reach=cameraDist+(closingIn*.95+loom*1.5)*(1-veil)
- const steep=cl(tilt+closingIn*.37-loom*.27,-.05,1.18),a=steep+Math.max(0,.7-steep)*veil
+ const steep=cl(tilt+closingIn*.2-loom*.3,-.05,1.18),a=steep+Math.max(0,.7-steep)*veil
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
  const bx=ax-Math.sin(yaw)*reach*Math.cos(a),bz=az+Math.cos(yaw)*reach*Math.cos(a),flat=Math.hypot(bx,bz)
@@ -1843,7 +1856,7 @@ function loop(now){
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)
  else spells.reset()
  scene.userData.paintTick?.(t,run?run.i:ui==='create'?0:here(),level)
- tend(renderer)
+ tend(renderer,scene,camera)
  relief.value=level?1:0
  // Outdoors the sun throws every shadow. Indoors, and on a struggling phone, each figure draws its own.
  const lit=castSun(renderer,scene,camera,ui==='create'||!model?camera.position:model.position,{level,night:outside?climate.night:0,cover:outside?skyMood.cover:0,on:!run&&!!scene.userData.field||!!run?.crawl,indoors:!!run})
@@ -2076,16 +2089,36 @@ doc.addEventListener('click',e=>{
   }
  }
 })
+// The stick answers at once: a short push is a full run, and its centre follows a thumb that slides past the rim,
+// so turning back never means crossing the whole ring.
+function holdStick(e,loose){
+ const el=$('#stick');el.style.transform='';const b=el.getBoundingClientRect(),r=b.width*.37,x=b.left+b.width/2,y=b.top+b.height/2
+ stickId=e.pointerId;hub={x:loose?e.clientX:x,y:loose?e.clientY:y,r,hx:x,hy:y,sx:e.clientX,sy:e.clientY,moved:0,loose};updateStick(e)
+}
 function updateStick(e){
- const b=$('#stick').getBoundingClientRect(),r=b.width*.37,dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,d=Math.max(r,Math.hypot(dx,dy))
- stick.x=dx/d;stick.z=dy/d;$('#stick i').style.transform='translate('+stick.x*r+'px,'+stick.z*r+'px)'
+ if(!hub)return
+ let dx=e.clientX-hub.x,dy=e.clientY-hub.y,d=Math.hypot(dx,dy);const far=hub.r*1.3
+ hub.moved=Math.max(hub.moved,Math.hypot(e.clientX-hub.sx,e.clientY-hub.sy))
+ if(d>far){hub.x+=dx*(1-far/d);hub.y+=dy*(1-far/d);dx*=far/d;dy*=far/d;d=far}
+ const push=stickPush(d/hub.r),k=Math.min(1,hub.r/(d||1))
+ stick.x=d?dx/d*push:0;stick.z=d?dy/d*push:0
+ $('#stick').style.transform='translate('+(hub.x-hub.hx)+'px,'+(hub.y-hub.hy)+'px)'
+ $('#stick i').style.transform='translate('+dx*k+'px,'+dy*k+'px)'
+}
+// A thumb that lands near the stick, not quite on it, still means to walk.
+function nearStick(e){
+ if(e.pointerType==='mouse'||stickId!=null||held())return false
+ const b=$('#stick').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2
+ return Math.abs(e.clientX-x)<b.width*1.15&&y-e.clientY<b.height*1.35
 }
 // A second thumb does not always produce a click while the first holds the stick.
 $('#dodge').onpointerdown=()=>dodge()
-$('#stick').onpointerdown=e=>{stickId=e.pointerId;e.currentTarget.setPointerCapture(stickId);updateStick(e)}
+$('#stick').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);holdStick(e)}
 $('#stick').onpointermove=e=>{if(e.pointerId===stickId)updateStick(e)}
 $('#view').onpointerdown=e=>{
- e.target.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ e.target.setPointerCapture(e.pointerId)
+ if(nearStick(e)){holdStick(e,true);return}
+ touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
  // A second finger on the view zooms. The first keeps its place.
  if(touches.size===2){spread=gap();drag=null;return}
  drag={x:e.clientX,y:e.clientY,id:e.pointerId,len:0}
@@ -2096,6 +2129,7 @@ function zoom(k){cameraDist=opts.zoom=cl(cameraDist*k,4.6,11)}
 $('#view').addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(cl(e.deltaY,-120,120)*.0013));clearTimeout(zoomTimer);zoomTimer=setTimeout(keepOptions,400)},{passive:false})
 let zoomTimer=0
 $('#view').onpointermove=e=>{
+ if(e.pointerId===stickId){updateStick(e);return}
  if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
  if(touches.size===2){const g=gap();if(spread>20&&g>20)zoom(spread/g);spread=g;return}
  if(!drag||drag.id!==e.pointerId||held())return
@@ -2119,7 +2153,10 @@ function point(x,y){
  else if(!target?.active||dist(p,target)>20)select(null)
 }
 function pointerEnd(e){
- if(e.pointerId===stickId){stickId=null;stick.x=stick.z=0;$('#stick i').style.transform='none'}
+ if(e.pointerId===stickId){
+  const tap=hub?.loose&&hub.moved<9;dropStick()
+  if(tap&&e.type==='pointerup'&&ui==='play'&&!screen)point(e.clientX,e.clientY)
+ }
  if(touches.delete(e.pointerId)&&touches.size===1)keepOptions()
  if(drag?.id===e.pointerId){
   if(e.type==='pointerup'&&ui==='play'&&!screen&&drag.len<9)point(e.clientX,e.clientY)

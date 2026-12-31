@@ -8,6 +8,7 @@ export class FrameBudget{
  reset(){
   this.level=0;this.window=0;this.count=0;this.slow=0
   this.warm=14;this.good=0;this.fps=0;this.first=0;this.idle=0;this.held=0;this.tried=false
+  this.patience=4;this.since=0
  }
  sample(ms){
   if(ms<=0||ms>350){this.warm=5;return false}
@@ -19,7 +20,7 @@ export class FrameBudget{
   const rate=this.count*1000/this.window,ratio=this.slow/this.count
   this.window=this.count=this.slow=0
   this.fps=Math.round(rate)
-  const prior=this.level
+  const prior=this.level;this.since++
   if(this.held){
    // The full picture costs nothing here, unless the rate then falls.
    if(rate<this.held*.88){this.held=0;this.tried=true}
@@ -27,6 +28,9 @@ export class FrameBudget{
   }
   if(rate<(half?24:31)||(rate<(half?27:45)&&ratio>.27)){
    if(!prior)this.first=rate
+   // It stepped up and could not keep it. Each change is itself a hitch, so wait far longer before trying again.
+   if(this.raised&&this.since<12)this.patience=Math.min(64,this.patience*4)
+   this.raised=false
    this.level=Math.min(3,this.level+(rate<22?2:1));this.good=0
    if(prior===3&&!this.tried){
     this.idle=rate<this.first*1.08&&rate>25?this.idle+1:0
@@ -34,7 +38,7 @@ export class FrameBudget{
    }
   }else if(rate>(half?28:53)&&ratio<.075){
    this.idle=0
-   if(++this.good>=4){this.level=Math.max(0,this.level-1);this.good=0}
+   if(++this.good>=this.patience&&this.level){this.level--;this.good=0;this.raised=true;this.since=0}
   }else this.good=0
   if(prior===this.level)return false
   this.warm=8;return true
@@ -51,3 +55,7 @@ export class FrameBudget{
 // Skip frames a fast display offers but the game does not need. A 90 Hz panel
 // plays at 90. Panels at 120 Hz and above play every second frame.
 export const frameGap=saver=>saver?30:10
+
+// How fast to walk for how far the thumb has moved, as a share of the ring. Small slips are ignored
+// and a full run comes well before the rim.
+export const stickPush=d=>d<.13?0:Math.min(1,.35+.65*(d-.13)/.42)
