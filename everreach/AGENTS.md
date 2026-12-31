@@ -22,6 +22,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | --- | --- |
 | Hero storage, backups and repair of damaged saves | `saves.js` |
 | Device settings, first lessons, objective marker | `settings.js`, `coach.js` |
+| On-screen cards that fold into badges, and what a tap does | `quiet.js`, `fold()` in `main.js`, end of `royal.css` |
 | Offline copy and release consistency | `sw.js` |
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
