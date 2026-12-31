@@ -6,6 +6,7 @@
 import * as T from './three.js'
 import {Mason,shapes,STONE,WOOD,MOSS,PLAIN} from './mason.js'
 import {clearView} from './world.js'
+import {dressDelve} from './crypts.js'
 const {PI,sin,cos,abs,max,min,hypot,atan2,floor,ceil,round}=Math,TAU=PI*2,ROOF=128
 const {cube,rock,gem,tube,cone}=shapes
 const clamp=(v,a=0,b=1)=>min(b,max(a,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,f)=>a+(b-a)*f,gap=(a,b)=>hypot(a.x-b.x,a.z-b.z)
@@ -60,7 +61,7 @@ export function shell(plan){
 }
 
 function build(scene,i,plan){
- const {tone}=plan,[hx,hz]=plan.hall,floored=shell(plan),all=[...plan.rooms,...plan.hidden.rooms],blocks=[],lights=[]
+ const {tone}=plan,[hx,hz]=plan.hall,floored=shell(plan),all=[...plan.rooms,...plan.hidden.rooms],blocks=[],lights=[],placed=[]
  let seed=6151*i+77
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),range=(a,b)=>a+(b-a)*rnd()
  const big=all.filter(([a,b,c,d])=>b-a>5&&d-c>5),lamps=[]
@@ -143,7 +144,7 @@ for(let k=0;k<6;k++){const a=(k+.5)*TAU/6;lamps.push([hx+sin(a)*14.4,3,hz+cos(a)
   if(i===5){m.limb([[x,0,z],[x+.1,1.3,z],[x,2.5,z]],.12,0x71543a,WOOD,.6);m.part(rock,x,y-.1,z,.3,.36,.3,own,0,0,0,PLAIN,1.6)}
   else if(i===2||i===3){m.turn(x,0,z,[[0,.5],[.3,.42,tone.wall],[.4,.2,tone.trim],[1.6,.16,tone.wall],[1.7,.34,tone.trim],[1.8,.1,tone.dark]],7);m.part(gem,x,y-.3,z,.3,.75,.3,own,.4,0,0,PLAIN,1.6)}
   else{m.turn(x,0,z,[[0,.45],[.2,.4,tone.dark],[.3,.14,iron,PLAIN],[2,.12,iron,PLAIN],[2.1,.45,tone.trim,PLAIN],[2.4,.5,tone.trim,PLAIN],[2.42,0,tone.dark]],8);for(let j=0;j<4;j++)m.part(gem,x+sin(j*2)*.16,2.6+j*.12,z+cos(j*2)*.16,.17,.42-.06*j,.17,j%2?0xfff0a8:own,j,0,0,PLAIN,1.7)}
-  lights.push([x,y-.2,z,own]);solid(x,z,.55)
+  placed.push(['lamp',x,z,own]);lights.push([x,y-.2,z,own]);solid(x,z,.55)
  }
  for(const [a,b,c,d] of big)for(const [x,z] of [[a+.9,c+.9],[b-.9,d-.9],...((b-a)*(d-c)>200?[[a+.9,d-.9],[b-.9,c+.9]]:[])])if(floored(x,z))lamp(x,z)
  for(let k=0;k<6;k++){const a=(k+.5)*TAU/6,x=hx+sin(a)*15.9,z=hz+cos(a)*15.9;lamp(x,z)}
@@ -155,6 +156,7 @@ for(let k=0;k<6;k++){const a=(k+.5)*TAU/6;lamps.push([hx+sin(a)*14.4,3,hz+cos(a)
  }
  const mouth=(x,z)=>seams.some(q=>within(q,x,z))
  function column(x,z){
+  placed.push(['column',x,z])
   if(i===5){m.limb([[x,0,z],[x+.2,2.4,z],[x-.2,4.4,z+.2],[x,6.6,z]],.85,0x5e4630,WOOD,.75,8);for(let j=0;j<5;j++){const a=j*TAU/5;m.limb([[x,1.2,z],[x+sin(a)*.9,.4,z+cos(a)*.9],[x+sin(a)*1.5,.02,z+cos(a)*1.5]],.26,0x71543a,WOOD)}for(let j=0;j<4;j++)m.part(rock,x+sin(j*2)*1.4,6.4+.3*j,z+cos(j*2)*1.4,1.5,.8,1.4,0x5f9a48,j,0,0,MOSS)}
   else if(i===2)for(let j=0;j<4;j++)m.part(gem,x+sin(j*2.1)*.45*(j>0),2.4-j*.5,z+cos(j*2.1)*.45*(j>0),.75-j*.1,3.2-j*.7,.75-j*.1,j?0xaee8fb:0xd6f6ff,j,range(-.12,.12),0,PLAIN,.85+.12*j)
   else m.turn(x,0,z,[[0,1.05],[.5,1,tone.wall],[.7,.8,tone.trim,i===3||i===4||i===7?PLAIN:STONE],[.8,.62,tone.wall],[i===6?2.4:4.2,.56,tone.wall],[i===6?2.6:4.4,.8,tone.trim,PLAIN],[4.6,i===6?.56:.92,tone.trim,PLAIN],[5,1.05,tone.wall],[7,1.1,tone.wall]],i===6?6:10)
@@ -163,6 +165,7 @@ for(let k=0;k<6;k++){const a=(k+.5)*TAU/6;lamps.push([hx+sin(a)*14.4,3,hz+cos(a)
  for(const [a,b,c,d] of big)if((b-a)*(d-c)>230){const nx=max(2,floor((b-a)/9)+1),nz=max(2,floor((d-c)/9)+1);for(let u=0;u<nx;u++)for(let v=0;v<nz;v++){const x=a+3.4+(b-a-6.8)*u/(nx-1),z=c+3.4+(d-c-6.8)*v/(nz-1);if(abs(x-(a+b)/2)>2.4&&!near(x,z,2.8)&&!mouth(x,z))column(x,z)}}
  // Goods along the walls, chosen by region.
  function goods(x,z){
+  placed.push(['goods',x,z])
   const s=range(.8,1.15),a=rnd()*6
   if(i===1){if(rnd()<.5)for(let j=0;j<5;j++)m.part(rock,x+range(-.5,.5),.25+j*.12,z+range(-.5,.5),.4,.32,.36,j%2?0xd0673a:0x7a4a3a,a+j);else m.turn(x,0,z,[[0,.4*s],[.5*s,.6*s,0xc06a44],[.9*s,.5*s,0xd98a5a],[1.1*s,.28*s,0xc06a44],[1.25*s,.36*s,0x4fa58c,PLAIN],[1.2*s,0,tone.dark]],9)}
   else if(i===2)for(let j=0;j<4;j++)m.part(gem,x+range(-.5,.5),.4+j*.1,z+range(-.5,.5),.2,range(.5,1.2),.2,0xb8f0ff,j,range(-.4,.4),range(-.3,.3),PLAIN,1.05)
@@ -207,7 +210,7 @@ for(let k=0;k<6;k++){const a=(k+.5)*TAU/6;lamps.push([hx+sin(a)*14.4,3,hz+cos(a)
   else if(i===3){m.turn(x,0,z,[[0,1.1],[.5,1,tone.wall],[.7,.7,gold,PLAIN],[5,.5,tone.wall],[5.2,.9,gold,PLAIN]],9);m.part(gem,x,6.3,z,.6,1.3,.6,k%2?0x7fd8ff:tone.glow,a,0,0,PLAIN,1.4)}
   else column(x,z)
  }
- add()
+ const plain=add()
 
  // --- Moving parts ------------------------------------------------------------
  const {gate}=plan,gw=gate[1]-gate[0]>gate[3]-gate[2],gx=(gate[0]+gate[1])/2,gz=(gate[2]+gate[3])/2,span=gw?gate[1]-gate[0]:gate[3]-gate[2],ga=gw?0:PI/2
@@ -259,7 +262,7 @@ for(let k=0;k<6;k++){const a=(k+.5)*TAU/6;lamps.push([hx+sin(a)*14.4,3,hz+cos(a)
    #include <colorspace_fragment>
   }`}),lights.length),mat=new T.Matrix4()
  halo.frustumCulled=false;lights.forEach(([x,y,z,c],j)=>{halo.setMatrixAt(j,mat.makeTranslation(x,y,z));halo.setColorAt(j,new T.Color(c))});scene.add(halo)
- return {bars,secret,chest,keys,prism,blocks,gw,gx,gz}
+ return {plain,halo,placed,lamps,bars,secret,chest,keys,prism,blocks,gw,gx,gz}
 }
 
 export function buildDelve(scene,g,i,{deep=false}={}){
@@ -267,7 +270,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  scene.fog=new T.FogExp2(tone.fog,.019);scene.background=new T.Color(tone.fog).multiplyScalar(.6)
  const hemi=new T.HemisphereLight(0xe6efff,tone.wall,1.75),key=new T.DirectionalLight(0xffe6c4,1.7),rim=new T.DirectionalLight(tone.glow,.8)
  key.position.set(-4,9,5);rim.position.set(3,5,-8);scene.add(hemi,key,rim)
- const art=build(scene,i,plan),{keys,blocks,bars,secret}=art
+ const art=build(scene,i,plan),look=g.plain?null:dressDelve(scene,i,plan,art),{keys,blocks,bars,secret}=art
  let open=deep,sealed=false,found=false,phase='wait',cine=null,beast=null,time=0,shake=0,told={},wins=0,rung=0,looted=false,hurtAt=0
  if(deep)for(const k of keys)k.done=true
  bars.position.y=open?-4.9:0
@@ -410,6 +413,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  }
  function tick(t,camera){
   const dt=clamp(t-(tick.last??t),0,.12);tick.last=t;time=t
+  look?.tick(t,g.p,camera,g.detail,{open,sealed,phase})
   bars.position.y+=((open&&!sealed?-4.9:0)-bars.position.y)*min(1,dt*2.6)
   if(found&&secret.visible){secret.position.y=-5.4*ease((t-told.sink)/1.6);if(secret.position.y<-5.3)secret.visible=false}
   let n=0
