@@ -2,7 +2,7 @@ import {FrameBudget,frameGap} from './performance.js'
 import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
 import {addThreat,coverFor,jobs,chooseFoe,downFor,nextPlan,plans,rescueEvery,heroThreat,mostHurt,outfit,raise as rise,strike as strikeAlly,taunt} from './party.js'
 import {opts,loadOptions,keepOptions,applyOptions,changeOption,optionButtons,calm,cameraSpeed} from './settings.js'
-import {lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
+import {downfall,lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
 import {preloadWorld,dressScene,enableSoftwareArt} from './paint.js'
 import {attachShadow} from './shadows.js'
 import {pose} from './motion.js'
@@ -96,7 +96,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1)
 // Three offers for the hero's weakest slots, priced in regular hunts.
 function goods(){
  const weak=slots.slice().sort((a,b)=>(p.gear[a]?.ilvl||0)-(p.gear[b]?.ilvl||0)),base=6*(2+p.level)
- return [[1,1.2,weak[0]],[2,7,weak[1]],[p.level<10?2:3,p.level<10?7:30,weak[int(3)]]].map(([rarity,k,slot])=>{const item=roll({...p,collection:{}},{rarity,slot,level:p.level});return {item,price:Math.round(base*k),colour:rarityColor[rarity],note:cap(slot)+' · Item level '+item.ilvl+' · Yours is '+(p.gear[slot]?.ilvl||0)}})
+ return [[1,1.2,weak[0]],[2,7,weak[1]],[p.level<10?2:3,p.level<10?7:30,weak[int(3)]]].map(([rarity,k,slot])=>{const item=roll({...p,collection:{}},{rarity,slot,level:p.level});const worn=p.gear[slot]?.ilvl||0;if(item.ilvl<=worn)item.ilvl=worn+rarity;return {item,price:Math.round(base*k),colour:rarityColor[rarity],note:cap(slot)+' · Item level '+item.ilvl+' · Yours is '+(p.gear[slot]?.ilvl||0)}})
 }
 // Interface and reward sounds by name. Combat sounds listen to feel.js.
 function sound(name='tap'){if(!muted)audio.play(name)}
@@ -1093,8 +1093,9 @@ function defeat(){
  death=true;fallTime=t;select(null);sting('fallen');resetInput()
  impacts.length=0
 }
+let fell=''
 function defeatedPanel(){
- dialog('Fallen','<p>Keep all your gear and experience. Recover at the nearest town.</p><div class="row">'+btn('revive','Return to town','btn')+(run?btn('replay','Retry encounter'):'')+'</div>')
+ dialog('Fallen',(fell?'<p class="tile">'+fell+'</p>':'')+'<p>You keep all your gear and experience'+(run?'.':', and recover at the nearest town.')+'</p><div class="row">'+btn('revive','Return to town','btn')+(run?btn('replay','Retry encounter'):'')+'</div>')
 }
 function teleport(i,n=18){
  select(null);p.x=centres[i][0];p.z=centres[i][1]+n;p.angle=Math.PI;camY=height(p.x,p.z);yaw=0;aggro=0;guard=0;death=false;populate();closePanel();checkZone();save()
@@ -1247,7 +1248,7 @@ function damage(e,n,heavy=false){
  aggro=t+4;if(!amount)return
  if(e?.duel&&p.hp-amount<st.maxHp*.15){living.yielded();return}
  p.hp=Math.max(0,p.hp-amount);tale.hurt();if(!run&&p.hp<st.maxHp/2)bountyEvent(p,{type:'spree',reset:true},here());floatAt(p,'−'+amount,'#ff8b79');if(guard<=t)sound('hurt')
- if(p.hp<=0)defeat()
+ if(p.hp<=0){fell=downfall({e,amount,heavy,level:p.level,max:st.maxHp,flask:p.level>=unlock[4]&&cooldown[4]<=t,flaskName:fight.skill(4).n,foes:near.filter(o=>o.enemy&&o.active&&!o.wait&&!o.dead).length,better:p.inventory.some(i=>i.level<=p.level&&i.ilvl>(p.gear[i.slot]?.ilvl||0)+2)});defeat()}
 }
 function enemyAI(e,dt){
  let d=dist(e,p)
