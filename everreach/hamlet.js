@@ -26,7 +26,7 @@ function house(j,h,x,z,a,o={}){
  for(const [k,[r,len,off]] of side.entries()){
   const n=len/2,put=(name,i,f,q={})=>{const u=-len/2+1+i*2;j.put(name,cos(r)*u+sin(r)*off,f*3,-sin(r)*u+cos(r)*off,r,q)}
   for(let i=0;i<n;i++){
-   put('Wall_UnevenBrick_Straight',i,-1,{shade:.8})
+   put('Wall_UnevenBrick_Straight',i,-1,{shade:.8,skip:'WoodTrim'})
    for(let f=0;f<floors;f++){
     const rock=f<stone,tint=rock?undefined:wall,front=k===0,entry=front&&!f&&i===door,edge=i===0?'L':i===n-1?'R':''
     if(entry){
@@ -168,7 +168,7 @@ function post(j,h,x,z,lamps){
  const S=1.72,X=x+8,Z=z-2;j.frame(X,h(X,Z)-.1,Z,0,S)
  for(let k=0;k<4;k++){const r=k*PI/2,put=(n,u,f,o={},off=2)=>j.put(n,cos(r)*u+sin(r)*off,f*3,-sin(r)*u+cos(r)*off,r,o)
   for(const i of [0,1]){const u=i*2-1
-   put('Wall_UnevenBrick_Straight',u,-1,{shade:.8});put('Wall_UnevenBrick_Straight',u,0);put(i===k%2?'Wall_UnevenBrick_Window_Thin_Round':'Wall_UnevenBrick_Straight',u,1);if(i===k%2)put('Window_Thin_Round1',u,1)
+   put('Wall_UnevenBrick_Straight',u,-1,{shade:.8,skip:'WoodTrim'});put('Wall_UnevenBrick_Straight',u,0);put(i===k%2?'Wall_UnevenBrick_Window_Thin_Round':'Wall_UnevenBrick_Straight',u,1);if(i===k%2)put('Window_Thin_Round1',u,1)
    put('Wall_Plaster_Window_Wide_Flat2',u,2,{tint:'#fff0cf'});put('Window_Wide_Flat1',u,2);if(!k)put('WindowShutters_Wide_Flat_Open',u,2,{tint:'#4d86bd'})
    put('Wall_Arch',u,3.12,{},1.96);put('Balcony_Cross_Straight',u,3.08,{},1.62)
    put('Roof_Support2',u,2.96,{s:1.5});put('Prop_ExteriorBorder_Straight1',u,2.98,{s:[1.06,1.6,1]},1.75)
@@ -189,7 +189,7 @@ function gate(j,h,x,z){
  const tower=(X,floors,ruin)=>{
   const y=h(X,z)-.15;j.frame(X,y,z,0,s)
   for(let k=0;k<4;k++){const r=k*PI/2,put=(n,u,f,o={},off=2)=>j.put(n,cos(r)*u+sin(r)*off,f*3,-sin(r)*u+cos(r)*off,r,o)
-   for(const i of [0,1]){const u=i*2-1;put('Wall_UnevenBrick_Straight',u,-1,{shade:.8})
+   for(const i of [0,1]){const u=i*2-1;put('Wall_UnevenBrick_Straight',u,-1,{shade:.8,skip:'WoodTrim'})
     for(let f=0;f<floors;f++){
      // The stump keeps its outer walls. The side towards the road is torn down in steps.
      if(ruin&&f===1&&(k===3||k===0&&i===0||k===2&&i===1))continue
@@ -261,7 +261,7 @@ export function sunDial(){
  const body=new T.ExtrudeGeometry(plate,{depth:.3,bevelEnabled:true,bevelSize:.09,bevelThickness:.1,bevelSegments:2,curveSegments:8});body.translate(0,0,-.15)
  const rim=new T.Shape();rim.absarc(0,0,r1-.13,PI/2-w*.9,PI/2+w*.9,false);rim.absarc(0,0,r1-.24,PI/2+w*.9,PI/2-w*.9,true)
  const ridge=new T.ExtrudeGeometry(rim,{depth:.56,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1,curveSegments:8});ridge.translate(0,0,-.28)
- const ray=long=>{const s=new T.Shape();s.moveTo(-.42,0);s.quadraticCurveTo(-.2,.5,0,long);s.quadraticCurveTo(.2,.5,.42,0);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.1,bevelThickness:.2,bevelSegments:1,curveSegments:5});g.translate(0,r1+.08,-.03);return g}
+ const ray=long=>{const s=new T.Shape();s.moveTo(-.42,0);s.quadraticCurveTo(-.2,.5,0,long);s.quadraticCurveTo(.2,.5,.42,0);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.1,bevelThickness:.2,bevelSegments:1,curveSegments:3});g.translate(0,r1+.08,-.03);return g}
  const rays=[ray(1.9),ray(1.15)],gem=new T.OctahedronGeometry(.3);gem.scale(.62,1,.62);gem.translate(0,3.02,0)
  const group=new T.Group(),plates=[],make=()=>new T.MeshStandardMaterial({color:0xffb83a,metalness:.72,roughness:.34})
  for(let i=0;i<8;i++){
@@ -317,9 +317,9 @@ function forge(kit){
  const gold=new T.MeshStandardMaterial({color:0xffb62e,name:'Gold',emissive:0x3a1c00}),flame=new T.MeshStandardMaterial({color:0xffb347,name:'Flame',emissive:0xff8a1c,emissiveIntensity:1.5})
  for(const m of [gold,flame]){m.onBeforeCompile=s=>lightShader(s,m===flame?'1.':'0.');m.customProgramCacheKey=()=>'forged'+m.name;dressMaterial(m);kit.materials.set(m.name,m)}
  gold.metalness=.62;gold.roughness=.36;gold.envMapIntensity=1.1
- const pieces=[],disc=new T.Shape();disc.absarc(0,0,.62,0,TAU);pieces.push(new T.ExtrudeGeometry(disc,{depth:.06,bevelEnabled:true,bevelSize:.1,bevelThickness:.14,bevelSegments:3,curveSegments:10}))
+ const pieces=[],disc=new T.Shape();disc.absarc(0,0,.62,0,TAU);pieces.push(new T.ExtrudeGeometry(disc,{depth:.06,bevelEnabled:true,bevelSize:.1,bevelThickness:.14,bevelSegments:2,curveSegments:8}))
  for(let i=0;i<16;i++){const long=i%2?1.12:1.62,s=new T.Shape(),w=i%2?.1:.17;s.moveTo(-w,.76);s.lineTo(0,long);s.lineTo(w,.76);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelSize:.05,bevelThickness:.1,bevelSegments:1});g.rotateZ(i*TAU/16);pieces.push(g)}
- const ring=new T.TorusGeometry(.42,.05,6,24);ring.translate(0,0,.2);pieces.push(ring.toNonIndexed())
+ const ring=new T.TorusGeometry(.42,.05,4,16);ring.translate(0,0,.2);pieces.push(ring.toNonIndexed())
  const vane=new T.Shape();vane.moveTo(-.12,0);vane.bezierCurveTo(-.5,.25,-.42,.75,.06,1);vane.bezierCurveTo(.42,.8,.42,.3,.12,0);vane.closePath()
  const plume=new T.ExtrudeGeometry(vane,{depth:.03,bevelEnabled:true,bevelSize:.05,bevelThickness:.07,bevelSegments:1,curveSegments:5});plume.translate(0,0,-.015)
  for(const [name,list] of [['Sun',pieces],['Plume',[plume]]])kit.parts.set(name,list.map(g=>{const q=g.index?g.toNonIndexed():g,n=q.attributes.position.count;return {p:q.attributes.position.array,n:q.attributes.normal.array,u:new Float32Array(n*2),c:null,i:Uint16Array.from({length:n},(_,i)=>i),m:'Gold'}}))
@@ -340,7 +340,7 @@ export async function raiseSunvale(scene,{height,road,planted}){
  {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
   for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Rock_Medium_'+(1+(t*3|0)%3),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}
  for(const [n,[kind,x,z,s]] of planted.entries()){
-  if(kind==='bloom'&&n%3||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13)continue
+  if(kind==='bloom'&&n%7||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13)continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12,tone:new T.Color(pick(greens))}
   if(kind==='great')Object.assign(q,{kind:pick(['TwistedTree_1','TwistedTree_3']),size:s*.74,tone:new T.Color(pick(golds))})
   else if(kind==='tree')rnd()<.16?Object.assign(q,{kind:'TwistedTree_3',size:s*.42,tone:new T.Color(pick(golds))}):Object.assign(q,{kind:pick(['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_5']),size:s*range(1.05,1.3)})
