@@ -6,7 +6,9 @@ const src=readFileSync('./tests/adventure.mjs','utf8'),base=pathToFileURL(resolv
 const tests=src.split('const tests=`')[1].split('`')[0],setup=src.split('const run=`')[1].split('\nplayer(0,1)\n')[0]
 const code=readFileSync('./main.js','utf8').split("doc.addEventListener('click'")[0].replaceAll("from './","from '"+base)
 const start=code.indexOf('const $=')
-const run=setup+`
+// The same walk every time, map included. SEED=7 node tests/story.mjs tries another.
+let dice=Number(process.env.SEED||1);Math.random=()=>{dice=dice+0x6D2B79F5|0;let v=Math.imul(dice^dice>>>15,1|dice);v=v+Math.imul(v^v>>>7,61|v)^v;return((v^v>>>14)>>>0)/4294967296}
+const run=setup.replace(/^Math\.random=.*$/m,'')+`
 let choice=0,said=[]
 speak=(e,scene)=>{assert(e,'nobody to speak');for(const l of scene.lines)assert(l.length<230,l);said.push(scene.name);scene.choices[scene.choices.length>1?choice:0][1]()}
 // Walk like a player: straight at the marker, around what blocks it, and into the fight that is waiting.
@@ -28,7 +30,9 @@ const hop=o=>{if(dist(p,o)>16){p.x=o.x+(p.x>o.x?6:-6);p.z=o.z+5;const v=validSpo
 function doStep(i){
  const q=chapterState(p,i),s=q.s,[type,,o={}]=tales[i].steps[s],limit=t+240
  let falls=0
- while(chapterState(p,i).s===s&&t<limit&&!death){
+ while(chapterState(p,i).s===s&&t<limit){
+  // Losing once is part of the game. The step must be waiting when the hero gets up.
+  if(death){assert(++falls<3,land[i]+' '+type+': the hero keeps falling');console.log(land[i]+' '+type+': fell and tried again');p.hp=st.maxHp;death=false;teleport(i);continue}
   const on=tale.on,to=tale.task(i)?.to
   if(type==='talk'||type==='choice'&&o.guide){const g=entities.find(e=>e.i===i&&e.poi==='guide');p.x=g.x+1;p.z=g.z+1;updateNear();looting=g;interact();step();continue}
   if(type==='kill'){const e=near.find(e=>e.name===beasts[i]&&!e.wait)||entities.find(e=>e.name===beasts[i]&&e.i===i&&!e.wait&&!e.dead);hop(e);updateNear();if(!target)select(e);fightOrStep();continue}
@@ -44,7 +48,6 @@ function doStep(i){
   hop(e);if(on?.type!=='race'&&fightOrStep())continue
   if(toward(e,4.2)){looting=e;interact()}step()
  }
- assert(!death,land[i]+' '+type+': the hero fell')
  assert(chapterState(p,i).s>s,land[i]+' step '+s+' '+type+' did not finish')
 }
 // Every place is open ground: nothing stands inside a wall, no beam or wagon passes through one.

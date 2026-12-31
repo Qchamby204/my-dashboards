@@ -356,6 +356,7 @@ let dash=null,torch=null
 const tale=new Tale({
  get p(){return p},get t(){return t},random:()=>Math.random(),dist:(a,b)=>dist(a,b),
  unit:o=>{const e=unit(o);updateNear();return e},drop:dismiss,spot:(i,x,z)=>validSpot(pos(i,x,z)),centre:i=>pos(i),
+ clear(a,b){const d=dist(a,b),n=Math.ceil(d/.8);for(let k=0;k<n&&d*(1-k/n)>2.2;k++)if(!allowed(a.x+(b.x-a.x)*k/n,a.z+(b.z-a.z)*k/n))return false;return true},
  say:(title,line)=>announce(title,line,4600),
  // Chapter scenes use the same conversation view as the rest of the world.
  speak(e,name,lines,picks){
