@@ -4,8 +4,9 @@ import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {CASTER} from './sun.js'
-import {clearView} from './world.js'
-const sheets=['./models/landmark-ashenrift.glb?v=c85129a82f37','./models/landmark-copperwood.glb?v=e506f02019e5','./models/landmark-dawnspire.glb?v=9cc3503d2c2e','./models/landmark-frostmere.glb?v=bba9a745d85e','./models/landmark-goldsteppe.glb?v=67bd8acb7962','./models/landmark-starfall.glb?v=b5c67023a838','./models/landmark-sunvale.glb?v=bf47aff5c49b','./models/landmark-thornwild.glb?v=eed2f8468666','./models/prop-bench.glb?v=550b25c0bf25','./models/prop-cart.glb?v=3dd6567c837e','./models/prop-lamp.glb?v=e6e6d0fc0afb','./models/prop-smithy.glb?v=08c2caffb279','./models/prop-stall.glb?v=e728c4c8cb3e','./models/prop-well.glb?v=213b2a3aa8eb']
+import {clearView,centres} from './world.js'
+import {inns} from './towns.js'
+const sheets=['./models/house-ashenrift.glb?v=aa61b2ed4c42','./models/house-copperwood.glb?v=ee9f207ce3cf','./models/house-dawnspire.glb?v=7c84c4b20e9b','./models/house-frostmere.glb?v=e393c5f1c501','./models/house-goldsteppe.glb?v=a109f3668269','./models/house-starfall.glb?v=71a11da6157c','./models/house-sunvale.glb?v=ccb14c4632c5','./models/house-thornwild.glb?v=f68f20049bee','./models/inn-ashenrift.glb?v=eb0ccf9562a0','./models/inn-copperwood.glb?v=50f59c0f5993','./models/inn-dawnspire.glb?v=afa91dc01c73','./models/inn-frostmere.glb?v=a05a5071772a','./models/inn-goldsteppe.glb?v=f67c98319d20','./models/inn-starfall.glb?v=a8e0b5278ff3','./models/inn-sunvale.glb?v=7bd1f5d28afb','./models/inn-thornwild.glb?v=584a7bbc8428','./models/landmark-ashenrift.glb?v=c85129a82f37','./models/landmark-copperwood.glb?v=e506f02019e5','./models/landmark-dawnspire.glb?v=9cc3503d2c2e','./models/landmark-frostmere.glb?v=bba9a745d85e','./models/landmark-goldsteppe.glb?v=67bd8acb7962','./models/landmark-starfall.glb?v=b5c67023a838','./models/landmark-sunvale.glb?v=bf47aff5c49b','./models/landmark-thornwild.glb?v=eed2f8468666','./models/prop-bench.glb?v=550b25c0bf25','./models/prop-cart.glb?v=3dd6567c837e','./models/prop-lamp.glb?v=e6e6d0fc0afb','./models/prop-smithy.glb?v=08c2caffb279','./models/prop-stall.glb?v=e728c4c8cb3e','./models/prop-well.glb?v=213b2a3aa8eb']
 const file=n=>sheets.find(s=>s.includes('/'+n+'.'))
 // What stands at each place: [model, x, z, turn, size].
 const files={stall:[['prop-stall',0,0,0,1.12]],well:[['prop-well',0,0,0,1]],forge:[['prop-smithy',0,0,0,1.15]],bench:[['prop-bench',0,0,0,1.05],['prop-lamp',1.55,-.15,0,1]],cart:[['prop-cart',0,0,Math.PI/2,1]]}
@@ -50,21 +51,37 @@ export async function refine(root,kind,i){
 // Each town's great landmark. Fire, stars and hearts burn low by day and bright after dark.
 const mood={sunvale:[1.12,1.15],copperwood:[1.35,1.4],frostmere:[1.05,1.1],starfall:[1.35,1.25],goldsteppe:[1.1,1.15],thornwild:[1.3,1.3],ashenrift:[1.45,1.2],dawnspire:[1.05,1.1]}
 const painted=new Map()
+function paint(o,name,[light,rich]){
+ if(painted.has(name))return painted.get(name)
+ const c=o.clone();c.userData={shared:true};c.metalness=0;c.roughness=.8;c.envMapIntensity=.6;c.side=T.FrontSide
+ clearView(c,1.5);const cut=c.onBeforeCompile
+ c.onBeforeCompile=s=>{
+  cut(s);lightShader(s,glowing);s.uniforms.lift={value:new T.Vector2(light,rich)}
+  s.fragmentShader='uniform vec2 lift;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   diffuseColor.rgb=max(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.58,.12))),diffuseColor.rgb,lift.y),0.)*lift.x;`)
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=.75+1.8*nightGlow;')
+ }
+ c.customProgramCacheKey=()=>'monument';painted.set(name,c);return c
+}
+// Rests a piece on the lowest ground under its base, so no corner hangs in the air.
+function rest(m,h,x,z,r,sink,turn,size){
+ let y=9e9;for(let k=0;k<8;k++)y=Math.min(y,h(x+Math.sin(k*.785)*r,z+Math.cos(k*.785)*r))
+ m.position.set(x,Math.max(y,h(x,z)-sink),z);m.rotation.y=turn;m.scale.setScalar(size);return m
+}
 export async function monument(group,h,town,x,z,turn,size){
  const asset=await request(file('landmark-'+town));if(!asset)return null
- const [light,rich]=mood[town],m=stand(asset,o=>{
-  if(painted.has(town))return painted.get(town)
-  const c=o.clone();c.userData={shared:true};c.metalness=0;c.roughness=.8;c.envMapIntensity=.6
-  clearView(c,1.5);const cut=c.onBeforeCompile
-  c.onBeforeCompile=s=>{
-   cut(s);lightShader(s,glowing);s.uniforms.lift={value:new T.Vector2(light,rich)}
-   s.fragmentShader='uniform vec2 lift;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-    diffuseColor.rgb=max(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.58,.12))),diffuseColor.rgb,lift.y),0.)*lift.x;`)
-    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=.75+1.8*nightGlow;')
-  }
-  c.customProgramCacheKey=()=>'monument';painted.set(town,c);return c
- },[0,26,60])
- // Rest it on the lowest ground under its base, so no corner hangs in the air.
- let y=9e9;for(let k=0;k<8;k++)y=Math.min(y,h(x+Math.sin(k*.785)*2.4*size,z+Math.cos(k*.785)*2.4*size))
- m.position.set(x,Math.max(y,h(x,z)-.12*size),z);m.rotation.y=turn;m.scale.setScalar(size);m.name='Landmark';group.add(m);return m
+ const m=rest(stand(asset,o=>paint(o,town,mood[town]),[0,26,60]),h,x,z,2.4*size,.12*size,turn,size)
+ m.name='Landmark';group.add(m);return m
+}
+// A town's own house and inn. Returns a function that builds one on a lot, or null if a model is missing.
+// tone: brightness and richness of the paint.
+const tone={ashenrift:[1.5,1.2],frostmere:[1.25,1.1],thornwild:[1.2,1.15]}
+export async function abodes(group,h,town,k){
+ const [house,inn]=await Promise.all(['house-','inn-'].map(n=>request(file(n+town))));if(!house||!inn)return null
+ const [CX,CZ]=centres[k]
+ return (x,z,turn,s)=>{
+  const great=Math.hypot(x-CX-inns[k][0],z-CZ-inns[k][1])<.5,name=(great?'inn-':'house-')+town
+  const m=rest(stand(great?inn:house,o=>paint(o,name,tone[town]||[1.1,1.1]),[0,27,48]),h,x,z,3.4*s,.25,turn,great&&k?1:s)
+  m.name=great?'Inn':'House';group.add(m)
+ }
 }

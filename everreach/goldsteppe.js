@@ -5,9 +5,9 @@
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
-import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
-import {monument} from './wares.js'
+import {monument,abodes} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
@@ -45,19 +45,8 @@ function cloths(kit){
  ruby.onBeforeCompile=s=>{lightShader(s,'0.');s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=.6+1.6*nightGlow;')}
  for(const m of [silk,hide,ruby]){m.customProgramCacheKey=()=>'steppe'+m.name;dressMaterial(m);kit.materials.set(m.name,m)}
 }
-// A peaked roof that sags between its poles, with a scalloped hem. n poles, R wide, up from y0 to y1.
-const peak=(n,R,y0,y1,low=.55)=>sheet((r,c)=>{const a=c*TAU,t=min(1,r/.84),u=max(0,(r-.84)/.16),sag=abs(sin(a*n/2)),q=R*(.03+.97*t**1.35)*(1-.055*sag*t);return [sin(a)*(q+.12*u),y0+(y1-y0)*(1-t)**1.45-.2*sag*t*t-u*low*(.55+.45*sag),cos(a)*(q+.12*u)]},12,n*4,{both:true})
 const weave=(g,n)=>{const u=g.userData.strip;for(let k=1;k<u.length;k+=2)u[k]*=n;for(let k=0;k<u.length;k+=2)u[k]/=3;return g}
-const pennon=(l,w)=>{const g=sheet((r,c)=>[r*l,(c-.5)*w*(1-r*.85)-.25*r*r,.12*sin(r*7)],6,1,{both:true});return weave(g,1)}
 function parts(kit){
- for(const [i,dye] of dyes.entries()){
-  const top=weave(peak(10,4.75,3.2,8.9),20),cap=weave(peak(8,1.75,8.1,10.9,.4),16),wall=weave(sheet((r,c)=>{const a=.42+c*(TAU-.84),R=3.85+.09*sin(a*30);return [sin(a)*R,3.35-r*3.5,cos(a)*R]},2,60,{both:true}),20)
-  const flaps=both(e=>[[weave(sheet((r,c)=>{const y=3.1-r*3.1,w=.1+1.35*(1-sin(r*PI*.75)*.72)*c;return [e*(1.75-w),y,3.75+.16*sin(c*9)]},8,6,{both:true}),2),'Silk',3,ivory]])
-  carve(kit,'Pavilion'+i,[[top,'Silk',3,dye],[cap,'Silk',3,dye],[wall,'Silk',3,dye],...flaps,[new T.CylinderGeometry(3.4,3.4,3,14,1,true).translate(0,1.6,0),'WoodTrim',3,'#5a2a20'],
-   ...Array.from({length:10},(_,k)=>{const a=k*TAU/10;return [new T.CylinderGeometry(.11,.13,4,6).translate(sin(a)*4.6,1.45,cos(a)*4.6),'Gold']}).filter((_,k)=>k),
-   ...Array.from({length:10},(_,k)=>{const a=k*TAU/10;return [new T.OctahedronGeometry(.24,0).scale(.8,1.4,.8).translate(sin(a)*4.6,3.62,cos(a)*4.6),'Gold']}),
-   [new T.CylinderGeometry(.06,.1,1.8,6).translate(0,11.4,0),'Gold'],[new T.SphereGeometry(.34,8,6).translate(0,10.95,0),'Gold'],[pennon(2.6,.95).translate(.05,11.9,0),'Silk',3,dyes[(i+3)%6]]])
- }
  // Wind wheel: six silk sails on gilded spars.
  const w=[[new T.CylinderGeometry(.6,.6,1.3,10).rotateX(PI/2),'Gold'],[new T.ConeGeometry(.6,1,8).rotateX(PI/2).translate(0,0,1.1),'Gold']];for(let k=0;k<6;k++){const a=k*TAU/6;w.push([beam([0,0,.1],[sin(a)*5.4,cos(a)*5.4,.1],.18,.18),'WoodTrim',3,'#a4683f'],[weave(sheet((r,c)=>{const l=1+r*4.2,u=c*(1.25+r*1.1);return [sin(a)*l+cos(a)*u,cos(a)*l-sin(a)*u,.1+.5*c*c]},5,3,{both:true}),2),'Silk',3,dyes[k%2?0:3]])}carve(kit,'Sails',w)
  carve(kit,'Onion',[[new T.LatheGeometry([[0,1.5],[.4,1.9],[1.1,2.05],[1.9,1.75],[2.6,1.1],[3.2,.5],[4,.16],[4.9,.02]].map(([y,r])=>new T.Vector2(r,y)),14),'Gold']])
@@ -67,11 +56,6 @@ function parts(kit){
  const lan=[[0,.1],[.12,.5],[.5,.78],[1,.78],[1.4,.5],[1.52,.16]];carve(kit,'Lantern',[[weave((()=>{const g=sheet((r,c)=>{const [y,R]=lan[Math.round(r*5)],a=c*TAU;return [sin(a)*R,1.52-y,cos(a)*R]},5,14,{flip:true});return g})(),8),'Silk'],[new T.CylinderGeometry(.2,.34,.2,8).translate(0,1.6,0),'Gold'],[new T.ConeGeometry(.12,.6,6).rotateX(PI).translate(0,-.3,0),'Gold']])
 }
 const both=f=>[-1,1].flatMap(f)
-function pavilion(j,h,x,z,a,s,n){
- const y=h(x,z),dye=n%6;j.eave=null;j.frame(x,y,z,a,s);j.lathe('UnevenBrick',0,-.9,0,[[0,4.5,.8],[.98,4.35],[1,4.1],[1,0]],{sides:20,tile:2.7,tint:sand});j.put('Pavilion'+dye,0,.1,0)
- j.put('Rug',0,.12,4.6,0,{tint:dyes[(dye+2)%6]});for(const e of [-1,1]){j.put('Lantern',e*1.75,2.05,4.75,0,{s:.55,tint:dyes[(dye+3)%6]});glow(j,e*1.75,2.45,5.3,.1)}
- stack(j,h,x,z,a,[['Vase_2',2.9*s,5.1*s,.4,{s:1.3}],['Vase_4',3.6*s,4.8*s,.8,{s:1.2}],['Bag',-2.9*s,5.1*s,1,{s:1.2}],n%2?['FarmCrate_Apple',-3.8*s,4.9*s,.3]:['FarmCrate_Carrot',-3.8*s,4.9*s,.3]])
-}
 function turret(j,h,x,z,H,s=1){const y=h(x,z);j.eave=null;j.frame(x,y,z,0,s);j.lathe('UnevenBrick',0,-1,0,[[0,1.7,.75],[1.3,1.45],[H+1,1.25]],{sides:12,tile:2.6,tint:sand});for(const t of [H-.5,H*.5])j.lathe('RockTrim',0,t,0,[[0,1.3],[.1,1.65],[.4,1.65],[.5,1.3]],{sides:12,tile:1.5,tint:clay});j.put('Onion',0,H,0,0,{s:.86});for(let k=0;k<4;k++)j.put('Window_Thin_Round1',sin(k*PI/2+.6)*1.36,H-2.4,cos(k*PI/2+.6)*1.36,k*PI/2+.6,{s:.62})}
 function court(j,h,x,z){
  for(const [u,v,H] of [[-7,7.4,6],[6.6,7.4,5],[-7,-5.4,5],[6.6,0,4.6]])turret(j,h,x+u,z+v,H)
@@ -91,7 +75,7 @@ function well(j,h,x,z){
  j.lathe('RockTrim',0,4.35,0,[[0,3],[0,3.7],[.5,3.85],[.6,3.4]],{sides:16,tile:1.6,tint:clay});j.put('Onion',0,4.8,0,0,{s:[1.75,1.35,1.75]})
 }
 function campfire(j,h,x,z){
- const y=h(x,z);j.eave=null;j.frame(x,y,z,0);j.lathe('UnevenBrick',0,-.6,0,[[0,1.7,.8],[1,1.5],[1.05,1.65],[1.25,1.6],[1.27,1]],{sides:12,tile:2,tint:clay});for(let k=0;k<6;k++){const a=k*TAU/6;j.lathe('Flame',sin(a)*.5,.4,cos(a)*.5,[[0,.35],[.4,.42],[1.1+.5*(k%2),0]],{sides:6})}j.lathe('Flame',0,.4,0,[[0,.5],[.7,.6],[2.4,0]],{sides:7})
+ const y=h(x,z);j.eave=null;j.frame(x,y,z,0);j.lathe('UnevenBrick',0,-.6,0,[[0,1.7,.8],[1,1.5],[1.05,1.65],[1.25,1.6],[1.27,1]],{sides:12,tile:2,tint:clay});for(let k=0;k<6;k++){const a=k*TAU/6;j.lathe('Flame',sin(a)*.5,.4,cos(a)*.5,[[0,.35],[.4,.42],[.75+.35*(k%2),0]],{sides:6})}j.lathe('Flame',0,.4,0,[[0,.5],[.7,.6],[1.55,0]],{sides:7})
  for(let k=0;k<6;k++){const a=k*TAU/6+.4,X=x+sin(a)*3.7,Z=z+cos(a)*3.7;j.frame(X,h(X,Z),Z,a+PI/2);j.put('Rug',0,0,0,0,{s:[.72,1,.72],tint:dyes[k%6]});j.put('Bag',.1,.05,.5,k,{s:1.1})}
 }
 function lamp(j,h,x,z,e,s=1){
@@ -109,15 +93,15 @@ const tiled={key:'hornmarket',map:'UnevenBrick',paint:`
    float dune=smoothstep(.3,.95,1.-vPaved+.3*sin(vLay.x*.8+sin(vLay.y*1.1))*sin(vLay.y*.7)+.25*(1.-gap));diffuseColor.rgb=mix(c,vec3(.86,.6,.28)*(.93+.07*sin(vLay.y*5.+2.*sin(vLay.x*.9))),dune*.85);
    diffuseColor.a=smoothstep(.05,.4,vPaved);`}
 export async function raiseGoldsteppe(scene,{height:h,road}){
- const a=await request(TOWN);if(!a)return null
- const kit=openKit(a),group=new T.Group();group.name='Hornmarket'
+ const group=new T.Group(),[a,home]=await Promise.all([request(TOWN),abodes(group,h,'goldsteppe',4)]);if(!a||!home)return null
+ await breath();const kit=openKit(a);group.name='Hornmarket'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
- forge(kit);cloths(kit);parts(kit)
+ await breath();forge(kit);await breath();cloths(kit);await breath();parts(kit)
  const pool=new T.MeshStandardMaterial({color:0x1fb8c4,name:'Pool',emissive:0x0a6a78,roughness:.06,envMapIntensity:1.6});pool.onBeforeCompile=s=>lightShader(s,'0.');pool.customProgramCacheKey=()=>'steppePool';dressMaterial(pool);kit.materials.set('Pool',pool)
  const j=new Joiner(kit,h),turning=[];let n=0
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[4]){
+ for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[4]){await breath()
   const x=CX+u,z=CZ+v
-  if(kind==='tent')pavilion(j,h,x,z,atan2(tu-u,tv-v),s,n++)
+  if(kind==='tent'){const a=atan2(tu-u,tv-v);home(x,z,a,s);stack(j,h,x,z,a,[['Vase_2',2.9*s,5.1*s,.4,{s:1.3}],['Vase_4',3.6*s,4.8*s,.8,{s:1.2}],['Bag',-2.9*s,5.1*s,1,{s:1.2}],n++%2?['FarmCrate_Apple',-3.8*s,4.9*s,.3]:['FarmCrate_Carrot',-3.8*s,4.9*s,.3]])}
   else if(kind==='court')court(j,h,x,z)
   else if(kind==='well')well(j,h,x,z)
   else if(kind==='fire')campfire(j,h,x,z)
@@ -125,7 +109,7 @@ export async function raiseGoldsteppe(scene,{height:h,road}){
  }
  const [X,Z]=[CX+PALACE[0],CZ+PALACE[1]];await monument(group,h,'goldsteppe',X,Z,.4,2.5)
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
- group.add(lay(kit,h,[CX,CZ],(x,z)=>mosaic(x,z,road),tiled))
- const lair=raiseLair(4,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ await breath();group.add(lay(kit,h,[CX,CZ],(x,z)=>mosaic(x,z,road),tiled))
+ await breath();const lair=await raiseLair(4,kit,j,h,[CX,CZ],group);await breath();const street=await j.raiseSlowly(group);await unveil(scene,group)
  return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level);if(!calm())for(const [i,g] of turning.entries())g.rotation.z=-time*(.5+.13*i)}}
 }
