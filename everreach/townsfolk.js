@@ -178,7 +178,9 @@ export class LivingWorld{
  walk(e,to,speed,dt,stop=.3){
   const d=hypot(to.x-e.x,to.z-e.z)
   if(d<=stop)return false
-  const straight=atan2(to.x-e.x,to.z-e.z),reach=min(1.3,d),ok=a=>allowed(e.x+sin(a)*reach,e.z+cos(a)*reach)&&allowed(e.x+sin(a)*.45,e.z+cos(a)*.45)
+  const straight=atan2(to.x-e.x,to.z-e.z),reach=min(1.3,d),{p}=this.g,gap=hypot(p.x-e.x,p.z-e.z)
+  // Step around walls, and around the hero.
+  const ok=a=>allowed(e.x+sin(a)*reach,e.z+cos(a)*reach)&&allowed(e.x+sin(a)*.45,e.z+cos(a)*.45)&&(to===p||gap>2.2||hypot(p.x-e.x-sin(a)*.5,p.z-e.z-cos(a)*.5)>min(1.1,gap-.02))
   let a=straight
   if(!ok(a)){
    e.side??=random()<.5?1:-1;let found=false
