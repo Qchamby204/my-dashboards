@@ -1178,6 +1178,8 @@ function wander(e,dt){
  return chase(e,dest,e.wander?2.1:.63,dt,.26)
 }
 function damage(e,n,heavy=false){
+ // The fight is won. Nothing still in the air may take it back.
+ if(run?.crawl?.phase==='gone')return
  if(evading())return floatAt(p,'Dodged','#9df0ff')
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
  const amount=fight.struck(e,n,heavy)
@@ -1318,15 +1320,24 @@ function stackCards(){
  if(!above?.offsetHeight)return
  for(const id of ['#event','#bark','#gain','#party']){
   const el=$(id);if(!el||el.hidden||!el.offsetHeight)continue
+  if(id==='#party'&&opts.hand){
+   // The skills are on this side, so the companions move across, under the map and the tools.
+   const low=[$('#radar'),$('#shortcuts')].map(o=>o?.getBoundingClientRect?.().bottom||0)
+   el.style.top=Math.max(...low)+18+'px';continue
+  }
   el.style.top=above.offsetTop+above.offsetHeight+6+'px';above=el
  }
+ // On a short screen the companions sit two or three abreast, clear of the thumb below them.
+ const el=$('#party'),pad=$('#stick');if(!el?.offsetHeight||!pad?.offsetHeight)return
+ const n=el.children.length,row=el.children[0].offsetHeight+4,room=pad.offsetTop-12-el.offsetTop,wide=[1,2,3].find(k=>Math.ceil(n/k)*row-4<=room)||3
+ el.classList.toggle('pair',wide===2);el.classList.toggle('trio',wide===3)
 }
 function tickParty(){
  const list=allies(),h=list.map((f,j)=>{
   const share=f.down?0:f.hp/f.max
   return '<button data-act="ward-'+j+'" class="'+(f===ward||f.covered>t?'chosen ':'')+(f.down?'down':share<.35?'low':'')+'" aria-label="'+f.name+', '+Math.round(share*100)+'% health"><b>'+f.name+'</b><small>'+(f.down?'Down '+Math.ceil(f.down-t):f.ally==='Ward'?'Protect':f.ally)+'</small><i style="width:'+Math.round(share*100)+'%"></i></button>'
  }).join('')+(list.some(f=>f.ally!=='Ward')?'<button data-act="order" class="order" aria-label="Party order: '+plan+'. Tap to change"><b>'+plan+'</b><small>Order</small></button>':'')
- let el=$('#party');if(!el){if(!list.length)return;$('#hud').insertAdjacentHTML('beforeend','<div id="party"></div>');el=$('#party')}
+ let el=$('#party');if(!el){if(!list.length)return;$('#stick').insertAdjacentHTML('beforebegin','<div id="party"></div>');el=$('#party')}
  if(!el?.style)return
  if(h!==partyText){partyText=h;html('#party',h)}
 
@@ -1659,7 +1670,7 @@ function illustration(mode){
 }
 function challenge(){
  const team=role(),names=skillNames(p)
- if(run?.crawl)return '<div class="flow"><h2>'+ruins[run.i]+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return','Leave the cellar')+'</div></div>'
+ if(run?.crawl)return '<div class="flow"><h2>'+ruins[run.i]+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return',run.i?'Leave the dungeon':'Leave the cellar')+'</div></div>'
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
  const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Fight through a pack and its keeper. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
