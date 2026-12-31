@@ -18,6 +18,7 @@ import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,tala
 import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
 import {keeperFight} from './keeperfights.js'
+import {buildDelve} from './delve.js'
 import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
@@ -59,7 +60,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
  if(heroes.some(h=>h.kills>2))skipLessons()
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
-let queued=0,autoTurn=0,closingIn=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let queued=0,autoTurn=0,closingIn=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedOmen=0,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
@@ -856,7 +857,7 @@ function kill(e){
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
  retire(e);p.kills++;if(e.boss&&(!run||run.crawl))cheer(.9);if(!run)living.slain(e)
  if(run?.crawl){
-  earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
+  earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);run.crawl.slain?.(e);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
   if(!run.crawl.cine)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
  }
  if(run){if(!run.between&&!entities.some(a=>a.enemy&&!a.wait)){run.between=t+1.1;run.wave++}return}
@@ -901,7 +902,7 @@ function launch(mode,solo,route,deep=false){
  const i=here(),tier=cl(selectedTier,1,p.maxTier)
  closePanel();save();clearUnits();remove(model);model=null
  run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0,omen:Math.min(selectedOmen,openOmen(p,mode,tier))}
- if(mode==='Dungeon'&&i===0)return enterCellar(route,deep)
+ if(mode==='Dungeon')return i?enterDelve(deep):enterCellar(route,deep)
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
  p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
@@ -932,6 +933,24 @@ function enterCellar(route,deep){
  matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
  c.populate();if(deep)for(const e of entities)if(e.enemy&&!e.boss)e.dead=true
  updateNear();refreshUI();announce(ruins[0],route==='drain'?'Through the old drain':'By the cellar door')
+}
+// The seven other dungeons share one builder and borrow the same tools.
+function enterDelve(deep){
+ const {i,solo}=run;run.wave=0;run.total=1
+ scene=new T.Scene()
+ const level=Math.max(levels[i]+1,Math.min(p.level+1,levels[i+1]-1)),chests=p.hoards??=[]
+ const c=run.crawl=buildDelve(scene,{
+  get p(){return p},get t(){return t},get reduced(){return calm()},level,party:!solo,depth:1+Math.floor(i*.55),beast:beasts[i],kind:kinds[i],keeper:keepers[i],title:'Keeper of '+land[i],guard:'Warden’s '+beasts[i],
+  unit,select,announce,say:remark,play:playSound,friends:()=>friends,foes:()=>entities,dead:()=>death,damage,evading,
+  pulse:(o,hue)=>flash(o,hue,2.6),camera:(x,y,z,u,w,k)=>{camera.position.set(x,y,z);camera.lookAt(u,w,k)},
+  sweep:e=>{e.hp=0;e.wait=1e9;retire(e)},
+  hoard:()=>{if(!chests.includes(i)){chests.push(i);const gold=30+levels[i]*4;p.gold+=gold;earn(.2*need(p.level));const item=loot({level:Math.min(p.level+1,levels[i+1]),rarity:2});announce('Hidden chest',item.name+' · '+gold+' gold')}else{heal(st.maxHp);announce('Hidden chest','A healing draught · Full health')};save()},
+  leave:()=>leaveRun(),win:victory
+ },i,{deep})
+ run.tick=c.tick;dressScene(scene,false)
+ const at=c.entry;p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);fight.reset();fight.load();restat();makePlayer()
+ matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
+ c.populate();updateNear();refreshUI();announce(ruins[i],solo?'Solo':'Party ready')
 }
 function matchTeam(){
  if(!run||run.solo)return
@@ -966,7 +985,7 @@ function victory(){
   earn(.08*need(Math.min(p.level,levels[i+1]-1)),45+i*8)
   item=p.level===60?rollSet(Math.min(i+1,p.maxTier),.39):loot({level:Math.min(p.level+2,levels[i+1]),rarity:Math.random()<.23?3:2})
   more=' The hidden keeper has fallen.'
- }else if(run.crawl){
+ }else if(run.crawl&&!i){
   const v=vale(p),xp=Math.max(65,dungeonShare(p.level)*need(Math.min(p.level,levels[1]-1)))
   objective(0,'dungeon');v.pell=v.refill=true;run.first=!mantle(p)
   if(p.progress[0]===7){run.chapter=true;finishChapter(0,false)}
@@ -1349,7 +1368,7 @@ function uiTick(){
   }
   $('#target i').style.width=target.hp/target.max*100+'%';text('#target small',Math.ceil(target.hp)+' HP · '+Math.round(dist(p,target))+' m')
  }
- let obj=run?.crawl?[ruins[0],run.crawl.objective(),run.crawl.target()]:run?[run.mode+(['Dungeon','Vault'].includes(run.mode)?'':' · T'+run.tier),'Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · Leave',null]:nextTask()
+ let obj=run?.crawl?[ruins[run.i],run.crawl.objective(),run.crawl.target()]:run?[run.mode+(['Dungeon','Vault'].includes(run.mode)?'':' · T'+run.tier),'Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · Leave',null]:nextTask()
  let s='<b>'+obj[0]+'</b>'+obj[1]+(obj[2]?' <small>'+Math.round(dist(p,obj[2]))+' m</small>':'')
  if(s!==task){html('#objective',s);task=s}
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
@@ -1512,8 +1531,12 @@ function stepPlay(dt){
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
  // Stand back and look up at a keeper, so both fighters stay in view.
- const crawl=run?.crawl,loom=target?.boss?closingIn:0,reach=cameraDist+closingIn*.95+loom*1.5
- const a=cl(tilt+closingIn*.37-loom*.27,-.05,1.18)
+ // A keeper that lands between the camera and the hero would fill the screen. Rise and swing round to face it.
+ const veiling=near.find(shrouds)
+ veil+=(Number(!!veiling)-veil)*(1-Math.exp(-dt*7))
+ if(veiling&&!drag){const diff=Math.atan2(veiling.x-p.x,p.z-veiling.z)-yaw;yaw+=Math.sign(Math.atan2(Math.sin(diff),Math.cos(diff)))*dt*3.4}
+ const crawl=run?.crawl,loom=(target?.boss?closingIn:0)*(1-veil),reach=cameraDist+(closingIn*.95+loom*1.5)*(1-veil)
+ const steep=cl(tilt+closingIn*.37-loom*.27,-.05,1.18),a=steep+Math.max(0,.7-steep)*veil
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
  const bx=ax-Math.sin(yaw)*reach*Math.cos(a),bz=az+Math.cos(yaw)*reach*Math.cos(a),flat=Math.hypot(bx,bz)
@@ -1526,6 +1549,12 @@ function stepPlay(dt){
  clearSight()
  if(!calm())tremor.apply(camera,t)
  camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67+loom*.75,p.z-Math.cos(yaw)*1.9+az*.35)
+}
+function shrouds(e){
+ if(!e.boss||!e.m||e.wait||e.dead)return false
+ const u=e.x-p.x,v=e.z-p.z,back=v*Math.cos(yaw)-u*Math.sin(yaw),side=Math.abs(u*Math.cos(yaw)+v*Math.sin(yaw))
+ // Once turning, carry on until it is well clear.
+ return veil>.5?back>-.8&&side<3.5:back>.4&&back<cameraDist+3&&side<1.8
 }
 // Townsfolk and allies who stand between the camera and the hero step out of the picture.
 function clearSight(){
@@ -1627,7 +1656,7 @@ function illustration(mode){
 }
 function challenge(){
  const team=role(),names=skillNames(p)
- if(run?.crawl)return '<div class="flow"><h2>'+ruins[0]+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start the cellar again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return','Leave the cellar')+'</div></div>'
+ if(run?.crawl)return '<div class="flow"><h2>'+ruins[run.i]+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return','Leave the cellar')+'</div></div>'
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
  const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Fight through a pack and its keeper. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
@@ -1886,8 +1915,8 @@ const settle=async()=>{
  preloadWorld()
  for(const f of ['600 16px Cinzel','700 16px Cinzel','600 16px Inter','700 16px Inter','16px Lora'])doc.fonts.load(f).catch(()=>{})
  await Promise.all(['faces','abilities','rim','tools','ancestry','navy','items','beasts','map','encounters','chapters'].map(n=>new Promise(done=>{const i=new Image();i.fetchPriority='low';i.onload=i.onerror=done;i.src=n+'.webp'})))
- const sw=navigator.serviceWorker;if(!sw)return
  try{
+  const sw=navigator.serviceWorker;if(!sw)return
   await sw.register('sw.js');const ready=await sw.ready
   ready.active?.postMessage({shelve:[location.href.split(/[?#]/)[0],...['cinzel-latin-600','cinzel-latin-800','inter-latin-400','inter-latin-600','inter-latin-700','lora-latin-400'].map(f=>new URL(f+'-normal.woff2',location.href).href),...new Set(performance.getEntriesByType('resource').map(r=>r.name))]})
  }catch{}

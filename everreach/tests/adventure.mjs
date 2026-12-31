@@ -52,11 +52,11 @@ assert(talking());const stood={x:p.x,z:p.z};stick.z=-1;step();assert.deepEqual({
 reply(1);assert.equal(p.progress[0],7);assert.equal(p.vale.path,'drain');assert.equal(nextTask()[2].poi,'rescue')
 visit('rescue');reply(0);assert(p.vale.writer);assert.equal(nextTask()[2].poi,'drain')
 visit('guide');reply(1);assert.equal(p.vale.path,'door');assert.equal(nextTask()[2].poi,'cave')
-// Every other region keeps its arena. The Root Cellar has its own test.
+// The other dungeons are walked through to the end in tests/delve.mjs. Here: enter one, and leave it.
 teleport(1);if(ui==='movie')movieEnd()
 launch('Dungeon',false);assert.equal(friends.length,2)
-for(let i=0;i<1200&&!run.done&&!death;i++)play()
-assert(run.done||death,'encounter hung')
+assert(run.crawl);for(let i=0;i<60&&!death;i++)play()
+assert(run.crawl.objective)
 leaveRun(false);assert.equal(run,null)
 console.log('Opening hunt, trail, both of Talan\u2019s routes, dungeon and return passed')
 for(const cls of [0,1,2,3,4,5,6,7,8]){
@@ -77,9 +77,8 @@ for(let tier=1;tier<=8;tier++){
  console.log('Tier',tier,run.done?'won':'fell',p.hp,st.maxHp)
  leaveRun(false)
 }
-for(const m of ['Dungeon','Heroic','Raid','Battleground','Vault']){
+for(const m of ['Heroic','Raid','Battleground','Vault']){
  player(4)
- if(m==='Dungeon'){teleport(1);if(ui==='movie')movieEnd()}
  launch(m,m==='Vault')
  for(let i=0;i<2400&&!run.done&&!death;i++)play()
  assert(run.done||death,'encounter hung')
