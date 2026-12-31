@@ -360,9 +360,11 @@ export function air(scene,{lights=[],flames=[],shafts=[],mist=null,dust=0xffe2b0
  // A shaft falls from one ring to a wider one, with dust turning in it. [x,y,z,r top,X,Z,r foot,hue,strength,y foot]
  const beams=shafts.map(([x,y,z,r,X,Z,R,hue,k=.3,foot=.04])=>{
   const n=20,p=[],u=[],i=[];for(let j=0;j<=n;j++){const a=j*TAU/n;p.push(x+sin(a)*r,y,z+cos(a)*r,X+sin(a)*R,foot,Z+cos(a)*R);u.push(j/n,1,j/n,0);if(j)i.push(j*2-2,j*2-1,j*2,j*2,j*2-1,j*2+1)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(i);g.computeVertexNormals()
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(i)
+  // Worked out from the angle, so no seam shows where the ring closes.
+  g.setAttribute('normal',new T.Float32BufferAttribute(Array.from({length:n*2+2},(_,k)=>{const a=(k>>1)*TAU/n;return [sin(a),0,cos(a)]}).flat(),3))
   const power={value:k},o=new T.Mesh(g,shader({side:T.DoubleSide,uniforms:{now,strokes:{value:paintTile()},hue:{value:new T.Color(hue)},power},vertexShader:'varying vec2 at;varying vec3 n,e;void main(){at=uv;vec4 p=modelMatrix*vec4(position,1.);n=normal;e=cameraPosition-p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-   fragmentShader:`uniform float now,power;uniform vec3 hue;uniform sampler2D strokes;varying vec2 at;varying vec3 n,e;void main(){float f=pow(abs(dot(normalize(n.xz),normalize(e.xz))),1.7),s=texture2D(strokes,vec2(at.x*1.5+now*.006,at.y*.05)).g,d=texture2D(strokes,vec2(at.x*2.,at.y*.9-now*.02)).g;
+   fragmentShader:`uniform float now,power;uniform vec3 hue;uniform sampler2D strokes;varying vec2 at;varying vec3 n,e;void main(){float f=pow(abs(dot(normalize(n.xz),normalize(e.xz))),1.7),s=texture2D(strokes,vec2(at.x*2.+now*.006,at.y*.05)).g,d=texture2D(strokes,vec2(at.x*2.,at.y*.9-now*.02)).g;
     gl_FragColor=vec4(hue,power*f*smoothstep(.32,.66,s)*(.65+.5*d)*smoothstep(.0,.16,at.y)*(.45+.55*at.y)*smoothstep(1.2,5.,length(e)));
     #include <colorspace_fragment>
    }`}));o.name='shaft';o.frustumCulled=true;scene.add(o);out.push(o)
