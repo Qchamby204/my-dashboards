@@ -43,8 +43,8 @@ export function fitHands(f,name,skin,{size=1}={}){
  f.limbs.forEach((l,i)=>{
   const hand=l.elbow.getObjectByName(i?'handL':'handR'),kind=i===0||l.weapon&&f.cls===3?(slim.has(f.cls)?'fist':'broad'):l.weapon||f.cls===2?'fist':'open'
   l.palm={hand,left:i,size,hole:holes[kind]}
-  // An archer's free hand rests open and closes on the string.
-  const shapes_=f.cls===2&&i?[kind,'open']:[kind];l.palm.kinds=shapes_.map(()=>new T.Group())
+  // An archer's hands rest open, and close on the bow and the string.
+  const shapes_=f.cls===2?[kind,'open']:[kind];l.palm.kinds=shapes_.map(()=>new T.Group())
   shapes_.forEach((kind,n)=>{for(const far of [0,1]){
    const m=new T.Mesh(made(style,kind,far,i,colour),coat(metal,rough));m.name='palm';m.userData.lod=far;m.castShadow=m.receiveShadow=true;m.layers.enable(CASTER);m.scale.setScalar(size);m.visible=!far
    l.palm.kinds[n].add(m);list.push(m)
@@ -86,6 +86,16 @@ function settle(f,l){
  lean.normalize();const b=least+(near-least)*(a/near)**2
  aim.setFromUnitVectors(haft,lean.multiplyScalar(Math.sin(b)).addScaledVector(e,Math.cos(b)));l.weapon.quaternion.premultiply(aim)
 }
+// A bow away from a fight lies across the back, its curve towards the bow arm.
+const mount=new T.Vector3(),pose_=new T.Quaternion(),slant=new T.Vector3(-.471,.882,0),belly=new T.Vector3(-.882,-.471,0)
+const lying=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(slant,belly),slant,belly))
+function sling(f,l,p){
+ const k=f.slung||0,t=Math.max(0,Math.min(1,(k-.35)/.3)),w=t*t*(3-2*t),away=w>.5
+ p.kinds[0].visible=!away;p.kinds[1].visible=away;if(!w)return
+ if(away)p.hand.rotation.set(-.12,0,0)
+ mount.set(-.15,.24,-(f.spine??.26)).sub(l.arm.position).applyQuaternion(turn.copy(l.arm.quaternion).invert()).sub(l.elbow.position).applyQuaternion(turn.copy(l.elbow.quaternion).invert())
+ l.weapon.position.lerp(mount,w);l.weapon.quaternion.slerp(pose_.copy(world(f,l,own)).invert().multiply(lying),w)
+}
 // Once the arms are where they should be, close the hands on what they carry.
 export function grasp(f){
  if(!f?.limbs)return
@@ -97,6 +107,7 @@ export function grasp(f){
    turnTo(p.hand,haft.set(0,1,0).applyQuaternion(l.weapon.quaternion),dt)
    l.weapon.position.set(p.left?-p.hole[0]:p.hole[0],p.hole[1],0).multiplyScalar(p.size).applyQuaternion(p.hand.quaternion).add(p.hand.position)
    // A shield sits close against the knuckles.
+   if(p.kinds[1])sling(f,l,p)
    if(p.left&&f.cls!==3)l.weapon.position.addScaledVector(up.set(0,0,-1).applyQuaternion(l.weapon.quaternion),.05)
   }else if(p.kinds[1]){
    const drawing=(f.pulling||0)>.02;p.kinds[0].visible=drawing;p.kinds[1].visible=!drawing
