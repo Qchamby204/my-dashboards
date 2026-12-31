@@ -33,8 +33,8 @@ export function townPlaces(k,[cx,cz]){
   return out.map(([kind,x,z])=>({kind,x:cx+x,z:cz+z}));
 }
 
-// Regions whose town is replaced by a modelled one once it loads. Drying racks stay.
-const modelled=new Set([1,2,3,4,6]);
+// Regions whose town is replaced by a modelled one once it loads. Drying racks and rope bridges stay.
+const modelled=new Set([1,2,3,4,5,6]);
 export function buildTown(kit,k,p,[CX,CZ]){
   const {height,select,block,shadow,box,part,line,turn,tri,face,blade,lancet,pennant,lamp,foliage,lamplight,shapes,setLod,setFabric,mix,tint,castle}=kit,{cube,oct,rock,tube,spike}=shapes;
   let seed=7919*k+31;
@@ -372,7 +372,7 @@ export function buildTown(kit,k,p,[CX,CZ]){
   const girth={log:3.9,hull:4,dome:3.8,tent:3.7,stump:3.7,basalt:3.7,villa:4.1,kiln:3.1,observatory:7.2,heart:6};
   for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[k]){
     const facing=['kiln','headframe','ore','rack','bell','ribs','court','fire','prisms','cap','keep','bridge','colonnade','crucible'].includes(kind)?0:kind==='observatory'||kind==='heart'||kind==='forge'?-.42:kind==='catcher'||kind==='anvil'||kind==='orrery'||kind==='well'||kind==='rotunda'?0:atan2(tu-u,tv-v);
-    if(modelled.has(k)&&kind!=='rack')kit.setPlain(k+1);
+    if(modelled.has(k)&&kind!=='rack'&&kind!=='bridge')kit.setPlain(k+1);
     const S=site(u,v,facing,s,girth[kind]||0);S.u=u;S.v=v;make[kind](S,tu,tv);
     kit.setPlain(0);
   }
@@ -384,6 +384,8 @@ export function buildTown(kit,k,p,[CX,CZ]){
   if(k===3)for(const d of [-1,1])block(CX-.4+d*8.6,CZ+42,3);
   // The feet of the elephant. goldsteppe.js builds it.
   if(k===4)for(const d of [-1,1])for(const v of [3.7,-5])block(CX+d*6,CZ+44.6+v,1.85);
+  // The hooves of the Antler King. thornwild.js builds it.
+  if(k===5)for(const d of [-1,1])for(const v of [4.5,-5])block(CX-1+d*5.35,CZ+43+v,1.3);
   // The feet of the tusk gate and its walls, which emberhold.js builds.
   if(k===6)for(const d of [-1,1]){block(CX+1.6+d*6.1,CZ+36,2.2);for(let i=0;i<4;i++)block(CX+1.6+d*(9.3+i*2.3),CZ+36-i*.5,1.2)}
   if(modelled.has(k))kit.setPlain(k+1);
