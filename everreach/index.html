@@ -19,6 +19,9 @@
 <link rel="modulepreload" href="classes.js">
 <link rel="modulepreload" href="rewards.js">
 <link rel="modulepreload" href="bounties.js">
+<link rel="modulepreload" href="story.js">
+<link rel="modulepreload" href="props.js">
+<link rel="modulepreload" href="party.js">
 <link rel="modulepreload" href="saves.js">
 <link rel="modulepreload" href="settings.js">
 <link rel="modulepreload" href="coach.js">
@@ -42,11 +45,11 @@
 <link rel="preload" as="image" href="logo.webp">
 <link rel="preload" as="image" href="dawn.webp" fetchpriority="low">
 <title>Everreach · Shards of Dawn</title>
-<link rel="stylesheet" href="style.css?v=639ad81cff67">
+<link rel="stylesheet" href="style.css?v=6ce1b72a63ce">
 <link rel="stylesheet" href="gear.css?v=b87ef99d26e0">
 <link rel="stylesheet" href="royal.css?v=459ecdae534f">
-<link rel="stylesheet" href="classes.css?v=688903e68672">
-<link rel="stylesheet" href="vale.css?v=5477677f5a75">
+<link rel="stylesheet" href="classes.css?v=6321b126cba0">
+<link rel="stylesheet" href="vale.css?v=43c6cdaf65ac">
 </head>
 <body>
 <main id="game">
@@ -65,8 +68,9 @@
 <button id="dodge" data-act="dodge" aria-label="Roll" title="Roll"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 20a9.5 9.5 0 1 1 5 6.3M12 26.300l-1.700-6M12 26.300l6-1.200" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="17" r="2.800" fill="currentColor"/></svg></button>
 <button id="use" data-act="use" hidden></button>
 <div id="xp"><i></i><span></span></div>
-<div id="bark" role="status" hidden></div><div id="talk" role="dialog" hidden></div><div id="boon" hidden></div>
+<div id="talk" role="dialog" hidden></div><div id="boon" hidden></div>
 <button id="gain" data-act="gain" hidden></button>
+<div id="bark" role="status" hidden></div>
 <div id="way" aria-hidden="true" hidden><span></span><i></i></div>
 <div id="coach" role="status"></div>
 <div id="notice" aria-live="polite"></div><div id="telegraph" role="alert"></div>

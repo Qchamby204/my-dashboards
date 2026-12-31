@@ -51,3 +51,20 @@
 .lefty .ability:nth-child(7){left:calc(var(--ab)*2.02)}
 .lefty .ability:nth-child(8){left:calc(var(--ab)*.95)}
 .large #boons span{font-size:14px}
+
+/* Companions and people under protection. */
+#party{position:absolute;left:var(--L);display:grid;gap:4px;width:138px;pointer-events:none}
+#party button{pointer-events:auto;position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-height:26px;padding:3px 8px 6px;border:1px solid #d9b56a66;border-radius:5px;background:#081426d9;color:#fff4d9;font:600 12px/1.2 Inter;text-align:left}
+#party button:after{content:'';position:absolute;inset:-3px 0}
+#party small{font-size:10px;color:#b9cbe0;font-weight:500}
+#party i{position:absolute;left:0;bottom:0;height:3px;background:#5fdc8a;border-radius:0 2px 2px 5px;transition:width .2s}
+#party .low i{background:#ff8b5e}
+#party .down{opacity:.65}
+#party .chosen{border-color:#ffe08a;box-shadow:0 0 8px #ffd56a88}
+.large #party{width:166px}.large #party button{font-size:14px}.large #party small{font-size:12px}
+.spoken{font-size:17px;line-height:1.6;max-width:56ch}
+.spoken small{color:#b9cbe0;font-size:14px}
+.choices{display:grid;gap:10px;margin-top:12px}
+.choices .tile{text-align:left;font-weight:600}
+.choices .tile small{display:block;margin-top:4px;font-weight:400}
+.list .tile.active{border-color:#ffd77f}

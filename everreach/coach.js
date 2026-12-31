@@ -11,12 +11,13 @@ const lessons={
 export const learned=id=>opts.lessons.includes(id)
 export function learn(id){if(!learned(id)){opts.lessons.push(id);keepOptions()}}
 export function skipLessons(){for(const id in lessons)if(!learned(id))opts.lessons.push(id);keepOptions()}
-export function lesson({loot,fighting}){
- if(!learned('move'))return 'move'
- if(!learned('look'))return 'look'
+export function lesson({loot,fighting,busy}){
+ // Nothing about walking or looking in the middle of a fight.
+ if(!busy&&!learned('move'))return 'move'
+ if(!busy&&!learned('look'))return 'look'
  if(!learned('attack'))return 'attack'
  if(!learned('skill')&&fighting)return 'skill'
- if(!learned('bag')&&loot&&!fighting)return 'bag'
+ if(!learned('bag')&&loot&&!fighting&&!busy)return 'bag'
  return ''
 }
 export const lessonText=(id,keyboard)=>lessons[id]?.[keyboard?1:0]||''
