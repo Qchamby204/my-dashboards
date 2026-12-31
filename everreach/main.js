@@ -41,6 +41,7 @@ import {paintGround,ringMark} from './decals.js'
 import {drawArms,tickArms} from './arms.js'
 import * as T from './three.js'
 import {tend,warm} from './sculpt.js'
+import {Quiet,partyOpen,needy} from './quiet.js'
 import {castSun,gradeColour,casts} from './sun.js'
 import {skyMood,relief} from './light.js'
 import {Grass} from './grass.js'
@@ -698,7 +699,7 @@ function showUnit(e){
  e.m.position.set(e.x,ground(e.x,e.z),e.z);scene.add(e.m)
  e.label=doc.createElement('div');e.label.className='label'+(e.enemy?' hostile':e.folk?' folk':e.poi?' place':'');$('#labels').append(e.label)
  e.label.style.color=e.ally?'#8cfde3':e.folk?'#ffeecb':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
- e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet&&!e.guest&&e.ally!=='Ward'?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
+ e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(opts.words&&e.ally&&!e.pet&&!e.guest&&e.ally!=='Ward'?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
 }
 function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted=null;e.afraid=0;e.stunSafe=0}
 // Dressing a newcomer takes a moment. On the road, people and creatures step in one a frame, nearest first.
@@ -1512,6 +1513,9 @@ function drawResource(){
 }
 // Companions and anyone under protection. A healer taps a name to choose who is mended first.
 let partyText=''
+// Which cards are open and which have folded into a badge.
+const quiet=new Quiet(),shut='<em data-fold aria-label="Hide" role="button">×</em>'
+let askedParty=0
 // The left column stacks from the objective down, so no card ever covers another.
 let taskBox=null
 function stackCards(){
@@ -1524,12 +1528,16 @@ function stackCards(){
    const low=[$('#radar'),$('#shortcuts')].map(o=>o?.getBoundingClientRect?.().bottom||0)
    el.style.top=Math.max(...low)+18+'px';continue
   }
-  el.style.top=above.offsetTop+above.offsetHeight+6+'px';above=el
+  // Badges sit side by side. Open cards stack.
+  const small=o=>o.classList.contains('badge')||o.classList.contains('folded')
+  if(small(el)&&small(above)){el.style.top=above.offsetTop+'px';el.style.left=above.offsetLeft+above.offsetWidth+8+'px'}
+  else{el.style.top=above.offsetTop+above.offsetHeight+6+'px';el.style.left=''}
+  above=el
  }
  // On a short screen the companions sit two or three abreast, clear of the thumb below them.
  const el=$('#party'),pad=$('#stick');
- if(el?.offsetHeight&&pad?.offsetHeight){
-  const n=el.children.length,row=el.children[0].offsetHeight+4,room=pad.offsetTop-12-el.offsetTop,wide=[1,2,3].find(k=>Math.ceil(n/k)*row-4<=room)||3
+ if(el?.offsetHeight&&pad?.offsetHeight&&!el.classList.contains('folded')){
+  const n=el.querySelectorAll('button').length,row=el.children[0].offsetHeight+4,room=pad.offsetTop-12-el.offsetTop,wide=[1,2,3].find(k=>Math.ceil(n/k)*row-4<=room)||3
   el.classList.toggle('pair',wide===2);el.classList.toggle('trio',wide===3)
   // Where even one row will not fit, they stand beside the stick instead.
   const tight=Math.ceil(n/wide)*row-4>room,side=opts.hand?'right':'left',beside=pad.offsetWidth+26+(opts.hand?innerWidth-pad.offsetLeft-pad.offsetWidth:pad.offsetLeft)
@@ -1543,13 +1551,15 @@ function stackCards(){
  banner.style.top=innerHeight>innerWidth&&foot>innerHeight*.39&&!held()&&!run?.crawl?.cine?foot+'px':''
 }
 function tickParty(){
- const list=allies(),h=list.map((f,j)=>{
+ const list=allies(),wide=partyOpen(list,{fight:t<aggro||!!target?.enemy,run:!!run,away:opts.away,always:opts.words,asked:t<askedParty})
+ const h=!wide&&list.length?'<button data-act="company" class="badge'+(needy(list)?' low':'')+'" aria-label="Show your companions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.800 20c.3-4 2.600-6.300 6.200-6.300s5.900 2.300 6.200 6.300M15.500 5a3.300 3.300 0 0 1 0 6.200M17.500 14c2.300.8 3.600 2.800 3.800 6"/></svg></button>':list.map((f,j)=>{
   const share=f.down?0:f.hp/f.max
   return '<button data-act="ward-'+j+'" class="'+(f===ward||f.covered>t?'chosen ':'')+(f.down?'down':share<.35?'low':'')+'" aria-label="'+f.name+', '+Math.round(share*100)+'% health"><b>'+f.name+'</b><small>'+(f.down?'Down '+Math.ceil(f.down-t):f.ally==='Ward'?'Protect':f.ally)+'</small><i style="width:'+Math.round(share*100)+'%"></i></button>'
- }).join('')+(list.some(f=>f.ally!=='Ward')?'<button data-act="order" class="order" aria-label="Party order: '+plan+'. Tap to change"><b>'+plan+'</b><small>Order</small></button>':'')
+ }).join('')+(list.some(f=>f.ally!=='Ward')?'<button data-act="order" class="order" aria-label="Party order: '+plan+'. Tap to change"><b>'+plan+'</b><small>Order</small></button>':'')+(list.length?shut:'')
  let el=$('#party');if(!el){if(!list.length)return;$('#stick').insertAdjacentHTML('beforebegin','<div id="party"></div>');el=$('#party')}
  if(!el?.style)return
  if(h!==partyText){partyText=h;html('#party',h)}
+ el.classList?.toggle('folded',!wide&&!!list.length)
 
 }
 let boonText=''
@@ -1591,9 +1601,12 @@ function uiTick(){
   $('#target i').style.width=target.hp/target.max*100+'%';text('#target small',Math.ceil(target.hp)+' HP · '+Math.round(dist(p,target))+' m')
  }
  let obj=run?.echo?run.echo.objective():run?.crawl?[ruins[run.i],run.crawl.objective(),run.crawl.target()]:run?[run.mode+(['Dungeon','Vault'].includes(run.mode)?'':' · T'+run.tier),'Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · Leave',null]:nextTask()
- let s='<b>'+obj[0]+'</b>'+obj[1]+(obj[2]?' <small>'+Math.round(dist(p,obj[2]))+' m</small>':'')
+ const wide=quiet.open('task',obj[0]+obj[1],t,{always:opts.words}),taskCard=$('#objective')
+ taskCard.classList?.toggle('badge',!wide)
+ let s=shut+'<b>'+obj[0]+'</b>'+obj[1]+(obj[2]?' <small>'+Math.round(dist(p,obj[2]))+' m</small>':'')
  if(s!==task){html('#objective',s);task=s}
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
+ $('#xp').classList?.toggle('still',!quiet.open('xp',p.level+'/'+p.xp+'/'+st.score,t,{always:opts.words,stay:4}))
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
  goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);wonderWatch()
@@ -1609,7 +1622,7 @@ function uiTick(){
  display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  guideTick();tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw);display('event',!!story)
- if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
+ if(story){$('#event').classList?.toggle('badge',!quiet.open('event',story.name+story.goal,t,{always:opts.words}));text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
  showSky()
  const warning=near.find(e=>e.zone)
  const winded=!warning&&near.find(e=>e.winded>t&&e.active)
@@ -1638,7 +1651,7 @@ function guideTick(){
  const heard=!$('#bark').hidden||!!(target&&p.progress[0]<3&&!p.trial)
  if(offer&&heard)offerUntil=Math.max(offerUntil,t+8)
  display('gain',!!offer&&!heard)
- if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line=picture(p.cls,offer)+'<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line);hydrate($('#gain'))}}
+ if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line=shut+picture(p.cls,offer)+'<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line);hydrate($('#gain'))}}
  const next=$('#notice').textContent||run||looting||offer&&!heard?'':nextLesson(p,{region:here(),loot:p.inventory.length>0&&!offer,fighting:!!target&&dist(p,target)<range()+2,busy:!!target||t<aggro})
  if(next!==hint){hint=next;$('#coach').className='at-'+hint;$('#hud').dataset.hint=hint}
  text('#coach',direction(hint,keyboard,fight.skill(1).n))
@@ -2016,8 +2029,25 @@ function openRealm(a,n){
   try{go()}finally{preparing=false;veil.hidden=true}
  }))
 }
+// Anything that is only words goes away when tapped.
+function fold(e){
+ const mark=e.target.closest('[data-fold]'),card=e.target.closest('#objective,#event,#party,#notice,#toast,#coach,#bark,#gain');if(!card)return false
+ const id=card.id;if(!id)return false
+ if(id==='objective'&&card.classList.contains('badge')){quiet.unfold('task',t);uiTick();return true}
+ if(id==='event'){if(card.classList.contains('badge'))quiet.unfold('event',t);else quiet.fold('event');uiTick();return true}
+ if(id==='notice'){clearTimeout(noticeTime);html('#notice','');return true}
+ if(id==='toast'){clearTimeout(toastTime);display('toast',false);return true}
+ if(id==='bark'){hush();return true}
+ if(id==='coach'){if(hint)learn(hint);text('#coach','');return true}
+ if(!mark)return false
+ if(id==='objective')quiet.fold('task')
+ if(id==='party'){opts.away=true;askedParty=0;keepOptions()}
+ if(id==='gain')offer=null
+ uiTick();return true
+}
 doc.addEventListener('click',e=>{
  if(preparing)return
+ if(ui==='play'&&!screen&&p&&fold(e)){sound('close');return}
  let b=e.target.closest('button[data-act]');if(!b||b.disabled)return
  const [a,n]=b.dataset.act.split('-')
  if(a!=='skill'&&a!=='dodge')sound(({close:'close',Journal:'page',Map:'page',help:'page',next:'page',Gear:'open',Talents:'open',Sets:'open',Journey:'open',Menu:'open'})[a])
@@ -2073,6 +2103,7 @@ doc.addEventListener('click',e=>{
    if(role()!=='Healer'){notify('As a tank or healer, tap a name to protect them.',1800);break}
    ward=ward===f?null:f;if(ward)notify('Your healing goes to '+f.name+' first.',1600);break
   }
+  case 'company':opts.away=false;askedParty=t+12;keepOptions();uiTick();break
   case 'order':plan=nextPlan(plan);notify(plan+'. '+plans[plan].say,3200);break
   case 'Journal':openPanel(run||p.trial&&b.id==='objective'&&!p.trackSide?'Journey':'Journal');break
   case 'Journey':if(selectedMode==='Vault'&&!run)selectedMode='Dungeon';openPanel('Journey');break
