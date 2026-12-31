@@ -10,7 +10,7 @@ const trim={talk0:.34,talk1:.32,talk2:.28,talk3:.26,tap:.22,open:.3,close:.26,pa
  fire:.5,frost:.4,holy:.36,shadow:.46,nature:.42,storm:.56,arcane:.34,burst:.6,warn:.5,
  call0:.5,call1:.55,call2:.36,call3:.6,call4:.5,pain0:.36,pain1:.42,pain2:.3,pain3:.5,pain4:.42,howl:.3,growlBig:.75,roar:.85,keep1:.7,keep2:.8,keep3:.62,keep4:.85,keep5:.75,keep6:.85,keep7:.85,
  thunder:.9,thunderNear:1,grass:.17,dirt:.2,cobble:.2,plank:.26,snow:.22,sand:.16,ash:.2,wade:.26,paw:.12,stomp:.5,mail:.07,heart:.6,
- flutter:.3,bark:.3,meow:.22,purr:.5,leavesStir:.16,firework:.6,bleat:.26,bird0:.09,bird1:.075,bird2:.08,bird3:.085,owl:.13,crow:.16,gull:.12,frog:.14,insect:.05,crystal:.14,iceCreak:.24,ember:.2,windchime:.1,cattle:.26,anvil:.2,chop:.3,broom:.1,wagon:.3,star:.4}
+ flutter:.3,bark:.3,meow:.22,purr:.5,leavesStir:.16,firework:.6,kilnLight:.55,chainWheel:.45,lensTurn:.4,thornCut:.5,quench:.42,dawnFlare:.42,steam:.3,sandPour:.32,starfall:.3,lightBeam:.24,bleat:.26,bird0:.09,bird1:.075,bird2:.08,bird3:.085,owl:.13,crow:.16,gull:.12,frog:.14,insect:.05,crystal:.14,iceCreak:.24,ember:.2,windchime:.1,cattle:.26,anvil:.2,chop:.3,broom:.1,wagon:.3,star:.4}
 const beds={breeze:.42,gale:.34,leaves:.26,water:.34,falls:.42,sea:.4,rain:.42,hearth:.4,night:.2,cave:.42,lava:.5,hum:.16,crowd:.34}
 const castSound=['swingHeavy','holy','bow','stab','fire','shadow','holy','nature','storm']
 

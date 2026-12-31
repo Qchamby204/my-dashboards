@@ -2,6 +2,7 @@
 import {land} from './lore.js'
 import {people} from './folk.js'
 import {pets} from './pets.js'
+import {tales} from './firesides.js'
 // Two sights in each region: the animal first, then the bird.
 export const sights=[
  [['Meadow hare','Sits up to look at you before deciding.'],['Barleyfinch','Eats what Hanne drops at lunch.']],
@@ -15,11 +16,11 @@ export const sights=[
 export const sightID=(zone,bird)=>zone*2+(bird?1:0)
 export function tally(p,i){
  const met=(p.met||[]).filter(k=>k.startsWith(i+'/')).length
- return {animal:!!p.sights?.includes(sightID(i,0)),bird:!!p.sights?.includes(sightID(i,1)),pet:!!p.pets?.includes(i),met,folk:people[i].length,lantern:!!p.fests?.includes(i)}
+ return {animal:!!p.sights?.includes(sightID(i,0)),bird:!!p.sights?.includes(sightID(i,1)),pet:!!p.pets?.includes(i),met,folk:people[i].length,lantern:!!p.fests?.includes(i),fire:!!p.fires?.includes(i)}
 }
-export const finished=(p,i)=>{const c=tally(p,i);return c.animal&&c.bird&&c.pet&&c.lantern&&c.met>=c.folk}
-export const noticed=p=>land.reduce((n,_,i)=>{const c=tally(p,i);return n+c.animal+c.bird+c.pet+c.lantern+c.met},0)
-export const everything=land.length*4+people.flat().length
+export const finished=(p,i)=>{const c=tally(p,i);return c.animal&&c.bird&&c.pet&&c.lantern&&c.fire&&c.met>=c.folk}
+export const noticed=p=>land.reduce((n,_,i)=>{const c=tally(p,i);return n+c.animal+c.bird+c.pet+c.lantern+c.fire+c.met},0)
+export const everything=land.length*5+people.flat().length
 // Pays once for each finished page. Returns the region just completed, or -1.
 export function closePage(p){
  for(let i=0;i<land.length;i++)if(!p.pages?.includes(i)&&finished(p,i)){(p.pages??=[]).push(i);return i}
@@ -33,5 +34,5 @@ export function notesHTML(p,here){
   return '<section class="tile'+(finished(p,i)?' whole':'')+'"><b>'+land[i]+(finished(p,i)?' · Page finished':'')+'</b>'+(open?'<ul>'+
    mark(c.animal,c.animal?beast:'An animal in the fields',c.animal?about:'Look beyond the edge of town.')+mark(c.bird,c.bird?bird:'A flock on the ground',c.bird?song:'They feed by day, in fair weather.')+
    mark(c.pet,c.pet?pets[i].name:'A '+pets[i].kind+' in town',c.pet?'Greeted and approved of.':'Say hello.')+mark(c.met>=c.folk,'People · '+c.met+' of '+c.folk,c.met>=c.folk?'You know everyone here.':'Bards come out in the evening.')+
-   mark(c.lantern,'Lantern night',c.lantern?'You sent one up.':'Be in town on a clear evening.')+'</ul>':'<small>You have not been here yet.</small>')+'</section>'}).join('')+'</div></div>'
+   mark(c.lantern,'Lantern night',c.lantern?'You sent one up.':'Be in town on a clear evening.')+mark(c.fire,c.fire?tales[i].name:'A fireside tale',c.fire?'Told by '+tales[i].who+'.':'Visit the road camp after dark.')+'</ul>':'<small>You have not been here yet.</small>')+'</section>'}).join('')+'</div></div>'
 }

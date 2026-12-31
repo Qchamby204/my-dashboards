@@ -13,6 +13,8 @@ const gold=0xffc14d,iron=0x4a5068,cream=0xf6e8cb
 // Rooms and passages are [x0,x1,z0,z1]. The hero enters at the south, z 9.
 // hall is the keeper's round chamber. gate is the passage it seals.
 // keys are the things that open the gate. packs are [x,z,how many].
+// What each region's mechanisms and hazards sound like.
+export const works=['','kilnLight','chainWheel','lensTurn','bell','thornCut','quench','dawnFlare'],traps=['','burst','iceCreak','starfall','sandPour','swingHeavy','steam','lightBeam']
 export const plans=[null,
  {rooms:[[-6,6,0,12],[-2,2,-6,0],[-14,14,-20,-6],[-18,-14,-15,-11],[-30,-18,-20,-6],[14,18,-15,-11],[18,30,-20,-6],[-3,3,-32,-20]],
   hall:[0,-48],gate:[-3,3,-29,-28],hidden:{rooms:[[22,25,-26,-20],[18,30,-36,-26]],wall:[22,25,-22,-21],chest:[24,-33]},
@@ -370,7 +372,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  function unlock(){
   if(open)return;open=true;forget();g.play('doorCreak',{x:art.gx,z:art.gz});shake=.4;g.announce('The keeper’s door is open','',2200)
  }
- function finish(k){k.done=true;k.part.visible=true;g.play(i===4?'bell':'chest',k);g.pulse(k,tone.glow)}
+ function finish(k){k.done=true;k.part.visible=true;g.play(works[i],k);g.pulse(k,tone.glow)}
  function touch(k){
   if(plan.turn){
    k.steps=(k.steps+3)%4;k.face=k.want+k.steps*PI/2;g.play('stone',k)
@@ -379,7 +381,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
    k.lit=time+1.6;k.part.visible=true;g.play('bell',{x:k.x,z:k.z,pitch:1.3-.18*k.extra})
    if(k.extra===3-rung){rung++;k.done=true;g.pulse(k,tone.glow);if(rung<3)g.say('',plan.done)}
    else{rung=0;for(const q of keys){q.done=false;q.part.visible=false}g.say('','A sour note. The bells fall silent.');if(!told['sour'+k.n]){told['sour'+k.n]=1;const e=foe(k.x+(k.x>-20?-2.4:2.4),k.z+2.4,{factor:.8*might});if(!free(e.x,e.z)){e.x=k.x;e.z=k.z+2.6}e.active=true}}
-  }else if(plan.timed){k.done=true;k.until=time+plan.timed;k.part.visible=true;g.play('chest',k);g.pulse(k,tone.glow);if(!told.fade){told.fade=1;g.say('','It will not burn for long. Find the others.')}}
+  }else if(plan.timed){k.done=true;k.until=time+plan.timed;k.part.visible=true;g.play(works[i],k);g.pulse(k,tone.glow);if(!told.fade){told.fade=1;g.say('','It will not burn for long. Find the others.')}}
   else{
    finish(k);k.spin=time;g.say('',plan.done)
    if(plan.lava)lava[k.n].cool=time
@@ -414,7 +416,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
   for(const h of hazards){
    const [a,b,c,d]=h.r,q=(t+h.shift)%PERIOD,quiet=phase==='gone',warn=!quiet&&q<WARN;h.live=!quiet&&q>=WARN&&q<WARN+LIVE
    h.mark.material.opacity=warn?.14+.34*q/WARN:h.live?.5:.1
-   if(h.live&&!h.was&&!cine&&within([a-7,b+7,c-7,d+7],g.p.x,g.p.z))g.play(i===2?'iceCreak':i===5?'swing':'burst',{x:(a+b)/2,z:(c+d)/2,gain:.5})
+   if(h.live&&!h.was&&!cine&&within([a-7,b+7,c-7,d+7],g.p.x,g.p.z))g.play(traps[i],{x:(a+b)/2,z:(c+d)/2,gain:.5})
    h.was=h.live
    for(let k=0;k<18;k++){
     const x=a+(b-a)*((k*.618+.31)%1),z=c+(d-c)*((k*.382+.17)%1),v=h.live?(q-WARN)/LIVE:0

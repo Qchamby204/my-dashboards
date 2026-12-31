@@ -63,6 +63,8 @@ export const remarks={
  hurt:['You’re bleeding on the cobbles. Sit down a moment.','That needs a bandage.'],
  low:['New boots? You’ll want to break those in.','Everyone starts with a dull sword.'],
  high:['Is that who I think it is?','Make way. That armour has seen some things.'],
+ alarm:['Behind me!','To the gate!','Not in my town!','I have your left!'],
+ relief:['Well fought. The gate is quiet again.','Good. I was getting stiff.','One for the ledger.','Clean work. Mind the cobbles.'],
  saved:['You kept the road open. The whole town heard.','My cousin was on that cart. Thank you.']
 }
 export const rovers=[
