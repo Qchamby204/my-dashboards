@@ -8,7 +8,7 @@ const made=new WeakMap()
 export function coarse(g,{keep=.45,cell=0}={}){
  if(made.has(g))return made.get(g)
  const total=(g.index||g.attributes.position).count,b=g.boundingBox||(g.computeBoundingBox(),g.boundingBox),span=max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)
- let list=null;for(const n of cell?[span/cell]:[30,24,19,15,12]){list=join(g,b,span/n);if(cell||list.length<total*keep)break}
+ let list=null;for(const n of cell?[span/cell]:[30,24,19,15,12,10]){list=join(g,b,span/n);if(cell||list.length<total*keep)break}
  let q=g
  if(list.length&&list.length<total*.85){
   q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k])

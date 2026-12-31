@@ -24,4 +24,9 @@ for(const name of Object.keys(bodies))if(!name.endsWith('-w')&&!name.startsWith(
 {const {wearFor}=await import('../townwear.js'),seen=new Set(),hats=new Set()
 for(let town=0;town<8;town++){const w=wearFor({trade:'farmer',name:'Runa',town});seen.add(w.a+w.b);for(const n of ['Runa','Ilar','Noor','Sable'])hats.add(wearFor({trade:'farmer',name:n,town}).hat);for(const trade of ['warden','courier','scribe','miner','fisher','lenser','drover','herbalist','smith','keeper','farmer','baker','child'])assert.ok(bodies[wearFor({trade,town}).body],trade+' has clothes')}
 assert.equal(seen.size,8,'eight regional colours');assert.ok(hats.size>=8,'a hat for each region');assert.equal(wearFor({trade:''}),null)}
+// The lowest setting borrows a cheaper shape and gives the first one back untouched.
+{const T=await import('../three.js'),{lighten}=await import('../thrift.js'),g=new T.SphereGeometry(.9,48,32),m=new T.Mesh(g),full=g.index.count
+lighten(m,true);assert.notEqual(m.geometry,g);const n=m.geometry.index.count;assert.ok(n>300&&n<full*.5,'cheaper: '+n/3+' of '+full/3);m.geometry.computeBoundingBox();assert.ok(m.geometry.boundingBox.max.y>.8)
+assert.equal(m.geometry.attributes.position,g.attributes.position);lighten(m,false);assert.equal(m.geometry,g);assert.equal(g.index.count,full)
+const loose=new T.Mesh(g.toNonIndexed());lighten(loose,true,{cell:.2});assert.ok(loose.geometry.index.count<full*.5)}
 console.log('Figures passed:',Object.keys(bodies).length,'files')
