@@ -257,3 +257,30 @@
 #telegraph.shelter:not(:empty){background:#0c463dee;color:#baffde;border-color:#8fffd6}
 @media(orientation:portrait){#telegraph:not(:empty){bottom:calc(155px + var(--B));max-width:90vw}}
 @media(orientation:landscape) and (max-width:715px){#telegraph:not(:empty){max-width:32vw}}
+/* Fingers are wider than the art. Extend the reach of small controls. */
+#stick:after{content:'';position:absolute;inset:-24px;border-radius:50%}
+#shortcuts .tool:after,.ability:after{content:'';position:absolute;inset:-5px;border-radius:inherit}
+body{-webkit-touch-callout:none}
+/* Left-handed play swaps the thumbs. */
+.lefty #stick{left:auto;right:calc(var(--R) + 14px)}
+.lefty #combat{right:auto;left:var(--L)}
+.lefty .ability:nth-child(n){right:auto}
+.lefty .ability:nth-child(1){left:calc(var(--ab)*.16)}
+.lefty .ability:nth-child(2){left:calc(var(--ab)*1.76)}
+.lefty .ability:nth-child(3){left:calc(var(--ab)*1.35)}
+.lefty .ability:nth-child(4){left:calc(var(--ab)*.12)}
+.lefty .ability:nth-child(5){left:calc(var(--ab)*3.01)}
+.lefty #coach.at-move{left:auto;right:calc(var(--R) + 6px)}
+.lefty #coach.at-attack,.lefty #coach.at-skill{right:auto;left:var(--L)}
+/* Large text and buttons. */
+.large #hud{--ab:clamp(50px,14vh,88px)}
+.large #objective,.large #objective b,.large .unitInfo>b,.large #target b{font-size:16px}
+.large #way,.large .label,.large .label.hostile,.large #xp span,.large #region,.large .bar small{font-size:14px}
+.large .bar{height:18px}.large .bar small{line-height:16px}
+.large #shortcuts .tool{width:48px}
+.large #use,.large #toast,.large #telegraph:not(:empty),.large #coach,.large #gain,.large #gain b,.large #notice small{font-size:16px}
+.large #pane{zoom:1.14}
+@media(orientation:portrait){.large #hud{--ab:51px}}
+/* Reduced motion chosen in the Menu matches the device setting. */
+.calm .embers,.calm .embers i{display:none}
+.calm .ability.lit:before,.calm .hit,.calm #notice:not(:empty),.calm #coach,.calm #arrival i:before{animation:none}
