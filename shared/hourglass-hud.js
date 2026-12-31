@@ -223,6 +223,19 @@
     }
     base.globalAlpha = 1;
     if (!still() && !wall.glow && dark) { base.filter = 'blur(' + Math.max(2, cellNear * .45) + 'px)'; base.globalAlpha = .28; base.drawImage(base.canvas, 0, 0, w, h); base.filter = 'none'; base.globalAlpha = 1; }
+    if (tone) {
+      // Daylight: the wheel is lit from the front. Weeks turned toward you catch the light; the
+      // years rolling away over the top and under the bottom fall into soft shade.
+      base.globalCompositeOperation = 'source-atop';
+      const lit = base.createLinearGradient(0, cy - R, 0, cy + R);
+      lit.addColorStop(0, dark ? 'rgba(6,10,22,.55)' : 'rgba(70,52,30,.28)');
+      lit.addColorStop(.38, 'rgba(255,255,255,0)');
+      lit.addColorStop(.5, dark ? 'rgba(255,240,210,.16)' : 'rgba(255,255,255,.3)');
+      lit.addColorStop(.62, 'rgba(255,255,255,0)');
+      lit.addColorStop(1, dark ? 'rgba(6,10,22,.55)' : 'rgba(70,52,30,.28)');
+      base.fillStyle = lit; base.fillRect(0, 0, w, h);
+      base.globalCompositeOperation = 'source-over';
+    }
     stamp2(base.canvas);
     ctx.globalCompositeOperation = dark && !tone ? 'lighter' : 'source-over';
     // This week: a beam with a pulsing ring.
