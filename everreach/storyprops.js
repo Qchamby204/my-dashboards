@@ -4,7 +4,7 @@ const paint=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});pai
 const shapes={box:()=>new T.BoxGeometry(),stone:()=>new T.IcosahedronGeometry(1,0),gem:()=>new T.OctahedronGeometry(1,0),rod:()=>new T.CylinderGeometry(1,1,1,8),cone:()=>new T.ConeGeometry(1,1,7),hoop:()=>new T.TorusGeometry(1,.1,5,16)}
 const cut={}
 const shape=n=>cut[n]??=(()=>{const g=shapes[n](),flat=g.index?g.toNonIndexed():g;return flat.attributes.position})()
-function build(list){
+export function build(list){
  const at=[],col=[],m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),c=new T.Color()
  for(const [n,hue,x,y,z,w,h=w,d=w,rx=0,ry=0,rz=0] of list){
   const s=shape(n);c.set(hue);m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz)),new T.Vector3(w,h,d))
