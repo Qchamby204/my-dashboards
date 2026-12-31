@@ -20,8 +20,8 @@ def bake(b,name,size=1024,tris=17000,scale_head=1.7,samples=5,keep=('skin','eyes
     mir={id(q.mirror) for q in dup}
     for q in src:
         o=objs[id(q)];me=o.data;n=len(me.polygons)
-        f={'skin':scale_head,'eyes':1.9,'brow':1.5,'scalp':.5,'lock':.8,'shirt':.85,'cape':.7,'mane':.5,'strand':.55,'ray':.6,'rayin':.5,'helm':1.25,'lion':1.1,'coat':.4,'thigh':.75}.get(q.name,1.0)*getattr(q,'paint',1)
-        x=me.attributes['dens'];y=np.empty(n,'f4');x.data.foreach_get('value',y);x.data.foreach_set('value',y*f);x=me.attributes.new('twin','INT','FACE');x.data.foreach_set('value',[int(id(q) in mir)]*n)
+        f={'skin':scale_head,'eyes':1.9,'brow':1.5,'scalp':.5,'lock':.8,'shirt':.85,'cape':.7,'mane':.5,'strand':.55,'ray':.6,'rayin':.5,'helm':1.25,'lion':1.1,'robe':1.3,'halo':.8,'bell':.7,'tab':1.1,'pane':.9,'icicle':.6,'hood':.7,'bodice':.7,'sleeve':.7,'thigh':.35,'calf':.35,'coat':.4,'coat2':1}.get(q.name,1.0)*getattr(q,'paint',1)
+        x=me.attributes['dens'];y=np.empty(n,'f4');x.data.foreach_get('value',y);x.data.foreach_set('value',y*f);x=me.attributes.new('crown','INT','FACE');x.data.foreach_set('value',[int(q.crown)]*n);x=me.attributes.new('twin','INT','FACE');x.data.foreach_set('value',[int(id(q) in mir)]*n)
     order=list(objs.values());bpy.ops.object.select_all(action='DESELECT')
     for o in order:o.select_set(True)
     bpy.context.view_layer.objects.active=order[0];bpy.ops.object.join();o=bpy.context.object;order=[o];me=o.data
@@ -64,11 +64,11 @@ def bake(b,name,size=1024,tris=17000,scale_head=1.7,samples=5,keep=('skin','eyes
     S.cycles.samples=2;run('_n',used,'NORMAL','Non-Color')
     RM=dict(metal=(.42,.35),gold=(.40,.3),leather=(.68,0),cloth=(.92,0),skin=(.62,0),hair=(.6,0),eye=(.18,0),gem=(.2,0),wood=(.8,0),fur=(.9,0))
     for m in used:
-        nt=m.node_tree;out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0];r,k=RM[m.name[6:].split(':')[0]];e=nt.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=(1,r,k,1);nt.links.new(e.outputs[0],out.inputs[0])
+        nt=m.node_tree;out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0];r,k=RM[m.name[6:].split(':')[0]];e=nt.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=(0 if m.name[6:]=='skin' else 1,r,k,1);nt.links.new(e.outputs[0],out.inputs[0])
     S.cycles.samples=1;run('_r',used,'EMIT','Non-Color')
     for m in used:
         nt=m.node_tree;out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0];nt.links.new(nt.nodes['glow'].outputs[0],out.inputs[0])
-    run('_e',used);lit=any(q.glow for q in PIECES) or any(q.art is not None for q in PIECES)
+    run('_e',used);lit=any(np.any(q.glow) for q in PIECES) or any(q.art is not None for q in PIECES)
     # one mesh, one material
     bpy.ops.object.select_all(action='DESELECT')
     for o in order+copies:o.select_set(True)
@@ -81,7 +81,14 @@ def bake(b,name,size=1024,tris=17000,scale_head=1.7,samples=5,keep=('skin','eyes
     while len(o.data.uv_layers)>1:o.data.uv_layers.remove(o.data.uv_layers[1])
     o.data.materials.clear();o.data.materials.append(m);o.data.polygons.foreach_set('material_index',[0]*len(o.data.polygons))
     while o.data.color_attributes:o.data.color_attributes.remove(o.data.color_attributes[0])
-    rig(b,o,*(rigging or ()));return o
+    rig(b,o,*(rigging or ()))
+    if any(q.crown for q in PIECES):
+        n=len(o.data.polygons);x=np.empty(n,'i4');o.data.attributes['crown'].data.foreach_get('value',x)
+        bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.context.view_layer.objects.active=o;bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='DESELECT');bpy.ops.mesh.select_mode(type='FACE');bpy.ops.object.mode_set(mode='OBJECT')
+        o.data.polygons.foreach_set('select',x.astype(bool));bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.separate(type='SELECTED');bpy.ops.object.mode_set(mode='OBJECT')
+        for z in bpy.context.selected_objects:
+            if z!=o and z.type=='MESH':z.name='Crown';z.data.name='Crown'
+    return o
 def frames(b):
     """Joint frames as the game draws them: +Y runs back up the limb, +Z forward."""
     j=b.j;out={}
@@ -108,5 +115,5 @@ def export(name):
     import os
     bpy.ops.object.select_all(action='DESELECT')
     for o in bpy.context.scene.objects:
-        if o.name in('Body','Rig'):o.select_set(True)
+        if o.name in('Body','Rig','Crown'):o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=f'/tmp/work/out/{name}.glb',export_format='GLB',use_selection=True,export_animations=False,export_yup=True,export_apply=False,export_tangents=False,export_influence_nb=4,export_def_bones=False)

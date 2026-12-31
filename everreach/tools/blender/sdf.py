@@ -112,7 +112,6 @@ def sunlion(b):
         tube(b,'cheek','gold',cu,.030,SUNGOLD,H,n=8,flat=.35,up=V(q,-.35,0),taper=lambda u:1.35-.9*u*u)
     mane(b,h,H,SUNGOLD,[(.42,13,.40,.42,.06,0),(.36,11,.62,.85,.30,1),(.22,7,.70,1.2,.50,2)],wd=.16,skip=lambda a:math.cos(a)<-.62)
     facet(b,h.at((0,-.30,.47)),V(0,-1,.45),V(0,0,1),.034,hexc('#ff7a22',1.4),H);PIECES[-1].glow=1
-    beard(b)
     # collar of flame blades, seen from behind
     for k in range(9):
         a=(k-4)*.335;o=V(math.sin(a),0,math.cos(a));L_=.40+.11*((k+1)%2)+.08*math.cos(a);P=[V(0,.150,sh+.005)+V(o[0]*(.13+L_*u),.05*u+.05*u*u,o[2]*(.10+L_*u)) for u in np.linspace(0,1,8)]

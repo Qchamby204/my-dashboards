@@ -165,7 +165,7 @@ function fitHero(canvas,p,gear,state,tint){
  if(!canvas?.isConnected)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const who={race:p.race,cls:p.cls,gear},live3d=canBorrow(),figure=live3d?sculpted(makeHero(who),bodyFor(who),{arms:armsFor(who),who}):makeHero(who);wearRelics(figure,gear);
+ const who={race:p.race,cls:p.cls,gear},live3d=canBorrow(),figure=live3d?sculpted(makeHero(who),bodyFor(who),{race:p.race,arms:armsFor(who),who}):makeHero(who);wearRelics(figure,gear);
  const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;
  if(live3d){
   const live=exhibit(canvas,figure,state,{tint,still:calm()});
