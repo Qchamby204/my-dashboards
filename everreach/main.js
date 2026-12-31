@@ -212,14 +212,14 @@ function animatePreview(dt){
 }
 function animateMovie(dt){
  movieTime+=dt;let a=model.position,f=Math.min(1,movieTime/10),d=14-7*f
- camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false)
+ camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false);flashAt(model.userData,t)
 }
 const spells=new SpellBatch()
 const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
 watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!calm())
 // A roll carries the hero 4.4 metres. Nothing lands during its first part.
 const rollTime=.52,rollSafe=.38,rollRest=2.4
-let rollAt=-9,rollDir=0
+let rollAt=-9,rollDir=0,rollCast=0
 const evading=()=>t-rollAt<rollSafe
 const rollReady=()=>t-rollAt>=rollRest
 function dodge(){
@@ -227,10 +227,16 @@ function dodge(){
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  // Standing still, roll straight back from the enemy.
  rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
- rollAt=t;approach=false;queued=0;hitTime=0;p.angle=rollDir
+ rollAt=t;approach=false;queued=rollCast=0;hitTime=0;p.angle=rollDir
  model.rotation.y=rollDir;model.userData.dance=null
- // A swing that has not landed is given up. Arrows and spells in flight carry on.
- for(let i=impacts.length-1;i>=0;i--)if(impacts[i].source===p&&t<impacts[i].event.land-impacts[i].event.flight){impacts[i].event.end=t-.1;impacts.splice(i,1)}
+ // A swing that has not landed is given up, and its skill is ready again.
+ // Arrows and spells in flight carry on.
+ for(let i=impacts.length-1;i>=0;i--){
+  const {source,event,undo}=impacts[i]
+  if(source!==p||t>=event.land-event.flight)continue
+  undo?.()
+  event.end=t-.1;impacts.splice(i,1)
+ }
  feel.emit('roll',{x:p.x,z:p.z,cls:p.cls})
 }
 // The class rules live in kit.js. This is everything they may touch in the world.
@@ -379,7 +385,11 @@ function advanceCombat(){
   resolve()
   feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own,hitPlayer:victim===p})
   if(lastCrit&&own){event.crit=true;wound(body,t,1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
-  if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far:action===2?1.5:.9})
+  if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite){
+   // Never knock an enemy out of the hero's own reach.
+   const far=Math.min(action===2?1.5:.9,range()-.15-dist(p,victim))
+   if(far>.05)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far})
+  }
   if(death||ui!=='play'||screen)return
  }
 }
@@ -397,16 +407,19 @@ function retire(e){
 }
 function playerAttack(foe,k){
  if(!k)return attack(p,foe,0,()=>fight.deal(foe,1,{k:0,s:{}}))
- const s=fight.skill(k),c=fight.commit(k,foe),wide=s.area||fight.v('area'+k)
+ const s=fight.skill(k),{res,filled}=fight,free=fight.free[k],boost=fight.boost[k],c=fight.commit(k,foe),wide=s.area||fight.v('area'+k)
  if(s.leap&&dist(p,foe)>3)dash={foe,end:t+.45}
  p.move=s.move||(s.leap?'leap':undefined)
  attack(p,foe,wide&&k!==1?2:1,()=>fight.land(c,foe),s.leap?14:s.reach||0)
  p.move=undefined
+ // A blow given up for a roll costs nothing.
+ const mine=impacts.at(-1)
+ if(mine?.source===p)mine.undo=()=>{cooldown[k]=castLock=0;dash=null;fight.res=res;fight.filled=filled;if(free)fight.free[k]=free;if(boost)fight.boost[k]=boost}
 }
 
 function clearUnits(){
  for(const a of fallen)remove(a.m)
- fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=0;streak=0;dash=null;fight.clear()
+ fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=rollCast=0;streak=0;dash=null;fight.clear()
 
  targetFrame='';task=''
  for(const e of entities){removeUnit(e)}
@@ -774,6 +787,8 @@ function cast(k){
   learn('skill');p.move=s.move;support(p,k===3||s.guard||s.shield?3:4,k===3?9:powerHue(p.cls,p.spec,1),k===7?1.6:1);p.move=undefined
   fight.commit(k,target);sound(k===3||s.guard||s.shield?'shield':castSound[p.cls]);if(s.heal||s.hot)sound('heal');if(k!==3)castLock=t+.45;return
  }
+ // A blow asked for in the middle of a roll follows as the hero stands.
+ if(t-rollAt<rollTime){rollCast=k;return}
  if(!target)select(nearestEnemy())
  if(!target||target.locked)return notify('Select an available enemy.')
  const reach=Math.max(range(),s.leap?14:s.reach||0)
@@ -999,6 +1014,8 @@ function stepPlay(dt){
  if(keys.q)yaw-=dt*2;if(keys.e)yaw+=dt*2
  let len=Math.hypot(dx,dz),moving=len>.09
  const rolling=t-rollAt<rollTime
+ if(!rolling&&rollCast){const k=rollCast;rollCast=0;cast(k)}
+ if(ui!=='play')return
  if(rolling){
   const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
   move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
@@ -1063,7 +1080,7 @@ function stepPlay(dt){
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
  camera.position.set(cx+ax,cy,cz+az)
- tremor.apply(camera,t)
+ if(!calm())tremor.apply(camera,t)
  camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67,p.z-Math.cos(yaw)*1.9+az*.35)
 }
 function labels(){
@@ -1293,6 +1310,8 @@ function updateStick(e){
  const b=$('#stick').getBoundingClientRect(),r=b.width*.37,dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,d=Math.max(r,Math.hypot(dx,dy))
  stick.x=dx/d;stick.z=dy/d;$('#stick i').style.transform='translate('+stick.x*r+'px,'+stick.z*r+'px)'
 }
+// A second thumb does not always produce a click while the first holds the stick.
+$('#dodge').onpointerdown=()=>dodge()
 $('#stick').onpointerdown=e=>{stickId=e.pointerId;e.currentTarget.setPointerCapture(stickId);updateStick(e)}
 $('#stick').onpointermove=e=>{if(e.pointerId===stickId)updateStick(e)}
 $('#view').onpointerdown=e=>{
