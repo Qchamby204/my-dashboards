@@ -26,9 +26,10 @@ import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=64df447e5ae7'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=ecf26aaad07a'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
+import {bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
 import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
 import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
@@ -61,7 +62,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
 let queued=0,autoTurn=0,closingIn=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
-let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
+let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedOmen=0,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
 const here=()=>zoneAt(p.x,p.z)
@@ -221,7 +222,7 @@ function startHero(h,fresh=false){
  if(!allowed(p.x,p.z)){const s=validSpot({x:p.x,z:p.z});if(allowed(s.x,s.z))Object.assign(p,s);else Object.assign(p,pos(here(),0,18))}
  const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
  if(rebuilt)setTimeout(()=>notify('Talents have been rebuilt. Your points are ready to spend again.',6000),3200)
- plan='Focus';p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);rescueAt=0;death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
+ plan='Focus';p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedOmen=0;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);rescueAt=0;death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
  if(fresh&&!p.trial)cinematic(0,false)
  else {setUI('play');if(p.trial&&fresh){uiTick();openPanel('Journey')}else announce(land[here()],'Welcome back, '+p.name)}
 }
@@ -325,6 +326,7 @@ const fight=new Fight({
   for(let j=0;j<count;j++)unit({x:p.x+(j-1)*1.6,z:p.z+1.4,i:run?.i??here(),kind:p.cls===5?2:0,ally:'Pet',name,pet:true,leaves:t+seconds})
   updateNear()
  },
+ friends:()=>allies(),
  mend(share){for(const f of allies())mendAlly(f.max*share,true,f)}
 })
 function restat(){st=stats(p);fight.load(gearPowers(p));for(const f of friends)outfit(f,st.maxHp);return st}
@@ -900,7 +902,7 @@ function launch(mode,solo,route,deep=false){
  if(run||(!arenaModes.includes(mode)&&mode!=='Vault')||(!['Dungeon','Vault'].includes(mode)&&p.level<60))return
  const i=here(),tier=cl(selectedTier,1,p.maxTier)
  closePanel();save();clearUnits();remove(model);model=null
- run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0}
+ run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0,omen:Math.min(selectedOmen,openOmen(p,mode,tier))}
  if(mode==='Dungeon')return i?enterDelve(deep):enterCellar(route,deep)
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
  p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();makePlayer()
@@ -947,7 +949,7 @@ function enterDelve(deep){
   leave:()=>leaveRun(),win:victory
  },i,{deep})
  run.tick=c.tick;dressScene(scene,false)
- const at=c.entry;p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);fight.reset();fight.load();restat();makePlayer()
+ const at=c.entry;p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();fight.load();restat();makePlayer()
  matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
  c.populate();updateNear();refreshUI();announce(ruins[i],solo?'Solo':'Party ready')
 }
@@ -962,18 +964,19 @@ function matchTeam(){
 }
 function spawnWave(){
  let {i,mode,tier,wave,total,solo}=run
+ const omen=run.omen?omenScale(run.omen):null,traits=omen&&omenTraits()
  const last=wave===total-1,trial=mode!=='Dungeon'&&mode!=='Vault',bg=mode==='Battleground',level=trial?60:Math.max(levels[i]+1,Math.min(p.level+1,levels[i+1]-1))
  const count=last&&!bg?1:mode==='Tower'?1:2
  for(let j=0;j<count;j++){
   const boss=last&&!bg
-  const factor=(boss?(mode==='Raid'?14:mode==='Heroic'?10:mode==='Tower'?8:mode==='Vault'?6:4.2+wave*.3):bg?2.4:mode==='Tower'?2.6:1.4)*(trial?1+(tier-1)*.175:1)*(solo?1:1.45)
+  const factor=(boss?(mode==='Raid'?14:mode==='Heroic'?10:mode==='Tower'?8:mode==='Vault'?6:4.2+wave*.3):bg?2.4:mode==='Tower'?2.6:1.4)*(trial?1+(tier-1)*.175:1)*(solo?1:1.45)*(omen?.hp||1)
   let tag=mode==='Vault'&&boss?'Echo of '+rare[i]:bg?['Silverblade','Ashwalker','Night Arrow','Oathkeeper'][wave*2+j]:boss?(mode==='Tower'?'Warden of '+orders[tier-1]:keepers[i]):mode==='Tower'?'Spire guard':beasts[i]
   const angle=wave*.88,px=(count===1?0:j?3:-3)*Math.cos(angle)-Math.sin(angle)*7,pz=-7*Math.cos(angle)+(count===1?0:j?3:-3)*Math.sin(angle)
-  unit({x:px,z:pz,i,enemy:true,name:tag,level,boss,kind:bg?null:boss?(i+wave)%2?4:3:(kinds[i]+j+wave)%4,cls:[3,1,2,0][wave*2+j],race:j?4:2,factor,force:(boss?1.4:bg?.85:.7)*(trial?1+(tier-1)*.16:1),bg}).grip=solo?1:{Dungeon:1.8,Heroic:2.2,Raid:2.2,Battleground:1.7}[mode]||1
+  unit({x:px,z:pz,i,enemy:true,name:tag,level,boss,kind:bg?null:boss?(i+wave)%2?4:3:(kinds[i]+j+wave)%4,cls:[3,1,2,0][wave*2+j],race:j?4:2,factor,force:(boss?1.4:bg?.85:.7)*(trial?1+(tier-1)*.16:1)*(omen?.hit||1),affix:omen?boss?run.omen>3?traits.keeper:undefined:traits.guard:undefined,bg}).grip=solo?1:{Dungeon:1.8,Heroic:2.2,Raid:2.2,Battleground:1.7}[mode]||1
  }
  run.between=0;for(const f of friends)if(f.down)rise(f);updateNear()
  if(wave>0){let b=nearestEnemy();if(b)yaw=Math.atan2(b.x-p.x,p.z-b.z)}
- announce(mode==='Dungeon'?ruins[i]:mode==='Vault'?shrineNames[i]:mode+' · Tier '+tier,(solo?'Solo':'Party ready')+' · Wave '+(wave+1)+' of '+total)
+ announce(mode==='Dungeon'?ruins[i]:mode==='Vault'?shrineNames[i]:mode+' · Tier '+tier+(run.omen?' · Omen '+run.omen:''),(solo?'Solo':'Party ready')+' · Wave '+(wave+1)+' of '+total)
 }
 function victory(){
  const {i,mode,tier}=run;run.done=true
@@ -1007,14 +1010,19 @@ function victory(){
   if(p.legend===1&&mode==='Tower'){p.legend=2;more+=' The forge awaits a heroic victory.'}
   else if(p.legend===2&&mode==='Heroic'){p.legend=3;more+=' Seek the sun fragment in a raid or tower.'}
   if(p.legend===3&&(mode==='Raid'||mode==='Tower')&&Math.random()<.017){item=loot({rarity:4});p.legend=4}
-  else item=rollSet(tier,chance[mode])
+  else item=rollSet(tier,chance[mode]+omenScale(run.omen||0).drop)
+  if(run.omen){
+   const pay=omenScale(run.omen);p.marks+=pay.marks;more+=' The omen adds '+pay.marks+'.'
+   const relic=relicDrop(p,int(8),'keeper',pay.relic);if(relic){loot({relic:relic.id});more+=' '+relic.n+' dropped too.'}
+   if(clearOmen(p,mode,run.omen)){p.caches=(p.caches||0)+1;selectedOmen=openOmen(p,mode,tier);more+=' Omen '+run.omen+' is broken. You earn a keeper’s cache and your relics can be tempered further.'}
+  }
  }
  save();sting('victory');run.result={item,more};uiTick();results()
 }
 function results(){
  if(run.crawl&&run.first){run.crawl.reward();boon();return}
  const {item,more}=run.result,better=!item.tier&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
- dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier)+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+'</div>')
+ dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier+(run.omen?' · Omen '+run.omen:''))+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+'</div>')
 }
 function boon(){
  const item=mantle(p),worn=p.gear.back===item,n=Math.max(1,p.completed.length)
@@ -1234,7 +1242,7 @@ function enemyAI(e,dt){
  const drag=e.slow?.end>t?e.slow.v:0,rush=e.affix===0?1.33:e.affix===2&&e.hp<e.max*.4?2:1
  if(chase(e,foe,(e.boss?4:3.45)*(1-drag)*Math.min(1.33,rush),dt,attackRange))return true
  e.m.rotation.y=Math.atan2(foe.x-e.x,foe.z-e.z)
- if(t>=e.next){e.next=t+1.85*(1+drag*.6)/rush;attack(e,foe,0,()=>{if(foe!==p)return hurtAlly(e,foe,e.dmg*(e.grip||1));const was=p.hp;damage(e,e.dmg*(1+((e.grip||1)-1)*(role()==='Tank'?1:.6)));if(e.affix===3&&p.hp<was)e.hp=Math.min(e.max,e.hp+e.max*.035)})}
+ if(t>=e.next){e.next=t+1.85*(1+drag*.6)/rush;attack(e,foe,0,()=>{if(foe!==p)return hurtAlly(e,foe,e.dmg*(e.grip||1));const was=p.hp;damage(e,e.dmg*(1+((e.grip||1)-1)*(role()==='Tank'?1:.6)));if(e.affix===3&&p.hp<was)e.hp=Math.min(e.max,e.hp+e.max*(e.boss?.009:.035))})}
  return false
 }
 function allyAI(e,dt){
@@ -1632,7 +1640,7 @@ function dialog(title,body,esc=false){
 }
 function holdFocus(){if($('#panel').hidden)priorFocus=doc.activeElement}
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact and G to wear a better item.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact and G to wear a better item.</p></div>'
 }
 function contractCard(i){
  let q=contract(p,i)
@@ -1653,7 +1661,13 @@ function challenge(){
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
  const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Fight through a pack and its keeper. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
- return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>':'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+ return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+}
+// Rank zero is the ordinary fight. The next rank opens when the last one is beaten.
+function omenPick(mode){
+ const open=openOmen(p,mode,selectedTier);if(!open)return ''
+ const n=Math.min(selectedOmen,open)
+ return '<label class="eyebrow">Omen · best '+bestOmen(p,mode)+'</label><select id="omenChoice">'+Array.from({length:open+1},(_,k)=>'<option value="'+k+'"'+(k===n?' selected':'')+'>'+(k?'Omen '+k+(k>bestOmen(p,mode)?' · Not yet beaten':''):'No omen')+'</option>').join('')+'</select><small id="omenSay">'+omenText(n)+'</small>'
 }
 function mapHTML(){
  const i=run?.i??here(),m=selectedMap
@@ -1682,7 +1696,8 @@ function openPanel(tab){
   if(tab==='Gear'){changes=false;$('#shortcuts .tool i')?.remove()}
   gearPanel(pane,p,tab,gearChanged)
  }else if(tab==='Journey'){
-  pane.innerHTML=challenge();let el=$('#tierChoice');if(el)el.onchange=()=>selectedTier=+el.value
+  pane.innerHTML=challenge();let el=$('#tierChoice');if(el)el.onchange=()=>{selectedTier=+el.value;openPanel('Journey')}
+  el=$('#omenChoice');if(el)el.onchange=()=>{selectedOmen=+el.value;text('#omenSay',omenText(selectedOmen))}
  }else if(tab==='Map'){
   pane.innerHTML=mapHTML();pane.onclick=e=>{let region=e.target.closest('[data-place]');if(region){selectedMap=+region.dataset.place;openPanel('Map')}}
  }else if(tab==='Journal')pane.innerHTML=journal()

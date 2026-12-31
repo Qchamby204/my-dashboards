@@ -423,6 +423,7 @@ export class Fight{
   const h=this.host,{p,st}=h,foe=h.target,near=h.foes().filter(e=>gap(e,foe||p)<6).length
   if(!foe)return 0
   if(foe.zone&&this.ready(6))return 6
+  if(this.skill(5).mend&&this.ready(5)&&h.friends?.().some(f=>!f.down&&f.hp<f.max*.6))return 5
   if(p.hp<st.maxHp*.65&&this.ready(3))return 3
   if(p.hp<st.maxHp*.5&&this.ready(4))return 4
   if(this.skill(5).self&&p.hp<st.maxHp*.75&&this.ready(5))return 5
