@@ -1,7 +1,7 @@
 from bake import *
 from sdf import *
 from arms import *
-import art
+from winter import *
 import os;os.makedirs('/tmp/work/out',exist_ok=True)
 kind=sys.argv[1];bpy.ops.wm.read_factory_settings(use_empty=True)
 arm=kind.startswith('arms');b=Body(W,1.0,heroic)

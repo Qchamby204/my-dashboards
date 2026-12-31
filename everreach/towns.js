@@ -7,7 +7,7 @@ const {PI,sin,cos,abs,max,min,atan2,hypot}=Math,TAU=PI*2;
 const cream=0xffedc6,oak=0x673524,pitch=0x33232c,gold=0xffbb40,brass=0xc47a2d,slate=0x313b56,copper=0xd0673a,patina=0x4fa58c;
 
 // kind, east, south, scale, facing point
-const layouts=[null,
+export const layouts=[null,
  [['kiln',13,-26,1.15],['kiln',19.5,-31,1.4],['kiln',11.5,-34.5,1],['headframe',-15.5,-30,1],
   ['log',-15.5,10.5,1,-15.5,0],['log',-28.5,11,1.08,-28.5,0],['log',17,11,1.05,17,0],['log',31,11.5,.95,31,0],['log',-28,-10.5,.95,-28,0],['log',29,-10.5,1.05,29,0],['log',-14.5,28,.9,0,28],['ore',14.5,27,1]],
  [['hull',-17.5,12.5,1.05,-4,4],['hull',19,13,1.15,4,2],['hull',-28,-11,.95,-26,2],['hull',29,-11.5,1.1,27,2],['hull',-13,-30,1.05,-2,-29],['hull',14,-31,1.25,0,-28],['ribs',0,31,1],
@@ -370,7 +370,13 @@ export function buildTown(kit,k,p,[CX,CZ]){
   const girth={log:3.9,hull:4,dome:3.8,tent:3.7,stump:3.7,basalt:3.7,villa:4.1,kiln:3.1,observatory:7.2,heart:6};
   for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[k]){
     const facing=['kiln','headframe','ore','rack','bell','ribs','court','fire','prisms','cap','keep','bridge','colonnade','crucible'].includes(kind)?0:kind==='observatory'||kind==='heart'||kind==='forge'?-.42:kind==='catcher'||kind==='anvil'||kind==='orrery'||kind==='well'||kind==='rotunda'?0:atan2(tu-u,tv-v);
+    if(k===6)kit.setPlain(7);
     const S=site(u,v,facing,s,girth[kind]||0);S.u=u;S.v=v;make[kind](S,tu,tv);
+    kit.setPlain(0);
   }
+  // The feet of the tusk gate and its walls, which emberhold.js builds.
+  if(k===6)for(const d of [-1,1]){block(CX+1.6+d*6.1,CZ+36,2.2);for(let i=0;i<4;i++)block(CX+1.6+d*(9.3+i*2.3),CZ+36-i*.5,1.2)}
+  if(k===6)kit.setPlain(7);
   for(const d of [-1,1]){lamp(CX+4.5*d,CZ+15,p,1.1);lamp(CX+(d>0?22.5:-22.5),CZ-4.3,p,.9)}
+  kit.setPlain(0);
 }

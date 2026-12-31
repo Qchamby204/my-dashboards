@@ -24,10 +24,10 @@ export function spar(hue,a,b,w,shape='!cone'){
  const d=b.map((v,k)=>v-a[k]),l=hypot(...d);return [shape,hue,...a.map((v,k)=>(v+b[k])/2),w,l,w,atan2(d[2],d[1]),0,-asin(d[0]/l)]
 }
 const turn=new T.Euler(),place=new T.Matrix4(),tone=new T.Color()
-export function flesh(rows,{step=.035,blend=.05}={}){
+export function flesh(rows,{step=.035,blend=.05,plain=false}={}){
  const soft=[],paint=[],hard=[],lo=[9,9,9],hi=[-9,-9,-9]
  for(const row of rows){
-  const [shape,hue,x,y,z]=row;if(shape[0]==='!'){hard.push([shape.slice(1),...row.slice(1)]);continue}
+  let [shape,hue,x,y,z]=row;if(shape[0]==='!'){if(plain&&max(...row.slice(5,8))<.045)continue;if(plain&&/ball|tube|cone/.test(shape))shape=shape==='!ball'?'!nut':'!gem';hard.push([shape.slice(1),...row.slice(1)]);continue}
   const c=tone.set(hue).toArray()
   if(shape==='limb'){
    const [,,,,,X,Y,Z,r,R]=row,A=[x,y,z],B=[X,Y,Z],d=B.map((v,k)=>v-A[k]),l=d[0]**2+d[1]**2+d[2]**2

@@ -20,7 +20,7 @@ def bake(b,name,size=1024,tris=17000,scale_head=1.7,samples=5,keep=('skin','eyes
     mir={id(q.mirror) for q in dup}
     for q in src:
         o=objs[id(q)];me=o.data;n=len(me.polygons)
-        f={'skin':scale_head,'eyes':1.9,'brow':1.5,'scalp':.5,'lock':.8,'shirt':.85,'cape':.7,'mane':.5,'strand':.55,'ray':.6,'rayin':.5,'helm':1.25,'lion':1.1,'coat':.4,'thigh':.75}.get(q.name,1.0)*getattr(q,'paint',1)
+        f={'skin':scale_head,'eyes':1.9,'brow':1.5,'scalp':.5,'lock':.8,'shirt':.85,'cape':.7,'mane':.5,'strand':.55,'ray':.6,'rayin':.5,'helm':1.25,'lion':1.1,'robe':1.3,'halo':.8,'bell':.7,'tab':1.1,'pane':.9,'icicle':.6,'hood':.7,'bodice':.7,'sleeve':.7,'thigh':.35,'calf':.35,'coat':.4,'coat2':1}.get(q.name,1.0)*getattr(q,'paint',1)
         x=me.attributes['dens'];y=np.empty(n,'f4');x.data.foreach_get('value',y);x.data.foreach_set('value',y*f);x=me.attributes.new('twin','INT','FACE');x.data.foreach_set('value',[int(id(q) in mir)]*n)
     order=list(objs.values());bpy.ops.object.select_all(action='DESELECT')
     for o in order:o.select_set(True)

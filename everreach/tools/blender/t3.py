@@ -1,4 +1,4 @@
-from sdf import *
+from winter import *
 bpy.ops.wm.read_factory_settings(use_empty=True)
 k=sys.argv[1];b=Body(W,1.0,heroic);F=base(b,hideplate);q=PIECES[0];h=q.w[:,[BONES.index('handL'),BONES.index('handR')]].sum(1)>.5;q.col[h]=hexc('#3a2f33')
 globals()[k](b);print(sum(len(q.f) for q in PIECES)*2,'tris');show(PIECES)

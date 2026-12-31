@@ -9,13 +9,16 @@ export const bodies={
  'warrior-starter':'models/warrior-starter.glb?v=1be04faa041a',
  'warrior-plate':'models/warrior-plate.glb?v=33d349c9b7d8',
  'warrior-sunlion':'models/warrior-sunlion.glb?v=e17d1bc1bda6',
+ 'mage-winterglass':'models/mage-winterglass.glb?v=dcb5cb5ba910',
  'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce'
 }
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 export function bodyFor({race=0,cls=0,gear={}}){
- if(cls!==0||race!==0)return ''
  const chest=gear.chest
+ if(race!==0)return ''
+ if(cls===4)return chest?.tier===3?'mage-winterglass':''
+ if(cls!==0)return ''
  if(chest?.tier===5)return 'warrior-sunlion'
  return chest&&(chest.tier||chest.rarity>1)?'warrior-plate':'warrior-starter'
 }
