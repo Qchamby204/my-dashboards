@@ -58,7 +58,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
  if(heroes.some(h=>h.kills>2))skipLessons()
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
-let queued=0,autoTurn=0,closingIn=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let queued=0,autoTurn=0,closingIn=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
@@ -1504,8 +1504,12 @@ function stepPlay(dt){
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
  // Stand back and look up at a keeper, so both fighters stay in view.
- const crawl=run?.crawl,loom=target?.boss?closingIn:0,reach=cameraDist+closingIn*.95+loom*1.5
- const a=cl(tilt+closingIn*.37-loom*.27,-.05,1.18)
+ // A keeper that lands between the camera and the hero would fill the screen. Rise and swing round to face it.
+ const veiling=near.find(shrouds)
+ veil+=(Number(!!veiling)-veil)*(1-Math.exp(-dt*7))
+ if(veiling&&!drag){const diff=Math.atan2(veiling.x-p.x,p.z-veiling.z)-yaw;yaw+=Math.sign(Math.atan2(Math.sin(diff),Math.cos(diff)))*dt*3.4}
+ const crawl=run?.crawl,loom=(target?.boss?closingIn:0)*(1-veil),reach=cameraDist+(closingIn*.95+loom*1.5)*(1-veil)
+ const steep=cl(tilt+closingIn*.37-loom*.27,-.05,1.18),a=steep+Math.max(0,.7-steep)*veil
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
  const bx=ax-Math.sin(yaw)*reach*Math.cos(a),bz=az+Math.cos(yaw)*reach*Math.cos(a),flat=Math.hypot(bx,bz)
@@ -1518,6 +1522,12 @@ function stepPlay(dt){
  clearSight()
  if(!calm())tremor.apply(camera,t)
  camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67+loom*.75,p.z-Math.cos(yaw)*1.9+az*.35)
+}
+function shrouds(e){
+ if(!e.boss||!e.m||e.wait||e.dead)return false
+ const u=e.x-p.x,v=e.z-p.z,back=v*Math.cos(yaw)-u*Math.sin(yaw),side=Math.abs(u*Math.cos(yaw)+v*Math.sin(yaw))
+ // Once turning, carry on until it is well clear.
+ return veil>.5?back>-.8&&side<3.5:back>.4&&back<cameraDist+3&&side<1.8
 }
 // Townsfolk and allies who stand between the camera and the hero step out of the picture.
 function clearSight(){
@@ -1871,8 +1881,8 @@ const settle=async()=>{
  preloadWorld()
  for(const f of ['600 16px Cinzel','700 16px Cinzel','600 16px Inter','700 16px Inter','16px Lora'])doc.fonts.load(f).catch(()=>{})
  await Promise.all(['faces','abilities','rim','tools','ancestry','navy','items','beasts','map','encounters','chapters'].map(n=>new Promise(done=>{const i=new Image();i.fetchPriority='low';i.onload=i.onerror=done;i.src=n+'.webp'})))
- const sw=navigator.serviceWorker;if(!sw)return
  try{
+  const sw=navigator.serviceWorker;if(!sw)return
   await sw.register('sw.js');const ready=await sw.ready
   ready.active?.postMessage({shelve:[location.href.split(/[?#]/)[0],...['cinzel-latin-600','cinzel-latin-800','inter-latin-400','inter-latin-600','inter-latin-700','lora-latin-400'].map(f=>new URL(f+'-normal.woff2',location.href).href),...new Set(performance.getEntriesByType('resource').map(r=>r.name))]})
  }catch{}
