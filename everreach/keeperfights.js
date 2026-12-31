@@ -86,8 +86,11 @@ function paint(s,color,ground){
 const gap=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 export const keeperIndex=e=>e.boss&&e.enemy?max(0,keepers.indexOf(e.name)):0
 // g is a bridge to the running game, supplied by main.js.
-export function keeperFight(e,g){
- const fight=fights[keeperIndex(e)];if(!fight)return null
+// With a region number, a lesser foe teaches that keeper's first move: once at a
+// time, lighter, with longer rests and no second phase.
+const met=new Set()
+export function keeperFight(e,g,lesson=0){
+ const who=lesson||keeperIndex(e),fight=lesson?fights[who]&&{...fights[who],moves:fights[who].moves.slice(0,1)}:fights[who];if(!fight)return null
  let cast=null,next=0,turn=0,fury=false,pools=[]
  const stance=(kind,length)=>{if(e.m)e.m.userData.stance=kind?{kind,start:g.t,length}:null}
  const clear=()=>{g.remove(e.zone);e.zone=null;e.warn=null;cast=null}
@@ -101,14 +104,15 @@ export function keeperFight(e,g){
   cast={move,start:g.t,hits:0,beats:move.beats(fury).map(b=>({...b,state:0}))}
   e.zone=new T.Group();e.zone.name='telegraph';g.scene.add(e.zone)
   e.pattern=move.haven?2:1;e.warn=move.n+' · '+move.say
+  if(lesson&&!met.has(who)){met.add(who);g.announce(e.name,'It fights the way '+keepers[who].replace(/^The/,'the')+' does',2600)}
   const first=cast.beats[0];stance(move.pose,first.warn);g.windup(e,move.haven?0:turn%2?3:1,first.warn)
  }
  function land(b){
   const {p}=g,hit=b.shapes.some(s=>inside(s,p.x,p.z))
   b.shapes.slice(0,9).forEach(blast)
-  if(hit){if(g.evading())g.float('Dodged','#9df0ff');else{g.strike(e,e.dmg*b.force*(cast.hits++?.6:1))}}
+  if(hit){if(g.evading())g.float('Dodged','#9df0ff');else{g.strike(e,e.dmg*b.force*(lesson?.8:1)*(cast.hits++?.6:1))}}
   else if(b.haven)g.heal(.1)
-  g.shake(b.shapes[0],b.dash?.5:.35);g.boom?.(b.shapes[0],keeperIndex(e),!!b.dash)
+  g.shake(b.shapes[0],b.dash?.5:.35);g.boom?.(b.shapes[0],who,!!b.dash)
   for(const s of b.shapes)if(s.linger){
    if(!e.safe){e.safe=new T.Group();g.scene.add(e.safe)}
    const m=paint(s,fight.color,g.ground);m.fill(1);e.safe.add(m);pools.push({s,m,until:g.t+s.linger,next:g.t+.9})
@@ -130,10 +134,10 @@ export function keeperFight(e,g){
   }
   if(e.afraid>t)return
   next||=t+3.2
-  if(!fury&&e.hp<e.max*.5){fury=true;g.announce(e.name,fight.fury,3000);next=min(next,t+1.8)}
+  if(!lesson&&!fury&&e.hp<e.max*.5){fury=true;g.announce(e.name,fight.fury,3000);next=min(next,t+1.8)}
   if(e.winded){if(t<e.winded)return false;e.winded=0;e.soak=1;stance(null)}
   // A keeper drawing breath to roar keeps its burning ground but starts nothing new.
-  if(!cast){if(e.breath||t<next||gap(e,p)>15)return;begin()}
+  if(!cast){if(e.breath||t<next||gap(e,p)>(lesson?11:15)||lesson&&g.sees&&!g.sees(e,p))return;begin()}
   let moving=false,busy=false
   for(const b of cast.beats){
    const s=t-cast.start-b.at
@@ -149,7 +153,7 @@ export function keeperFight(e,g){
    if(!cast)return false
   }
   if(!busy){
-   const {move}=cast;clear();stance(null);next=t+(fury?4.4:5.4)+(move.wind||0)
+   const {move}=cast;clear();stance(null);next=t+(lesson?7:fury?4.4:5.4)+(move.wind||0)
    if(move.wind){e.winded=t+move.wind;e.soak=1.3;stance('stunned',move.wind)}
    e.next=max(e.next||0,t+.7)
   }

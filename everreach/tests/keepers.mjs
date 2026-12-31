@@ -10,12 +10,12 @@ const rnd=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
 const {sin,cos,hypot,PI}=Math,speed=6.6,late=.35
 const names=new Set(fights.slice(1).flatMap(f=>f.moves.map(m=>m.n)))
 assert.equal(fights.length,8);assert.equal(names.size,21)
-function trial(i,index,furious,still){
- const w=rnd()*PI*2,d=still?4.2:2.6+rnd()*11,p={x:sin(w)*d,z:cos(w)*d},u=rnd()*PI*2,o=rnd()*16,floor={x:p.x+sin(u)*o,z:p.z+cos(u)*o},log={hit:0,taken:0,ticks:0}
- const e={name:keepers[i],boss:true,enemy:true,active:true,x:0,z:0,hp:furious?40:100,max:100,dmg:1,next:0}
+function trial(i,index,furious,still,lesson){
+ const w=rnd()*PI*2,d=still?4.2:2.6+rnd()*(lesson?8:11),p={x:sin(w)*d,z:cos(w)*d},u=rnd()*PI*2,o=rnd()*16,floor={x:p.x+sin(u)*o,z:p.z+cos(u)*o},log={hit:0,taken:0,ticks:0}
+ const e={name:lesson?'Shard Warden':keepers[i],boss:!lesson,enemy:true,active:true,x:0,z:0,hp:furious?40:100,max:100,dmg:1,next:0}
  const g={p,t:0,scene:new T.Scene(),random:rnd,free:(x,z)=>hypot(x-floor.x,z-floor.z)<17,ground:()=>0,evading:()=>false,over:()=>false,remove(m){m?.removeFromParent()},move(a,x,z){a.x+=x;a.z+=z},
   announce(){},float(){},heal(){},shake(){},windup(){},burst(){},strike(e,n){log.hit++;log.taken+=n},damage(e,n){log.ticks++;log.taken+=n}}
- const run=keeperFight(e,g),fight=fights[i],kept=fight.moves
+ const run=keeperFight(e,g,lesson?i:0),fight=fights[i],kept=fight.moves
  fight.moves=[kept[index]]
  const seen=new Map();let casting=false
  for(let k=0;k<700;k++){
@@ -43,5 +43,13 @@ for(let i=1;i<8;i++)for(let m=0;m<3;m++)for(const furious of [false,true]){
 }
 // Standing still has to hurt, or the warning means nothing.
 for(let i=1;i<8;i++)for(let m=0;m<3;m++){let hurt=0;for(let k=0;k<20;k++){const r=trial(i,m,false,true);hurt+=r.hit+r.ticks>0}assert(hurt>=8,keepers[i]+' '+fights[i].moves[m].n+' only hit a still hero '+hurt+' times in 20')}
+// The wardens and gate guards teach the first move only. It must be escapable, and matter.
+for(let i=1;i<8;i++){
+ let hits=0,hurt=0;for(let k=0;k<60;k++)hits+=trial(i,0,true,false,true).hit;for(let k=0;k<20;k++)hurt+=trial(i,0,false,true,true).hit>0
+ assert(hits<=2,'the lesson for '+keepers[i]+' hit a careful hero '+hits+' times in 60');assert(hurt>=8,'the lesson for '+keepers[i]+' is harmless')
+ const e={name:'Shard Warden',enemy:true,active:true,x:0,z:0,hp:10,max:100,dmg:1,next:0},said=new Set(),g={p:{x:0,z:6},t:0,scene:new T.Scene(),random:rnd,free:()=>true,sees:()=>true,ground:()=>0,evading:()=>false,over:()=>false,remove(m){m?.removeFromParent()},move(){},announce(){},float(){},heal(){},shake(){},windup(){},burst(){},strike(){},damage(){}},run=keeperFight(e,g,i)
+ for(let k=0;k<1500;k++){g.t+=.03;run(e,.03);if(e.warn)said.add(e.warn.split(' · ')[0])}
+ assert.deepEqual([...said],[fights[i].moves[0].n])
+}
 assert(fair,'a move could not be walked out of')
 console.log('21 keeper moves can all be walked out of')
