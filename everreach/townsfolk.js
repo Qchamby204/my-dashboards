@@ -6,7 +6,7 @@ import {makeHero,makeBeast} from './models.js'
 import {pets,makePet,posePet} from './pets.js'
 import {diversions} from './diversions.js'
 import {places as sunvale} from './sunvale.js'
-import {people,remarks,rovers,pedlar,bright,strings,caravans,after} from './folk.js'
+import {people,remarks,rovers,pedlar,bright,strings,caravans,after,banter,callings,lanterns} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
 const between=(h,a,b)=>a<b?h>=a&&h<b:h>=a||h<b
 // Places relative to a town's centre. A module that rebuilds a town can
@@ -56,7 +56,7 @@ export class LivingWorld{
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
   // A festival cut short by travel or a dungeon may start again the same evening.
-  if(this.fest){this.rolled=null;this.resume=this.fest.i}this.fest=null;this.g.festival?.()?.stop()
+  this.exchange=null;if(this.fest){this.rolled=null;this.resume=this.fest.i}this.fest=null;this.g.festival?.()?.stop()
   // An abandoned event still earns the usual quiet spell.
   if(keep&&this.event){this.kind=this.event.kind;this.nextEvent=135+random()*125}
   if(!keep){this.kind=null;this.goods=this.stockDay=null}
@@ -164,6 +164,8 @@ export class LivingWorld{
   if(kind==='dust')pool.push(...remarks.dust)
   if(kind==='ash'||kind==='firestorm')pool.push(...remarks.ash)
   if(h>5&&h<7.6)pool.push(...remarks.dawn);if(h>17.8&&h<20)pool.push(...remarks.dusk);if(h>21||h<5)pool.push(...remarks.night)
+  if(this.fest?.i===e.i)return any(lanterns)
+  if(callings[p.cls]&&random()<.4)pool.push(...callings[p.cls])
   if(p.level<4)pool.push(remarks.low[0],remarks.low[1]);if(p.level>=45)pool.push(...remarks.high)
   return pool.length?any(pool):null
  }
@@ -184,6 +186,7 @@ export class LivingWorld{
  }
  talk(e){
   const {g}=this,{p}=g
+  if(this.exchange?.pair.includes(e))this.exchange=null
   this.face(e,p);e.pause=g.time()+5
   let line=random()<.42?this.remark(e):null
   if(p.completed?.includes(e.i)&&random()<.55)line=any(after[e.i])
@@ -237,6 +240,23 @@ export class LivingWorld{
   }
   const lamp=e.m?.userData.lantern;if(lamp)lamp.visible=this.g.night()>.35
   return moving
+ }
+ // --- Neighbours talking to each other ---
+ chatter(){
+  const {g}=this,{p}=g,now=g.time(),c=this.exchange
+  if(c){
+   // Stop if either walks off or the hero has something more pressing to do.
+   if(!c.pair.every(e=>e.m&&!e.away)||!g.calm()||hypot(c.pair[0].x-c.pair[1].x,c.pair[0].z-c.pair[1].z)>7){this.exchange=null;return}
+   if(now<c.next)return
+   if(c.turn>=c.lines.length){this.exchange=null;return}
+   const e=c.pair[c.turn%2],line=c.lines[c.turn++],wait=1.5+line.length*.055
+   for(const f of c.pair)f.pause=now+wait+.6;this.say(e,line,wait+.5);this.hushed=now+wait+1;c.next=now+wait;return
+  }
+  if(now<(this.nextChatter??0)||this.hushed>now||!g.calm())return
+  this.nextChatter=now+2;const i=g.zone(p.x,p.z),here=this.folk.filter(e=>e.i===i&&e.m&&!e.away&&!e.playing&&!(e.pause>now)&&hypot(e.x-p.x,e.z-p.z)<13)
+  const list=banter[i].filter(b=>b!==this.lastBanter).map(b=>({b,pair:[here.find(e=>e.folk===b[0]),here.find(e=>e.folk===b[1])]})).filter(({pair:[a,b]})=>a&&b&&hypot(a.x-b.x,a.z-b.z)<5.5&&min(hypot(a.x-p.x,a.z-p.z),hypot(b.x-p.x,b.z-p.z))>2.4)
+  if(!list.length)return
+  const {b,pair}=any(list);this.lastBanter=b;this.exchange={pair,lines:b.slice(2),turn:0,next:now};this.nextChatter=now+38+random()*40
  }
  // --- Cats and dogs ---
  pet(e,dt){
@@ -307,7 +327,7 @@ export class LivingWorld{
    const a=atan2(e.x-foe.x,e.z-foe.z);return this.walk(e,settle(e.x+sin(a)*5,e.z+cos(a)*5),4.4,dt)
   }
   e.scared=false
-  if(e.pause>now){this.face(e,p);return false}
+  if(e.pause>now){const c=this.exchange?.pair;this.face(e,c?.includes(e)?c[c[0]===e?1:0]:p);return false}
   // A passer-by greets the hero now and then.
   if(near<5.5&&(e.greet??0)<now&&(this.hushed??0)<now&&g.calm()){
    e.greet=now+50+random()*70
@@ -548,7 +568,7 @@ export class LivingWorld{
  step(dt){
   const {g}=this,{p}=g,now=g.time();this.clock+=dt
   if(this.clock>.5){this.distant(this.clock);this.clock=0}
-  this.festivity(dt)
+  this.festivity(dt);this.chatter()
   if(this.scenery)for(const m of this.scenery)m.visible=hypot(m.position.x-p.x,m.position.z-p.z)<62
   if(this.guest&&(now>this.guest.leaveAt&&g.calm()))this.part()
   const ev=this.event
