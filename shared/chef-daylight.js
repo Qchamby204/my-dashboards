@@ -112,7 +112,7 @@
       if (n.nodeType === 3) return n.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
       if (n === sky.el || n.hidden || /^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName) || (n.tagName === 'DIALOG' && n !== scope) || n.classList.contains('tabbar') || n.classList.contains('toast')) return NodeFilter.FILTER_REJECT;
       if (n.getBoundingClientRect().top - top > H && getComputedStyle(n).position === 'static') return NodeFilter.FILTER_REJECT;
-      return /^(BUTTON|A|IMG|INPUT|svg)$/.test(n.tagName) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      return /^(BUTTON|A|IMG|INPUT|svg)$/.test(n.tagName) || n.classList.contains('progress') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
     }});
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       const el = n.nodeType === 3 ? n.parentElement : n, bar = !!(el && el.closest('.topbar,.prep-top,.large-title,h1,h2'));
@@ -222,9 +222,9 @@
     m.setAttribute('role', 'status');
     const art = photo ? `<img src="${esc(photo)}" alt="" decoding="async">` : (mark === 'cart' ? CART : BOWL);
     const dots = days ? `<ol class="cd-m-days">${days.map((d, i) => `<li style="--i:${i}"><span>${esc(d)}</span></li>`).join('')}</ol>` : '';
-    m.innerHTML = `<div class="cd-m-sky" aria-hidden="true">${AIR}<div class="cd-m-glow"></div><div class="cd-m-sun">${art}</div>${photo ? '<svg class="cd-m-steam" viewBox="0 0 120 60"><path d="M40 58 C28 44 52 36 40 18 M80 58 C68 44 92 36 80 18"/></svg>' : ''}${hills()}${dots}</div>` +
+    m.innerHTML = `<div class="cd-m-sky" aria-hidden="true">${AIR}<div class="cd-m-glow"></div>${hills()}<div class="cd-m-sun">${art}</div>${photo ? '<svg class="cd-m-steam" viewBox="0 0 120 60"><path d="M40 58 C28 44 52 36 40 18 M80 58 C68 44 92 36 80 18"/></svg>' : ''}${dots}</div>` +
       `<div class="cd-m-copy"><p class="cd-m-kicker">${esc(kicker)}</p><h2>${esc(title)}</h2>${sub ? `<p class="cd-m-sub">${esc(sub)}</p>` : ''}<button type="button" class="cd-m-close">Close</button></div>`;
-    where.append(m); slowAll();
+    where.append(m); slowAll(); requestAnimationFrame(slowAll);
     let done = false;
     const close = (now) => {
       if (done) return; done = true; open = null;
@@ -410,7 +410,7 @@
   function init() {
     main = makeSky('page');
     document.body.prepend(main.el);
-    if (!still()) { root.classList.add('cd-arrive'); slowAll(); later(() => root.classList.remove('cd-arrive'), 1900); }
+    if (!still()) { root.classList.add('cd-arrive'); requestAnimationFrame(slowAll); later(() => root.classList.remove('cd-arrive'), 1900); }
     paint(); size();
     const view = document.getElementById('view');
     if (view) new MutationObserver(resize).observe(view, {childList: true});
