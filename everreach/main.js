@@ -1486,7 +1486,7 @@ function stepPlay(dt){
   else{moving=true;p.angle=Math.atan2(dash.foe.x-p.x,dash.foe.z-p.z)}
  }else if(moving){
   // No prowlers during a road event or a festival, or straight after one.
-  if(living.event||festival.at)ambushAt=Math.max(ambushAt,t+40)
+  if(living.event||festival?.at)ambushAt=Math.max(ambushAt,t+40)
   if(!run&&t>=ambushAt&&dist(p,pos(here()))>29&&!target){
    ambushAt=t+65+int(70)
    const i=here(),a=validSpot({x:p.x+7*Math.sin(yaw),z:p.z-7*Math.cos(yaw)})
