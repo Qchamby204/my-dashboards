@@ -14,7 +14,7 @@ import {contract,contractEvent} from './contracts.js'
 import {landmark} from './landmarks.js'
 import {SoftwareRenderer} from './software.js'
 import * as T from './three.js'
-import {centres,allowed,zoneAt,height,buildWorld} from './world.js'
+import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel} from './gear.js?v=2b29ed6c908e'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,gather,describe,priceText} from './kit.js'
@@ -41,7 +41,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
  if(heroes.some(h=>h.kills>2))skipLessons()
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
-let queued=0,autoTurn=0,closingIn=0, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let queued=0,autoTurn=0,closingIn=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
@@ -466,7 +466,7 @@ function population(i){
 function populate(){
  clearUnits();for(let i=0;i<8;i++)population(i)
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
- fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0
+ fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0;pullIn=1
 }
 function fieldParty(){
  if(run||!p.fieldParty)return
@@ -648,7 +648,7 @@ function launch(mode,solo){
  closePanel();save();clearUnits();remove(model);model=null
  run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0}
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
- p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;guard=0;aggro=0;cooldown.fill(0);fight.reset();fight.load();makePlayer()
+ p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);fight.reset();fight.load();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
 }
 function matchTeam(){
@@ -1076,12 +1076,28 @@ function stepPlay(dt){
  if(t>saveTimer){saveTimer=t+6;save()}
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
- const a=cl(tilt+closingIn*.37,-.05,1.18),d=(cameraDist+closingIn*.95)*Math.cos(a),cx=p.x-Math.sin(yaw)*d,cz=p.z+Math.cos(yaw)*d,cy=Math.max(camY+1.62+Math.sin(a)*(cameraDist+closingIn*.95),ground(cx,cz)+1.2)
+ const a=cl(tilt+closingIn*.37,-.05,1.18),reach=cameraDist+closingIn*.95
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
- camera.position.set(cx+ax,cy,cz+az)
+ const bx=ax-Math.sin(yaw)*reach*Math.cos(a),bz=az+Math.cos(yaw)*reach*Math.cos(a),flat=Math.hypot(bx,bz)
+ // Come forward when a building stands behind the hero. Move in fast and back out slowly.
+ const room=run||Math.sin(a)*reach>6?1:cl((clearance(p.x,p.z,bx/flat,bz/flat,flat+.5)-.5)/flat,2.5/reach,1)
+ pullIn+=(room-pullIn)*(1-Math.exp(-dt*(room<pullIn?16:2.6)))
+ const cx=p.x+bx*pullIn,cz=p.z+bz*pullIn,cy=Math.max(camY+1.62+Math.sin(a)*reach*pullIn+(1-pullIn)*.9,ground(cx,cz)+1.2)
+ camera.position.set(cx,cy,cz)
+ heroView.value.set(p.x,camY+1.1,p.z,run?0:1)
+ clearSight()
  if(!calm())tremor.apply(camera,t)
  camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67,p.z-Math.cos(yaw)*1.9+az*.35)
+}
+// Townsfolk and allies who stand between the camera and the hero step out of the picture.
+function clearSight(){
+ const c=camera.position,u=p.x-c.x,v=p.z-c.z,len=Math.hypot(u,v)
+ for(const e of near){
+  if(!e.m||e.enemy)continue
+  const f=((e.x-c.x)*u+(e.z-c.z)*v)/(len*len),off=Math.abs((e.x-c.x)*v-(e.z-c.z)*u)/len
+  e.m.visible=!!e.poi&&e.poi!=='guide'||f<-.1||f>1-.7/len||off>(e.m.visible?.65:.85)
+ }
 }
 function labels(){
  const placed=[],mark=wayfind()
@@ -1097,7 +1113,7 @@ function labels(){
   const X=(proj.x+1)*innerWidth/2,Y=(1-proj.y)*innerHeight/2
   const len=Math.max(45,e.name.length*3.3+18)
   if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<136&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
-  if(e!==target&&((Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
+  if(e!==target&&(Y>innerHeight-150&&(X-len<142||X+len>innerWidth-(innerHeight>innerWidth?142:210))||(Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
   placed.push({x:X,y:Y,w:len})
   e.label.classList.toggle('chosen',target===e)
   if(e.enemy){let b=e.label.firstChild.nextSibling;b.style.width=Math.max(1,e.hp/e.max*100)+'%';b.hidden=e.hp===e.max&&target!==e}
@@ -1201,7 +1217,7 @@ function openPanel(tab){
  }else if(tab==='Journal')pane.innerHTML=journal()
  else{
   const {m:facts}=gather(p)
-  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,facts)+'</small>')+'</b><small>'+(j?describe(p,j,facts):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
+  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,facts)+'</small>')+'</b><small>'+(j?describe(p,j,facts):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
  }
  $('#panel').setAttribute('aria-label',tab==='Journey'?'Challenges':tab)
  if(again)[pane,...pane.querySelectorAll('.flow,.list')].forEach((e,i)=>e.scrollTop=scrolls[i]||0)

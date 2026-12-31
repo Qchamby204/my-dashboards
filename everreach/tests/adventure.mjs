@@ -121,6 +121,14 @@ player(0,1)
  const at=rollAt;dodge();assert.equal(rollAt,at)
  damage(wolf,5);assert(p.hp<hp)
  t+=5
+ // Bystanders in the line of sight step out of the picture. Enemies never do.
+ camera.position.set(p.x,3,p.z+7)
+ const by=near.find(e=>e.wander&&e.m),old=[by.x,by.z];by.x=p.x+.1;by.z=p.z+3;clearSight();assert.equal(by.m.visible,false)
+ by.x=p.x+3;clearSight();assert.equal(by.m.visible,true);[by.x,by.z]=old
+ // Buildings bring the camera forward. Open ground leaves it alone.
+ let close=0,open=0
+ for(let x=-30;x<30;x+=1.5)for(let z=-24;z<24;z+=1.5){const a=centres[0][0]+x,b=centres[0][1]+z;if(!allowed(a,b))continue;for(let k=0;k<8;k++){const d=clearance(a,b,Math.sin(k*.785),Math.cos(k*.785),7);assert(d>=0&&d<=7);d<7?close++:open++}}
+ assert(close>40&&open>close)
  // A skill lost to a roll is ready again, and one asked for mid-roll follows it.
  p.level=60;p.hp=st.maxHp;wolf.hp=wolf.max=1e6;p.x=wolf.x+2;p.z=wolf.z;select(wolf);castLock=0;cooldown.fill(0)
  cast(1);assert(cooldown[1]>t);rollAt=-9;dodge();assert.equal(cooldown[1],0)

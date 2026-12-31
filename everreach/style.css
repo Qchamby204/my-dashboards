@@ -68,6 +68,7 @@ h1{font-size:min(6.55vw,125px);line-height:1.1;letter-spacing:-.045em;text-trans
 .tile,.pick,.seg{background:linear-gradient(100deg,#1b344985,#0d1c2fb0);border:1px solid #7492a63d;border-radius:6px;padding:10px 12px;text-align:left;font-size:14px}
 .tile b,.pick b{display:block;font-size:16px}
 .tile small,.pick small{display:block;font-size:13px;line-height:1.45}
+.tile:has(.menuIcon)>*{overflow:hidden}
 .tile svg{color:var(--gold)}
 .tile .eyebrow{margin-bottom:4px}
 .tile p,.flow p{color:#d1deea;line-height:1.55;font-size:15px}

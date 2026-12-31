@@ -43,7 +43,12 @@ node tests/visuals.mjs
 node tests/mobile.mjs
 node tests/saves.mjs
 node tests/guide.mjs
+node tests/classes.mjs
+node tests/sound.mjs
+node tests/weather.mjs
 ```
+
+The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
 
 Set `model.userData.stance = {kind, start, length}` to play a boss tell: `brace`, `charge`, `stunned` or `roar`. Creatures share cached geometry, so change a creature's joints and never its vertices. Colours made with `dye()` carry a surface finish. Use `shade()` to tint them so the finish survives.
 
