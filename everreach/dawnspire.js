@@ -8,6 +8,7 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
+import {monument} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
@@ -49,23 +50,6 @@ const rays=(r,n,inner=.62,d=.2)=>{const p=[];for(let k=0;k<n*2;k++){const a=k*PI
 const feathers=(n,size)=>{const list=[];for(let row=0;row<3;row++)for(let k=0;k<n-row*2;k++){const t=k/(n-1),a=1.25-t*1.75-row*.06,l=size*(1-.28*row)*(.62+.38*sin((1-t)*PI*.62)),g=slab([[-.09*size,0],[.09*size,0],[.12*size,l*.66],[.0,l],[-.1*size,l*.62]],.05,.03);g.rotateZ(a-PI/2);g.translate(size*(.12+.5*(1-t)*(1-row*.18)),size*.34*(1-t)*(1-row*.2),row*.09);list.push([g,row%2?'Gold':'Marble',3,row?undefined:'#ffffff'])}return list}
 function parts(kit){
  const M='Marble',G='Gold'
- // An oathkeeper, facing +z, sword raised in both hands.
- const k=[],steel='#cfdcf2'
- k.push([sheet((r,c)=>{const a=c*TAU,R=(2.65-1.25*r**.8)*(1+.075*(1-r*.6)*sin(a*11)),front=max(0,cos(a))*.35*(1-r);return [sin(a)*R,1.9+r*6.4,cos(a)*(R*.86+front)]},8,44,{}),M,3,'#e6ecfa'])
- k.push([sheet((r,c)=>{const a=c*TAU,w=[1.4,1.62,2.05,2.15,1.5,.7][Math.round(r*5)],d=[1.1,1.25,1.5,1.4,1.05,.6][Math.round(r*5)],y=[8,9,10.6,12,12.9,13.3][Math.round(r*5)];return [sin(a)*w,y,cos(a)*d+.12*sin(r*PI)]},5,18,{}),M,3,steel])
- k.push([new T.TorusGeometry(1.36,.24,6,20).scale(1.06,1,.86).rotateX(PI/2).translate(0,8.1,0),G],[rays(.95,8,.55,.22).translate(0,10.9,1.55),G],[new T.SphereGeometry(.36,9,6).translate(0,10.9,1.72),'Dawn'],[slab([[-.75,0],[.75,0],[.95,-5.4],[0,-6],[-.95,-5.4]],.12,.05).rotateX(-.2).translate(0,8,1.32),M,3,'#5fc9b8'],[rays(.55,8,.5,.12).rotateX(-.2).translate(0,5,2.05),G])
- k.push([sheet((r,c)=>{const u=c*2-1,y=12.9-r*11,s=1.5+1.9*r;return [u*s,y,-1.05-1.9*r**1.3-.3*(1-u*u)+.2*r*sin(c*24)]},9,24,{both:true}),M,3,'#5fc9b8'])
- for(const e of [-1,1]){
-  for(let q=0;q<3;q++)k.push([new T.SphereGeometry(1.35-.12*q,12,5,0,TAU,0,PI*.52).scale(1.15,.95,1.12).rotateZ(-e*(.42+.32*q)).translate(e*(2.25+.32*q),12.35-.5*q,.05),M,3,q%2?'#eef2ff':steel],[new T.TorusGeometry((1.35-.12*q)*1.12,.1,5,20).rotateX(PI/2).rotateZ(-e*(.42+.32*q)).translate(e*(2.25+.32*q),12.32-.5*q,.05),G])
-  k.push([horn([[e*2.3,13.4,0],[e*3.3,14.4,-.1],[e*3.7,15.9,-.2]],.42,.04,{rings:7,sides:6,bands:2}),G],[horn([[e*2.9,13,.1],[e*4.2,13.5,0],[e*4.9,14.6,0]],.36,.04,{rings:7,sides:6,bands:2}),G])
-  k.push([horn([[e*2.5,12,.2],[e*2.6,10.8,1.6],[e*1.7,11.6,2.9],[e*.35,12.7+.35*e,3.5]],.78,.56,{rings:10,sides:9,bands:3}),M,3,steel],[new T.SphereGeometry(.62,9,6).translate(e*.22,12.8+.4*e,3.45),M,3,'#e9eefb'],[new T.CylinderGeometry(.72,.62,.5,10).rotateX(PI/2).rotateY(e*-.8).translate(e*1.25,11.95,3),G],[new T.BoxGeometry(1,.7,2).translate(e*.95,2.2,2.35),M,3,steel])
-  // Helm wings.
-  for(let q=0;q<4;q++)k.push([slab([[-.13,0],[.15,0],[.22,1.5-.2*q],[-.02,2.1-.3*q],[-.16,1.3-.2*q]],.07,.03).rotateZ(-e*(.35+.3*q)).translate(e*(.92+.05*q),14.7-.16*q,-.1-.1*q),G])
- }
- k.push([new T.SphereGeometry(1.02,14,10).scale(.95,1.15,1.05).translate(0,14.45,.1),M,3,steel],[slab([[-.62,.2],[.62,.2],[.62,-.35],[.2,-1.3],[-.2,-1.3],[-.62,-.35]],.5,.08).translate(0,14.35,.9),M,3,'#eef2ff'],[new T.BoxGeometry(1.15,.16,.2).translate(0,14.62,1.24),'Dawn'],[new T.BoxGeometry(.14,.9,.3).translate(0,14.1,1.26),G],[slab([[-1.1,-.2],[.8,-.2],[1.1,.5],[.4,1.25],[-.8,1.3],[-1.7,.4]],.16,.06).rotateY(PI/2).translate(0,15.5,-.1),G])
- const sword=[[slab([[-.42,1],[.42,1],[.5,8.6],[0,10.2],[-.5,8.6]],.1,.12),M,3,'#ffffff'],[slab([[-.1,1],[.1,1],[.09,8],[0,8.8],[-.09,8]],.3,.02),'Dawn'],[slab([[-1.5,.85],[-1.1,.45],[0,.65],[1.1,.45],[1.5,.85],[0,1.2]],.36,.1),G],[new T.CylinderGeometry(.17,.17,2,8).translate(0,-.35,0),'WoodTrim',3,'#6a4a3a'],[new T.OctahedronGeometry(.42,0).translate(0,-1.45,0),'Dawn'],[new T.TorusGeometry(.42,.1,5,12).translate(0,-1.45,0),G]]
- for(const [g,...o] of sword)k.push([g.rotateY(PI/2).rotateX(.77).translate(0,12.7,3.5),...o])
- carve(kit,'Knight',k)
  carve(kit,'Halo',[[rays(2.5,16,.7,.14),G],[new T.TorusGeometry(1.55,.16,6,28),G],[new T.SphereGeometry(1.05,14,10).scale(1,1,.5),'Dawn'],...Array.from({length:8},(_,i)=>[new T.OctahedronGeometry(.24,0).translate(sin(i*PI/4)*2.95,cos(i*PI/4)*2.95,0),'Dawn'])])
  carve(kit,'Wing',feathers(8,2.2));carve(kit,'Sunburst',[[rays(1,12,.62,.12),G],[new T.SphereGeometry(.45,10,7).scale(1,1,.4),'Dawn']])
  carve(kit,'Pediment',[[slab([[-3.9,0],[3.9,0],[0,2.05]],.5,.05),M,3],[beam([-4.1,-.02,.1],[.05,2.25,.1],.3,.95),G],[beam([4.1,-.02,.1],[-.05,2.25,.1],.3,.95),G],[beam([-4.1,-.1,.1],[4.1,-.1,.1],.28,.95),G]])
@@ -163,7 +147,7 @@ export async function raiseDawnspire(scene,{height:h,road}){
   else if(kind==='colonnade')colonnade(j,h,x,z)
  }
  const [X,Z]=[CX+OATH[0],CZ+OATH[1]],Y=h(X,Z);
- for(const e of [-1,1]){j.eave=null;j.frame(X+e*7.6,Y-.3,Z+e*.22,-e*PI/2,1.08);j.lathe('Marble',0,-1,0,[[0,3.6],[1.4,3.3],[1.45,2.95],[2.5,2.8],[2.55,3.05],[2.9,3],[2.92,0]],{sides:8,from:PI/8});j.lathe('Gold',0,1.55,0,[[0,2.8],[.05,3.12],[.22,3.12],[.27,2.8]],{sides:8,from:PI/8});j.put('Knight',0,0,0);j.put('Sunburst',0,.95,2.85,0,{s:.8})}
+ for(const e of [-1,1])await monument(group,h,'dawnspire',X+e*8.2,Z+e*.22,-e*.55,2.1)
  spin('Halo',X,Y+18.1,Z,.8,(g,t)=>g.rotation.z=t*.15)
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>dawnway(x,z,road),sunlit))

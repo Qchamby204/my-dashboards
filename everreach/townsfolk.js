@@ -2,6 +2,7 @@
 // six adventurers walk the roads, and trouble finds travellers near the player.
 import {centres,allowed,road,height,block} from './world.js'
 import {props,lantern,lute,broom,basket,pack} from './props.js'
+import {refine} from './wares.js'
 import {makeHero,makeBeast} from './models.js'
 import {townsperson,adventurer} from './figures.js'
 const roamer=q=>adventurer(makeHero(q),q)
@@ -53,6 +54,8 @@ const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'L
 
 const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','lenser']
 
+// The driver walks between the shafts, so they point ahead.
+const wagon=i=>{const m=props.cart(i);refine(m,'cart',i);return m}
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
  constructor(game){this.g=game;this.fireside=new Fireside(this);this.bond=new Bond(this);this.reset()}
@@ -74,6 +77,7 @@ export class LivingWorld{
   for(const q of list)if(props[q.kind]&&facing[q.kind]!=null){
    const m=props[q.kind](i),turn=facing[q.kind];m.position.set(q.x,height(q.x,q.z),q.z);m.rotation.y=turn;m.updateMatrixWorld();scene.add(m)
    block(q.x,q.z,{forge:1.55,stall:1.5,well:1.15,bench:.95}[q.kind]);this.scenery??=[];this.scenery.push(m)
+   refine(m,q.kind,i)
   }
  }
  populate(i){
@@ -100,7 +104,7 @@ export class LivingWorld{
   caravans.forEach((c,k)=>{
    const lead=add(c.driver,floor(seed+n*(k?.7:.35)),k?-1:1,1.5,{folk:'carter'});lead.stay=50;lead.wheels=true;const back=k=>(lead.step-lead.dir*k+n)%n
    const cart=add({name:c.cart,lines:[]},back(1),0,0,{folk:'prop'}),guard=add(c.guard,back(2),0,0,{folk:'escort'})
-   cart.prop=true;cart.poi=null;cart.leader=lead;cart.gap=2.7;cart.build=()=>props.cart(k?1:2);guard.leader=cart;cart.behind=1;guard.behind=2;cart.head=guard.head=lead;lead.cart=cart;guard.gap=2.9
+   cart.prop=true;cart.poi=null;cart.leader=lead;cart.gap=2.7;cart.build=()=>wagon(k?1:2);guard.leader=cart;cart.behind=1;guard.behind=2;cart.head=guard.head=lead;lead.cart=cart;guard.gap=2.9
    for(const e of [lead,guard]){e.verb='Talk to ';e.use=()=>this.chat(e);e.build=()=>this.dress(e)}
   })
   if(this.carry&&g.p.fieldParty)this.carry=null
@@ -502,7 +506,7 @@ export class LivingWorld{
  begin(kind,at){
   const {g}=this,{p}=g,i=g.zone(at.x,at.z),level=g.fieldLevel(i),ev={kind,x:at.x,z:at.z,i,until:g.time()+170,units:[],foes:[]}
   this.event=ev
-  const thing=(name,extra={})=>{const e=g.unit({x:at.x,z:at.z,i,name:extra.name||'',far:60,folk:'prop',...extra});e.prop=true;e.build=()=>props[name](i);ev.units.push(e);return e}
+  const thing=(name,extra={})=>{const e=g.unit({x:at.x,z:at.z,i,name:extra.name||'',far:60,folk:'prop',...extra});e.prop=true;e.build=()=>name==='cart'?wagon(i):props[name](i);ev.units.push(e);return e}
   const foe=(n,opts)=>{for(let k=0;k<n;k++){const a=k*2.2+random(),s=settle(at.x+sin(a)*3.4,at.z+cos(a)*3.4),e=g.unit({...s,i,enemy:true,level,event:true,...opts(k)});ev.units.push(e);ev.foes.push(e)}}
   if(diversions[kind])diversions[kind].begin(this,ev,{thing,settle,route,rovers})
   else if(kind==='ambush'){

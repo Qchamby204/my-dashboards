@@ -3,6 +3,7 @@
 // by texture and by district, so a street of forty houses costs a few draws.
 import * as T from './three.js'
 import {CASTER} from './sun.js'
+import {carveRelief} from './light.js'
 import {clearView} from './world.js'
 const {max,min,floor,hypot,abs}=Math,smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
 
@@ -17,6 +18,7 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
  if(view){const was=m.alphaToCoverage;clearView(m,leaf?2.6:1.5);cut=m.onBeforeCompile;if(leaf)m.alphaToCoverage=was}
  m.onBeforeCompile=(s,r)=>{
   base?.call(m,s,r);cut(s,r)
+  if(m.map&&!leaf&&/Brick|Rock|Tiles|WoodTrim|Plaster/.test(m.name))carveRelief(s,'float h0=dot(sampledDiffuseColor.rgb,weigh),d1=dFdx(h0),d2=dFdy(h0);',/Brick|Tiles/.test(m.name)?1.35:/Plaster/.test(m.name)?.6:/Wood/.test(m.name)?.55:1)
   if(!leaf)return
   s.uniforms.breeze=breeze
   s.vertexShader='uniform float breeze;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -30,7 +32,7 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
   // A leaf card lit the same on both faces reads as part of a round crown.
   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',evenLight)
  }
- m.customProgramCacheKey=()=>key+'|joined'+leaf+view
+ m.customProgramCacheKey=()=>key+'|joined3'+(m.map?m.name:'')+leaf+view
  return m
 }
 
@@ -188,10 +190,11 @@ export function thin(group,camera,level=1){
  u.last={x:at.x,z:at.z,dx:f.x,dz:f.z,level}
  // Weak phones draw no shadows here, so what is off to the side can go too, with room to turn.
  const side=level?-1:Math.cos(min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.36))
- const reach=[14,36,60][level],near=[6,15,30][level],close=[4,9,18][level]
+ const reach=[14,31,60][level],near=[6,13,30][level],close=[4,9,18][level]
  for(const m of group.children)if(m.userData.spots)fill(m,s=>{
   const x=s.x-at.x,z=s.z-at.z,d=hypot(x,z);if(d>26&&x*f.x+z*f.z<-d*.1||!level&&d>s.r+4&&x*f.x+z*f.z<d*side-s.r-2)return null
-  if(!level&&!s.fine&&d>13)return s.bare
+  // In the next town over, only the outline is left to see.
+  if(!s.fine&&d>[13,95,95][level])return s.bare
   return s.fine?d<close?s.full:d<reach?s.light:null:d<near?s.full:s.light})
 }
 // Many copies of a few plants. Near ones are drawn in full and far ones light.

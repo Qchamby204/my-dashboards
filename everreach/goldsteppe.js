@@ -7,6 +7,7 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
+import {monument} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
@@ -14,7 +15,7 @@ import {calm} from './settings.js'
 const {PI,sin,cos,max,min,abs,sign,floor,hypot,atan2}=Math,TAU=PI*2
 const CX=90,CZ=-90,sand='#ecc692',clay='#c98a58',ivory='#fff0d0'
 const dyes=['#d02a24','#138f8a','#5a3fb0','#e0661a','#b8246e','#1f62b4']
-export const PALACE=[0,44.6]
+export const PALACE=[-14,51]
 export const mosaic=yard([CX,CZ])
 
 function cloths(kit){
@@ -57,35 +58,6 @@ function parts(kit){
    ...Array.from({length:10},(_,k)=>{const a=k*TAU/10;return [new T.OctahedronGeometry(.24,0).scale(.8,1.4,.8).translate(sin(a)*4.6,3.62,cos(a)*4.6),'Gold']}),
    [new T.CylinderGeometry(.06,.1,1.8,6).translate(0,11.4,0),'Gold'],[new T.SphereGeometry(.34,8,6).translate(0,10.95,0),'Gold'],[pennon(2.6,.95).translate(.05,11.9,0),'Silk',3,dyes[(i+3)%6]]])
  }
- const g=[],H='Hide',rows=[[-9.2,.3,.3,12.2],[-8.9,2.6,2.3,12.1],[-7.6,4.4,3.7,12],[-5,5.2,4.3,12],[-1.5,5.4,4.4,12.1],[2,5.2,4.4,12.5],[4.6,4.5,4,13.1],[6.6,3.2,3,13.7],[7.6,.6,.6,13.9]]
- const at=z=>{let i=0;while(i<rows.length-2&&z>rows[i+1][0])i++;const f=max(0,min(1,(z-rows[i][0])/(rows[i+1][0]-rows[i][0])));return rows[i].map((v,k)=>v+(rows[i+1][k]-v)*f)}
- g.push([sheet((r,c)=>{const q=rows[Math.round(r*8)],a=c*TAU;return [cos(a)*q[1],q[3]+sin(a)*q[2],q[0]]},8,22),H])
- for(const e of [-1,1]){
-  for(const [z,x] of [[4.2,7],[-5.8,7]]){g.push([horn([[e*3.3,12.6,z],[e*5,9,z],[e*x,4.6,z+(z>0?.35:-.2)],[e*x,-1,z]],2.75,1.75,{rings:9,sides:12}),H],[new T.CylinderGeometry(1.95,2.3,1.5,14).translate(e*x,.55,z),H]);for(const y of [1.9,4.4])g.push([new T.CylinderGeometry(2.3,2.35,.55,16).translate(e*x,y,z+.1),'Gold']);for(let k=0;k<5;k++){const a=-1+k*.5;g.push([new T.SphereGeometry(.5,7,4).scale(1,1,.6).translate(e*x+sin(a)*2.1,.3,z+cos(a)*2.1),'RockTrim',3,'#fff0d8'])}for(let k=0;k<8;k++){const a=k*TAU/8;g.push([new T.OctahedronGeometry(.3,0).translate(e*x+sin(a)*2.3,3.9,z+.1+cos(a)*2.3),k%2?'Ruby':'Gold'])}}
-  // Ears like sails, edged with gold.
-  const ear=(r,c)=>{const a=.62-c*2.2,R=(5.6+1.2*sin(c*PI*1.1)-1.1*c)*r;return [e*(1.9+cos(a)*R*.94+.2),15.3+sin(a)*R,8-cos(a)*R*.42+.35*sin(r*5+c*4)]};g.push([sheet(ear,6,14,{both:true}),H,3,'#c9c4e4']);for(let k=0;k<14;k++)g.push([beam(ear(1,k/14),ear(1,(k+1)/14),.3,.3),'Gold']);for(let k=0;k<3;k++){const p=ear(1,.86+k*.06);g.push([new T.TorusGeometry(.5,.1,5,12).translate(p[0],p[1]-.6,p[2]),'Gold'],[new T.OctahedronGeometry(.3,0).scale(.8,1.5,.8).translate(p[0],p[1]-1.5,p[2]),'Ruby'])}
-  g.push([new T.SphereGeometry(2,12,8).translate(e*1.15,16.3,9.3),H],[new T.SphereGeometry(.5,10,7).translate(e*2.52,15,11),'Gold'],[new T.SphereGeometry(.34,8,6).translate(e*2.66,15,11.27),'Ruby'],[horn([[e*1.6,15.4,11.6],[e*2.6,15.75,11.2],[e*3,15.3,10.2]],.34,.2,{rings:5,sides:6}),H])
-  // Tusks, ringed with gold.
-  g.push([horn([[e*1.5,13.4,10],[e*2.8,11.3,12.6],[e*3.6,11,15.9],[e*3.1,13.4,18.6],[e*2.2,16.4,19.4]],.78,.06,{rings:16,sides:9}),'RockTrim',3,'#fff4e0']);for(const [x,y,z,t] of [[2.45,11.85,11.9,.9],[3.35,10.95,14.4,.2]])g.push([new T.CylinderGeometry(.92,.92,.5,10).rotateX(PI/2+(t>.5?.7:.05)).translate(e*x,y,z),'Gold'])
- }
- g.push([new T.SphereGeometry(3.1,14,10).scale(.98,1.02,1).translate(0,14.7,8.9),H])
- g.push([horn([[0,13.9,11],[0,11.9,13.2],[0,12.2,16],[0,14.8,17.8],[0,17,17.7],[0,18.3,16.4],[0,18.2,15]],1.55,.5,{rings:22,sides:11,bands:2}),H])
- for(const [y,z,r] of [[12,13.6,1.45],[12.9,16.6,1.28],[16.4,18.1,1.05]])g.push([new T.TorusGeometry(r,.2,6,16).rotateX(y>16?PI/2:z>16?.8:0).translate(0,y,z),'Gold'])
- // A headpiece of gold plates and one great ruby.
- g.push([slab([[-1.5,2.6],[0,3.4],[1.5,2.6],[1.7,.6],[.8,-1.4],[0,-2.6],[-.8,-1.4],[-1.7,.6]],.35,.16).rotateX(-.36).translate(0,15.9,11.7),'Gold'],[new T.OctahedronGeometry(.95,0).scale(.8,1.25,.7).rotateX(-.36).translate(0,16.3,12.1),'Ruby'])
- for(let k=0;k<9;k++){const a=(k-4)*.3;g.push([new T.ConeGeometry(.24,1.6+.7*cos(a*1.2),5).translate(0,.8,0).rotateZ(-a*.8).translate(sin(a)*2.6,17.9+cos(a)*.6,9.4),'Gold'])}
- // The caparison, down both flanks, with bells along its hem.
- for(const e of [-1,1])g.push([weave(sheet((r,c)=>{const z=-7.6+c*10.6,q=at(z),t=PI/2-r*1.95,out=.28+.25*r,dip=r*r*(1.1+.5*abs(sin(c*PI*7)));return [e*max(0,cos(t))*(q[1]+out)+(t<0?e*0:0),q[3]+sin(t)*(q[2]+out)-dip,z]},10,42,{both:true}),14),'Silk',3,dyes[0]])
- for(const e of [-1,1])for(let k=0;k<=7;k++){const z=-7.6+k*10.6/7,q=at(z);g.push([new T.SphereGeometry(.34,7,5).scale(1,1.3,1).translate(e*(q[1]*.93+.5),q[3]-.37*(q[2]+.5)-1.5,z),'Gold'])}
- g.push([weave(sheet((r,c)=>{const x=(c-.5)*3.4*(1-.25*r),a=r*1.5;return [x,11.4+(cos(a))*5.2-.4*abs(sin(c*PI*3))*r,-7.4-sin(a)*2.5]},7,10,{both:true}),5),'Silk',3,dyes[3]])
- // The palace: a gilded deck, lattice rails, slim columns, one great roof and two small.
- g.push([new T.BoxGeometry(8.4,.8,9.6).translate(0,17.1,-2.4),'WoodTrim',3,'#a85c3c'],[new T.BoxGeometry(8.9,.32,10.1).translate(0,17.6,-2.4),'Gold']);for(const e of [-1,1]){for(let k=0;k<7;k++)g.push([slab([[-.6,-.9],[.6,-.9],[.42,.1],[0,.7],[-.42,.1]],.16,.05).rotateY(PI/2).rotateX(PI).translate(e*4.4,16.4,-6.6+k*1.4),'Gold']);for(let k=0;k<4;k++)g.push([beam([e*3.9,16.8,-6+k*2.4],[e*3.3,13.6,-6+k*2.4],.36,.36),'WoodTrim',3,'#8a4a30'])
-  for(let k=0;k<9;k++)g.push([new T.CylinderGeometry(.09,.09,1.1,5).translate(e*4.2,18.3,-7+k*1.15),'Gold']);g.push([beam([e*4.2,18.9,-7.2],[e*4.2,18.9,2.4],.2,.2),'Gold'])}
- for(const z of [-7.1,2.3]){for(let k=0;k<7;k++)g.push([new T.CylinderGeometry(.09,.09,1.1,5).translate(-3.6+k*1.2,18.3,z),'Gold']);g.push([beam([-4.2,18.9,z],[4.2,18.9,z],.2,.2),'Gold'])}
- for(let k=0;k<8;k++){const a=k*TAU/8+PI/8;g.push([new T.CylinderGeometry(.17,.2,5,7).translate(sin(a)*3.9,20.1,-2.6+cos(a)*3.9),'Gold'])}
- g.push([new T.CylinderGeometry(2.4,2.6,6,10).translate(0,20.6,-2.6),'WoodTrim',3,'#7a3428'],[weave(peak(10,5.9,22,28.6,.8),20).translate(0,0,-2.6),'Silk',3,dyes[0]],[weave(peak(8,2.3,27.6,31.6,.5),16).translate(0,0,-2.6),'Silk',3,dyes[0]],[new T.SphereGeometry(.5,9,7).translate(0,31.7,-2.6),'Gold'],[new T.CylinderGeometry(.05,.12,3,6).translate(0,33.2,-2.6),'Gold'],[pennon(3.6,1.3).translate(.05,34,-2.6),'Silk',3,dyes[3]])
- for(const e of [-1,1])for(const z of [1.5,-6.4]){g.push([weave(peak(6,1.45,20.2,22.7,.4),12).translate(e*3.6,0,z),'Silk',3,dyes[z>0?3:1]],[new T.CylinderGeometry(.12,.12,2.7,6).translate(e*3.6,19,z),'Gold'],[new T.OctahedronGeometry(.3,0).scale(.7,1.6,.7).translate(e*3.6,22.9,z),'Gold'])}
- carve(kit,'Elephant',g)
  // Wind wheel: six silk sails on gilded spars.
  const w=[[new T.CylinderGeometry(.6,.6,1.3,10).rotateX(PI/2),'Gold'],[new T.ConeGeometry(.6,1,8).rotateX(PI/2).translate(0,0,1.1),'Gold']];for(let k=0;k<6;k++){const a=k*TAU/6;w.push([beam([0,0,.1],[sin(a)*5.4,cos(a)*5.4,.1],.18,.18),'WoodTrim',3,'#a4683f'],[weave(sheet((r,c)=>{const l=1+r*4.2,u=c*(1.25+r*1.1);return [sin(a)*l+cos(a)*u,cos(a)*l-sin(a)*u,.1+.5*c*c]},5,3,{both:true}),2),'Silk',3,dyes[k%2?0:3]])}carve(kit,'Sails',w)
  carve(kit,'Onion',[[new T.LatheGeometry([[0,1.5],[.4,1.9],[1.1,2.05],[1.9,1.75],[2.6,1.1],[3.2,.5],[4,.16],[4.9,.02]].map(([y,r])=>new T.Vector2(r,y)),14),'Gold']])
@@ -151,7 +123,7 @@ export async function raiseGoldsteppe(scene,{height:h,road}){
   else if(kind==='fire')campfire(j,h,x,z)
   else if(kind==='catcher'){mill(j,h,x,z,s,turning.length);const g=moving(kit,'Sails');g.position.set(x+sin(.3)*2.75*s,h(x,z)+8.2*s,z+cos(.3)*2.75*s);g.rotation.y=.3;g.scale.setScalar(s);group.add(g);turning.push(g)}
  }
- const [X,Z]=[CX+PALACE[0],CZ+PALACE[1]];j.eave=null;j.frame(X,h(X,Z)-.3,Z,0,.86);j.put('Elephant',0,0,0)
+ const [X,Z]=[CX+PALACE[0],CZ+PALACE[1]];await monument(group,h,'goldsteppe',X,Z,.4,2.5)
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>mosaic(x,z,road),tiled))
  const lair=raiseLair(4,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)

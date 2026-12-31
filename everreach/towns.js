@@ -377,17 +377,17 @@ export function buildTown(kit,k,p,[CX,CZ]){
     kit.setPlain(0);
   }
   // The leviathan's jaws, beside the south road. frostmere.js builds them.
-  if(k===2)for(const d of [-1,1])for(const [u,v,r] of [[6.4,-5.5,1.7],[6.8,-2.5,1.5],[6.6,.5,1.2],[6.2,3.5,1.1],[5.6,6.5,1]])block(CX-1+d*u,CZ+47+v,r);
+  if(k===2){block(CX-14,CZ+50,7.4)}
   // The copper giant's fists and shins, the pick and the ore by it. copperwood.js builds them.
-  if(k===1){const x=CX+3.6,z=CZ+42;for(const d of [-1,1])for(const [u,v,r] of [[7.1,7,2.4],[6.5,-4,1.9],[6.5,-7.5,1.5],[6.4,-11.5,1.6]])block(x+d*u,z+v,r);block(x-13.5,z+3,1.5);block(x-10,z-9,2);block(x+10.5,z+1,2)}
+  if(k===1){const x=CX+15.4,z=CZ+44;block(x,z,6.6);block(x-26,z+1,1.5);block(x-26,z-8,2);block(x+10.5,z-3,2)}
   // The two stone hands. starfall.js builds them.
-  if(k===3)for(const d of [-1,1])block(CX-.4+d*8.6,CZ+42,3);
+  if(k===3)block(CX-12,CZ+45.5,6.6);
   // The feet of the elephant. goldsteppe.js builds it.
-  if(k===4)for(const d of [-1,1])for(const v of [3.7,-5])block(CX+d*6,CZ+44.6+v,1.85);
+  if(k===4)for(const v of [-6,0,6])block(CX-14+.39*v,CZ+51+.92*v,5.2);
   // The hooves of the Antler King. thornwild.js builds it.
-  if(k===5)for(const d of [-1,1])for(const v of [4.5,-5])block(CX-1+d*5.35,CZ+43+v,1.3);
+  if(k===5)for(const u of [-4.2,4.2])block(CX-14.5+u*.88,CZ+45-u*.48,5);
   // The plinths of the two knights. dawnspire.js builds them.
-  if(k===7)for(const d of [-1,1])block(CX+4+d*7.6,CZ+47,3.2);
+  if(k===7)for(const d of [-1,1])block(CX+4+d*8.2,CZ+47,3.4);
   // The feet of the tusk gate and its walls, which emberhold.js builds.
   if(k===6)for(const d of [-1,1]){block(CX+1.6+d*6.1,CZ+36,2.2);for(let i=0;i<4;i++)block(CX+1.6+d*(9.3+i*2.3),CZ+36-i*.5,1.2)}
   if(modelled.has(k))kit.setPlain(k+1);

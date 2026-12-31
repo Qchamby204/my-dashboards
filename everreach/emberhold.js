@@ -7,6 +7,7 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,carve,lay} from './carve.js'
+import {monument} from './wares.js'
 import {TOWN,house,stack,forge} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
@@ -71,22 +72,6 @@ function drum(j,h,x,z,a,s){
  for(const t of [-.95,.95])j.put('Eye',sin(t)*3.5,2.2,cos(t)*3.5,t,{s:[t<0?-.9:.9,.9,1]})
 }
 // The Great Furnace. It has a face, and it is always hungry.
-function furnace(j,h,x,z,a){
- const y=h(x,z)-.2;j.eave=null;j.frame(x,y,z,a)
- const eight={sides:8,from:PI/8,tile:3}
- j.lathe('UnevenBrick',0,-1,-.6,[[0,7.5,.7],[1.4,7.1,.9],[8,6.1]],{...eight,tint:rock});j.lathe('RockTrim',0,6.9,-.6,[[0,6.1],[.1,6.9],[.9,6.9],[1,6]],{...eight,tint:dark})
- j.lathe('UnevenBrick',0,7.8,-.6,[[0,5.7],[5.2,4.3]],{...eight,tint:rock});j.lathe('Lava',0,12.9,-.6,[[0,4.2],[.5,4.1]],eight);j.lathe('RockTrim',0,13.3,-.6,[[0,4.2],[.1,5],[1,5.1],[1.1,3.6]],{...eight,tint:dark})
- j.lathe('UnevenBrick',0,14.3,-.6,[[0,3.5],[6.5,2.3]],{...eight,tint:rock});j.lathe('Iron',0,17,-.6,[[0,2.9],[.1,3.3],[.6,3.25],[.7,2.8]],eight)
- j.lathe('RockTrim',0,20.5,-.6,[[0,2.4],[.3,3.2],[1.3,3.4],[1.5,2.9]],{...eight,tint:dark});j.lathe('Lava',0,21.6,-.6,[[0,2.9],[.5,2.4],[.51,0]],eight)
- for(let i=0;i<8;i++){const t=i*TAU/8;if(i)j.put('Rib',sin(t)*6.75,-.4,cos(t)*6.75-.6,t-PI/2,{s:[1.7,1.02,1.6]});j.put('Fang',sin(t)*4.9,14.2,cos(t)*4.9-.6,t,{s:[2.4,2.6,2.4],tint:'#cbb8a0'})}
- // The face: brow, burning eyes, horns, a mouth of fire and teeth.
- j.put('Maw',0,.1,5.92,0,{s:[1.12,1.02,1]});j.put('DoorFrame_Round_Brick',0,-.35,5.75,0,{s:[4.2,2.32,3.6],tint:dark})
- for(let i=0;i<6;i++){const u=-2.25+i*.9;j.put('Fang',u,5.5-abs(u)*.55-abs(u)**2*.1,6.5,0,{s:[1.5,-1.35-.5*(i%2),1.5],tint:'#e3cfb0'});if(i!==2&&i!==3)j.put('Fang',u,-.1,6.6,0,{s:[1.6,1.25+.5*(i%2),1.6],tint:'#e3cfb0'})}
- j.put('Brow',0,8.5,5.35,0,{s:[1.2,1.2,1],rx:-.12,tint:dark});for(const u of [-1,1]){j.put('Eye',u*2.05,9.15,5.05,0,{s:[-u*1.75,1.7,1.6]});j.put('Horn',u*4.6,8.6,1.8,u>0?-.35:PI+.35,{s:[1.35,1.2,1.35],tint:'#d8c3a6'})}
- for(const u of [-1,1])flue(j,u*7.4,-.6,-2.4,1.75,15+u*1.2)
- // Slag runs from the mouth into a stone trough.
- for(let i=0;i<4;i++)j.put('Stairs_Exterior_Straight_Center',(i-1.5)*1.75,-.25,8,0,{s:[1,.5,.9],tint:dark})
-}
 // The sword that split the ground here. Molten rock still wells up around it.
 function sword(j,h,x,z){
  const y=h(x,z);j.eave=null;j.frame(x,y,z,.22,1.02);j.put('Sword',0,-1.2,0,0,{s:[1,1,1.35],rz:.13,rx:-.05})
@@ -148,7 +133,7 @@ export async function raiseEmberhold(scene,{height:h,road}){
   const x=CX+u,z=CZ+v,a=atan2(tu-u,tv-v)
   if(kind==='basalt'){n%3===1?drum(j,h,x,z,a,s):hall(j,h,x,z,a,s,{floors:n===0?3:2,ridge:n%2?'x':'z',side:n%2?1:-1,stone:n%2?2:1});n++
    stack(j,h,x,z,a,[['Barrel',3.7*s,2.6*s,.4,{s:1.1}],['Crate_Wooden',3.9*s,1.3*s,.2],['Bag',-3.7*s,2.8*s,.6,{s:1.2}]])}
-  else if(kind==='forge'){furnace(j,h,x,z,-.42)
+  else if(kind==='forge'){await monument(group,h,'ashenrift',x,z,-.42,2.7)
    stack(j,h,x,z,-.42,[['Anvil_Log',-5.5,8.5,.4,{s:1.5}],['Workbench',6,8.2,-.3,{s:1.2}],['WeaponStand',8,6.6,-.6,{s:1.3}],['Whetstone',-7.6,7,.7,{s:1.3}]])}
   else if(kind==='anvil')sword(j,h,x,z)
   else if(kind==='crucible')crucible(j,h,x,z)
