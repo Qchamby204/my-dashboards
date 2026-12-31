@@ -60,7 +60,7 @@
 #create .faces .lineage{background-image:url(ancestry.webp)}
 #create .pick.active{border-color:#ffe1a1;background:linear-gradient(#163d4c,#14587c);color:#fff6ce;box-shadow:0 0 0 1px #ffdc81,inset 0 0 9px #55d5ff80}
 #create .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#create .pair .pick{display:grid;place-items:center}
+#create .pair .pick{display:grid;place-content:center}
 #create .detail{display:grid;gap:8px;align-content:start}
 #create .detail .tile{padding:8px 10px;font-size:14px;line-height:1.35}
 #create .detail label{display:grid;gap:5px}

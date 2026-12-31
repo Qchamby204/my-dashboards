@@ -300,8 +300,8 @@ function animatePreview(dt){
  if(leaving&&(model.userData.figure||t>leaveBy)){remove(leaving);leaving=null;model.visible=true}
  for(const m of leaving?[leaving,model]:[model]){m.rotation.y=rotation;animateActor(m,false)}
  // Fit the hero, crown to dais, into the part of the screen that the choices leave free.
- const H=innerHeight,W=innerWidth,box=$('#create .choices')?.getBoundingClientRect(),f=H/2/Math.tan(camera.fov*Math.PI/360)
- const top=port?($('#create .marquee')?.getBoundingClientRect().bottom||0)+H*.012:H*.045,foot=port?(box?.top??H)-H*.035:H*.93
+ const H=innerHeight,W=innerWidth,box=$('#create .choices')?.getBoundingClientRect?.(),f=H/2/Math.tan(camera.fov*Math.PI/360)
+ const top=port?($('#create .marquee')?.getBoundingClientRect?.().bottom||0)+H*.012:H*.045,foot=port?(box?.top??H)-H*.035:H*.93
  const left=port?0:box?.right||0,middle=left+(W-left)*(port?.5:.46),eye=1.4,tall=(leaving?Math.max(preview.height,leaving.userData.tall||0):preview.height)+.04
  const below=Math.atan((H/2-foot)/f);let d=3,pitch=0
  for(let lo=2.2,hi=16,i=0;i<18;i++){
