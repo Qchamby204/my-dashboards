@@ -22,7 +22,7 @@ const palette=[
 ].map(row=>row.map(c=>new T.Color(c)));
 const step=1.5,W=480,H=240,S=W+1,heights=new Float32Array(S*(H+1));
 const colliders=new Map(),blockKey=(x,z)=>floor((x+360)/12)+64*floor((z+180)/12);
-function block(x,z,r){
+export function block(x,z,r){
   for(let i=floor((x+360-r)/12);i<=floor((x+360+r)/12);i++)
     for(let j=floor((z+180-r)/12);j<=floor((z+180+r)/12);j++){
       let id=i+j*64;

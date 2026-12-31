@@ -35,6 +35,7 @@ function make(p,{level=p.level,tier=0,rarity,slot}={}){
   p.collection[styleID(item)]={...item};
   return item;
 }
+export {make as roll};
 export function initGear(p){
   p.gear={}; p.inventory=[]; p.transmog={};p.collection={};
   p.maxTier=1;p.talents=Array(8).fill(0);p.spec=p.spec||0;
