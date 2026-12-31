@@ -352,11 +352,23 @@ export function roll(model,p){
 }
 
 // Tells a player can read with the sound off. Each eases in and out by itself.
-function bearing(f,stance,time){
+export const slamLead=.2
+function bearing(f,stance,time,share=1){
   const {kind,start,length}=stance,q=(time-start)/(length||1)
   if(q<0||q>=1)return
   const {rig,body,head,tail,legs,jaw,shard,limbs}=f,sy=rig.scale.y,sz=rig.scale.z,age=time-start
-  const w=ease(0,.16,q)*(1-ease(kind==='brace'?.95:.86,1,q))
+  const w=share*ease(0,.16,q)*(1-ease(kind==='brace'?.95:.86,1,q))
+  if(kind==='slam'){
+    // Rears up and comes down. The blow lands `slamLead` seconds in.
+    const up=share*pulse(0,.55*slamLead,slamLead,age),down=share*ease(.55*slamLead,slamLead,age)*(1-ease(.45,1,q))
+    body.rotation.x+=-.34*up+.36*down;head.rotation.x+=-.26*up+.24*down
+    rig.position.y+=sy*(.12*up-.075*down);rig.position.z+=sz*(-.08*up+.16*down)
+    if(jaw)jaw.rotation.x+=.5*up+.3*down
+    if(tail)tail.rotation.x+=-.3*up+.35*down
+    if(legs)for(const i of [1,3]){legs[i].rotation.x+=-.85*up+.2*down;legs[i].position.y+=.2*up}
+    else if(limbs)for(let i=0;i<2;i++){limbs[i].arm.rotation.x+=-2.2*up-.95*down;limbs[i].arm.rotation.z+=(i?1:-1)*(.3*up-.12*down)}
+    return
+  }
   if(!legs){
     // Two-legged keepers use the same four words.
     if(kind==='brace'){body.rotation.x+=.34*w;body.rotation.y-=.5*w}
@@ -644,10 +656,14 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
   const attacking=phase>0&&phase<1&&action>=0&&death<=0
   const reacting=hit>0&&hit<1&&death<=0
   if(f.cls===2&&(!attacking||action>=3))drawString(f.limbs[0].weapon,0)
-  const stance=death>0?null:model.userData.stance
+  const stance=death>0?null:model.userData.stance||null
   if(f.face)express(f.face,own,{ready:model.userData.ready?1:0,strike:attacking?phase:0,power:action>0||variant===2?1:0,cast:action>2||f.cls>3&&f.cls<8,
     pain:reacting?hit:0,death,effort:extra.roll>0?1:0,friendly:!!f.trade||f.rest?.kind==='triumph'&&f.rest.w>.3,talk:model.userData.talk>time})
-  const quiet=!attacking&&!reacting&&!(death>0)&&!stance&&!(extra.roll>0)
+  // A tell that is replaced or dropped fades out from where it stood.
+  if(stance!==(f.tell??null)){f.told=f.tell;f.toldAt=time;f.tell=stance}
+  const fading=f.told&&!(death>0)&&time>=f.toldAt?1-ease(0,.16,time-f.toldAt):0
+  if(!fading)f.told=null
+  const quiet=!fading&&!attacking&&!reacting&&!(death>0)&&!stance&&!(extra.roll>0)
   const easing=!f.beast&&(model.userData.idles||model.userData.gesture||f.rest?.kind)?between(model,f,time,!quiet):0
   if(quiet&&!(easing>.002)){layered.delete(f);return}
   layered.add(f)
@@ -663,6 +679,7 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
         if(move)flourish(f,phase,move)
       }
     }
+    if(fading)bearing(f,f.told,f.toldAt,fading)
     if(stance)bearing(f,stance,time)
     if(reacting)recoil(f,hit,variant,extra.power)
     if(extra.roll>0){roll(model,extra.roll);return}

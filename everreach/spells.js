@@ -95,7 +95,8 @@ export class SpellBatch{
   this.axes=cam.matrixWorld.elements
   if(this.mesh.parent!==scene)scene.add(this.mesh)
   for(const e of castZones){
-   if(!e.zone)continue
+   // Keepers beyond Sunvale paint their own warnings.
+   if(!e.zone||e.zone.name==='telegraph')continue
    const pos=e.zone.position,remaining=sat((e.resolve-time)/(e.pattern===3?1.55:2.35))
    const r=e.zone.scale.x
    this.floor(pos.x,pos.y+.035,pos.z,r*1.08,3,10,.68+sin(time*14)*.25,-time*.48)
