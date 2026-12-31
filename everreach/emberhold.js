@@ -6,34 +6,13 @@ import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {horn,slab,carve,lay} from './carve.js'
 import {TOWN,house,stack,forge} from './hamlet.js'
 import {layouts} from './towns.js'
 const {PI,sin,cos,max,min,abs,hypot,atan2}=Math,TAU=PI*2
 const CX=90,CZ=90,rock='#8d7f96',dark='#5d5266',wood='#7b5a5c',tile='#a8483c',plaster='#a98476'
 export const GATE=[1.6,36]
 
-// A curved, tapering horn along a path of points. bands adds raised rings.
-function horn(points,r0,r1,{rings=14,sides=8,bands=0,flat=1}={}){
- const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),frames=path.computeFrenetFrames(rings,false),p=[],i=[]
- for(let k=0;k<=rings;k++){
-  const t=k/rings,at=path.getPoint(t),r=(r0+(r1-r0)*t**.8)*(bands&&k%bands===0&&k<rings-2?1.16:1),N=frames.normals[k],B=frames.binormals[k]
-  for(let s=0;s<sides;s++){const a=s*TAU/sides,u=cos(a)*r,v=sin(a)*r*flat;p.push(at.x+N.x*u+B.x*v,at.y+N.y*u+B.y*v,at.z+N.z*u+B.z*v)}
-  if(k)for(let s=0;s<sides;s++){const a=(k-1)*sides+s,b=(k-1)*sides+(s+1)%sides,c=a+sides,d=b+sides;i.push(a,b,c,b,d,c)}
- }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals();return g
-}
-function slab(points,depth,bevel=.12){
- const s=new T.Shape(points.map(p=>new T.Vector2(...p)))
- const g=new T.ExtrudeGeometry(s,{depth,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel*1.6,bevelSegments:1,curveSegments:5});g.translate(0,0,-depth/2);return g
-}
-// Adds a carved piece to the kit. Its texture is laid on from the side each face looks at.
-function carve(kit,name,list){
- kit.parts.set(name,list.map(([g,m,tile=3])=>{
-  const q=g.index?g:g,p=q.attributes.position.array,n=q.attributes.normal.array,c=p.length/3,u=new Float32Array(c*2)
-  for(let k=0;k<c;k++){const [x,y,z]=[p[k*3],p[k*3+1],p[k*3+2]],[a,b,d]=[abs(n[k*3]),abs(n[k*3+1]),abs(n[k*3+2])];u[k*2]=(a>b&&a>d?z:x)/tile;u[k*2+1]=-(b>a&&b>d?z:y)/tile}
-  return {p:new Float32Array(p),n:new Float32Array(n),u,c:null,i:q.index?Uint32Array.from(q.index.array):Uint32Array.from({length:c},(_,i)=>i),m}
- }))
-}
 function smithy(kit){
  const iron=new T.MeshStandardMaterial({color:0x3f3a40,name:'Iron'}),steel=new T.MeshStandardMaterial({color:0x9b93a0,name:'Steel'}),lava=new T.MeshStandardMaterial({color:0xff5a14,name:'Lava',emissive:0xff3a05,emissiveIntensity:1.5})
  iron.onBeforeCompile=steel.onBeforeCompile=s=>lightShader(s,'0.')
@@ -146,15 +125,7 @@ export function slabs(x,z,road){
  const ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)},rough=.5*sin(x*1.7+sin(z*1.1)*2)*sin(z*1.9+x*.6)+.2*sin(x*4.1+z*3.3)
  return max(ease((12.6-hypot(u,v)+rough)/1.2),ease((3.2-road(x,z)+rough)/1.2)*(1-ease((v-40)/12))*(1-ease((abs(u)-26)/14))*ease((v+38)/5))
 }
-function pave(kit,h,road){
- const p=[],c=[],idx=[],ids=new Map(),q=.8,X0=CX-45,Z0=CZ-41,at=(i,k)=>slabs(X0+i*q,Z0+k*q,road),vert=(i,k)=>{const id=i+k*400;if(!ids.has(id)){const x=X0+i*q,z=Z0+k*q;ids.set(id,p.length/3);p.push(x,h(x,z)+.035,z);c.push(at(i,k))}return ids.get(id)}
- for(let i=0;i<112;i++)for(let k=0;k<120;k++){if(at(i,k)+at(i+1,k)+at(i,k+1)+at(i+1,k+1)<=0)continue;const a=vert(i,k),b=vert(i,k+1),d=vert(i+1,k),e=vert(i+1,k+1);idx.push(a,b,d,b,e,d)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('paved',new T.Float32BufferAttribute(c,1));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere()
- const m=new T.MeshStandardMaterial({roughness:.7,metalness:0,envMapIntensity:.7,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
- m.onBeforeCompile=s=>{
-  lightShader(s,'0.');s.uniforms.grain={value:kit.materials.get('RockTrim').map};s.uniforms.breeze=breeze
-  s.vertexShader='attribute float paved;varying float vPaved;varying vec2 vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPaved=paved;vLay=position.xz;')
-  s.fragmentShader='varying float vPaved;varying vec2 vLay;uniform sampler2D grain;uniform float breeze;float joint,fire;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+const basalt={key:'basalt',glow:'totalEmissiveRadiance+=vec3(1.9,.42,.04)*fire;',paint:`
    // Six-sided basalt columns, worn level. Some joints still glow.
    vec2 w=vLay/1.25,k=vec2(1.,1.7320508),A=mod(w,k)-k*.5,B=mod(w-k*.5,k)-k*.5,c=dot(A,A)<dot(B,B)?A:B,id=w-c;
    vec2 f=abs(c);float edge=.5-max(dot(f,normalize(k)),f.x);
@@ -165,12 +136,7 @@ function pave(kit,h,road){
    float ring=smoothstep(.5,.4,abs(r-9.6))+smoothstep(.4,.3,abs(r-3.6));dye=mix(dye,vec3(.62,.24,.13),min(1.,ring)*.75);
    diffuseColor.rgb=(.35+g*.9)*dye*mix(.72,1.08,bevel)*mix(.16,1.,joint);
    fire=(1.-joint)*smoothstep(.35,1.,sin(vLay.x*.33+sin(vLay.y*.27)*1.7)*sin(vLay.y*.31+1.)+.75*smoothstep(13.,3.,r))*(.75+.25*sin(breeze*1.4+vLay.x+vLay.y));
-   diffuseColor.a=smoothstep(0.,.14,vPaved*1.1-luck*.5-.05);
-   if(diffuseColor.a<.01)discard;`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.9,.42,.04)*fire;')
- }
- m.customProgramCacheKey=()=>'basalt'
- const mesh=new T.Mesh(g,m);mesh.name='Paving';mesh.renderOrder=-1;return mesh
-}
+   diffuseColor.a=smoothstep(0.,.14,vPaved*1.1-luck*.5-.05);`}
 export async function raiseEmberhold(scene,{height:h,road}){
  const a=await request(TOWN);if(!a)return null
  const kit=openKit(a),group=new T.Group();group.name='Emberhold'
@@ -187,7 +153,7 @@ export async function raiseEmberhold(scene,{height:h,road}){
   else if(kind==='crucible')crucible(j,h,x,z)
  }
  gate(j,h);for(const d of [-1,1]){brazier(j,h,CX+4.7*d,CZ+15,.92);brazier(j,h,CX+22.5*d,CZ-4.3,.85)}
- group.add(pave(kit,h,road))
+ group.add(lay(kit,h,[CX,CZ],(x,z)=>slabs(x,z,road),basalt))
  const street=j.raise(group);scene.add(group)
  return {group,tick(time,camera,level){breeze.value=time;thin(street,camera,level)}}
 }

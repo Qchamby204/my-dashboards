@@ -43,6 +43,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Fireflies, embers and other specks; the rainbow after rain | `motes.js` |
 | Sea, plunge pools and falls; the shared brush tile | `water.js` |
 | Mountains | `peaks.js` |
+| `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
 | Smooth modelled bodies from blended masses | `flesh.js` |
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |

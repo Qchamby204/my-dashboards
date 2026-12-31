@@ -3,6 +3,8 @@
 // brushwork survive the change of colour. Used by the item pictures and the weapons in hand.
 const sheets={}
 export const sheet=name=>sheets[name]??=new Promise(done=>{if(typeof Image==='undefined')return;const img=new Image();img.onload=()=>done(img);img.src=name})
+// Set stones on the weapon sheet: x, y and radius for each picture in arms.webp.
+const stones=[[[215,78,22]],[[190,80,24],[60,262,22]],[[120,118,20]],[[227,110,20]],[[152,148,18],[220,55,60],[185,25,30],[155,75,32]],[],[[160,88,14]],[],[[150,147,38]],[[149,234,26],[248,60,62]]]
 const parts=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 const near=(h,mid,wide,soft=12)=>{const d=Math.abs((h-mid+540)%360-180);return 1-smooth(wide,wide+soft,d)}
@@ -28,9 +30,9 @@ export function repaint(ctx,img,tile,rows,colours,own,size){
   const blue=near(h,222,16)*vivid*(1-back),light=(near(h,190,14)+near(h,115,42))*vivid
   const plum=near(h,290,28)*smooth(.2,.4,sat)
   let w=[back*2.2,hide*1.5,gilt*1.4,blue*1.3,light*1.3,plum],sum=w.reduce((a,x)=>a+x,0),steel=Math.max(.02,1-sum);sum+=steel
-  // Only the stone in the middle of a shield shines. The field takes the set's cloth colour.
-  const q=i>>2,field=fabric||tile===8&&rows&&(q%size/size-.5)**2/.012+((q/size|0)/size-.49)**2/.022>1
-  if(rows)d[i+3]=255-125*(field?0:1)*Math.min(1,(w[3]*(1-gilt)+w[4])/sum*smooth(.28,.6,l))
+  // On weapons only the set stones shine. Other blue is wrapping or enamel, and takes the cloth colour.
+  const q=i>>2,field=fabric||rows&&!stones[tile].some(([x,y,r])=>(q%size-x*size/300)**2+((q/size|0)-y*size/300)**2<(r*size/300)**2)
+  if(rows)d[i+3]=255-125*Math.min(1,((field?0:w[3])*(1-gilt)+w[4])/sum*smooth(.28,.6,l))
   if(own)continue
   out[0]=out[1]=out[2]=0
   ramp(metal,l,.46,.86,out,steel/sum)

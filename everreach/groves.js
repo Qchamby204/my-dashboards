@@ -70,15 +70,15 @@ function outfit(kit){
    // Dark at the root, deep in the shaft and pale at the tip. Each face takes its own share of light.
    float rise=vCut.y+(vein-.5)*.5;
    diffuseColor.rgb=mix(hue*hue*.22+vec3(.012,.01,.02),hue*.82,smoothstep(-.05,.6,rise));
-   diffuseColor.rgb=mix(diffuseColor.rgb,mix(hue,vec3(1.),.62),smoothstep(.72,1.12,rise));
+   diffuseColor.rgb=mix(diffuseColor.rgb,mix(hue*1.15,vec3(1.,.9,.72),.34),smoothstep(.72,1.12,rise));
    diffuseColor.rgb*=.66+.62*vCut.x;diffuseColor.rgb+=hue*(1.-smoothstep(.01,.09,crack))*.34;`).replace('#include <opaque_fragment>',`
    float rim=1.-abs(dot(normalize(vViewPosition),normal));outgoingLight+=hue*(rim*rim*.38+.10+.30*nightGlow*smoothstep(.1,.9,vCut.y));
    #include <opaque_fragment>`)})
  materials.set('Flower_Gem',gem)
  for(const [k,s] of [71,1999,40961].entries()){parts.set('Gem_'+k,[cluster(8,s)]);parts.set('Gem_'+k+'_far',[cluster(4,s)])}
 }
-// The Sunvale thread's furnace, sword and gate in Ashen Rift stand here.
-const kept={6:[[15.5,-32,9],[-14.5,-29,9],[0,36,9]]}
+// Landmarks the towns raise, as [east, south, radius] from the middle of each region.
+const kept={1:[[3.6,45,13],[3.6,33,10],[-9.9,45,9],[15,-30,10],[-15.5,-31,8]],2:[[-1,47,13],[0,31,9],[32,13,6]],6:[[15.5,-32,9],[-14.5,-29,9],[0,36,9]]}
 export async function raiseGroves(scene,{height,planted}){
  const asset=await request(WILD);if(!asset)return null
  const kit=openKit(asset);for(const m of kit.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})

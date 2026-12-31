@@ -89,5 +89,11 @@ if __name__=='__main__':
         _,lab=cv2.distanceTransformWithLabels(255-inner,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
         ys,xs=np.nonzero(inner);look=np.zeros((lab.max()+1,3),np.uint8);look[lab[ys,xs]]=big[ys,xs];ex=look[lab];fill[inner==0]=ex[inner==0]
         r,c=divmod(n,4);sheet[r*300:r*300+300,c*300:c*300+300]=cv2.resize(fill,(300,300),interpolation=cv2.INTER_AREA)
-    json.dump(js,open('arms.json','w'));open('../../relief.js','w').write("// Weapon and shield shapes cut from the item paintings. Each is [points, triangles] in base64:\n// x, y and half depth in tenths of a millimetre, then the place in the painting. Read by arms.js.\nexport default "+json.dumps(list(js.values()),separators=(',',':')).replace('],[','],\n[')+"\n");cv2.imwrite('../../arms.webp',sheet,[cv2.IMWRITE_WEBP_QUALITY,88]);cv2.imwrite('arms.webp',sheet,[cv2.IMWRITE_WEBP_QUALITY,88])
+    import parts
+    s,mk,inf=parts.make();fill=cv2.resize(s,(300,300),interpolation=cv2.INTER_AREA);sheet[600:900,300:600]=fill
+    extra={}
+    for name,mm,R,L,dep in inf:
+        x,y,h,uv,g=parts.mesh(mm,R,L,dep);V=np.stack([x*1e4,y*1e4,h*1e4,uv[:,0]*2e4,uv[:,1]*2e4],1).round().astype('<i2')
+        extra[name]=[base64.b64encode(V.tobytes()).decode(),base64.b64encode(np.array(g).astype('<u2').tobytes()).decode()]
+    json.dump(js,open('arms.json','w'));open('../../relief.js','w').write("// Weapon and shield shapes cut from the item paintings. Each is [points, triangles] in base64:\n// x, y and half depth in tenths of a millimetre, then the place in the painting. Read by arms.js.\nexport default "+json.dumps(list(js.values()),separators=(',',':')).replace('],[','],\n[')+"\n// Ornaments, one unit long from root to tip.\nexport const ornaments="+json.dumps(extra,separators=(',',':')).replace('],','],\n')+"\n");cv2.imwrite('../../arms.webp',sheet,[cv2.IMWRITE_WEBP_QUALITY,88]);cv2.imwrite('arms.webp',sheet,[cv2.IMWRITE_WEBP_QUALITY,88])
     import os;print(os.path.getsize('arms.json'),os.path.getsize('arms.webp'))
