@@ -117,16 +117,17 @@
       else add(n.getBoundingClientRect(), bar);
     }
     const cx = ideal.x / 100 * Wd, cy = ideal.y;
-    const near = (list, reach) => {
+    const near = (list, reach, wide = 6) => {
       let best = null, cost = Infinity;
-      for (let dy = -reach; dy <= reach; dy += 2) for (let k = -6; k <= 6; k++) {
+      for (let dy = -reach; dy <= reach; dy += 2) for (let k = -wide; k <= wide; k++) {
         const x = cx + k * Wd * .04, y = cy + dy, d = Math.hypot(x - cx, dy);
         if (d >= cost || x < R || x > Wd - R || y < R || y > H - 40) continue;
         if (!list.some(b => x + R > b[0] && x - R < b[2] && y + R > b[1] && y - R < b[3])) { best = [x, y]; cost = d; }
       }
       return best;
     };
-    const [x, y] = near(boxes, 120) || near(boxes.filter(b => b[4]), 200) || [cx, cy];
+    // Close to its path first; then anywhere on the sky clear of words; only then clear of the bar alone.
+    const [x, y] = near(boxes, 120) || near(boxes, 260, 24) || near(boxes.filter(b => b[4]), 200) || [cx, cy];
     const left = (x / Wd * 100).toFixed(2) + '%', tp = y.toFixed(0) + 'px';
     if (orb.style.left !== left) orb.style.left = left;
     if (orb.style.top !== tp) orb.style.top = tp;
@@ -160,15 +161,33 @@
     foot[1].textContent = parts[2] ? parts[2].toLocaleString('en-CA') + ' free weeks after work' : '';
   }
 
+  /* The sand glass gets frosted bulbs and a highlight, drawn behind the sand. The glass itself is
+     shared/hourglass-sand.js's; this only adds two paths to it, once. */
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function frost() {
+    for (const svg of document.querySelectorAll('#app .hourglass-opening .hg-sand>svg:not([data-frost])')) {
+      svg.dataset.frost = '1';
+      const bulb = document.createElementNS(SVGNS, 'path');
+      bulb.setAttribute('d', 'M94 30V46C94 79 136 88 136 110C136 132 94 141 94 174V190H186V174C186 141 144 132 144 110C144 88 186 79 186 46V30Z');
+      bulb.setAttribute('class', 'hd-frost');
+      const shine = document.createElementNS(SVGNS, 'path');
+      shine.setAttribute('d', 'M103 40V50C103 72 122 84 130 100M103 180V170C103 150 118 138 128 124');
+      shine.setAttribute('class', 'hd-shine');
+      const defs = svg.querySelector('defs');
+      (defs ? defs.nextSibling : svg.firstChild) ? svg.insertBefore(bulb, defs ? defs.nextSibling : svg.firstChild) : svg.append(bulb);
+      svg.append(shine);
+    }
+  }
+
   // The sky reaches past the title card, so the first card on each page rests on the dunes.
   let sizing = 0;
   function size() {
     sizing = 0;
-    stat();
+    stat(); frost();
     const settings = document.querySelector('.suite-settings-sheet:not([hidden]) .suite-settings-head');
     const opening = document.querySelector('#app .hourglass-opening');
     // Reckoning's count of days sits on the sky too; the next card rests on the dunes below it.
-    const onSky = document.querySelector('#app :is(.hd-stat,.hgr-hero)');
+    const onSky = document.querySelector('#app :is(.hd-stat,.hgr-hero,#hourglass-climb-content>#hgxAnswer)');
     let bottom = 380;
     if (onSky && onSky.offsetHeight) bottom = onSky.getBoundingClientRect().bottom + window.scrollY + 110;
     else if (opening && opening.offsetHeight) bottom = opening.getBoundingClientRect().bottom + window.scrollY + 120;

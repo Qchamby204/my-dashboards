@@ -170,6 +170,76 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#ap
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-legend .free b{color:var(--hd-ink-free)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-legend b{font-weight:300!important;font-size:2rem!important;letter-spacing:-.03em!important;}
 
+/* ── Third pass (December 30): the wheel, the glass, the path and the other pages. ── */
+/* The glass: frosted bulbs with a highlight, and its shadow on the sand. */
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand .hd-frost{fill:rgba(255,255,255,.16);stroke:none;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand .hd-shine{fill:none;stroke:rgba(255,255,255,.55);stroke-width:3;stroke-linecap:round;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand::after{content:"";position:absolute;left:22%;right:22%;bottom:-8px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,22,6,.3),rgba(40,22,6,0));pointer-events:none;}
+
+/* Your life bar: a glowing point where the lived part ends, you are here. */
+html[data-hourglass-look="daylight"] #app .hd-life{overflow:visible;}
+html[data-hourglass-look="daylight"] #app .hd-life i.lived{position:relative;}
+html[data-hourglass-look="daylight"] #app .hd-life i.lived::after{content:"";position:absolute;right:-7px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff7e4;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 16px 4px rgba(255,214,150,.85);}
+html[data-hourglass-look="daylight"] #app .hd-life i.lived::before{content:"";position:absolute;right:-15px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;border:2px solid rgba(255,240,210,.8);opacity:0;}
+
+/* The wheel: it turns in front of a sky that runs down to sand, lit from the front. */
+html[data-hourglass-look="daylight"] #app .hgx-grid-box::before{content:"";position:absolute;left:0;right:46px;top:0;bottom:0;border-radius:22px;pointer-events:none;
+  background:radial-gradient(ellipse 70% 30% at 50% 50%,color-mix(in srgb,#fff7e4 70%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--hd-wall-build) 16%,transparent) 0,transparent 42%,transparent 58%,color-mix(in srgb,var(--hgx-lived) 18%,transparent) 100%);}
+html[data-hourglass-look="daylight"][data-atlas-theme="dark"] #app .hgx-grid-box::before{background:radial-gradient(ellipse 70% 30% at 50% 50%,rgba(255,230,190,.1),transparent 72%),linear-gradient(180deg,rgba(127,178,224,.12) 0,transparent 42%,transparent 58%,rgba(244,194,124,.12) 100%);}
+/* The time rail: sand for the years lived, sky above, marks as dots, and the age as a sun. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-rail-track{width:8px!important;margin-left:-4px!important;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--hd-wall-build) 30%,transparent)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-rail-lived{border-radius:999px!important;background:linear-gradient(0deg,var(--hd-wall-deep),var(--hgx-lived))!important;box-shadow:0 0 10px color-mix(in srgb,var(--hgx-lived) 55%,transparent)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-rail-track>b{left:-3px!important;width:14px!important;height:4px!important;border-radius:999px!important;box-shadow:0 0 0 2px var(--hd-card)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-rail-end{font:600 11px/1 var(--neo-font)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-rail :is(.hgx-rail-thumb,.hgx-rail-knob,[class*="thumb"]){border-radius:999px!important;clip-path:none!important;background:linear-gradient(180deg,#ffe3a6,#e9a04c)!important;color:#3a2108!important;border:0!important;box-shadow:0 6px 16px rgba(120,64,10,.35),0 0 0 3px rgba(255,255,255,.7)!important;font-family:var(--neo-font)!important;}
+/* Birth, Now, Retire, Age 95: one pill, with the parts as softer pills inside. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-wallnav{gap:4px!important;padding:4px!important;border-radius:999px!important;background:var(--hd-card2)!important;box-shadow:inset 0 0 0 1px var(--hd-line)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-wallnav .hgx-jump{border-radius:999px!important;background:transparent!important;box-shadow:none!important;border:0!important;font-weight:600!important;color:var(--hd-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-wallnav .hgx-jump:hover{background:var(--hd-card)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-readout{border:0!important;border-radius:16px!important;background:var(--hd-card2)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-readout strong{color:var(--hd-accent)!important;text-shadow:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-legend i{border-radius:50%!important;clip-path:none!important;}
+
+/* Ahead of you: the marks as stops on a path through the sand. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-tl::before{left:18px!important;width:3px!important;border:0!important;border-radius:3px!important;background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--hgx-lived) 70%,transparent) 0 6px,transparent 6px 12px)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-tl-dot{clip-path:none!important;border-radius:50%!important;width:34px!important;height:34px!important;margin-left:0!important;filter:none!important;background:var(--hd-card)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--mk,var(--hgx-mile)) 70%,transparent),0 6px 14px rgba(24,14,4,.16)!important;font-size:16px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-tl li{grid-template-columns:36px minmax(0,1fr) auto!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-tl-until{padding:6px 11px!important;border-radius:999px!important;background:color-mix(in srgb,var(--hgx-lived) 18%,var(--hd-card))!important;color:var(--hd-ink-lived)!important;text-shadow:none!important;font-weight:600!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-tl.past .hgx-tl-until{background:transparent!important;color:var(--hd-muted)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-tl li:first-child .hgx-tl-dot{box-shadow:0 0 0 3px var(--mk,var(--hgx-mile)),0 0 18px 2px color-mix(in srgb,var(--mk,var(--hgx-mile)) 45%,transparent)!important;}
+
+/* Reckoning: tiles with large light figures, bonds as soft bars, the quote set large. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-tile{padding:16px 16px 14px!important;position:relative;overflow:hidden;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-tile::before{content:""!important;display:block!important;position:absolute;left:16px;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--hgx-lived);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-tile:nth-child(2)::before{background:var(--hd-wall-build);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-tile:nth-child(3)::before{background:var(--hd-wall-free);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-tile:nth-child(4)::before{background:var(--hgx-mile);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-tile b{font-weight:300!important;font-size:2.1rem!important;letter-spacing:-.03em!important;color:var(--hd-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-bond-bar{height:12px!important;border-radius:999px!important;overflow:visible!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-bond-bar>i{border-radius:999px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-bond-bar>em{width:14px!important;height:14px!important;top:50%!important;margin-top:-7px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 0 0 3px currentColor,0 3px 8px rgba(24,14,4,.2)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-quote blockquote{font:300 1.45rem/1.35 var(--neo-font)!important;letter-spacing:-.01em!important;font-style:normal!important;color:var(--hd-ink)!important;position:relative;padding-top:34px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-quote blockquote::before{content:""!important;display:block!important;position:absolute;left:0;top:10px;width:36px;height:3px;border-radius:3px;background:var(--hgx-lived);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-quote cite{letter-spacing:.02em!important;text-transform:none!important;font-style:normal!important;font-weight:600!important;color:var(--hd-muted)!important;}
+
+/* The Climb: the answer rises onto the sky, above your assumptions. */
+html[data-hourglass-look="daylight"] #app #hourglass-climb-content{display:flex;flex-direction:column;}
+html[data-hourglass-look="daylight"] #app #hourglass-climb-content>#hgxAnswer{order:-1;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app #hourglass-climb-content>#hgxAnswer{background:var(--hd-pane)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important;color:var(--hd-sky-ink)!important;margin-top:-12px!important;border-radius:24px!important;
+  backdrop-filter:blur(16px) saturate(1.1)!important;-webkit-backdrop-filter:blur(16px) saturate(1.1)!important;text-shadow:0 1px 14px rgba(36,22,8,.32)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app #hourglass-climb-content>#hgxAnswer :is(.eyebrow,.hgx-sub,.hgx-barlbl,.hgx-barlbl *,span,em,div){color:var(--hd-sky-soft)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app #hourglass-climb-content>#hgxAnswer :is(.hgx-big,b,strong){color:var(--hd-sky-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app #hourglass-climb-content>#hgxAnswer .hgx-big{font-weight:200!important;font-size:min(3.6rem,15vw)!important;line-height:1.02!important;letter-spacing:-.04em!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app #hourglass-climb-content>#hgxAnswer .bar{background:rgba(255,255,255,.24)!important;border:0!important;border-radius:999px!important;height:10px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app #hourglass-climb-content>#hgxAnswer .bar>i{border-radius:999px!important;background:linear-gradient(90deg,#f6cf8e,#fff0cf)!important;box-shadow:0 0 12px rgba(255,224,170,.6)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app #hourglass-climb-content>#hgxAnswer .hgx-income-now>div{background:rgba(255,255,255,.12)!important;border:0!important;border-radius:18px!important;box-shadow:none!important;}
+/* Levers: sand tracks with a sun for a thumb. */
+html[data-hourglass-look="daylight"] #app input.hgx-scrub{accent-color:var(--hd-accent-fill);}
+
+/* Setup: each mark's picture sits in a round chip. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app #hourglass-setup-content input[data-k="emoji"]{border-radius:50%!important;width:48px!important;height:48px!important;padding:0!important;background:var(--hd-card)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--hgx-lived) 55%,transparent),0 4px 10px rgba(24,14,4,.1)!important;}
+
 /* ── Cards: soft paper or night glass, round, no frame, brackets or glow. ─────────── */
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app :is(.panel,.hg-overview,.card){
   clip-path:none!important;border:0!important;border-radius:26px!important;background-color:var(--hd-card)!important;background-image:none!important;
@@ -245,6 +315,14 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] .atlas-
   /* The lived part of your life bar holds a slow shimmer of light. */
   @keyframes hd-shimmer{0%,100%{filter:brightness(1);}50%{filter:brightness(1.18);}}
   html[data-hourglass-look="daylight"] #app>.hd-stat .hd-life i.lived{animation:hd-shimmer 5s ease-in-out infinite;}
+  @keyframes hd-here{0%{opacity:.9;transform:scale(.45);}100%{opacity:0;transform:scale(1.25);}}
+  html[data-hourglass-look="daylight"] #app>.hd-stat .hd-life i.lived::before{animation:hd-here 2.4s cubic-bezier(.2,.7,.3,1) infinite;}
+  /* The next stop on your path breathes. */
+  @keyframes hd-stop{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+  html[data-hourglass-look="daylight"] #app .hgx-tl:not(.past) li:first-child .hgx-tl-dot{animation:hd-stop 3.2s ease-in-out infinite;}
+  /* Glass highlight glints once as the glass swings in. */
+  @keyframes hd-glint{0%,40%{stroke-opacity:0;}60%{stroke-opacity:1;}100%{stroke-opacity:.55;}}
+  html.hd-arrive[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand .hd-shine{animation:hd-glint 1.6s ease-out both;}
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app>.hd-stat .hd-life i.lived{animation:hd-grow 1s cubic-bezier(.2,.8,.2,1) .45s both,hd-shimmer 5s ease-in-out 1.5s infinite;}
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hgr-hero>*{animation:hd-up .7s cubic-bezier(.2,.8,.2,1) .2s both;}
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hgr-hero>:nth-child(2){animation-delay:.3s;}
