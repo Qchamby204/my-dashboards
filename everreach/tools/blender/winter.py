@@ -65,7 +65,7 @@ def hood(b,col,trim,open_=.95,size=(.150,.168,.180),lift=.0,mat='cloth',trimm='m
     if volume_sign(P-V(c[0],c[1],0))<0:pc.f=[f[::-1] for f in pc.f]
     i0=5;E=np.concatenate([P[i0:,0][::-1],P[i0,1:-1][:0],P[i0:,-1]]);tube(b,'hoodrim',trimm,E,.011,trim,H,n=6);return c,top
 def winterglass(b):
-    PIECES[:]=[q for q in PIECES if q.name not in('lock','scalp')];T1={'torso':1};H={'head':1}
+    T1={'torso':1};H={'head':1}
     s,hip,sh=robe(b,NAVY,DEEP,SIL,art='winterrobe',edge=hexc('#6ea6e0'));f=lambda z,a,o=.03:s.c(z)+s.dir(a)*(blurr(s,z,a)+o)
     # mantle of dark plate under the chest window
     top=lambda t:sh+.030-.030*bump(t,0,.5)-.075*(abs(math.sin(t))**6)
@@ -82,7 +82,7 @@ def winterglass(b):
     rng=np.random.default_rng(8);hz=nc[2]
     for q in(-1,1):
         for k in range(6):
-            x=.080+.012*k;y=-.118+.018*k;l=.36-.03*k+.05*rng.random();P=[V(q*(x+.030*math.sin(t*2.6+k*.4)),y-.100*math.sin(min(1,t*1.6)*pi/2)+.02*t,hz+.14-l*t) for t in np.linspace(0,1,9)];blade(b,'strand','hair',P,.017,hexc('#c9d8ec')*(.8+.3*rng.random()),{'head':.6,'torso':.4},V(0,-1,.1),.5,1.6)
+            x=.080+.012*k;y=-.118+.018*k;l=.36-.03*k+.05*rng.random();P=[V(q*(x+.030*math.sin(t*2.6+k*.4)),y-.100*math.sin(min(1,t*1.6)*pi/2)+.02*t,hz+.14-l*t) for t in np.linspace(0,1,9)];blade(b,'strand','cloth',P,.017,hexc('#9fc4ee')*(.8+.3*rng.random()),{'head':.6,'torso':.4},V(0,-1,.1),.5,1.6)
     # belt and glass tabard
     B_={'hips':.6,'torso':.4};strap(b,s,'belt','metal',hip+.055,.060,off=.050,col=hexc('#6d86bd'),nu=48,hull=5,w=B_)
     for z in(.030,.082):tube(b,'beltrim','metal',[f(hip+z,a,.058) for a in np.linspace(-pi,pi,40,endpoint=False)],.007,SIL,B_,True)

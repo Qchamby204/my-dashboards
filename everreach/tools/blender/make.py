@@ -1,14 +1,15 @@
 from bake import *
 from sdf import *
 from arms import *
-from winter import *
+from base import *
 import os;os.makedirs('/tmp/work/out',exist_ok=True)
 kind=sys.argv[1];bpy.ops.wm.read_factory_settings(use_empty=True)
 arm=kind.startswith('arms');b=Body(W,1.0,heroic)
 if not arm:
-    F=base(b,hide if kind=='starter' else hideplate)
-    if kind!='starter':
-        q=PIECES[0];h=q.w[:,[BONES.index('handL'),BONES.index('handR')]].sum(1)>.5;q.col[h]=hexc('#3a2f33')
+    # Bodies stop at the neck: faces are made by headmake.py, one for each ancestry.
+    hz=b.j['head'][2]
+    skin(b,lambda p,d:d=='head' or p[2]>hz-.055 or (hide if kind in('starter','robe_starter') else lambda p,d:d[:4]!='hand')(p,d))
+    if kind not in('starter','robe_starter'):q=PIECES[0];q.col[:]=hexc('#3a2f33');q.mat='leather'
 globals()[kind](b);import time;t=time.time()
 o=bake(b,kind,**(dict(heft=0,rigging=ARMS) if arm else {}),tris=int(sys.argv[2]) if len(sys.argv)>2 else 17000);print('baked',time.time()-t);export(kind)
 if len(sys.argv)>3:

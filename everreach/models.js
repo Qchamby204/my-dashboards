@@ -19,9 +19,10 @@ const tones = [
 ];
 // Enamel, textile, trim and luminous inset.
 const orders=[
-  null,['#2258b3','#213470','#f8b359','#60eaff'],['#c45428','#702938','#f4a253','#ffdb46'],
-  ['#4084bc','#293c7c','#def8ff','#56ffff'],['#6541a8','#302156','#dd9dff','#ff75ff'],
-  ['#d98925','#ae213b','#ffe380','#ff9b18'],['#1b8871','#653735','#bca460','#66ff99'],
+  // Main, cloth, trim and glow for Wayfarer to Firstlight. The names and ideas are in tier-sets.md.
+  null,['#7a5238','#2f5d7a','#d0a964','#7fe3ff'],['#a4552f','#4a2438','#6fb09a','#b8ff4a'],
+  ['#3f5f9c','#2a3c6e','#dfe9f5','#7fe0ff'],['#44378c','#231a52','#c7b8ff','#ff7be5'],
+  ['#d98925','#ae213b','#ffe380','#ff9b18'],['#5e452a','#7a2d52','#8fb066','#ffd35a'],
   ['#3d3547','#641e33','#de6935','#ff4c0c'],['#fff1d7','#277dc8','#ffbb37','#6deaff']
 ];
 const classes=[

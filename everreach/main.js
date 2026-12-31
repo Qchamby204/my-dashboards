@@ -36,9 +36,9 @@ import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {sculpted,bodyFor,armsFor} from './figures.js'
-const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q)})
+const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),who:q})
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=e23f3ec5995a'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=352a0844e1b4'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
@@ -211,7 +211,7 @@ function createUI(){
 }
 function showPreview(){
  spells.reset();remove(model);const q=preview
- previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{tier:s==='weapon'?0:q.tier,rarity:s==='weapon'?4:3,level:60}])):initGear({...q}).gear
+ previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{slot:s,tier:q.tier,rarity:3,level:60}])):initGear({...q}).gear
  model=dressed({...q,gear:previewGear})
  const top=new T.Box3().setFromObject(model,true).max.y
  q.height=cl(top,2.25,3.85)

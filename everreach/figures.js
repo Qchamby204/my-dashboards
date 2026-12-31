@@ -3,6 +3,7 @@
 // attack, spell, stance and idle in motion.js drives it without new clips.
 import * as T from './three.js'
 import {request,ready} from './sculpt.js'
+import {regalia} from './regalia.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
@@ -10,10 +11,13 @@ export const bodies={
  'warrior-plate':'models/warrior-plate.glb?v=1e1ee9ecfba7',
  'warrior-sunlion':'models/warrior-sunlion.glb?v=2b25abe40f61',
  'mage-winterglass':'models/mage-winterglass.glb?v=f4fd12f910e2',
+ 'robe-starter':'models/robe-starter.glb?v=695dbe9c3b4a',
+ 'robe-fine':'models/robe-fine.glb?v=e593670c4608',
+ 'leather-fine':'models/leather-fine.glb?v=a621d8ecd70a',
  'head-human':'models/head-human.glb?v=cca5a31c24a1',
  'head-highelf':'models/head-highelf.glb?v=b29b649a57d1',
  'head-darkelf':'models/head-darkelf.glb?v=6bc9ed9705d5',
- 'head-dwarf':'models/head-dwarf.glb?v=3d50d44cb146',
+ 'head-dwarf':'models/head-dwarf.glb?v=3cbcb98cb0d1',
  'head-orc':'models/head-orc.glb?v=d0b8e6e9a48d',
  'head-undead':'models/head-undead.glb?v=6731d15ee689',
  'head-dragonkin':'models/head-dragonkin.glb?v=a7367b471a49',
@@ -29,21 +33,22 @@ export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 const helmed=new Set(['warrior-sunlion','mage-winterglass'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
+// Everyone of a trade shares one cut. regalia.js gives each class and set its colours.
+const plated=new Set([0,1,8]),robed=new Set([4,5,6])          // the rest wear leather
 export function bodyFor({cls=0,gear={}}){
- const chest=gear.chest
- if(cls===4)return chest?.tier===3?'mage-winterglass':''
- if(cls!==0)return ''
- if(chest?.tier===5)return 'warrior-sunlion'
- return chest&&(chest.tier||chest.rarity>1)?'warrior-plate':'warrior-starter'
+ const chest=gear.chest,fine=chest&&(chest.tier||chest.rarity>1)
+ if(robed.has(cls))return chest?.tier===3?'mage-winterglass':fine?'robe-fine':'robe-starter'
+ if(plated.has(cls)&&chest?.tier===5)return 'warrior-sunlion'
+ return fine?plated.has(cls)?'warrior-plate':'leather-fine':'warrior-starter'
 }
 
 // The sword and shield that belong to a set, for the hands that hold them.
-export const armsFor=({cls=0,gear={}})=>cls===0&&gear.weapon&&(gear.weapon.tier===5||gear.weapon.rarity===4)?'arms-sunlion':''
+export const armsFor=({cls=0,gear={}})=>cls===0&&gear.weapon?.tier===5?'arms-sunlion':''
 
-export function sculpted(model,name,{size=1.2,race=0,arms='',shown=()=>true}={}){
+export function sculpted(model,name,{size=1.2,race=0,arms='',who,shown=()=>true}={}){
  const url=bodies[name];if(!url||!model?.userData.rig?.limbs)return model
  // Body and face arrive together, so nobody stands about without a head.
- const face=bodies[faceFor({race})],put=([body,head])=>{if(body&&head&&shown()&&!model.userData.figure)fit(model,body,head,{size,race,bare:!helmed.has(name)})}
+ const face=bodies[faceFor({race})],put=([body,head])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,bare:!helmed.has(name)});if(who)regalia(model,name,who)}}
  if(ready(url)&&ready(face))put([ready(url),ready(face)]);else Promise.all([request(url),request(face)]).then(put)
  if(bodies[arms]){
   const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset)}
@@ -68,7 +73,7 @@ function fit(model,asset,head,{size,race,bare}){
  asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh)meshes.push(o)})
  if(!meshes.length)return
- head.scene.traverse(o=>{if(o.isSkinnedMesh&&(bare||!/^crown/i.test(o.name)))meshes.push(o)})
+ head.scene.traverse(o=>{if(o.isSkinnedMesh&&(bare||!/^crown/i.test(o.name))){o.userData.face=true;meshes.push(o)}})
  const P=n=>at.get(n.toLowerCase()),len=(a,b)=>P(a).distanceTo(P(b))
  // Yesterday's shapes step aside; what the hero carries stays.
  const held=new Set();for(const l of f.limbs)l.weapon?.traverse(o=>held.add(o))
@@ -94,7 +99,7 @@ function fit(model,asset,head,{size,race,bare}){
  for(const m of meshes){
   const bones=m.skeleton.bones.map(b=>joint.get(b.name.toLowerCase())||f.body)
   tide(m.material)
-  const g=new T.SkinnedMesh(m.geometry,skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(m.geometry,skinned(m.material,m.userData.face?0:race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.castShadow=g.receiveShadow=true
   g.boundingSphere=m.boundingSphere.clone();rig.add(g)
   g.bind(new T.Skeleton(bones,m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.onBeforeRender=tick
   g.visible=!g.userData.lod;worn.push(g)

@@ -12,6 +12,7 @@ def heroic(v):
     v=v.copy();c=mh.joint(v,'head____head');n=mh.joint(v,'neck01____head')
     k=1+.12*sm(n[1]+.3,c[1]+.3,v[:,1])*(np.abs(v[:,0])<1.6);v=c+(v-c)*k[:,None]
     return v
+BLUSH=None
 SKIN=hexc('#e2a077');HAIR=hexc('#7a3f1c')
 def skin(b,cover):
     """Skin that shows. cover(p, dominant bone) says what clothing hides."""
@@ -20,10 +21,11 @@ def skin(b,cover):
     p=b.p[ids];c=np.tile(SKIN,(len(ids),1));J=lambda n:B(mh.joint(b.v,n))
     def tint(at,r,col,k):
         nonlocal c
+        if BLUSH is not None:col=SKIN*BLUSH
         d=np.linalg.norm((p-at)/r,axis=1);a=(k*(1-sm(.3,1,d)))[:,None];c=c*(1-a)+np.asarray(col)*a
     eyeL,eyeR=J('eye.L____head'),J('eye.R____head')
     fy=p[:,1].min()
-    face=p[(p[:,2]>eyeL[2]-.12)&(np.abs(p[:,0])<.02)];nose=face[face[:,1].argmin()];
+    face=p[(p[:,2]>eyeL[2]-.12)&(np.abs(p[:,0])<.02)];nose=face[face[:,1].argmin()] if len(face) else eyeL*V(0,1,1)+V(0,-.05,-.03);
     for e in(eyeL,eyeR):
         tint(e+V(0,-.02,0),V(.036,.05,.022),hexc('#8f4a3a'),.6);tint(V(e[0]*1.35,nose[1]+.03,nose[2]-.012),V(.034,.06,.03),hexc('#d4705a'),.45)
     tint(nose,V(.024,.03,.024),hexc('#d06a55'),.4)
