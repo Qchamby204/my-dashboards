@@ -12,7 +12,8 @@ export function faceOf(mesh,marks){
     for(let i=1;i<base.length;i+=3){low=min(low,base[i]);high=max(high,base[i])}
     parts.push({kind,side,from:from*3,base,low,high})
   }
-  return {attr,parts,now:[0,0,0,0,0],goal:[0,0,0,0,0],drawn:[0,0,0,0,0],time:0,seed:Math.random()*40}
+  const first=min(...parts.map(q=>q.from)),last=max(...parts.map(q=>q.from+q.base.length))
+  return {attr,parts,first,last,now:[0,0,0,0,0],goal:[0,0,0,0,0],drawn:[0,0,0,0,0],time:0,seed:Math.random()*40}
 }
 
 // How far each row drops as the mouth opens: lips, the dark between, the shine.
@@ -43,10 +44,12 @@ function shape(face){
       dst[from+i]=x;dst[from+i+1]=y;dst[from+i+2]=z
     }
   }
+  // Send only the stretch of the head that holds the face.
+  face.attr.clearUpdateRanges();face.attr.addUpdateRange(face.first,face.last-face.first)
   face.attr.needsUpdate=true
 }
 
-export function express(face,time,{ready=0,strike=0,power=0,pain=0,death=0,cast=false,effort=0,friendly=false}={}){
+export function express(face,time,{ready=0,strike=0,power=0,pain=0,death=0,cast=false,effort=0,friendly=false,talk=false}={}){
   const g=face.goal,s=time+face.seed
   // Two blinks in a row now and then, never on a clock.
   const beat=s/3.7,n=floor(beat),q=(beat-n)*3.7,twice=sin(n*12.9)>.55
@@ -54,6 +57,7 @@ export function express(face,time,{ready=0,strike=0,power=0,pain=0,death=0,cast=
   g[0]=.1*ready;g[1]=-.55*ready;g[2]=0;g[3]=.12*(1-ready)*max(0,sin(s*.31));
   g[4]=(1-ready)*.8*max(-1,min(1,sin(floor(s/2.3)*7.1)*1.6))*(sin(floor(s/2.3)*3.3)>.1?1:0)
   if(friendly&&!ready){g[1]=.55+.3*max(0,sin(s*.43));g[3]=.4+.25*max(0,sin(s*.31))}
+  if(talk){g[2]=max(0,.2+.34*sin(time*15.3)*sin(time*5.7)+.16*sin(time*22.1));g[4]=0}
   if(strike>0){
     // Teeth set through the wind-up, a shout on the blow.
     const shout=exp(-(((strike-.52)/.17)**2))

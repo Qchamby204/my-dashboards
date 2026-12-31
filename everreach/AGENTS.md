@@ -29,12 +29,20 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
+| Sound: synthesis, composed music, playback, and what plays when | `synth.js`, `synth-worker.js`, `score.js`, `audio.js`, `soundscape.js` |
+| Time of day and weather | `weather.js`, with light in `light.js` and sky in `paint.js` |
+| Townsfolk, the pedlar, adventurers and road events; who they are; their props | `townsfolk.js`, `folk.js`, `props.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
 | The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
-| Classes, rewards, XP, inventory, sets and talents | `lore.js`, `gear.js`, `gear.css` |
+| XP curve, names and story text, inventory, sets, stats | `lore.js`, `gear.js`, `gear.css` |
+| Class kits: resources, abilities, techniques, talents | `classes.js` holds the data, `kit.js` runs it, `classes.css` draws it |
+| Relics, set powers, legendary powers, marks and drop tables | `rewards.js` |
+| Rolling bounties, champions and caches | `bounties.js` |
+| Story chapters two to eight and their objects | `story.js`, `storyprops.js` |
+| Companion health, threat, taunts and healing | `party.js` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
 
@@ -50,14 +58,28 @@ node tests/mobile.mjs
 node tests/saves.mjs
 node tests/guide.mjs
 node tests/classes.mjs
+node tests/rewards.mjs
+node tests/story.mjs
+node tests/pacing.mjs
 node tests/sound.mjs
 node tests/weather.mjs
+node tests/living.mjs
 node tests/cellar.mjs
 node tests/towns.mjs
 node tests/keepers.mjs
 ```
 
 The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
+
+Every sound is rendered in the browser by `synth.js`, so there are no audio files. Add an effect to `effects`, its variant count to `variants` and its level to `trim` in `audio.js`, then call `audio.play(name, {x, z})`. Combat sounds listen to `feel.js` events. Pieces in `score.js` hold a melody, chords and parts. `tests/sound.mjs` fails if a melody and its harmony differ in length. `er.mix` stores the three volume sliders.
+
+A class rule is data: `{on, if, do}` in `classes.js`, with the grammar at the top of `kit.js`. `kit.js` never touches the scene. It asks `main.js` through the host object given to `new Fight()`. Every specialization needs its own resource loop, an interrupt in slot 6 and talents no other specialization has. `tests/classes.mjs` counts them.
+
+A story step is `[type, line, options]` in `story.js`. `p.progress[i]` keeps its old meaning: 7 opens the cave and 8 is finished. The detail lives in `p.story[i]`. Places are metres from the town centre and must be open ground, which `tests/story.mjs` checks before it plays every chapter to the end. Set `rival` on a named opponent, `tale` on anything the story spawned, and leave `event` to road events.
+
+Add a companion through `unit()` or `befriend()` so that it receives health. Enemies pick a target with `chooseFoe()`. In a party, `grip` on an enemy scales what it does to companions and tanks.
+
+A day lasts 24 minutes. `climate.hour` decides where each person in `folk.js` should be, through `goalFor()`. A module that rebuilds a town can call `setPlaces(region, [{kind, x, z}])` with its own forge, stall, well, bench, inn, home, square and post positions. Heroes gain three optional fields: `clock`, `met` and `deeds`. An event needs an entry in `eventNames`, `begin()`, `choose()` and `end()`, and must finish and expire in `tests/living.mjs`.
 
 Set `model.userData.stance = {kind, start, length}` to play a boss tell: `brace`, `charge`, `stunned` or `roar`. Creatures share cached geometry, so change a creature's joints and never its vertices. Colours made with `dye()` carry a surface finish. Use `shade()` to tint them so the finish survives.
 

@@ -1,0 +1,42 @@
+// Who an enemy goes for, and how companions take and recover from harm.
+// Pure rules. main.js supplies the actors: an enemy keeps `threat`, a companion keeps hp, max and `down`.
+export const jobs={
+ Tank:{hp:2.1,threat:5,armour:.75,ward:'Holds enemies'},
+ Healer:{hp:1,threat:.6,armour:1,ward:'Heals the party'},
+ Damage:{hp:1.05,threat:1,armour:1,ward:'Fights at your side'},
+ Pet:{hp:1.1,threat:.9,armour:.55,ward:''},
+ // Someone or something the hero has been asked to protect.
+ Ward:{hp:1.5,threat:0,armour:1,ward:'Keep safe'}
+}
+export const heroThreat={Tank:5,Healer:.8,Damage:1}
+export const downFor=14,riseWith=.4
+export function outfit(f,heroMax){
+ const job=jobs[f.ally]||jobs.Damage,share=f.max?f.hp/f.max:1
+ f.max=Math.round(heroMax*job.hp*(f.sturdy||1));f.hp=Math.max(1,Math.round(f.max*share));return f
+}
+export function addThreat(e,who,n){
+ e.threat??=new Map();e.threat.set(who,(e.threat.get(who)||0)+n)
+}
+// A taunt puts the caller just ahead of everyone else, so it must still be earned afterwards.
+export function taunt(e,who,seconds,t){
+ const top=Math.max(1,...(e.threat?.values()||[]))
+ e.threat??=new Map();e.threat.set(who,top*1.25);e.taunted={who,end:t+seconds}
+}
+// Enemies change their mind only when someone is clearly ahead of the current choice.
+export function chooseFoe(e,hero,friends,t){
+ const able=f=>f===hero||!!f&&!f.down&&friends.includes(f)
+ if(e.prey&&able(e.prey)&&!(e.threat?.size&&[...e.threat.values()].some(v=>v>e.max*.12)))return e.foe=e.prey
+ if(e.taunted?.end>t&&able(e.taunted.who))return e.foe=e.taunted.who
+ let best=able(e.foe)?e.foe:hero,lead=(e.threat?.get(best)||0)*1.15
+ for(const [who,v] of e.threat||[])if(v>lead&&able(who)){best=who;lead=v}
+ return e.foe=best
+}
+// Returns true when the blow puts the companion down.
+export function strike(f,n,t){
+ if(f.down)return false
+ f.hp=Math.max(0,f.hp-Math.max(1,Math.round(n*(jobs[f.ally]?.armour??1))))
+ if(f.hp)return false
+ f.down=t+downFor;return true
+}
+export function raise(f,share=riseWith){f.down=0;f.hp=Math.max(1,Math.round(f.max*share))}
+export const mostHurt=list=>list.filter(f=>!f.down&&f.hp<f.max).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]

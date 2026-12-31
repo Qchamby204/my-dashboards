@@ -23,7 +23,7 @@ for(const [w,h] of [[844,390],[390,844],[1180,820]]){
  assert.ok(at(3,0,20).edge&&at(3,0,20).y>h*.45);assert.ok(at(-20,0,20).x<w/2);assert.ok(at(20,0,20).x>w/2)
  for(let i=0;i<300;i++){const q=at(Math.sin(i)*40,Math.cos(i*2)*5,Math.cos(i)*40);assert.ok(q.x>0&&q.x<w&&q.y>0&&q.y<h&&Number.isFinite(q.turn))}
 }
-assert.equal(lesson({}),'move');learn('look');learn('move');assert.equal(lesson({}),'attack')
+assert.equal(lesson({}),'move');assert.equal(lesson({busy:true}),'attack');learn('look');learn('move');assert.equal(lesson({}),'attack')
 learn('attack');assert.equal(lesson({fighting:true}),'skill');assert.equal(lesson({loot:true}),'bag');skipLessons();assert.equal(lesson({loot:true,fighting:true}),'')
 // Preferences survive damage and ignore values of the wrong kind.
 const box={v:'{"cam":9,"flip":"yes","zoom":99,"lessons":{},"junk":1}',getItem(){return this.v},setItem(k,v){this.v=v}}
