@@ -686,7 +686,7 @@ const stands=[
   // paladin: upright, hammer on the shoulder
   {body:[.14,-.05,.0],feet:[.10,.06,.002,1],hands:[[-.33,.30,.27,-.62,.10,.34,.8],[.46,.14,.17,.04,.42,-.10,.7]]},
   // hunter: weight on one leg, bow across the thigh, a hand on the belt
-  {body:[.34,-.02,.05],feet:[.15,.045,.006,1],hands:[[-.38,.12,.24,.20,1.25,.30,.6],[.27,.05,.07,0,0,0,1.5]]},
+  {body:[.34,-.02,.05],feet:[.15,.045,.006,1],hands:[{at:[-.37,.15,.42],to:[-.60,.79,.04],face:[-.62,-.45,.62],open:.7},[.27,.05,.07,0,0,0,1.5]]},
   // rogue: low and coiled, one knife forward, one turned back
   {body:[.42,.26,.03],feet:[.26,.09,.055,1],hands:[{at:[-.36,.13,.24],to:[-.10,-.34,.93],lead:[-.4,-.9,0],open:.9},{at:[.27,.26,.38],to:[-.42,.34,.84],lead:[-.3,-.8,.3],open:.8}]},
   // mage: staff planted wide, the other palm lifted
@@ -701,7 +701,10 @@ const stands=[
   {body:[.22,.08,-.02],feet:[.16,.09,.018,1],hands:[{at:[-.43,.02,.14],to:[-.34,-.60,.70],lead:[-.3,-.8,-.4],open:.7},[.47,.15,.17,.05,.50,-.14,.7]]}
 ]
 function hold(f,i,w,h,x,y,z,to=h.to){
-  pointing.set(...to);leading.set(...h.lead)
+  pointing.set(...to)
+  // A bow is turned by where its back faces; the string is on the other side.
+  if(h.face)leading.set(...h.face).cross(pointing)
+  else leading.set(...h.lead)
   reach(f,i,w,h.at[0]+x,h.at[1]+y,h.at[2]+z,edged(f,pointing,leading),0,0,h.open)
 }
 // On guard and on the run a blade is carried, not swung about by the arm.
@@ -709,24 +712,26 @@ const sword={
   guard:{at:[-.40,.33,.30],to:[-.24,.80,.55],lead:[.35,-.3,.85],open:.8},
   run:{at:[-.42,.24,.14],to:[-.60,.44,.64],lead:[.2,-.8,.5],open:.8}
 }
-const bowed={at:[-.40,.17,.16],to:[-.15,.45,.88],lead:[-.8,.4,-.34],open:.7}
-const carries={0:[sword],1:[sword],8:[sword],2:[{run:bowed}],3:[
+const bowed={
+  guard:{at:[-.36,.25,.46],to:[-.52,.85,-.02],face:[-.62,-.38,.66],open:.7},
+  run:{at:[-.42,.30,.45],to:[-.68,.72,-.10],face:[-.60,-.55,.60],open:.8}
+}
+const carries={0:[sword],1:[sword],8:[sword],2:[bowed],3:[
   {guard:{at:[-.36,.36,.36],to:[-.05,.50,.86],lead:[.3,-.8,.2],open:.9},run:{at:[-.40,.24,.12],to:[-.42,.10,.90],lead:[0,-1,0],open:.8}},
   {guard:{at:[.30,.28,.30],to:[-.30,.55,.78],lead:[-.3,-.8,.2],open:.9},run:{at:[.40,.24,.12],to:[.42,.10,.90],lead:[0,-1,0],open:.8}}]}
 const way=[0,0,0]
 function carryArms(f,time){
-  const list=carries[f.cls],g=f.gait||0,q=list[0].guard?f.flow?.ready||0:0,w=1-(1-g)*(1-q);if(w<.004)return
+  const list=carries[f.cls],g=f.gait||0,q=f.flow?.ready||0,w=1-(1-g)*(1-q);if(w<.004)return
   grip(f);chest.copy(f.body.quaternion)
   const fast=min(1,(f.flow?.speed||0)/5),swing=sin(f.flow?.phase||0)*g*(.09+.07*fast),breath=sin(time*1.9)*(1-g)
   list.forEach((c,i)=>{
-    const b=c.run,a=c.guard||b,s=i?1:-1
+    const a=c.guard,b=c.run,s=i?1:-1,held_={}
     for(let k=0;k<3;k++)way[k]=mix(a.to[k],b.to[k],g)
     way[1]+=s*swing*.5
-    held_.at=a.at.map((v,k)=>mix(v,b.at[k],g));held_.lead=a.lead.map((v,k)=>mix(v,b.lead[k],g));held_.open=mix(a.open,b.open,g)
+    held_.at=a.at.map((v,k)=>mix(v,b.at[k],g));const edge=a.face?'face':'lead';held_[edge]=a[edge].map((v,k)=>mix(v,b[edge][k],g));held_.open=mix(a.open,b.open,g)
     hold(f,i,w,held_,0,.012*breath+abs(swing)*.12,s*swing,way)
   })
 }
-const held_={}
 function atEase(f,w,time){
   const s=stands[f.cls];if(!s)return
   const {rig,body,head,cape}=f,[yaw,lean,tilt]=s.body,[step,width,sink,lead]=s.feet,breath=sin(time*1.9)
