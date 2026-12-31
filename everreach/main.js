@@ -24,7 +24,7 @@ import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=8e9d6d1c1161'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=6f7d9bd5828d'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
@@ -76,7 +76,7 @@ const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zo
  fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend})
 function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
 function befriend(e,on){
- if(on){friends.push(e);outfit(e,st.maxHp)}else{const n=friends.indexOf(e);if(n>=0)friends.splice(n,1)}
+ if(on){friends.push(e);outfit(e,st.maxHp)}else{const n=friends.indexOf(e);if(n>=0)friends.splice(n,1);if(ward===e)ward=null}
  removeUnit(e)
 }
 const cap=s=>s[0].toUpperCase()+s.slice(1)
@@ -325,7 +325,7 @@ function restat(){st=stats(p);fight.load(gearPowers(p));for(const f of friends)o
 // Companions. party.js holds the rules, this is their place in the world.
 const allies=()=>friends.filter(f=>!f.pet)
 let ward=null
-function mendAlly(n,show=true,f=ward&&!ward.down&&ward.hp<ward.max?ward:mostHurt(allies())){
+function mendAlly(n,show=true,f=ward&&friends.includes(ward)&&!ward.down&&ward.hp<ward.max?ward:mostHurt(allies())){
  if(!f?.m||f.down)return
  n=Math.min(f.max-f.hp,Math.round(n));if(n<1)return
  f.hp+=n;if(show||n>f.max*.03)floatAt(f,'+'+n,'#83ff9e')
@@ -339,6 +339,7 @@ function hurtAlly(e,f,n){
  if(fell){f.fell=t;floatAt(f,f.name+' is down','#ff8b79',2.6);sound('hurt');tale.fell(f)}
 }
 function dismiss(f){
+ if(ward===f)ward=null
  if(target===f)select(null)
  removeUnit(f)
  for(const list of [entities,friends,near,markers]){const n=list.indexOf(f);if(n>=0)list.splice(n,1)}
@@ -347,7 +348,7 @@ function dismiss(f){
 function thorns(e,n){const back=Math.min(p.hp-1,Math.ceil(Math.min(n*.12,st.maxHp*.035)));if(back>0){p.hp-=back;floatAt(p,'−'+back,'#ffb37a')}}
 function petBite(foe,n){
  if(foe.wait||foe.locked)return
- n=Math.round(n*(.92+Math.random()*.16));floatAt(foe,''+n,'#ffc58d',foe.boss?3.4:1.5);const biter=friends.find(f=>f.pet&&!f.down);if(biter)addThreat(foe,biter,n*jobs.Pet.threat)
+ n=Math.round(n*(foe.mark?.end>t?1+foe.mark.v:1)*(.92+Math.random()*.16));floatAt(foe,''+n,'#ffc58d',foe.boss?3.4:1.5);const biter=friends.find(f=>f.pet&&!f.down);if(biter)addThreat(foe,biter,n*jobs.Pet.threat)
  if(fight.v('petLeech'))heal(n*fight.v('petLeech'),false)
  hurt(foe,n)
 }
@@ -450,7 +451,7 @@ function advanceCombat(){
   }
   if(event.land>t)continue
   impacts.splice(i,1)
-  if(source.enemy&&!event.flight&&dist(source,p)>(source.boss?5.65:4.15)){
+  if(source.enemy&&!event.flight&&dist(source,victim)>(source.boss?5.65:4.15)){
    event.end=t-.1;continue
   }
   if(source===p&&dist(source,victim)>Math.max(range(),reach)+(victim.boss?4:2.65)){event.end=t-.1;continue}
@@ -489,14 +490,14 @@ function retire(e){
 }
 function playerAttack(foe,k){
  if(!k)return attack(p,foe,0,()=>fight.deal(foe,1,{k:0,s:{}}))
- const s=fight.skill(k),{res,filled}=fight,free=fight.free[k],boost=fight.boost[k],c=fight.commit(k,foe),wide=s.area||fight.v('area'+k)
+ const s=fight.skill(k),[c,undo]=fight.tryCommit(k,foe),wide=s.area||fight.v('area'+k)
  if(s.leap&&dist(p,foe)>3)dash={foe,end:t+.45}
  p.move=s.move||(s.leap?'leap':undefined)
  attack(p,foe,wide&&k!==1?2:1,()=>fight.land(c,foe),s.leap?14:s.reach||0)
  p.move=undefined
  // A blow given up for a roll costs nothing.
  const mine=impacts.at(-1)
- if(mine?.source===p)mine.undo=()=>{cooldown[k]=castLock=0;dash=null;fight.res=res;fight.filled=filled;if(free)fight.free[k]=free;if(boost)fight.boost[k]=boost}
+ if(mine?.source===p)mine.undo=()=>{undo();castLock=0;dash=null;if(s.summon)for(const f of friends.filter(f=>f.leaves))dismiss(f)}
 }
 
 function clearUnits(){
@@ -608,7 +609,7 @@ function showUnit(e){
  e.label.style.color=e.ally?'#8cfde3':e.folk?'#ffeecb':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
  e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet&&!e.guest&&e.ally!=='Ward'?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
 }
-function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.afraid=0;e.stunSafe=0}
+function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted=null;e.afraid=0;e.stunSafe=0}
 function updateNear(){
  near=[]
  for(const e of entities){
@@ -734,10 +735,11 @@ function wearOffer(){
  sound('equip');gearChanged();flash(p,0xffdd7c,1.6);learn('bag');notify(item.name+' equipped',1600)
 }
 function gearChanged(){
- let prev=st;restat();p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
+ const prev=st,kit=fight.kit;restat();if(fight.kit!==kit)for(const f of friends.filter(f=>f.leaves))dismiss(f)
+ p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
  for(const e of entities)if(e.boss&&!run)e.locked=p.level===60&&e.i+1>p.maxTier
  const rematch=run?!run.solo&&role()!==run.role:!!p.fieldParty
- for(const e of friends.filter(e=>e.pet||rematch&&e.ally!=='Ward')){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
+ for(const e of friends.filter(e=>e.pet&&!e.leaves||rematch&&!e.pet&&!e.guest&&e.ally!=='Ward')){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
  if(rematch){if(run)matchTeam();else fieldParty()}companion();updateNear();refreshUI();save()
  const badge=$('#nav .count'),left=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
  if(badge){badge.textContent=left;badge.hidden=left<1}
@@ -753,6 +755,7 @@ function interact(){
  if(e.use){looting=null;display('use',false);e.use();return}
  const i=e.i
  if(i===0&&(e.poi==='guide'||e.poi==='folk')){
+  if(e.poi==='guide')bounty({type:'parcel'},0)
   const helped=e.poi==='guide'&&objective(0,'courier')
   if(!helped)speak(e,e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
  }
@@ -834,7 +837,7 @@ function kill(e){
  if(e.name===beasts[i])bounty({type:'cull'},i)
  if(e.bySkill)bounty({type:'finish'},i)
  bounty({type:'spree'},i)
- if(e.champion){bounty({type:'champion',name:e.name},i);e.dead=true}
+ if(e.champion){e.dead=true;bounty({type:'champion',name:e.name},i)}
  objective(i,e.rare?'rare':e.boss?'boss':e.elite&&!e.event?'elite':e.ambush||e.event?'ambush':'kill')
  if(e.rival)loot({level:e.level,rarity:Math.random()<.2?3:2})
  else if(e.ambush||e.champion)loot({level:e.level,rarity:Math.random()<(e.champion?.5:.18)?2:1})
@@ -918,7 +921,7 @@ function spawnWave(){
   const factor=(boss?(mode==='Raid'?14:mode==='Heroic'?10:mode==='Tower'?8:mode==='Vault'?6:4.2+wave*.3):bg?2.4:mode==='Tower'?2.6:1.4)*(trial?1+(tier-1)*.175:1)*(solo?1:1.45)
   let tag=mode==='Vault'&&boss?'Echo of '+rare[i]:bg?['Silverblade','Ashwalker','Night Arrow','Oathkeeper'][wave*2+j]:boss?(mode==='Tower'?'Warden of '+orders[tier-1]:keepers[i]):mode==='Tower'?'Spire guard':beasts[i]
   const angle=wave*.88,px=(count===1?0:j?3:-3)*Math.cos(angle)-Math.sin(angle)*7,pz=-7*Math.cos(angle)+(count===1?0:j?3:-3)*Math.sin(angle)
-  unit({x:px,z:pz,i,enemy:true,name:tag,level,boss,kind:bg?null:boss?(i+wave)%2?4:3:(kinds[i]+j+wave)%4,cls:[3,1,2,0][wave*2+j],race:j?4:2,factor,force:(boss?1.4:bg?.85:.7)*(trial?1+(tier-1)*.16:1),bg}).grip=solo?1:{Dungeon:1.8,Heroic:2.3,Raid:2.6,Battleground:1.7}[mode]||1
+  unit({x:px,z:pz,i,enemy:true,name:tag,level,boss,kind:bg?null:boss?(i+wave)%2?4:3:(kinds[i]+j+wave)%4,cls:[3,1,2,0][wave*2+j],race:j?4:2,factor,force:(boss?1.4:bg?.85:.7)*(trial?1+(tier-1)*.16:1),bg}).grip=solo?1:{Dungeon:1.8,Heroic:2.2,Raid:2.2,Battleground:1.7}[mode]||1
  }
  run.between=0;for(const f of friends)if(f.down)rise(f);updateNear()
  if(wave>0){let b=nearestEnemy();if(b)yaw=Math.atan2(b.x-p.x,p.z-b.z)}
@@ -1130,7 +1133,7 @@ function enemyAI(e,dt){
  if(e.script){const walk=e.script(e,dt);if(walk!==undefined)return walk;if(death||ui!=='play'||!e.m)return false}
  if(!e.active&&(e.boss||e.elite||e.rival||run)&&d<(run?9:5)&&sees(e,p)){e.active=true;e.bigAt=t+5}
  if(!e.active)return e.boss||e.elite||e.rival||run?false:wander(e,dt)
- if(!run&&(d>26||Math.hypot(e.x-e.baseX,e.z-e.baseZ)>32)){
+ if(!run&&!friends.includes(e.prey)&&(d>26||Math.hypot(e.x-e.baseX,e.z-e.baseZ)>32)){
   e.active=false;e.threat=null;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;cleanse(e);if(target===e)select(null);return false
  }
  if(e.afraid>t)return false
@@ -1150,11 +1153,13 @@ function enemyAI(e,dt){
  }
  if(e.zone){
   if(t>=e.resolve){
-   const r=dist(p,e.zone.position),fail=e.pattern===2?r>2.7:r<(e.pattern===1?6:e.pattern===3?4.6:3.9)
+   const centre=e.zone.position.clone(),r=dist(p,centre),fail=e.pattern===2?r>2.7:r<(e.pattern===1?6:e.pattern===3?4.6:3.9)
    if(fail&&evading())floatAt(p,'Dodged','#9df0ff')
    else if(fail){wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,e.dmg*(e.pattern===3?2.05:2.7)*(e.grip>1?1.2:1),true)}
    else if(e.pattern===2)heal(st.maxHp*.13)
-   const centre=e.zone.position.clone();centre.y+=.33
+   // Reflected damage can finish the attacker here.
+   if(e.wait||!e.zone)return false
+   centre.y+=.33
    spells.event({origin:centre,target:centre,hue:e.pattern===2?7:e.pattern===3?0:10,height:.46,action:2,start:t,land:t,end:t+.74,scale:1.42,enemy:true})
    remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;e.bigAt=t+7
    e.next=Math.max(e.next,t+.64)
@@ -1165,7 +1170,7 @@ function enemyAI(e,dt){
  if(e.boss&&e.grip>1&&t>=(e.roarAt??=t+8)){
   e.roarAt=t+11;floatAt(e,'Roar','#ffb37a',4.4);flash(e,0xff7a45,9);cue(e.m,2,.9);tremor.add(t,.4,p.x-e.x,p.z-e.z)
   for(const f of allies())hurtAlly(e,f,f.max*.17)
-  damage(e,st.maxHp*.14);if(death)return false
+  damage(e,st.maxHp*.14);if(death||e.wait||!e.m)return false
  }
  let attackRange=e.bg&&e.cls===2?10:e.boss?4.1:2.85
  const drag=e.slow?.end>t?e.slow.v:0,rush=e.affix===0?1.33:e.affix===2&&e.hp<e.max*.4?2:1

@@ -39,6 +39,9 @@ export function mend(raw){
  h.talents=Array.from({length:Math.max(8,talents.length)},(_,i)=>Math.max(0,num(talents[i])))
  for(const k of ['wins','timers','transmog','collection','gear'])if(!obj(h[k]))h[k]={}
  for(const k of ['wins','timers'])for(const n in h[k])h[k][n]=num(h[k][n])
+ if(h.relics!=null&&!Array.isArray(h.relics))h.relics=[]
+ if(h.talents.reduce((a,b)=>a+b,0)>Math.floor(h.level/2))h.talents.fill(0)
+ for(const k of ['marks','caches','bountyDone'])if(h[k]!=null)h[k]=whole(h[k],0,1e6)
  h.maxTier=whole(h.maxTier,1,8)
  for(const s of Object.keys(h.gear)){const i=item(h.gear[s],s);if(i)h.gear[s]=i;else delete h.gear[s]}
  h.inventory=(Array.isArray(h.inventory)?h.inventory:[]).filter(goodItem).map(i=>item(i))
