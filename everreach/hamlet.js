@@ -264,10 +264,12 @@ export function sunDial(){
  const ridge=new T.ExtrudeGeometry(rim,{depth:.56,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1,curveSegments:8});ridge.translate(0,0,-.28)
  const ray=long=>{const s=new T.Shape();s.moveTo(-.42,0);s.quadraticCurveTo(-.2,.5,0,long);s.quadraticCurveTo(.2,.5,.42,0);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.1,bevelThickness:.2,bevelSegments:1,curveSegments:3});g.translate(0,r1+.08,-.03);return g}
  const rays=[ray(1.9),ray(1.15)],gem=new T.OctahedronGeometry(.3);gem.scale(.62,1,.62);gem.translate(0,3.02,0)
+ // Plate, ridge and ray are one piece, so a plate costs two draws.
+ const whole=rays.map(ray=>{const g=new T.BufferGeometry(),all=[body,ridge,ray];for(const n of ['position','normal'])g.setAttribute(n,new T.Float32BufferAttribute(all.flatMap(q=>[...q.attributes[n].array]),3));return g})
  const group=new T.Group(),plates=[],make=()=>new T.MeshStandardMaterial({color:0xffb83a,metalness:.72,roughness:.34})
  for(let i=0;i<8;i++){
   const g=new T.Group(),bronze=make(),crystal=new T.MeshStandardMaterial({color:0x24435c,roughness:.12,metalness:0,emissive:0x000000})
-  for(const q of [body,ridge,rays[i%2]]){const m=new T.Mesh(q,bronze);m.layers.enable(CASTER);g.add(m)}
+  const m=new T.Mesh(whole[i%2],bronze);m.layers.enable(CASTER);g.add(m)
   g.add(new T.Mesh(gem,crystal));g.rotation.z=-(i+.5)*TAU/8;g.position.set(sin((i+.5)*TAU/8)*.12,cos((i+.5)*TAU/8)*.12,.05*sin(i*7));g.rotation.x=.05*sin(i*5)
   group.add(g);plates.push({bronze,crystal})
  }
@@ -352,5 +354,5 @@ export async function raiseSunvale(scene,{height,road,planted}){
   spots.push(q)
  }
  const grove=new Grove(wild,group,spots);scene.add(group)
- return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level);thin(street,camera.position,level)}}
+ return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level);thin(street,camera,level)}}
 }

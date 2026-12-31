@@ -189,5 +189,5 @@ export async function raiseEmberhold(scene,{height:h,road}){
  gate(j,h);for(const d of [-1,1]){brazier(j,h,CX+4.7*d,CZ+15,.92);brazier(j,h,CX+22.5*d,CZ-4.3,.85)}
  group.add(pave(kit,h,road))
  const street=j.raise(group);scene.add(group)
- return {group,tick(time,camera,level){breeze.value=time;thin(street,camera.position,level)}}
+ return {group,tick(time,camera,level){breeze.value=time;thin(street,camera,level)}}
 }
