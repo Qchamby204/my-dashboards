@@ -347,4 +347,5 @@ function asterion(t,rig){
 }
 
 // `kind` picks how each one attacks: hook, pounce, wingbeat or fist.
-export const keeperKinds={'The Copper Hart':hart,'Skeld the Pale':skeld,Vesper:vesper,Aurum:aurum,'Mother Thorn':thorn,'The Bellows':bellows,Asterion:asterion}
+export const keeperKinds={'The Copper Hart':hart,'Skeld the Pale':skeld,Vesper:vesper,Aurum:aurum,'Mother Thorn':thorn,'The Bellows':bellows,Asterion:asterion,
+ 'Orra, the Footfall':bellows,'Cantor Venn':thorn,'Mara of the Chorus':thorn,'The Borrowed King':asterion}

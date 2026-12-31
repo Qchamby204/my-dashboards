@@ -36,9 +36,18 @@ export function pelt(p){
  s.pelts=Math.min(99,s.pelts+1)
  if(s.track==='hides')s.track=''
 }
+// Open ground beside each town, clear of its walls, trees and people.
+export const plots=[[[24,22],[-24,24],[-34,-14],[30,-14]],
+ [[24,22],[-24,24],[-36,6],[25,-19]],
+ [[12,26],[-36,6],[-34,-14],[30,-22]],
+ [[9,26],[-24,24],[-36,6],[30,-17]],
+ [[24,25],[-19,29],[-36,6],[25,-19]],
+ [[12,26],[-42,22],[-36,6],[30,-17]],
+ [[24,22],[-24,24],[-36,6],[35,-9]],
+ [[24,22],[-24,24],[-36,6],[35,-19]]]
 export function supplies(p,i,add,spot,open,t){
  const s=stock(p)
- ;[[8,29],[-20,28],[-26,-32],[33,-15]].forEach(([x,z],j)=>{
+ plots[i].forEach(([x,z],j)=>{
   const kind=materials[j%2],key=i+'-'+j,name=j%2?'Ore seam':'Dewleaf'
   const e=add({...spot(i,x,z),i,poi:'supply',kindTrade:kind,key,name,prompt:'Gather '+name,use:()=>open(e)})
   const delay=s.until[key]-now(p)

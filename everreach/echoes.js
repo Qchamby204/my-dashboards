@@ -43,7 +43,7 @@ export function hallRun(g){
   e.warn=['Move out of red','Break the hymn','Gather in green with two allies','Target the Loose Voice'][type]
   if(type===3){
    const x=p.x+(p.x>0?-3:3),z=p.z*.85
-   voice=g.unit({x,z,i:run.i,name:'Loose Voice',kind:1,enemy:true,level:60,factor:.83*(1+(run.tier-1)*.16),force:.4})
+   voice=g.unit({x,z,i:run.i,name:'Loose Voice',kind:3,enemy:true,level:60,factor:.83*(1+(run.tier-1)*.16),force:.4})
    voice.active=true;e.soak=.08;g.update();g.select(voice,false)
   }
   const at=type===3?voice:type===1?e:point
@@ -79,7 +79,7 @@ export function hallRun(g){
   cast=voice=null;turn=0;next=g.time()+3
   for(const f of g.friends())g.raise(f,1)
   p.hp=g.max()
-  boss=g.unit({i:run.i,x:0,z:-5,level:60,enemy:true,boss:true,kind:[4,3,4,3][j],name,script,
+  boss=g.unit({i:run.i,x:0,z:-5,level:60,enemy:true,boss:true,kind:3,name,script,
    factor:(12+2*j)*(1+(run.tier-1)*.175)*(hard?1.27:1),force:(1+(run.tier-1)*.16)*(hard?1.28:1),grip:2.2})
   boss.active=true;run.between=0;g.update();g.select(boss,false)
   g.announce(name,hint,4200)
