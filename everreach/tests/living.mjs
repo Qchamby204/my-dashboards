@@ -12,7 +12,7 @@ function make(){
   unit:a=>{const e={hp:100,max:100,...a};units.push(e);return e},drop:e=>{e.dead=true;const n=units.indexOf(e);if(n>=0)units.splice(n,1)},
   announce:(...a)=>log.push(a),notify:(...a)=>log.push(a),need:()=>1000,needAt:()=>1000,levelOf:i=>1+i*7,fieldLevel:()=>12,land:i=>'Region '+i,beast:()=>0,beastName:()=>'Beast',
   earn:(xp,gold)=>{g.earned+=xp;g.p.gold+=gold},loot:o=>log.push(['loot',o]),dialog:(a,b)=>g.panel=b,button:(a,n,off)=>`<button ${a}${off?' disabled':''}>${n}</button>`,close:()=>g.panel='',
-  sound(){},sting(){},play(){},cue(){},attack(){},befriend(){},save(){},goods:()=>[{item:{name:'Ring'},price:40,note:'',colour:''}],receive:i=>log.push(['got',i]),later:f=>f()}
+  sound(){},sting(){},play(){},perform(){},cue(){},attack(){},befriend(){},save(){},goods:()=>[{item:{name:'Ring'},price:40,note:'',colour:''}],receive:i=>log.push(['got',i]),later:f=>f()}
  const w=new LivingWorld(g);w.reset();for(let i=0;i<8;i++)w.populate(i);w.roam();w.nextEvent=1e9
  return {g,w,units,log,sky}
 }
@@ -38,6 +38,14 @@ function make(){
  assert(checks/(checks+stuck)>.8)
  g.h=2;g.t+=9e3;for(let s=0;s<600;s++){g.t+=.1;for(const e of w.folk)if(!e.away)w.drive(e,.1)}
  for(const e of w.folk)assert(e.folk==='guard'||e.away,e.name+' is still out at 2 a.m.')
+ // An evening song draws a crowd to the bard, and nobody shares a spot.
+ g.h=19;for(const e of w.folk){e.away=false;e.x=e.home.x;e.z=e.home.z}
+ for(let s=0;s<700;s++){g.t+=.1;for(const e of w.folk)w.drive(e,.1)}
+ for(let i=0;i<8;i++){
+  const town=w.folk.filter(e=>e.i===i),bard=town.find(e=>e.folk==='bard'),crowd=town.filter(e=>w.goalFor(e)?.kind==='song')
+  assert(bard.playing,bard.name+' is not playing');assert(crowd.length>=2)
+  for(const e of crowd){const d=Math.hypot(e.x-bard.x,e.z-bard.z);assert(d>1&&d<6.5,e.name+' stands '+d.toFixed(1)+' m from the bard')}
+ }
  // A storm over the square sends the children in.
  g.h=10;sky.rain=.8;assert.equal(w.goalFor(w.folk.find(e=>e.folk==='child')),null)
 }

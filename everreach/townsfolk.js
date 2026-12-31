@@ -1,9 +1,10 @@
 // A world that carries on without the hero. Townsfolk keep hours, a pedlar and
 // six adventurers walk the roads, and trouble finds travellers near the player.
 import {centres,allowed,road,height,block} from './world.js'
-import {props,lantern,hammer,broom,basket,pack} from './props.js'
+import {props,lantern,lute,broom,basket,pack} from './props.js'
 import {makeHero,makeBeast} from './models.js'
-import {people,remarks,rovers,pedlar} from './folk.js'
+import {places as sunvale} from './sunvale.js'
+import {people,remarks,rovers,pedlar,bright,strings} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
 const between=(h,a,b)=>a<b?h>=a&&h<b:h>=a||h<b
 // Places relative to a town's centre. A module that rebuilds a town can
@@ -16,6 +17,8 @@ const settle=(x,z)=>{
  for(let r=.8;r<8;r+=.8)for(let a=0;a<6.28;a+=.5)if(allowed(x+r*cos(a),z+r*sin(a)))return {x:x+r*cos(a),z:z+r*sin(a)}
  return {x,z}
 }
+// Sunvale is built by its own module. Homes and gathering spots are added here.
+setPlaces(0,[...sunvale,...[['home',-15,3],['home',14,-3],['home',9,27],['home',-13,26],['square',3.6,5],['square',-3.8,3.4],['square',4.4,-5],['post',2,29],['post',-25,2],['post',25,2.6]].map(([kind,x,z])=>({kind,x:centres[0][0]+x,z:centres[0][1]+z}))])
 const built=new Set()
 export function placesOf(i){
  if(own.has(i))return own.get(i).list
@@ -41,6 +44,8 @@ function route(){
  return circuit
 }
 const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'Lost on the road',frenzy:'Frenzied beast',wisp:'A light in the dark',duel:'A friendly challenge'}
+
+const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','lenser']
 
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
@@ -84,39 +89,55 @@ export class LivingWorld{
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
-  const trade={smith:'smith',guard:'warden',child:'child',pedlar:'drover',seller:['farmer','baker','herbalist'][e.i%3],keeper:['baker','scribe','lenser'][e.i%3]}[e.folk]
-  const m=makeHero({cls:e.cls,race:e.race,simple:true,gear:{},trade,town:e.i}),{limbs,body}=m.userData.rig
-  for(const l of limbs)if(l.weapon)l.weapon.visible=e.folk==='guard'
-  const hold=(thing,hand=0,y=-.5,z=.14)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
+  const m=makeHero({race:e.race,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer')}),{limbs,body}=m.userData.rig
+  // Trade tools come with the clothes. Some hands need something else, or nothing.
+  if(['keeper','child','pedlar','stranded','bard'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon)l.weapon.visible=false
+  const hold=(thing,hand=0,y=-.55,z=.16)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
   if(e.folk==='child')m.scale.setScalar(.64)
-  if(e.folk==='smith')hold(hammer())
   if(e.folk==='keeper')hold(broom())
-  if(e.folk==='seller')hold(basket(),1)
-  if(e.folk==='guard'){for(const l of limbs.slice(1))if(l.weapon)l.weapon.visible=false;m.userData.lantern=hold(lantern(),1);m.userData.lantern.visible=this.g.night()>.35}
-  if(e.folk==='pedlar'){const b=pack();body.add(b);const l=hold(lantern(),1);l.visible=this.g.night()>.35;m.userData.lantern=l}
+  if(e.folk==='bard'){const l=lute();l.position.set(.02,.2,.33);l.rotation.z=-1.05;body.add(l);m.userData.lute=l}
+  if(e.folk==='seller'&&sellers[e.i]!=='herbalist')hold(basket(),1)
+  if(e.folk==='guard'||e.folk==='pedlar'){
+   const l=m.userData.lantern=hold(lantern(),1);l.visible=this.g.night()>.35
+   if(e.folk==='pedlar')body.add(pack())
+  }
   return m
  }
  goalFor(e){
   const {g}=this,h=g.hour(),list=placesOf(e.i),find=k=>list.filter(q=>q.kind===k),wet=g.sky().rain>.35||g.sky().kind==='blizzard'||g.sky().kind==='dust'
   const spot=(k,n=0)=>find(k)[n%max(1,find(k).length)]||find('square')[0]||list[0]
   if(e.folk==='guard'){const posts=[...find('post'),...find('square')];return posts[floor((h*60/26+e.i)%posts.length)]||list[0]}
-  if(e.folk==='child')return wet||!between(h,8,19)?null:find('square')[floor((h*60/9)%max(1,find('square').length))]||spot('well')
+  if(e.folk==='child')return wet||!between(h,8,20)?null:h>18.3?(e.audience??={kind:'song',x:spot('bench').x,z:spot('bench').z}):find('square')[floor((h*60/9)%max(1,find('square').length))]||spot('well')
+  // Songs by the bench from late afternoon. Whoever has finished work comes to listen.
+  const stage=spot('bench'),song=between(h,17.4,22.4)&&!wet
+  if(e.folk==='bard')return song?stage:wet||!between(h,10.5,17.4)?null:h<14?spot('square',1):spot('well')
   const [open,close]={smith:[6.6,18],seller:[6,17.5],keeper:[8,20.8]}[e.folk]
   if(between(h,open,close)){
    if(wet)return e.folk==='keeper'?null:spot('inn')
    return e.folk==='smith'?spot('forge'):e.folk==='seller'?spot('stall'):h<11?spot('square'):h<14?spot('well'):h<17.5?spot('bench'):spot('square',1)
   }
+  if(song&&between(h,close,21.4))return e.audience??={kind:'song',x:stage.x,z:stage.z}
   if(!wet&&between(h,close,e.folk==='keeper'?21:21.6))return e.folk==='smith'?spot('well'):spot('square',2)
   return null
  }
  // Beside a workplace, on the side the tool faces.
  stand(q,e){
   const off={forge:[1.05,1.75],stall:[0,-1.9],well:[1.7,1],bench:[.4,1.5],inn:[0,0],square:[0,0],post:[0,0]}[q.kind]||[0,0]
+  // Listeners make a half circle in front of the bard.
+  if(q.kind==='song'){const b=this.folk.find(f=>f.i===e.i&&f.folk==='bard'),at=b?this.stand({...q,kind:'bench'},b):q,a=atan2(centres[e.i][0]-at.x,centres[e.i][1]-at.z)+({smith:-.9,seller:-.3,keeper:.85,child:.3}[e.folk]??0);return settle(at.x+3.1*sin(a),at.z+3.1*cos(a))}
   // People who share a spot stand around it, never inside each other.
-  const own={smith:0,seller:1.26,keeper:2.51,child:3.77,guard:5.03}[e.folk]??0,shared=['square','post','inn'].includes(q.kind)||q.kind==='well'&&e.folk==='smith'
+  const own={smith:0,seller:1.26,keeper:2.51,child:3.77,guard:5.03,bard:.6}[e.folk]??0,shared=['square','post','inn'].includes(q.kind)||q.kind==='well'&&e.folk==='smith'
   return settle(q.x+off[0]+(shared?1.25*sin(own):0),q.z+off[1]+(shared?1.25*cos(own):0))
  }
- say(e,line,seconds=4.6){e.speech=line;e.speechUntil=this.g.time()+seconds;if(e.label)e.label.said=null}
+ say(e,line,seconds=4.6){e.speech=line;e.speechUntil=this.g.time()+seconds;if(e.label)e.label.said=null;this.voice(e,line)}
+ // The voice suits the speaker. The line sets how long the mouth keeps moving.
+ voice(e,line=''){
+  if(!e.m)return
+  const n=e.folk==='child'||/^(Little|Young)/.test(e.name)?3:bright.has(e.name.split(',')[0])?2:e.race===3||e.race===4?0:1,long=min(3.6,.7+line.length*.032)
+  const pitch=.93+(e.name.length*7+e.name.charCodeAt(0))%9*.018
+  for(let k=0;k*1.25<long-.5;k++)this.g.play('talk'+n,{x:e.x,z:e.z,pitch,delay:k*1.3,reach:9})
+  e.m.userData.talk=this.g.time()+long
+ }
  remark(e){
   const {g}=this,{kind,rain}=g.sky(),h=g.hour(),p=g.p,pool=[]
   if(p.hp<g.health()*.4)return any(remarks.hurt)
@@ -172,8 +193,24 @@ export class LivingWorld{
  // One frame for a visible person. Returns true while walking.
  drive(e,dt){
   const moving=this.act(e,dt);this.turn(e,dt)
+  if(e.folk==='bard'){
+   const h=this.g.hour(),c=this.goalFor(e)
+   e.playing=!moving&&!!c&&between(h,17.4,22.4)&&e.arrived===c&&!this.g.near().some(b=>b.enemy&&b.active&&hypot(b.x-e.x,b.z-e.z)<14)
+   if(e.playing)this.g.perform('r'+e.i,strings[e.i],e.x,e.z)
+  }
   const lamp=e.m?.userData.lantern;if(lamp)lamp.visible=this.g.night()>.35
   return moving
+ }
+ // Small gestures laid over the walk and idle poses.
+ pose(e,time){
+  const f=e.m?.userData.rig,arm=k=>f.limbs[k].arm.rotation
+  if(!f)return
+  if(e.folk==='bard'){
+   const play=e.playing?1:0,q=time*7.4
+   arm(0).set(-.95+play*.1*sin(q),0,.62+play*.08*sin(q*.5));arm(1).set(-1.25,0,-.42-play*.06*sin(q*.25))
+   if(play)f.body.rotation.z=.05*sin(time*2.1)
+  }else if(e.wave>time)arm(1).set(-.25,0,2.35+.3*sin(time*11))
+  else if(e.playful>time)f.body.rotation.z=.12*sin(time*7)
  }
  act(e,dt){
   const {g}=this,now=g.time(),{p}=g,near=hypot(p.x-e.x,p.z-e.z)
@@ -190,7 +227,7 @@ export class LivingWorld{
   // A passer-by greets the hero now and then.
   if(near<5.5&&(e.greet??0)<now&&g.calm()){
    e.greet=now+50+random()*70
-   if(random()<.7){this.say(e,e.folk==='pedlar'?any(e.lines):this.remark(e)||e.lines[e.turn++%e.lines.length]);e.pause=now+(e.road?2.4:1.6);this.face(e,p);return false}
+   if(random()<.7){this.say(e,e.folk==='pedlar'?any(e.lines):this.remark(e)||e.lines[e.turn++%e.lines.length]);e.pause=now+(e.road?2.4:1.6);if(e.folk!=='bard')e.wave=now+1.5;this.face(e,p);return false}
   }
   if(e.road)return this.travel(e,dt)
   if(e.folk==='stranded')return false
@@ -209,6 +246,12 @@ export class LivingWorld{
  spotOf(e,goal){if(e.spotFor!==goal){e.spotFor=goal;e.spot=this.stand(goal,e)}return e.spot}
  work(e,goal,now){
   const {g}=this
+  if(goal.kind==='song'){
+   const b=this.folk.find(f=>f.i===e.i&&f.folk==='bard');if(b)this.face(e,b)
+   if((e.beat??0)<now){e.beat=now+6+random()*16;if(b?.playing&&random()<.3)this.say(e,any(remarks.song),3)}
+   return false
+  }
+  if(e.folk==='bard'&&e.playing){this.face(e,{x:centres[e.i][0],z:centres[e.i][1]});return false}
   if(goal.kind==='forge'||goal.kind==='stall'||goal.kind==='well'||goal.kind==='bench')this.face(e,goal.kind==='stall'?{x:e.x,z:e.z+4}:goal)
   if((e.beat??0)>now)return false
   const job=e.folk==='smith'&&goal.kind==='forge'?['anvil',1.05,0,1.5]:e.folk==='keeper'&&['square','well'].includes(goal.kind)?['broom',.9,0,1.7]:null
