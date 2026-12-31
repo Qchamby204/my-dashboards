@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Vector3,Box3} from '../three.js'
 import {makeHero,makeBeast} from '../models.js'
 import {pose} from '../motion.js'
+import {keeperKinds} from '../keepers.js'
 import {trades} from '../villagers.js'
 
 let samples=0
@@ -94,6 +95,7 @@ function flourishes(model,label){
 }
 for(let cls=0;cls<9;cls++)flourishes(makeHero({cls,race:cls,gear:{back:{tier:8,rarity:3},weapon:{rarity:3}}}),'class '+cls)
 for(let kind=0;kind<5;kind++)flourishes(makeBeast(kind,1,true),'boss '+kind)
+for(const name of Object.keys(keeperKinds))flourishes(makeBeast(4,1,true,name),name)
 flourishes(makeBeast(0,0),'Briarwolf');flourishes(makeBeast(4,0,true,'Cairnmaw'),'Cairnmaw')
 {
   // Packmates share buffers and nothing else.
@@ -109,6 +111,7 @@ for(const simple of [false,true]){
     verify(makeHero({race:cls,cls,simple,gear}),'class '+cls+' simple '+simple)
   }
   for(let kind=0;kind<5;kind++)verify(makeBeast(kind,kind,!simple),'beast '+kind+' boss '+!simple)
+  if(!simple)for(const [i,name] of Object.keys(keeperKinds).entries())verify(makeBeast(4,i+1,true,name),name)
 }
 {
   // Animals of one litter share vertices, never a stride.
