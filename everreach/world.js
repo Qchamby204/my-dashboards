@@ -1422,7 +1422,7 @@ export function buildWorld(scene){
     for(const id in remade){
       const k=+id,[cx,cz]=centres[k],off=max(abs(x-cx),abs(z-cz));
       if(!asked[k]&&!stepWorld.simple&&off<(k?140:300))settle(k);
-      const v=towns[k];if(v){v.group.visible=off<(k?175:300);if(v.group.visible)v.tick(time,camera,quality)}
+      const v=towns[k];if(v){v.group.visible=off<(quality===0?160:k?175:300);if(!k&&sundial)sundial.visible=v.group.visible||quality>0;if(v.group.visible)v.tick(time,camera,quality)}
     }
     if(!sown&&!stepWorld.simple)sow();
     if(groves){breeze.value=time;groves.tick(camera,quality)}
@@ -1437,13 +1437,13 @@ export function buildWorld(scene){
       m.rotation.z=-time*.31+k;
     }
     const radius=quality===0?166:quality===1?202:219;
-    const fine=quality===0?43:quality===1?70:90;
+    const fine=quality===0?34:quality===1?70:90;
     for(let i=0;i<all.length;i++){
       const b=all[i],m=b.mesh,dist=(b.x-x)**2+(b.z-z)**2;
       m.visible=dist<radius*radius;
       if(!m.visible)continue;
       if(b.terrain){
-        const index=terrainIndex[dist<fine*fine?0:dist<(fine+45)**2?1:2];
+        const index=terrainIndex[dist<fine*fine?0:dist<(fine+(quality?45:24))**2?1:2];
         if(m.geometry.index!==index)m.geometry.setIndex(index);
       }else{
         // On the lowest setting, whatever stands far off keeps its outline and loses its folds.
