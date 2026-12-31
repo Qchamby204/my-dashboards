@@ -36,8 +36,34 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
  return m
 }
 
+// Lets a frame be drawn between two heavy steps, once this frame has done its share of work. Where frames are
+// long anyway the share is larger, so a slow device does not wait a minute for a town. A hidden page draws no
+// frames, so a timer stands in.
+let began=0,beat=16,hurry=0
+// Someone is already standing in the town: finish it at once rather than let them watch the plain one.
+export const rush=()=>{hurry=performance.now()+15000}
+export const breath=()=>{
+ const now=performance.now();if(now<hurry||began&&now-began<min(60,max(5,beat*.35)))return
+ return new Promise(done=>{
+  let over=false;const go=()=>{if(over)return;over=true;const t=performance.now();beat=beat*.6+min(400,t-now)*.4;began=t;done()}
+  globalThis.requestAnimationFrame?.(go);setTimeout(go,500)
+ })
+}
+// Shows a finished town. It is first drawn far below the ground, a few pieces a frame, so its shapes reach
+// the graphics chip in small loads. Then it comes up whole, and world.js takes the plain town away.
+export async function unveil(scene,group){
+ const list=group.children.flatMap(c=>c.isGroup?c.children:[c]).filter(c=>c.visible),culled=[]
+ for(const c of list){c.visible=false;c.traverse(m=>{if(m.isMesh&&m.frustumCulled){m.frustumCulled=false;culled.push(m)}})}
+ const y=group.position.y;group.position.y=y-600;scene.add(group)
+ for(let k=0;k<list.length;k+=4){for(const c of list.slice(k,k+4))c.visible=true;began=0;await breath();for(const c of list.slice(k,k+4))c.visible=false}
+ for(const c of list)c.visible=true;for(const m of culled)m.frustumCulled=true
+ group.position.y=y;group.updateMatrixWorld(true)
+}
+
 // Reads every named part out of a loaded kit once.
+const opened=new WeakMap()
 export function openKit(asset){
+ const known=opened.get(asset);if(known)return {parts:new Map(known.parts),materials:new Map(known.materials)}
  const parts=new Map(),materials=new Map(),v=new T.Vector3(),n3=new T.Matrix3()
  asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{
@@ -61,7 +87,8 @@ export function openKit(asset){
   if(/^Wall_(Plaster|Uneven)/.test(name))i=i.filter((_,k)=>{k-=k%3;const a=[i[k],i[k+1],i[k+2]];return !(a.every(q=>q3[q*3+2]<-.7)&&a.some(q=>p[q*3+2]<-.05))})
   parts.get(name).push({p,n:q3,u,c,i,m:o.material.name})
  })
- return {parts,materials}
+ opened.set(asset,{parts,materials})
+ return {parts:new Map(parts),materials:new Map(materials)}
 }
 // A lighter list of triangles over the same points, for a part seen from afar.
 // Points that share a small box and face the same way fold into one.
@@ -154,22 +181,28 @@ export class Joiner{
   }
   return this
  }
+ mesh(q,cast){
+  const g=new T.BufferGeometry(),n=q.p.length/3
+  g.setAttribute('position',new T.Float32BufferAttribute(q.p,3))
+  g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(q.n,v=>Math.round(v*127)),3,true))
+  g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2))
+  g.setAttribute('color',new T.Float32BufferAttribute(q.c,3))
+  const Kind=n>65535?Uint32Array:Uint16Array,span=s=>{let r=0;for(const k of s.full)r=max(r,hypot(q.p[k*3]-s.x,q.p[k*3+2]-s.z));return r},spots=[...q.spots.values()].map(s=>({...s,r:span(s),full:Kind.from(s.full),light:Kind.from(s.light),bare:Kind.from(s.bare),now:null})),room=spots.reduce((a,s)=>a+max(s.full.length,s.light.length,s.bare.length),0)
+  const index=new T.BufferAttribute(new Kind(room),1);index.setUsage(T.DynamicDrawUsage);g.setIndex(index)
+  g.computeBoundingSphere()
+  const m=new T.Mesh(g,this.kit.materials.get(q.m));m.name=q.m;m.matrixAutoUpdate=false
+  if(cast)m.layers.enable(CASTER)
+  m.userData.spots=spots;fill(m,s=>s.full)
+  return m
+ }
  raise(scene,{cast=true}={}){
+  const group=new T.Group();for(const q of this.piles.values())group.add(this.mesh(q,cast))
+  this.piles.clear();scene.add(group);return group
+ }
+ // The same, a few milliseconds of work a frame, for a street that rises while the player walks.
+ async raiseSlowly(scene,{cast=true}={}){
   const group=new T.Group()
-  for(const q of this.piles.values()){
-   const g=new T.BufferGeometry(),n=q.p.length/3
-   g.setAttribute('position',new T.Float32BufferAttribute(q.p,3))
-   g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(q.n,v=>Math.round(v*127)),3,true))
-   g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2))
-   g.setAttribute('color',new T.Float32BufferAttribute(q.c,3))
-   const Kind=n>65535?Uint32Array:Uint16Array,span=s=>{let r=0;for(const k of s.full)r=max(r,hypot(q.p[k*3]-s.x,q.p[k*3+2]-s.z));return r},spots=[...q.spots.values()].map(s=>({...s,r:span(s),full:Kind.from(s.full),light:Kind.from(s.light),bare:Kind.from(s.bare),now:null})),room=spots.reduce((a,s)=>a+max(s.full.length,s.light.length,s.bare.length),0)
-   const index=new T.BufferAttribute(new Kind(room),1);index.setUsage(T.DynamicDrawUsage);g.setIndex(index)
-   g.computeBoundingSphere()
-   const m=new T.Mesh(g,this.kit.materials.get(q.m));m.name=q.m;m.matrixAutoUpdate=false
-   if(cast)m.layers.enable(CASTER)
-   m.userData.spots=spots;fill(m,s=>s.full)
-   group.add(m)
-  }
+  for(const q of this.piles.values()){await breath();group.add(this.mesh(q,cast))}
   this.piles.clear();scene.add(group);return group
  }
 }

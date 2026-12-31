@@ -5,9 +5,9 @@
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
-import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
-import {monument} from './wares.js'
+import {monument,abodes} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
@@ -51,28 +51,13 @@ function parts(kit){
  carve(kit,'Hoop',[hoop(3.3,.09),hoop(3.6,.05),...[0,1,2,3].map(k=>[new T.OctahedronGeometry(.24,0).translate(cos(k*PI/2)*3.45,sin(k*PI/2)*3.45,0),'Star'])])
  carve(kit,'Orbit',[hoop(4.2,.12),[new T.SphereGeometry(.62,12,8).translate(4.2,0,0),'Night'],[new T.TorusGeometry(.95,.07,4,18).rotateX(1.2).translate(4.2,0,0),'Gold'],[new T.SphereGeometry(.34,9,6).translate(-4.2,0,0),'Moonstone']])
  carve(kit,'Sunball',[[new T.IcosahedronGeometry(1.25,1).toNonIndexed(),'Star'],...Array.from({length:10},(_,k)=>[spark(.5,.16).translate(0,2,0).rotateZ(k*TAU/10),'Gold'])])
- const ribs=[];for(let k=0;k<8;k++){const a=k*TAU/8+PI/8;ribs.push([horn(bulb.slice(0,8).map(([y,r])=>[sin(a)*(r+.04),y,cos(a)*(r+.04)]),.15,.07,{rings:9,sides:4}),'Gold'])}
- ribs.push([crescent(.85).translate(0,8,0),'Gold'],[new T.OctahedronGeometry(.26,0).translate(.12,8.05,0),'Star'],[new T.SphereGeometry(.3,8,6).translate(0,6.6,0),'Gold']);carve(kit,'Ribs',ribs)
  const barrel=(r,l,list=[])=>[[new T.CylinderGeometry(r,r*.82,l*.55,12).translate(0,l*.72,0),'Gold',3,'#ffd890'],[new T.CylinderGeometry(r*.72,r*.66,l*.5,12).translate(0,l*.24,0),'Night'],...[.45,.72,.985].map(t=>[new T.CylinderGeometry(r*1.16,r*1.16,r*.35,12).translate(0,l*t,0),'Gold']),[new T.CylinderGeometry(r*.92,r*.92,.06,12).translate(0,l*1.01,0),'Star'],...list]
- carve(kit,'Spyglass',barrel(.42,4.2).map(([g,...o])=>[g.rotateX(.95),...o]))
  carve(kit,'GreatGlass',barrel(1.45,15,[[new T.TorusGeometry(2,.16,5,18).rotateX(PI/2).translate(0,14.8,0),'Gold'],...[0,1,2,3].map(k=>[beam([cos(k*PI/2)*1.5,10,sin(k*PI/2)*1.5],[cos(k*PI/2)*2,14.8,sin(k*PI/2)*2],.16,.16),'Gold'])]).map(([g,...o])=>[g.rotateX(.86),...o]))
  const big=[];for(let k=0;k<12;k++){const a=k*TAU/12+PI/12;if(abs(((a+PI)%TAU)-PI)<.35)continue;big.push([horn([0,.3,.6,.9,1.2,1.45].map(t=>[sin(a)*6.55*cos(t),6.5*sin(t),cos(a)*6.55*cos(t)]),.24,.12,{rings:8,sides:4}),'Gold'])}carve(kit,'GreatRibs',big)
  carve(kit,'Crescent',[[crescent(1.5,.34),'Gold']]);carve(kit,'Spark',[[spark(1,.22),'Gold']])
  carve(kit,'Buttress',[[slab([[0,-1],[1.9,-1],[1.5,3.2],[.7,5.6],[.55,8.4],[0,9]],.9,.12),'RockTrim',2.4,'#b7a4e4'],[slab([[-.3,8.6],[.3,8.6],[0,11.2]],.5,.08),'Gold']])
  const cr=(r,l,t,a)=>[new T.CylinderGeometry(r*.62,r,l,6,1).toNonIndexed().translate(0,l/2-.5,0).rotateZ(t).rotateY(a),'Star'],tip=(r,l,t,a)=>[new T.ConeGeometry(r*.62,r*1.6,6,1).toNonIndexed().translate(0,l-.5+r*.8,0).rotateZ(t).rotateY(a),'Star'],P=[]
  for(const q of [[.85,5.4,.06,0],[.6,3.8,-.32,.6],[.55,3.2,.42,1.1],[.5,2.6,-.5,2.4],[.42,2.1,.62,3.4],[.4,1.7,-.7,4.4]])P.push(cr(...q),tip(...q));carve(kit,'Prism',P)
-}
-function cottage(j,h,x,z,a,s,n){
- const y=h(x,z);j.eave=null;j.frame(x,y,z,a,s)
- j.lathe('UnevenBrick',0,-1,0,[[0,3.95,.7],[1.25,3.6,.85],[1.3,3.45],[4.7,3.3]],{sides:16,tile:2.7,tint:lilac});j.lathe('RockTrim',0,3.5,0,[[0,3.3],[.1,3.75],[.45,3.8],[.55,3.3]],{sides:16,tile:1.6,tint:plum});j.lathe('Gold',0,3.95,0,[[0,3.7],[.06,3.86],[.18,3.86],[.24,3.6]],{sides:16})
- j.lathe('Night',0,4,0,bulb,{sides:16});j.put('Ribs',0,4,0)
- j.put('DoorFrame_Round_Brick',0,0,3.36,0,{s:[1.2,1.05,1.5],tint:plum});j.put('Door_8_Round',-.6,.05,3.4,0,{s:[1.15,1.02,1.1],tint:'#8a7ae0'});j.put('Spark',0,3.15,3.6,0,{s:.5})
- for(const b of [-.95,.95,2,-2,PI]){j.put('Window_Thin_Round1',sin(b)*3.38,.95,cos(b)*3.38,b,{s:1.05});j.put('Spark',sin(b)*3.42,3,cos(b)*3.42,b,{s:.28})}
- for(const e of [-1,1]){j.put('Lantern_Wall',e*1.2,1.95,3.35,e*.3,{s:.9});glow(j,e*1.42,2.23,4.15,.1)}
- j.put('Spyglass',0,6,0,(n*1.7)%2-1,{s:[1.25,1.25,1.25]})
- // A low wing with its own small dome.
- const e=n%2?1:-1;j.lathe('UnevenBrick',e*3.3,-1,-1.9,[[0,1.9,.7],[3.3,1.65]],{sides:12,tile:2.7,tint:lilac});j.lathe('Gold',e*3.3,2.25,-1.9,[[0,1.65],[.05,1.9],[.24,1.9],[.3,1.6]],{sides:12});j.lathe('Night',e*3.3,2.5,-1.9,bulb.map(([v,r])=>[v*.46,r*.46]),{sides:12});j.put('Window_Thin_Round1',e*4.15,.4,-.5,e*.55,{s:.85})
- stack(j,h,x,z,a,[['Crate_Wooden',-e*3.1*s,3.9*s,.2],['Scroll_1',-e*3.1*s,3.9*s,.5],['Vase_4',e*2.6*s,4.2*s,.4,{s:1.2}],['Barrel',-e*4*s,2.7*s,1]].filter(q=>j.kit.parts.has(q[0])&&q[0]!=='Scroll_1'))
 }
 function observatory(j,h,x,z){
  const y=h(x,z)-.1;j.eave=null;j.frame(x,y,z,-.42)
@@ -100,15 +85,15 @@ const inlaid={key:'lanternreach',map:'UnevenBrick',glow:'totalEmissiveRadiance+=
    vec3 brass=vec3(1.,.66,.22);diffuseColor.rgb=mix(g*dye*1.15,brass*(.5+.6*gap),min(1.,ring));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.9,.7),fire*.8);
    fire*=vPaved;diffuseColor.a=smoothstep(.05,.42,vPaved+.2*(gap-.5));`}
 export async function raiseStarfall(scene,{height:h,road}){
- const a=await request(TOWN);if(!a)return null
- const kit=openKit(a),group=new T.Group();group.name='Lanternreach'
+ const group=new T.Group(),[a,home]=await Promise.all([request(TOWN),abodes(group,h,'starfall',3)]);if(!a||!home)return null
+ await breath();const kit=openKit(a);group.name='Lanternreach'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
- forge(kit);skies(kit);parts(kit)
+ await breath();forge(kit);await breath();skies(kit);await breath();parts(kit)
  const j=new Joiner(kit,h),turning=[];let n=0
  const spin=(name,x,y,z,s,turn)=>{const g=moving(kit,name);g.position.set(x,y,z);g.scale.setScalar(s);group.add(g);turning.push([g,turn])}
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[3]){
+ for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[3]){await breath()
   const x=CX+u,z=CZ+v,y=h(x,z)
-  if(kind==='dome')cottage(j,h,x,z,atan2(tu-u,tv-v),s,n++)
+  if(kind==='dome'){const a=atan2(tu-u,tv-v),e=n++%2?1:-1;home(x,z,a,s);stack(j,h,x,z,a,[['Crate_Wooden',-e*3.3*s,4.6*s,.2],['Vase_4',e*2.8*s,4.8*s,.4,{s:1.2}],['Barrel',-e*4.2*s,3.9*s,1]])}
   else if(kind==='observatory')observatory(j,h,x,z)
   else if(kind==='orrery'){
    j.eave=null;j.frame(x,y,z,0);j.lathe('UnevenBrick',0,-.8,0,[[0,2.9,.7],[1.2,2.7],[1.25,2.9],[1.6,2.85],[1.62,1.8],[2.3,1.6],[2.35,1.8],[2.7,1.75],[2.72,.3]],{sides:16,tile:2.6,tint:lilac});j.lathe('Gold',0,1.8,0,[[0,.9],[.3,.5],[2.6,.22],[3,.5],[3.2,.2]],{sides:10});for(let k=0;k<8;k++)j.put('Spark',sin(k*TAU/8)*2.9,.25,cos(k*TAU/8)*2.9,k*TAU/8,{s:.42})
@@ -120,7 +105,7 @@ export async function raiseStarfall(scene,{height:h,road}){
  for(const [i,q] of [1.05,1.3].entries())spin('Hoop',X,Y+14.9,Z,q,(g,t)=>g.rotation.set(1.2+.35*i+.2*sin(t*.2),t*(i?-.3:.24)+i,0))
  for(const [u,v,s,c] of [[-11.5,3,.6,1],[11.8,-3,.7,3],[-10.8,-4.5,.45,5]]){const x=X+u,z=Z+v;j.frame(x,h(x,z)-.2,z,c);j.put('Prism',0,0,0,0,{s})}
  for(const d of [-1,1]){crescentLamp(j,h,CX+4.5*d,CZ+15,d,1.05);crescentLamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
- group.add(lay(kit,h,[CX,CZ],(x,z)=>starway(x,z,road),inlaid))
- const lair=raiseLair(3,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group);for(const [g,turn] of turning)turn(g,2)
+ await breath();group.add(lay(kit,h,[CX,CZ],(x,z)=>starway(x,z,road),inlaid))
+ await breath();const lair=await raiseLair(3,kit,j,h,[CX,CZ],group);await breath();const street=await j.raiseSlowly(group);await unveil(scene,group);for(const [g,turn] of turning)turn(g,2)
  return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level);if(!calm())for(const [g,turn] of turning)turn(g,time)}}
 }

@@ -8,6 +8,7 @@ import {horn,slab,beam,sheet,carve,lay,moving} from './carve.js'
 import {lairAt,gateAt} from './gates.js'
 import {doors} from './doors.js'
 import {calm} from './settings.js'
+import {breath} from './joiner.js'
 const {PI,sin,cos,max,min,abs,floor,hypot,atan2,sqrt}=Math,TAU=PI*2
 const both=f=>[-1,1].flatMap(f),seeded=n=>abs(sin(n*127.1+3.7)*43758.5)%1
 const COURT=[46,-40],WIDE=11.2,STEP=[-45,-40.5],NEAR=7.4
@@ -299,12 +300,12 @@ const floor_=(k,X,Z,[dark,pale,lit,motif])=>{const v=c=>new T.Color(c).toArray()
    vec3 c=mix(vec3(${v(dark)}),vec3(${v(pale)}),.32+.3*n)*(.55+.75*g.g*1.6);c=mix(c,vec3(${v(pale)})*(.8+.5*g.g),mark*.72);fire=mark*smoothstep(.55,.95,wear)*.35;
    diffuseColor.rgb=c;diffuseColor.a=smoothstep(.06,.5,vPaved+.25*(gap-.5));`}}
 // Returns what must turn or beat, or nothing.
-export function raiseLair(k,kit,j,h,C,group){
+export async function raiseLair(k,kit,j,h,C,group){
  const L=make[k];if(!L)return()=>{}
- L.parts(kit);const b=bench(j,h,C),live=L.place({j,b,kit,h,group})
- const at=[C[0]+COURT[0],C[1]+COURT[1]],o=floor_(k,...at,L.floor);group.add(lay(kit,h,at,(x,z)=>court(x-C[0],z-C[1]),o))
+ L.parts(kit);await breath();const b=bench(j,h,C),live=L.place({j,b,kit,h,group})
+ await breath();const at=[C[0]+COURT[0],C[1]+COURT[1]],o=floor_(k,...at,L.floor);group.add(lay(kit,h,at,(x,z)=>court(x-C[0],z-C[1]),o))
  // The dungeon's door, on the other side of the road north.
- const D=doors[k],d=bench(j,h,C,gateAt),to=[C[0]+STEP[0],C[1]+STEP[1]];D.parts(kit);d.here();j.put('Door');const swing=D.live?.({b:d,kit,group})
- group.add(lay(kit,h,to,(x,z)=>x<C[0]?court(x-C[0],z-C[1]):0,floor_(k,...to,[...L.floor.slice(0,3),''])))
+ await breath();const D=doors[k],d=bench(j,h,C,gateAt),to=[C[0]+STEP[0],C[1]+STEP[1]];D.parts(kit);await breath();d.here();j.put('Door');const swing=D.live?.({b:d,kit,group})
+ await breath();group.add(lay(kit,h,to,(x,z)=>x<C[0]?court(x-C[0],z-C[1]):0,floor_(k,...to,[...L.floor.slice(0,3),''])))
  return (t,camera)=>{live?.(t,camera);swing?.(t,camera)}
 }
