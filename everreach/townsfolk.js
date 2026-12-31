@@ -126,7 +126,7 @@ export class LivingWorld{
  stand(q,e){
   const off={forge:[1.05,1.75],stall:[0,-1.9],well:[1.7,1],bench:[.4,1.5],inn:[0,0],square:[0,0],post:[0,0]}[q.kind]||[0,0]
   // Listeners make a half circle in front of the bard.
-  if(q.kind==='song'){const b=this.folk.find(f=>f.i===e.i&&f.folk==='bard'),at=b?this.stand({...q,kind:'bench'},b):q,a=atan2(centres[e.i][0]-at.x,centres[e.i][1]-at.z)+({smith:-.9,seller:-.3,keeper:.85,child:.3}[e.folk]??0);return settle(at.x+3.1*sin(a),at.z+3.1*cos(a))}
+  if(q.kind==='song'){const at=settle(q.x+.4,q.z+1.5),a=atan2(centres[e.i][0]-at.x,centres[e.i][1]-at.z)+({smith:-.9,seller:-.3,keeper:.85,child:.3}[e.folk]??0);return settle(at.x+3.1*sin(a),at.z+3.1*cos(a))}
   // People who share a spot stand around it, never inside each other.
   const own={smith:0,seller:1.26,keeper:2.51,child:3.77,guard:5.03,bard:.6}[e.folk]??0,shared=['square','post','inn'].includes(q.kind)||q.kind==='well'&&e.folk==='smith'
   return settle(q.x+off[0]+(shared?1.25*sin(own):0),q.z+off[1]+(shared?1.25*cos(own):0))
@@ -253,7 +253,7 @@ export class LivingWorld{
   const {g}=this
   if(goal.kind==='song'){
    const b=this.folk.find(f=>f.i===e.i&&f.folk==='bard');if(b)this.face(e,b)
-   if((e.beat??0)<now){e.beat=now+6+random()*16;if(b?.playing&&random()<.3)this.say(e,any(remarks.song),3)}
+   if((e.beat??0)<now){e.beat=now+6+random()*16;if(b?.playing&&random()<.3&&this.hushed<now){this.hushed=now+4;this.say(e,any(remarks.song),3)}}
    return false
   }
   if(e.folk==='bard'&&e.playing){this.face(e,{x:centres[e.i][0],z:centres[e.i][1]});return false}

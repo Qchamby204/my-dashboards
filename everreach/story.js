@@ -14,7 +14,7 @@
 export const tales=[null,
 {steps:[
  ['talk','Ask Sera about the bent seams',{say:'“Copper lies flat, love. It does not turn its head. This morning every seam in the wood was pointing at the kilns. Follow the one behind the smithy and tell me I am wrong.”'}],
- ['trail','Follow the bent seam',{at:[[-18,14],[-31,2],[-24,-14],[-38,-22]],look:'seam',verb:'Touch',name:'Bent seam',lines:['The copper is warm. It leans west.','It hums against your palm, then leans again.','Boot marks beside it. Someone followed this before you.','The seam dives under a ring of stone vents.']}],
+ ['trail','Follow the bent seam',{at:[[-19,17],[-31,2],[-24,-14],[-38,-22]],look:'seam',verb:'Touch',name:'Bent seam',lines:['The copper is warm. It leans west.','It hums against your palm, then leans again.','Boot marks beside it. Someone followed this before you.','The seam dives under a ring of stone vents.']}],
  ['order','Watch the vents breathe, then wake them in the same order',{at:[[-33,-22],[-27,-28],[-36,-31],[-26,-20]],count:3,look:'vent',verb:'Open',name:'Kiln vent',done:'All three vents breathe together. Far below, something breathes back.'}],
  ['defend','Hold the vent stone while the hill settles',{at:[[-31,-25]],look:'stone',name:'Vent stone',waves:[2,2,3],foe:'Kilnling',kind:3,ready:'Brace the stone',done:'The ground stops shaking. Every seam in the wood bows once and lies flat.'}],
  ['talk','Bring the news to Sera',{say:'“Breathing. Under my wood.” She sets down her hammer. “Then the kilns are not a ruin. They are a chest, and something is asleep in it. The door is on the west ridge. Wake it on your terms.”'}],
