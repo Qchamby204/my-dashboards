@@ -150,7 +150,7 @@
 .sk-hand{display:flex;align-items:center;gap:12px}.sk-hand>div{display:grid;gap:3px;min-width:0}.sk-hand b{font:700 18px/1.15 Cinzel,serif;color:#fff3d2}.sk-rack small{font-size:12.500px;color:#c0d2e0}.sk-rack .sk-then{color:#ffe08a}
 .sk-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sk-tiers>span{display:grid;justify-items:center;gap:1px;padding:4px 0 5px;border-radius:6px;background:#060d17;box-shadow:inset 0 0 0 1px #2a3a50}.sk-tiers small{font-weight:600}
 .sk-tiers .now{box-shadow:inset 0 0 0 2px var(--tone),0 0 12px color-mix(in srgb,var(--tone) 50%,#0000)}.sk-tiers .now small{color:#fff}.sk-tiers .far .sk-tool{filter:brightness(.62) saturate(.8)}
-#notice:has(.earned){top:17%}
+#game:has(#notice .earned) #craft{visibility:hidden}
 .sk-next{display:grid;gap:5px}.sk-next span{display:flex;gap:10px;align-items:baseline;font-size:13.500px;color:#dbe7f2}.sk-next i{font-style:normal}.sk-next b{min-width:24px;text-align:right;font:700 16px/1 Cinzel,serif}
 .work .sk-into{display:inline-flex;align-items:center;gap:7px}.sk-get{color:#ffb9a0!important}.work .sk-row.here{border-color:#ffe08a}
 .work .sk-chip{display:inline-grid;align-content:center;justify-items:center;gap:1px}.sk-chip small{font-size:11px;color:#a9c3d6}
