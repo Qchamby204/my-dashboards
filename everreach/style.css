@@ -9,7 +9,10 @@
 body{margin:0;overflow:hidden;color:var(--bone);background:#07131d;font:400 16px/1.45 Inter,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
-button{border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+/* No pinch and no double tap zooms the page. If it is zoomed anyway, two fingers always bring it back. */
+*{touch-action:pan-x pan-y}
+.zoomed,.zoomed *{touch-action:pinch-zoom!important}
+button{border:0;padding:0;background:none;cursor:pointer;touch-action:pan-x pan-y}
 button:active{filter:brightness(1.35);transform:scale(.97)}
 button:focus-visible{outline:2px solid var(--sky)}
 button:disabled{cursor:default;opacity:.46}
@@ -185,7 +188,7 @@ h1{font-size:13vw}.subtitle{font-size:3.6vw}.insignia img{width:17vw}
 #nav .count{display:inline-block;margin-left:6px;min-width:19px;padding:0 5px;border-radius:10px;background:#f0a63c;color:#241303;font:700 12px/19px Inter,sans-serif;text-align:center;text-shadow:none}
 #start .plain{min-height:44px;padding:4px;font:600 14px Inter,sans-serif;letter-spacing:0;color:#ffecba;text-shadow:0 1px 4px #000;text-decoration:underline;text-underline-offset:4px}
 .mixer{display:grid;gap:4px;margin:8px 0}.mixer label{display:grid;grid-template-columns:72px 1fr;align-items:center;min-height:36px;font-weight:600}.mixer input{width:100%;height:32px;accent-color:#e9b84f}
-#dodge{position:absolute;right:calc(var(--R) + var(--ab)*3.56);bottom:calc(var(--B) + 20px + var(--ab)*1.02);width:calc(var(--ab)*.88);height:calc(var(--ab)*.88);border-radius:50%;border:2px solid #9fb9c9;background:radial-gradient(circle at 40% 30%,#2c475c,#0c1826);color:#e3f4ff;display:grid;place-items:center;box-shadow:0 3px 8px #000a,0 0 0 3px #120c09;touch-action:manipulation;overflow:hidden}
+#dodge{position:absolute;right:calc(var(--R) + var(--ab)*3.56);bottom:calc(var(--B) + 20px + var(--ab)*1.02);width:calc(var(--ab)*.88);height:calc(var(--ab)*.88);border-radius:50%;border:2px solid #9fb9c9;background:radial-gradient(circle at 40% 30%,#2c475c,#0c1826);color:#e3f4ff;display:grid;place-items:center;box-shadow:0 3px 8px #000a,0 0 0 3px #120c09;touch-action:pan-x pan-y;overflow:hidden}
 #dodge svg{width:62%;height:62%;position:relative}
 #dodge:after{content:'';position:absolute;inset:0;border-radius:50%;opacity:0}
 #dodge.resting:after{opacity:1;background:conic-gradient(#030a18cc var(--angle),#0000 0)}

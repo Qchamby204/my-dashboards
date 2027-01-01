@@ -64,6 +64,7 @@ import {drawArms,tickArms} from './arms.js'
 import {deed as deedDone,grow as growArms,marks as deedMarks} from './deeds.js'
 import {Words,words as wordBook,carried as wordOn,known as wordParts,learnWord,spoken as wordSaid} from './words.js'
 import {arenaCard,arenaRun,watchRun,nextBout,arenaWon,arenaLost,placeBet,settleBet,arenaOf,rankOf as arenaRank,ranks as arenaRanks,rankName,Stands,Fan,pipModel,arenaLevel} from './ladder.js'
+import {holdZoom} from './zoom.js'
 import * as T from './three.js'
 import {settleDown,tend,warm} from './sculpt.js'
 import {Quiet,partyOpen,needy,tucked} from './quiet.js'
@@ -2942,3 +2943,4 @@ const settle=async()=>{
  setInterval(()=>{if(artAt!==Infinity&&(ui==='play'&&frame>240||performance.now()>artAt))lateArt()},2000)
 }
 if(doc.readyState==='complete')settle();else window.addEventListener('load',settle)
+holdZoom(document,window)
