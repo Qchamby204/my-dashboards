@@ -95,7 +95,7 @@ export const keeperIndex=e=>e.boss&&e.enemy?max(0,keepers.indexOf(e.name)):0
 // no speech, no second phase, and one beast of a pack at a time. See beastmoves.js.
 const met=new Set()
 export function keeperFight(e,g,lesson=0,own=null){
- const who=lesson||keeperIndex(e),minor=!!(lesson||own),fight=own||(lesson?fights[who]&&{...fights[who],moves:fights[who].moves.slice(0,1)}:fights[who]);if(!fight)return null
+ const who=lesson||keeperIndex(e),minor=!!(lesson||own),fight=own||e.duel||(lesson?fights[who]&&{...fights[who],moves:fights[who].moves.slice(0,1)}:fights[who]);if(!fight)return null
  let cast=null,next=0,turn=0,fury=false,pools=[]
  const stance=(kind,length)=>{if(e.m)e.m.userData.stance=kind?{kind,start:g.t,length}:null}
  const clear=()=>{g.remove(e.zone);e.zone=null;e.warn=null;cast=null}

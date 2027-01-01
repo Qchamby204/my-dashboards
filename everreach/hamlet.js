@@ -2,6 +2,7 @@
 // post tower with its beacon, the broken town gate and the Dial of Eight.
 // The pieces are by Quaternius (CC0). sunvale.js keeps the colliders, the
 // quest marks and a plain version that shows until these files arrive.
+import {quarry,rockTone} from './boulders.js'
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {monument,abodes} from './wares.js'
@@ -362,12 +363,12 @@ export async function raiseSunvale(scene,{height,road,planted}){
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  for(const m of ['Trim_Metal','MetalOrnaments'])if(kit.materials.has(m)){kit.materials.get(m).metalness=.35;kit.materials.get(m).roughness=.5}
  for(const m of wild.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
- await breath();forge(kit);await breath();greatTree(wild)
+ await breath();forge(kit);await breath();greatTree(wild);quarry(wild,0)
  const j=new Joiner(kit,height);await breath();town(j,height,[],home);await breath();const street=await j.raiseSlowly(group);await breath();group.add(pave(kit,height,road))
  const spots=[],greens=['#5fa52e','#76b23a','#4a9038','#93b640','#66a236'],golds=['#f5ae1c','#f08e1a','#f7be34','#ee7a22']
  // Stones banked over the cellar, with the oak standing on them.
  {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
-  for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Rock_Medium_'+(1+(t*3|0)%3),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}
+  for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Boulder_0_'+(1+(t*3|0)%3),tone:new T.Color('#b9ab94'),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}
  for(const [n,[kind,x,z,s]] of planted.entries()){
   if(kind==='bloom'&&n%12||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13)continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12,tone:new T.Color(pick(greens))}
@@ -376,7 +377,7 @@ export async function raiseSunvale(scene,{height,road,planted}){
   else if(kind==='fir')Object.assign(q,{kind:pick(['Pine_2','Pine_4','Pine_5']),size:s*1.2,tone:new T.Color(pick(['#5c9a4a','#4f8f55','#6ba648']))})
   else if(kind==='bloom')Object.assign(q,{kind:'Flower_4_Group',size:s*.46,reach:58,y:height(x,z)-.03,tone:null})
   else if(kind==='bush')Object.assign(q,{kind:rnd()<.45?'Bush_Common_Flowers':'Bush_Common',size:s})
-  else{const k=s*range(.55,.8);Object.assign(q,{kind:'Rock_Medium_'+(1+floor(rnd()*3)),size:[k*range(.9,1.2),k*range(.8,1.25),k],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12)})}
+  else{const k=s*range(.55,.8);Object.assign(q,{tone:new T.Color(rockTone(0)[n%2]),kind:'Boulder_0_'+(1+floor(rnd()*3)),size:[k*range(.9,1.2),k*range(.8,1.25),k],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12)})}
   spots.push(q)
  }
  await breath();const grove=new Grove(wild,group,spots);await monument(group,(x,z)=>height(x,z)+.62,'sunvale',-270,82.6,0,.97);await unveil(scene,group)

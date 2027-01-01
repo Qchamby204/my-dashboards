@@ -157,7 +157,7 @@ export function climb(scene,g,{tier=1,start=0}={}){
    if(shake>0){shake=max(0,shake-dt*1.7);if(!g.reduced&&camera){const k=shake*shake*.16;camera.position.x+=sin(t*71)*k;camera.position.y+=sin(t*83)*k}}
   },
   use:()=>cine||g.dead()?null:uses(),exposed:()=>false,warning:()=>phase==='fight'?rule?.warning()||'':'',
-  pull(from,x,z){const w=room().wall,d=hypot(x-from.x,z-from.z);if(d<.01)return 1;for(let s=.6;s<d;s+=.25)if(!w(from.x+(x-from.x)*s/d,from.z+(z-from.z)*s/d))return max(.24,(s-.5)/d);return 1},
+  pull(from,x,z){const w=room().back||room().wall,d=hypot(x-from.x,z-from.z);if(d<.01)return 1;for(let s=.6;s<d;s+=.25)if(!w(from.x+(x-from.x)*s/d,from.z+(z-from.z)*s/d))return max(.24,(s-.5)/d);return 1},
   objective(){const n=floorNumber(tier,f);return phase==='gone'?'Floor '+n+' cleared':phase==='clear'?'Floor '+n+' cleared · Next in '+max(1,ceil(until-time))+' s':'Floor '+n+' of '+tier*floors+' · '+rules[here().rule].name},
   target:()=>null
  }

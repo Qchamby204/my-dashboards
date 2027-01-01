@@ -5,14 +5,18 @@ import assert from 'node:assert/strict'
 import * as T from '../three.js'
 import {fights,inside,keeperFight} from '../keeperfights.js'
 import {keepers} from '../lore.js'
+import {champions} from '../raid.js'
 let seed=71
 const rnd=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
 const {sin,cos,hypot,PI}=Math,speed=6.6,late=.35
 const names=new Set(fights.slice(1).flatMap(f=>f.moves.map(m=>m.n)))
 assert.equal(fights.length,8);assert.equal(names.size,21)
+// The raid's champions come after the keepers: one of each way of fighting.
+const duels=[...new Map(champions.map(c=>[c.moves,c])).values()].map(c=>({...c,moves:[...c.moves]}));for(const d of duels){fights.push(d);keepers.push(d.name)}
+const total=fights.length
 function trial(i,index,furious,still,lesson){
  const w=rnd()*PI*2,d=still?4.2:2.6+rnd()*(lesson?8:11),p={x:sin(w)*d,z:cos(w)*d},u=rnd()*PI*2,o=rnd()*16,floor={x:p.x+sin(u)*o,z:p.z+cos(u)*o},log={hit:0,taken:0,ticks:0}
- const e={name:lesson?'Shard Warden':keepers[i],boss:!lesson,enemy:true,active:true,x:0,z:0,hp:furious?40:100,max:100,dmg:1,next:0}
+ const e={name:lesson?'Shard Warden':keepers[i],boss:!lesson,enemy:true,active:true,x:0,z:0,duel:i>7?fights[i]:undefined,hp:furious?40:100,max:100,dmg:1,next:0}
  const g={p,t:0,scene:new T.Scene(),random:rnd,free:(x,z)=>hypot(x-floor.x,z-floor.z)<17,ground:()=>0,evading:()=>false,over:()=>false,remove(m){m?.removeFromParent()},move(a,x,z){a.x+=x;a.z+=z},
   announce(){},float(){},heal(){},shake(){},windup(){},burst(){},strike(e,n){log.hit++;log.taken+=n},damage(e,n){log.ticks++;log.taken+=n}}
  const run=keeperFight(e,g,lesson?i:0),fight=fights[i],kept=fight.moves
@@ -37,12 +41,12 @@ function trial(i,index,furious,still,lesson){
  fight.moves=kept;assert(casting,keepers[i]+' never used '+kept[index].n);return log
 }
 let fair=true
-for(let i=1;i<8;i++)for(let m=0;m<3;m++)for(const furious of [false,true]){
+for(let i=1;i<total;i++)for(let m=0;m<3;m++)for(const furious of [false,true]){
  let hits=0,ticks=0;const N=60;for(let k=0;k<N;k++){const r=trial(i,m,furious);hits+=r.hit;ticks+=r.ticks}
  if(hits>N*.03||ticks>N*.1){fair=false;console.log('UNFAIR',keepers[i],fights[i].moves[m].n,furious?'furious':'',hits+' hits',ticks+' ticks of '+N)}
 }
 // Standing still has to hurt, or the warning means nothing.
-for(let i=1;i<8;i++)for(let m=0;m<3;m++){let hurt=0;for(let k=0;k<20;k++){const r=trial(i,m,false,true);hurt+=r.hit+r.ticks>0}assert(hurt>=8,keepers[i]+' '+fights[i].moves[m].n+' only hit a still hero '+hurt+' times in 20')}
+for(let i=1;i<total;i++)for(let m=0;m<3;m++){let hurt=0;for(let k=0;k<20;k++){const r=trial(i,m,false,true);hurt+=r.hit+r.ticks>0}assert(hurt>=8,keepers[i]+' '+fights[i].moves[m].n+' only hit a still hero '+hurt+' times in 20')}
 // The wardens and gate guards teach the first move only. It must be escapable, and matter.
 for(let i=1;i<8;i++){
  let hits=0,hurt=0;for(let k=0;k<60;k++)hits+=trial(i,0,true,false,true).hit;for(let k=0;k<20;k++)hurt+=trial(i,0,false,true,true).hit>0
@@ -52,4 +56,4 @@ for(let i=1;i<8;i++){
  assert.deepEqual([...said],[fights[i].moves[0].n])
 }
 assert(fair,'a move could not be walked out of')
-console.log('21 keeper moves can all be walked out of')
+console.log('21 keeper moves and 12 champion moves can all be walked out of')
