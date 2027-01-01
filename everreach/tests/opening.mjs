@@ -43,7 +43,7 @@ p.progress[0]=8
 assert.equal(resumeButton(p,null,k=>k),'')
 console.log('Opening lesson order, explicit tasks, cart eligibility and tracking recovery passed')
 import {afterCellar} from '../opening.js'
-assert.equal(afterCellar(p,{})[2],null)
+assert.equal(afterCellar(p,{}),null,"too early for Copperwood: the land’s own quests lead on")
 p.level=8
 const road={x:-90,z:90}
 assert.equal(afterCellar(p,road)[2],road)

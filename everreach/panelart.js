@@ -12,7 +12,7 @@ export const beastPic=(n,known=true)=>at('beasts',n%3,Math.floor(n/3),3,2,known?
 export const banner=(i,eyebrow,title,side='')=>'<header class="scene" style="background-position:'+i%2*100+'% '+Math.floor(i/2)*100/3+'%"><div><span class="eyebrow">'+eyebrow+'</span><h2>'+title+'</h2></div>'+(side&&'<div class="sceneSide">'+side+'</div>')+'</header>'
 export const meter=(n,of,label)=>'<span class="meter" role="img" aria-label="'+label+'"><i style="width:'+Math.min(100,n/of*100)+'%"></i></span>'
 export const activities=[
- ['Market','Market','Buy, sell and stock up','purse'], ['Notes','Field notes','Collections and titles','book'],['Trades','Skills','Ten crafts, each to 99','smithing'],
+ ['Journey','Challenges','Dungeons, Tower and Raids','lantern'], ['Market','Market','Buy, sell and stock up','purse'], ['Notes','Field notes','Collections and titles','book'],
  ['Requests','Local requests','Small favours in each town','letter'],['Fishing','Fishing','Four fish in every pool','rod'],
  ['Bonds','Companions','Follow their stories','hands'],['Standing','Reputation','Your name in each town','key'],['Stable','Stable','Choose who you ride','hides']]
 export const activityGrid=()=>'<div class="activities">'+activities.map(([a,n,s,k])=>'<button class="tile" data-act="'+a+'">'+pic(k)+'<span><b>'+n+'</b><small>'+s+'</small></span></button>').join('')+'</div>'

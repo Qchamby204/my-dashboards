@@ -29,6 +29,7 @@ export function credit(p,i){
  const r=entry(p,i)
  r.credit=Math.min(15,r.credit+1)
 }
+export const jobPay=45
 const near=(p,d)=>!!d&&Math.hypot(p.x-d.x,p.z-d.z)<4.8
 const place=(a,i,poi)=>a.find(e=>e.poi===poi&&e.i===i)
 export function townGoal(p,a,home,fest){
@@ -56,8 +57,8 @@ export function townAction(ctx,key){
  }
  if(key==='job'&&rank>=4&&!r.job&&near(p,place(a,i,j.site))){
   if(!spend(p,j.stock,j.cost))return 'Bring '+j.cost+' '+j.stock+' to finish.'
-  r.job=true;s.task='';p.gold+=45
-  return j.result+' · +45 gold'
+  r.job=true;s.task='';p.gold+=jobPay
+  return j.result+' · +'+jobPay+' gold'
  }
  if(key==='lead'&&rank===5&&fest?.i===i&&!fest.led&&near(p,fest.basket)){
   if(ctx.busy)return 'End combat before leading the dedication.'

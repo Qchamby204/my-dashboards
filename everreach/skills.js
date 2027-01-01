@@ -157,6 +157,14 @@ const mix=(cls,slot,g,n)=>{
  if(s==='carve')return [['wood',g,n*2],['bar',g,Math.ceil(n/3)]]
  return [4,5,6].includes(cls)?[['herbs',g,n*2],['hides',g,half]]:[['hides',g,n*2],['herbs',g,half]]
 }
+// Breaking a piece down gives back a share of what one like it is made of, always less than it costs to make.
+export function salvage(p,i){
+ const g=max(0,levels.findLastIndex(at=>at<=(i.level||1))),share=i.made?.25:[.2,.25,.35,.5][i.rarity]||.2
+ return mix(p.cls,i.slot,min(7,g),bulk[i.slot]+floor(g/2)).map(({0:k,1:g,2:n},j)=>[k,g,j?floor(n*share):max(1,round(n*share))]).filter(c=>c[2]>0)
+}
+// The same goods from several pieces, added together.
+export const pooled=lists=>{const sum=new Map();for(const {0:k,1:g,2:n} of lists.flat())sum.set(k+g,[k,g,(sum.get(k+g)?.[2]||0)+n]);return [...sum.values()]}
+export const listed=parts=>parts.map(({0:k,1:g,2:n})=>n+' '+goods[k][g].toLowerCase()).join(', ')
 const worth={bar:2.4,wood:1.1,ore:1,herbs:1.1,hides:1.6,fish:1.1}
 const labour=(cost,g)=>round(base[g]*cost.reduce((n,{0:k,2:m})=>n+worth[k]*m,0))
 export function recipes(p,k){
@@ -164,13 +172,13 @@ export function recipes(p,k){
  gates.forEach((at,g)=>{
   if(k==='smith'){
    put({n:goods.bar[g],g,level:at,xp:round(base[g]*1.1),cost:[['ore',g,2]],out:['bar',g,1]})
-   put({n:metals[g]+' fittings',g,level:at+1,xp:base[g]*5,cost:[['bar',g,3]],gold:3+g*3,say:'Sold to the town smith'})
+   put({n:metals[g]+' fittings',g,level:at+1,xp:base[g]*5,cost:[['bar',g,3]],gold:14+g*8,say:'Sold to the town smith'})
    for(const s of gathers)put({n:'Temper the '+toolName(s,g).toLowerCase(),g,level:toolAt(g),xp:base[g]*9,cost:[['bar',g,4],['wood',g,2]],tool:s,say:s==='hunt'?'More extra hides':'Works 9% faster'})
   }
-  if(k==='carve')put({n:'Arrow shafts of '+goods.wood[g].toLowerCase(),g,level:at,xp:round(base[g]*2.3),cost:[['wood',g,2]],gold:1+g,say:'Sold to the town fletcher'})
+  if(k==='carve')put({n:'Arrow shafts of '+goods.wood[g].toLowerCase(),g,level:at,xp:round(base[g]*2.3),cost:[['wood',g,2]],gold:4+g*3,say:'Sold to the town fletcher'})
   if(k==='sew'){
-   put({n:'Straps of '+goods.hides[g].toLowerCase(),g,level:at,xp:round(base[g]*3.4),cost:[['hides',g,2]],gold:2+g,say:'Sold to the saddler'})
-   put({n:goods.herbs[g]+' cloth',g,level:at,xp:round(base[g]*2.3),cost:[['herbs',g,2]],gold:1+g,say:'Sold to the weaver'})
+   put({n:'Straps of '+goods.hides[g].toLowerCase(),g,level:at,xp:round(base[g]*3.4),cost:[['hides',g,2]],gold:5+g*3,say:'Sold to the saddler'})
+   put({n:goods.herbs[g]+' cloth',g,level:at,xp:round(base[g]*2.3),cost:[['herbs',g,2]],gold:4+g*3,say:'Sold to the weaver'})
   }
   if(k==='cook')put({n:goods.meal[g],g,level:at,xp:round(base[g]*1.3),cost:[['fish',g,1]],out:['meal',g,1],burn:true,say:'You eat one when hurt after a fight'})
   if(k==='brew')put({n:goods.dose[g],g,level:at,xp:round(base[g]*2.5),cost:[['herbs',g,2]],out:['dose',g,1],say:'Potion heals '+round(draught(g)*100)+'% more'})

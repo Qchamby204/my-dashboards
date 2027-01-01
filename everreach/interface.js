@@ -1,5 +1,5 @@
 // The world and minimap use the same terrain sampler and collision boundaries.
-import {stamp} from './atlas.js'
+import {stamp,hail} from './atlas.js'
 import {road,height,allowed,zoneAt,centres} from './world.js'
 let parchment
 // What the small round map shows as a picture instead of a dot.
@@ -42,7 +42,7 @@ export function detail(i){
  }
  g.putImageData(img,0,0);return fine[i]=m
 }
-export function compass(c,p,yaw,run,near,dest,focus){
+export function compass(c,p,yaw,run,near,dest,focus,news){
  if(!parchment)survey()
  const s=run?3.95:2
  c.fillStyle=run?'#372a39':'#185775';c.fillRect(0,0,200,200)
@@ -69,12 +69,13 @@ export function compass(c,p,yaw,run,near,dest,focus){
   const x=(e.x-p.x)*s,y=(e.z-p.z)*s
   if(x*x+y*y>8464)continue
   const kind=e.boss?'boss':e.rare?'rare':e.enemy||e.ally?'':signs[e.poi]||signs[e.folk]||(e.skill&&!e.spent?signs[e.skill]:'')
-  if(kind){c.save();c.translate(x,y);c.rotate(yaw);stamp(c,kind,0,0,e.boss||e.poi!=='supply'?21:15,{on:e===focus,plain:e.poi==='supply'});c.restore();continue}
+  if(kind){c.save();c.translate(x,y);c.rotate(yaw);stamp(c,kind,0,0,e.boss||e.poi!=='supply'?21:15,{on:e===focus,plain:e.poi==='supply'});if(news?.has(e))hail(c,9,-9,25);c.restore();continue}
   if(e.poi==='supply'||e.prop)continue
   c.fillStyle=e.enemy?'#ff6a55':e.folk?'#d9f2e4':e.poi?'#ffde62':'#6adfff'
   c.strokeStyle=e===focus?'#fff':'#19252d'
   c.beginPath();c.arc(x,y,e===focus?6:e.folk?3:4,0,7)
   c.fill();c.stroke()
+  if(news?.has(e)){c.save();c.translate(x,y);c.rotate(yaw);hail(c,0,0,30);c.restore()}
  }
  if(dest){
   const f=Math.min(s,76/Math.max(.1,Math.hypot(p.x-dest.x,p.z-dest.z))),x=(dest.x-p.x)*f,z=(dest.z-p.z)*f

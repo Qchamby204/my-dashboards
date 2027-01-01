@@ -13,6 +13,7 @@ export function ledger(p){
  if(!valid(s.active))s.active=-1
  return s
 }
+export const requestPay=(p,i)=>({xp:need(Math.min(p.level,levels[i+1]-1))*.08,gold:22+5*i})
 export function choice(p,n){
  const answer=p.requests?.answers?.[n]
  return valid(n)&&[0,1].includes(answer)?requests[n].choices[answer]:null
@@ -43,8 +44,8 @@ export function dispatch({p,entities,i,earn},id,n){
   if(!branch&&['0','1'].includes(id)){s.answers[n]=Number(id);return 'go'}
   if(branch&&id==='hear'&&!s.visits[n]){
    s.visits[n]=true;s.active=-1
-   earn(need(Math.min(p.level,levels[i+1]-1))*.08,22+5*i)
-   return 'News from '+q.speaker+' · +'+(22+5*i)+' gold'
+   const {xp,gold}=requestPay(p,i);earn(xp,gold)
+   return 'News from '+q.speaker+' · +'+gold+' gold'
   }
  }
  if(id==='buy'&&branch&&s.visits[n]&&closeTo(p,entities.find(e=>e.i===i&&e.poi==='guide'))&&p.gold>=townPrice(p,i)){
@@ -70,7 +71,7 @@ export function requestsPanel(ctx){
    return `<article class="tile${tracking?' active':''}"><div class="lead">${pic(reply?s.visits[n]?reply.stock:'hands':'letter')}<div><small>${q.speaker}${reply&&s.visits[n]?' · Settled':tracking?' · Tracking':''}</small><h3>${q.title}</h3></div></div>${body}${tracking?act('stop','Stop tracking'):''}</article>`
   }
   const ids=[i*2,i*2+1]
-  if(s.active===ids[1])ids.reverse()
+  if(s.active===ids[1]||s.active!==ids[0]&&ctx.first===ids[1])ids.reverse()
   pane.innerHTML=run?'<p>Return to the open world to follow requests.</p>':`<section class="work requests">${banner(i,land[i],'Local requests','<span>'+pic('purse','small')+p.gold+' gold</span>')}<p class="say" role="status">${msg||'Follow a request. Your decision is final. Visit the courier in town for news and supplies.'}</p><div class="pair">${ids.map(card).join('')}</div></section>`
   pane.scrollTop=0
  }
