@@ -3,6 +3,7 @@
 // trees, basalt and marble. Geometry is baked into world.js sector buffers.
 // Positions are metres from a town's centre. Roads leave it north, east, south
 // and west, and along both northern diagonals, so buildings stand between them.
+import {townClear} from './sunvale.js';
 const {PI,sin,cos,abs,max,min,atan2,hypot}=Math,TAU=PI*2;
 const cream=0xffedc6,oak=0x673524,pitch=0x33232c,gold=0xffbb40,brass=0xc47a2d,slate=0x313b56,copper=0xd0673a,patina=0x4fa58c;
 
@@ -34,6 +35,12 @@ export function townPlaces(k,[cx,cz]){
   out.push(['forge',-9.5,5],['stall',8.4,12.6],['well',8,-5.5],['bench',-8,-5.4],['square',3.4,5],['square',-4,-3.2],['square',5,-2.6],['post',3.9,17],['post',-24,3],['post',24,2.6]);
   return out.map(([kind,x,z])=>({kind,x:cx+x,z:cz+z}));
 }
+
+// Metres from a spot, given from the town's centre, to the nearest house or place where people stand.
+export const townGap=(k,x,z)=>{
+  const walls=(k?townClearings[k]:townClear).map(([u,v,r])=>hypot(x-u,z-v)-r),doors=(k?townPlaces(k,[0,0]):[]).map(q=>hypot(x-q.x,z-q.z)-8);
+  return Math.min(hypot(x,z)-26,...walls,...doors);
+};
 
 // Regions whose town is replaced by a modelled one once it loads. Drying racks and rope bridges stay.
 const modelled=new Set([1,2,3,4,5,6,7]);

@@ -340,6 +340,13 @@ body{-webkit-touch-callout:none}
 @keyframes pip{0%{transform:rotate(45deg) scale(3);opacity:0}}
 @media (orientation:landscape){.unveil .words{left:auto;top:0;width:min(44%,380px);align-content:center;padding-bottom:var(--B);background:linear-gradient(90deg,#040a1400,#040a14c9 45%)}.unveil canvas{width:76%}.unveil .burst{right:24%}}
 
+/* This week's goals, folded until wanted. */
+.week{margin:0 0 12px;border:1px solid #c59a5866;border-radius:10px;background:#0b1a2ecc}
+.week summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;color:#ffe59d;cursor:pointer;list-style:none}
+.week summary::-webkit-details-marker{display:none}
+.week summary:after{content:'';margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.week[open] summary:after{transform:rotate(225deg)}
+.week .tile,.week>small{margin:0 10px 10px;display:block}
 
 /* The mount button takes the empty back row between fights. */
 #play #ride{--x:3.5;--y:1.68;position:absolute;right:calc(var(--R) + var(--ab)*var(--x));bottom:calc(var(--B) + 20px + var(--ab)*var(--y));width:var(--ab);height:var(--ab);padding:0;border-radius:50%;border:2px solid #b98f48;background:radial-gradient(circle at 50% 32%,#2b5069,#0b1b2b 72%);box-shadow:0 0 0 1px #05101a,0 2px 7px #0009;color:#ffe3a3;display:grid;place-items:center}

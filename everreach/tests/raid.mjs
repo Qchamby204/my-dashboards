@@ -40,6 +40,8 @@ for(let tier=1;tier<=8;tier++){hero(0,tier);seen=new Set();launch('Raid',true);a
  const all=[...seen].join();assert(all.includes(beasts[tier-1])&&all.includes(seconds[tier-1]),'tier '+tier+' met '+all);if(run.done)assert(all.includes(champions[tier-1].name)&&all.includes(keepers[tier-1]))
  line.push('Tier '+tier+(death?' fell in fight '+(run.wave+1):' won')+' '+'lowest '+Math.round(low*100)+'%');leaveRun(false)}
 for(let cls=0;cls<9;cls++)for(const solo of [true,false]){hero(cls);launch('Raid',solo);const s=play1(),ok=run.done;assert(ok||death,'the raid hung');won+=+ok;if(ok)assert.equal(p.wins.Raid,1);line.push(classes[cls]+(solo?' solo ':' party ')+(ok?'won':'fell in fight '+(run.wave+1))+' '+'lowest '+Math.round(low*100)+'% '+s+'s');leaveRun(false)}
+// A champion can beat a weakened hero. Only the friendly duels on the road end early.
+hero(0);launch('Raid',true);{const foe=unit({x:p.x,z:p.z-3,enemy:true,level:60,boss:true,i:0,name:champions[0].name,duel:champions[0]});rollAt=-99;guard=0;p.hp=st.maxHp*.1;for(let n=0;n<40&&p.hp>0;n++){t+=1;damage(foe,p.hp+st.maxHp,true)}assert(p.hp<=0,'a champion could not win')}leaveRun(false)
 console.log(line.join('\\n'));assert(won>=13,'only '+won+' of 18 raids won');console.log('Short Raid: '+won+' of 18 won')
 `
 const start=code.indexOf('const $=')

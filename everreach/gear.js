@@ -8,7 +8,7 @@ import {calm} from './settings.js';
 import {artMark,hydrate,tileOf} from './itemart.js';
 import {tints,owns,setTint,withTint,wearable} from './tints.js';
 import {bestOmen} from './omens.js';
-import {relics,legendPowers,orderPowers,classPowers,piecePrice} from './rewards.js';
+import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
 // The collection holds one copy of each appearance. Equipment and inventory hold distinct rolls.
@@ -262,7 +262,7 @@ function palette(p,slot){
     +(have.length?'<div class="g-actions">'+button('dyeall',worn==null?'Original colour on all armour':tints[worn].name+' on all armour')+'</div>':'')
     +(locked.length?'<small>Next: '+locked[0].name+'. '+locked[0].from+'.</small>':'')+'</div>'
 }
-const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t:'')+'</div>').join('')+'</div>';
+const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t+' '+crownPowers[t-1].n+': '+crownPowers[t-1].t:'')+'</div>').join('')+'</div>';
 const quote=p=>6*(2+p.level);
 
 export function gearPanel(el,p,tab,onChange){

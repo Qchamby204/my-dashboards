@@ -79,7 +79,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Dungeon entrances and keepers' lairs past Sunvale | `gates.js`: one of each per region, checked by `tests/towns.mjs` |
 | Eight walk-in landmarks off the roads | `wonders.js`: shape, story and placement, checked by `tests/wonders.mjs` |
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
-| Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
+| Fights with the seven keepers beyond Sunvale, and the last fight of the story | `keeperfights.js`, checked by `tests/keepers.mjs` |
 | How ordinary beasts fight: one move each, the second creature of each land (`seconds` in `lore.js`), shields and healing | `beastmoves.js`, checked by `tests/beastmoves.mjs`. Pack sizes and strengths are `packs` and `ranks` in `main.js` |
 | Leans, the bonuses on ordinary gear | `leans` and `leaning()` in `gear.js`, checked by `tests/rewards.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
@@ -97,6 +97,10 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Rolling bounties, champions and caches | `bounties.js` |
 | Story chapters two to eight and their objects | `story.js`, `storyprops.js` |
 | The level 60 omen ladder and its weekly traits | `omens.js` |
+| Weekly goals at level 60: a keeper with a twist, a Tower floor with two rules, one place. Marks, a cache and a dye for all three | `weekly.js`, paid by `weekGoal()` and `weekPrize()` in `main.js`, checked by `tests/weekly.mjs` (`WEEK=3` tries another week) |
+| Chapter nine, The Long Shadow: its steps, the answer that changes the ending, the dark over Sunvale | `ninth.js`; `story.js` plays it through `bookAt(8)`; its fight is `fights[8]` in `keeperfights.js`; `shade.js` turns any model into a shadow. `ONLY=9 node tests/story.mjs` plays it alone |
+| The rising legendary chance and the eight-piece power of each tier | `sunChance()` and `crownPowers` in `rewards.js`, checked by `tests/rewards.mjs` |
+| Keeping enemies out of towns | `townGap()` in `towns.js` and `beyondTown()` in `main.js`, checked by `tests/weekly.mjs` |
 | What each relic looks like on the hero | `relicwear.js` |
 | Companion health, threat, taunts and healing | `party.js` |
 | Sun shadows, haze towards the sun, sky reflections, colour grade | `sun.js`, read by every surface through `lightShader()` in `light.js`. Mark a new solid mesh with `casts()` |
@@ -121,6 +125,7 @@ node tests/rewards.mjs
 node tests/story.mjs
 node tests/company.mjs
 node tests/omens.mjs
+node tests/weekly.mjs
 node tests/pacing.mjs
 node tests/sound.mjs
 node tests/weather.mjs

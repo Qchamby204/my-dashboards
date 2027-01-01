@@ -27,17 +27,17 @@ function fightOrStep(){
  step();return false
 }
 const hop=o=>{if(dist(p,o)>16){p.x=o.x+(p.x>o.x?6:-6);p.z=o.z+5;const v=validSpot(p);p.x=v.x;p.z=v.z}}
-function doStep(i){
- const q=chapterState(p,i),s=q.s,[type,,o={}]=tales[i].steps[s],limit=t+240
+function doStep(i,b=i){
+ const q=chapterState(p,b),s=q.s,[type,,o={}]=tales[b].steps[s],limit=t+300
  let falls=0
- while(chapterState(p,i).s===s&&t<limit){
+ while(chapterState(p,b).s===s&&t<limit){
   // Losing once is part of the game. The step must be waiting when the hero gets up.
   if(death){assert(++falls<3,land[i]+' '+type+': the hero keeps falling');console.log(land[i]+' '+type+': fell and tried again');p.hp=st.maxHp;death=false;teleport(i);continue}
   const on=tale.on,to=tale.task(i)?.to
   if(type==='talk'||type==='choice'&&o.guide){const g=entities.find(e=>e.i===i&&e.poi==='guide');p.x=g.x+1;p.z=g.z+1;updateNear();looting=g;interact();step();continue}
   if(type==='kill'){const e=near.find(e=>e.name===beasts[i]&&!e.wait)||entities.find(e=>e.name===beasts[i]&&e.i===i&&!e.wait&&!e.dead);hop(e);updateNear();if(!target)select(e);fightOrStep();continue}
-  if(type==='listen'){const a=tale.h.spot(i,...o.at[chapterState(p,i).n]);hop(a);if(!fightOrStep())toward(a,.5);continue}
-  if(type==='duel'){const e=tale.foes.find(e=>e.rival);assert(e,'no duellist');hop(e);updateNear();if(!target)select(e);fightOrStep();continue}
+  if(type==='listen'){const a=tale.h.spot(i,...o.at[chapterState(p,b).n]);hop(a);if(!fightOrStep())toward(a,.5);continue}
+  if(type==='duel'){const e=tale.foes.find(e=>e.rival);assert(e,'no duellist');hop(e);updateNear();if(!target)select(e);if(e.zone&&e.grand&&!evading()&&frame%5===0)dodge();fightOrStep();continue}
   if(type==='hold'){const e=tale.props[0];if(e){hop(e);if(!fightOrStep())toward(e)}else step();continue}
   if(type==='order'){hop(tale.props[0]);if(fightOrStep())continue;const e=tale.props[tale.on.seq[tale.on.got]];p.x=e.x+1;p.z=e.z;looting=e;interact();continue}
   if(type==='align'){hop(tale.props[0]);if(fightOrStep())continue;const e=tale.props.find(e=>e.j<9&&e.turn);p.x=e.x+1;p.z=e.z;looting=e;interact();continue}
@@ -48,7 +48,7 @@ function doStep(i){
   hop(e);if(on?.type!=='race'&&fightOrStep())continue
   if(toward(e,4.2)){looting=e;interact()}step()
  }
- assert(chapterState(p,i).s>s,land[i]+' step '+s+' '+type+' did not finish')
+ assert(chapterState(p,b).s>s,land[i]+' step '+s+' '+type+' did not finish')
 }
 // Every place is open ground: nothing stands inside a wall, no beam or wagon passes through one.
 const open=(x,z,r)=>{for(const q of [0,r/2,r])for(let a=0;a<6.28;a+=.52)if(!allowed(x+q*Math.sin(a),z+q*Math.cos(a)))return false;return true}
@@ -57,7 +57,7 @@ for(let i=1;i<8;i++)for(const [type,,o={}] of tales[i].steps){
  for(const [x,z] of all)assert(open(c.x+x,c.z+z,2.3),land[i]+' '+type+' at '+x+','+z+' is not clear')
  if(['align','escort'].includes(type))for(let k=1;k<all.length;k++)for(let f=0;f<=1;f+=.04)assert(open(c.x+all[k-1][0]*(1-f)+all[k][0]*f,c.z+all[k-1][1]*(1-f)+all[k][1]*f,.9),land[i]+' '+type+' line '+k+' is blocked')
 }
-for(let i=1;i<8;i++){
+for(let i=1;i<(process.env.ONLY==="9"?1:8);i++){
  for(const [cls,pick] of [[(i*2)%9,0],[(i*2+3)%9,1]]){
   player(cls,levels[i]);p.trial=false;p.spec=pick;p.zones=[0,1,2,3,4,5,6,7];choice=pick;p.level=levels[i]+2
   for(const s of slots)p.gear[s]=give(p,{slot:s,rarity:1,level:p.level});p.inventory=[];restat();p.hp=st.maxHp
@@ -84,7 +84,26 @@ for(let i=1;i<8;i++)for(let n=0;n<=8;n++){
  assert(n===8?q.s===end:q.s<end);if(n===7)assert.equal(q.s,end-1);if(!n)assert.equal(q.s,0)
 }
 for(const bad of [null,'x',{s:99},{s:-1},{s:1.5,n:'x'}]){const h={progress:[0,2,0,0,0,0,0,0],story:[,bad]};assert(Number.isInteger(chapterState(h,1).s))}
-console.log('Chapters two to eight, choices, endings and older saves passed')
+// Chapter nine crosses every region, and the answer to Miriel decides how it ends.
+for(const [x,,o] of tales[ninth].steps){const c=pos(o.i);for(const [u,v] of [...(o.at||[]),...(o.end?[o.end]:[]),...(o.to?[o.to]:[])])assert(open(c.x+u,c.z+v,2.3),'chapter nine '+x+' at '+u+','+v+' in '+land[o.i]+' is not clear')
+ if(o.grand)assert(open(c.x+o.at[0][0],c.z+o.at[0][1],12),'the last fight needs room')}
+for(const [cls,pick] of [[0,0],[4,1],[6,0],[3,1]]){
+ player(cls,60);p.trial=false;p.spec=0;p.maxTier=1;p.zones=[0,1,2,3,4,5,6,7];p.progress=Array(8).fill(7);p.story=Array.from({length:8},()=>({s:99,n:0}));p.darkened=false
+ assert(!ninthOpen(p));assert.equal(ninthAt(p),null);p.progress.fill(8);p.story[7]={s:tales[7].steps.length,n:0,c:pick};assert(ninthOpen(p))
+ for(const s of slots)p.gear[s]=give(p,{slot:s,rarity:3,level:60});p.inventory=[];restat();p.hp=st.maxHp
+ teleport(0);if(ui==='movie')movieEnd();assert(openNinth()&&!openNinth());movieEnd();assert.equal(gloomAt(p,0),1)
+ const began=t,seen=[];let guard=0
+ while(!ninthDone(p)&&guard++<20){
+  const i=ninthAt(p);if(here()!==i){const q=nextTask(here());assert(q[0]===ninthName&&q[1].includes(land[i]),q.join());teleport(i);if(ui==='movie')movieEnd()}
+  const q=nextTask(i);assert.equal(q[0],ninthName);assert(q[1].length<72,q[1]);assert(journal().includes(ninthName));seen.push(i)
+  const at0=t;doStep(i,ninth);if(process.env.ONLY)console.log(land[i],tales[ninth].steps[p.story[8].s-1]?.[0],Math.round(t-at0)+' s',Math.round(p.hp/st.maxHp*100)+'%');p.hp=st.maxHp;select(null);for(const e of near)e.active=false
+ }
+ assert(ninthDone(p));assert.equal(new Set(seen).size,8);assert.equal(seen[0],0);assert.equal(seen[1],0);assert.equal(gloomAt(p,0),0);assert(p.progress.length===8&&p.completed.length<=8)
+ const had=p.inventory.length;assert(endNinth()&&!endNinth());movieEnd();const prize=p.inventory[had];assert(prize.fable&&prize.slot==='back');teleport(0);if(ui==='movie')movieEnd();assert.equal(entities.filter(e=>e.small).length,pick?0:1);assert(ninthEnd(p).includes(pick?'door':'evening'))
+ assert.notEqual(nextTask(0)[0],ninthName);assert.deepEqual(JSON.parse(JSON.stringify(p.story[8])),p.story[8])
+ console.log('The long shadow',classes[cls],pick?'let it go':'let it stay','in',Math.round(t-began),'s of walking and fighting')
+}
+console.log('Chapters two to nine, choices, endings and older saves passed')
 `
 const moduleText=code.slice(0,start)+tests+code.slice(start)+run
 try{await import('data:text/javascript;base64,'+Buffer.from(moduleText).toString('base64'))}catch(err){console.error(err.name,err.message,err.stack.replace(/data:text\/javascript;base64,[^:]+:/g,'game:').slice(-900));process.exitCode=1}

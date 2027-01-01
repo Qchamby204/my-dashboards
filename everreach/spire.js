@@ -20,10 +20,14 @@ export const rules=[
 export const planOf=(tier,f)=>f===floors-1?{room:5,rule:(tier*2)%5}:{room:(tier-1+f)%5,rule:(tier-1+f+floor((tier-1)/3))%5}
 const casts=['pack','brute','rivals','mixed','warden']
 
-export function climb(scene,g,{tier=1,start=0}={}){
+// Two rules on one floor, for the week's goal. They share one warning line, the more urgent first.
+const both=(a,b)=>({a,b,get buds(){return a.buds||b.buds},dress(h){a.dress?.(h);b.dress?.(h)},warning:()=>a.warning()||b.warning(),use:()=>a.use?.()||b.use?.()||null,step(dt){a.step(dt);b.step(dt)},end(){a.end();b.end()}})
+
+export function climb(scene,g,{tier=1,start=0,twist=null}={}){
  scene.background=new T.Color('#1a1636');scene.fog=new T.FogExp2('#4a4478',.004)
  const hemi=new T.HemisphereLight(0xeef2ff,0x8a7ab0,1.9),key=new T.DirectionalLight(0xffe8cc,1.8),rim=new T.DirectionalLight(g.hue,.9);key.position.set(-6,12,5);rim.position.set(4,5,-9);scene.add(hemi,key,rim)
  let f=clamp(floor(start)||0,0,floors-1),time=g.t,phase='fight',cine=null,hall=null,next=null,rule=null,boss=null,until=0,wins=0,shake=0,seen=new Set(),hurtAt=0,flash=0
+ const ruleName=()=>{const own=here().rule;return rules[own].name+(twist?.f===f&&twist.rule!==own?' + '+rules[twist.rule].name.toLowerCase():'')}
  const here=()=>planOf(tier,f),room=()=>rooms[here().room]
  // --- Rooms -----------------------------------------------------------------------
  // The floor above is laid while this one is still being fought over, a few stones a frame.
@@ -54,7 +58,7 @@ export function climb(scene,g,{tier=1,start=0}={}){
  const entry=()=>{const n=here().room;return {x:0,z:[10,10.5,12,10.8,12,12][n]}}
  // --- Who waits on each floor --------------------------------------------------------
  const hp=(1+(tier-1)*.175)*(g.omen?.hp||1),hit=(1+(tier-1)*.16)*(g.omen?.hit||1)
- function foe(x,z,o){let q=0;while(!free(x,z)&&q++<20){x*=.9;z*=.86}const e=g.unit({x,z,i:g.region(tier-1+f),enemy:true,level:60,affix:g.omen?g.guard:undefined,...o,factor:o.factor*hp,force:o.force*hit});e.grip=1;return e}
+ function foe(x,z,o){let q=0;while(!free(x,z)&&q++<20){x*=.9;z*=.86}const e=g.unit({x,z,i:g.region(tier-1+f),enemy:true,level:60,affix:g.omen?g.guard:undefined,...o,factor:o.factor*hp*(twist?.f===f?1.8:1),force:o.force*hit});e.grip=1;return e}
  function begin(){
   const n=floorNumber(tier,f),kind=casts[f],i=g.region(tier-1+f),b=g.beast(i),R=room(),pack='spire'+n
   boss=null
@@ -63,12 +67,12 @@ export function climb(scene,g,{tier=1,start=0}={}){
   if(kind==='rivals')for(let k=0;k<2;k++)foe(k?3.2:-3.2,-6,{bg:true,cls:[3,2][k],race:[2,4][k],name:['Ashwalker','Night Arrow'][k],kind:undefined,factor:1.15,force:.6})
   if(kind==='mixed'){foe(-2.6,-6,{i,kind:b.kind,name:b.name,factor:1.05,force:.52,mates:pack,leader:true});foe(3.2,-6.6,{bg:true,cls:1,race:4,name:'Oathkeeper',factor:1.2,force:.6})}
   if(kind==='warden')boss=foe(0,-7,{i,boss:true,kind:tier%2?4:3,name:'Warden of '+g.order,factor:7.4,force:1.35,affix:g.omen?g.boss:undefined})
-  rule=make[here().rule]();if(hall)rule.dress?.(hall)
-  g.rest();g.arrive();g.announce('Floor '+n+' · '+R.name,rules[here().rule].name,3400)
-  if(!seen.has(here().rule)){seen.add(here().rule);g.say('',rules[here().rule].say)}
+  const own=here().rule,extra=twist?.f===f&&twist.rule!==own?twist.rule:-1;rule=extra<0?make[own]():both(make[own](),make[extra]());if(hall)rule.dress?.(hall)
+  g.rest();g.arrive();g.announce('Floor '+n+' · '+R.name,ruleName(),3400)
+  const fresh=[own,extra].filter(k=>k>=0&&!seen.has(k));for(const k of fresh)seen.add(k);if(fresh.length)g.say('',fresh.map(k=>rules[k].say).join(' '))
  }
  function cleared(){
-  const n=floorNumber(tier,f),last=f===floors-1;rule?.end();rule=null;g.floor(n)
+  const n=floorNumber(tier,f),last=f===floors-1;rule?.end();rule=null;g.floor(n,f)
   if(last){phase='gone';wins=time+1.6;return}
   phase='clear';until=time+6;next=prepare(f+1);shaft.plate.visible=true;g.play('chest',g.p)
  }
@@ -158,7 +162,7 @@ export function climb(scene,g,{tier=1,start=0}={}){
   },
   use:()=>cine||g.dead()?null:uses(),exposed:()=>false,warning:()=>phase==='fight'?rule?.warning()||'':'',
   pull(from,x,z){const w=room().back||room().wall,d=hypot(x-from.x,z-from.z);if(d<.01)return 1;for(let s=.6;s<d;s+=.25)if(!w(from.x+(x-from.x)*s/d,from.z+(z-from.z)*s/d))return max(.24,(s-.5)/d);return 1},
-  objective(){const n=floorNumber(tier,f);return phase==='gone'?'Floor '+n+' cleared':phase==='clear'?'Floor '+n+' cleared · Next in '+max(1,ceil(until-time))+' s':'Floor '+n+' of '+tier*floors+' · '+rules[here().rule].name},
+  objective(){const n=floorNumber(tier,f);return phase==='gone'?'Floor '+n+' cleared':phase==='clear'?'Floor '+n+' cleared · Next in '+max(1,ceil(until-time))+' s':'Floor '+n+' of '+tier*floors+' · '+ruleName()},
   target:()=>null
  }
 }

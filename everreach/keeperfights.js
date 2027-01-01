@@ -57,7 +57,13 @@ export const fights=[null,
  {hue:1,color:0xff6a24,fury:'Asterion lowers the last horn. The maze is closing.',moves:[
   {n:'Three horns',say:'Step aside, three times',pose:'brace',wind:3,beats:()=>[charge(0,1.4,1.9),charge(1.95,1.15,1.9),charge(3.65,1.15,1.9)]},
   {n:'Labyrinth',say:'Find the open path',pose:'roar',beats:f=>{let a,c;return [0,1,...f?[2]:[]].map(j=>at(j*1.5,1.7,1.8,(e,p)=>{if(!c){a=aim(e,p);c={x:p.x,z:p.z}}const w=a+(j%2)*PI/2,q=j===2?2:0;return [-2,-1,0,1,2].map(k=>lane(c.x-sin(w)*10+cos(w)*(k*4+q),c.z-cos(w)*10-sin(w)*(k*4+q),w,20,1.15))}))}},
-  {n:'The eighth light',say:'Out, then in, then out',pose:'roar',beats:f=>[at(0,1.8,2,e=>[dot(e.x,e.z,5)]),at(1.7,1.7,2,e=>[band(e.x,e.z,5,11)]),...f?[at(3.4,1.7,2,e=>[dot(e.x,e.z,5)])]:[]]}]}
+  {n:'The eighth light',say:'Out, then in, then out',pose:'roar',beats:f=>[at(0,1.8,2,e=>[dot(e.x,e.z,5)]),at(1.7,1.7,2,e=>[band(e.x,e.z,5,11)]),...f?[at(3.4,1.7,2,e=>[dot(e.x,e.z,5)])]:[]]}]},
+ // The Long Shadow, chapter nine. It fights like something learning its own size.
+ {hue:9,color:0x8a5cff,fury:'The Long Shadow is afraid. It reaches further.',moves:[
+  {n:'Long hours',say:'Walk ahead of the sweep',pose:'brace',beats:f=>{let a,d;return [0,.8,1.6,2.4,...f?[3.2,4]:[]].map((q,j)=>at(q,1.75,1.7,(e,p,rnd)=>{a??=aim(e,p)-.7*(d=rnd()<.5?-1:1);return [lane(e.x,e.z,a+d*j*.52,17,1.5),lane(e.x,e.z,a+d*j*.52+PI,17,1.5)]}))}},
+  {n:'The last light',say:'Stand in the light',pose:'roar',wind:2.6,haven:true,beats:f=>[haven(0,2.7,2.7,4.6),...f?[haven(2.7,2.4,2.7,5)]:[]]},
+  {n:'Your own shadow',say:'Leave it behind you',pose:'roar',beats:f=>[0,1,2,...f?[3]:[]].map(q=>under(q,1.75,2.1,1.4,{linger:4}))},
+  {n:'Nightfall',say:'In close, then away',pose:'brace',beats:f=>[at(0,2.1,2.3,e=>[band(e.x,e.z,4.6,14)]),at(1.9,1.8,2.2,e=>[dot(e.x,e.z,5)]),...f?[at(3.7,1.8,2.2,e=>[band(e.x,e.z,4.6,14)])]:[]]}]}
 ]
 // A shape laid over the ground. A second skin fills it as the blow approaches.
 export function paint(s,color,ground){
@@ -87,7 +93,7 @@ export function paint(s,color,ground){
  group.fill(0);return group
 }
 const gap=(a,b)=>hypot(a.x-b.x,a.z-b.z)
-export const keeperIndex=e=>e.boss&&e.enemy?max(0,keepers.indexOf(e.name)):0
+export const keeperIndex=e=>e.grand?8:e.boss&&e.enemy?max(0,keepers.indexOf(e.name)):0
 // g is a bridge to the running game, supplied by main.js.
 // With a region number, a lesser foe teaches that keeper's first move: once at a
 // time, lighter, with longer rests and no second phase.
