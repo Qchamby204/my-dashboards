@@ -2,6 +2,7 @@ import {stories} from './bondtext.js'
 import {moves,bondMove} from './bondmoves.js'
 import {requests} from './requesttext.js'
 import {land} from './lore.js'
+import {track} from './trail.js'
 import {banner,facePic,beastPic,pic,meter} from './panelart.js'
 
 const byName=new Map(stories.map((s,i)=>[s.name,i]))
@@ -43,10 +44,7 @@ export function bondUse(p,entities,open){
 }
 export function trackBond(p,i){
  if(!step(p,i))return false
- if(p.fishing)p.fishing.track=null
- if(p.trades)p.trades.track=''
- if(p.requests)p.requests.active=-1
- bonds(p).active=i
+ bonds(p);track(p,'bond',i)
  return true
 }
 export function resolveBond(p,i,entities){

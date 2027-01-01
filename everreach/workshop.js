@@ -1,5 +1,6 @@
 // The Skills screen: all ten at a glance, a page for each, making things, upgrading worn gear and the
 // capes. The rules are in skills.js. Anything that makes an item or changes the hero goes through `host`.
+import {track,untrack} from './trail.js'
 import {showCape} from './wardrobe.js'
 import * as S from './skills.js'
 import {icon} from './skillcape.js'
@@ -155,8 +156,8 @@ export function workshopPanel(host){
   if(a==='pick')picked=x
   if(a==='track'){
    const kind=skills[x].kind
-   if(x==='fish'){const on=Number.isInteger(p.fishing?.track);p.trades.track='';(p.fishing??={}).track=on?null:host.zone}
-   else{if(p.fishing)p.fishing.track=null;p.trades.track=p.trades.track===kind?'':kind}
+   if(x==='fish'){if(Number.isInteger(p.fishing?.track))untrack(p);else track(p,'fish',host.zone)}
+   else{if(p.trades.track===kind)untrack(p);else track(p,'trade',kind)}
    host.save();return host.close()
   }
   if(a==='trophy')return host.go('Fishing')

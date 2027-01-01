@@ -1,5 +1,6 @@
 import {poolAt} from './world.js'
 import {land} from './lore.js'
+import {track,untrack} from './trail.js'
 import {weatherName} from './weather.js'
 import {angle} from './angling.js'
 import {banner,fishPic,pic} from './panelart.js'
@@ -74,8 +75,7 @@ export function fishingPanel({p,pane,i,climate:c,run,save,close,caught}){
   const key=e.target.closest('[data-fishing]')?.dataset.fishing
   if(!key||run)return
   if(key==='track'||key==='stop'){
-   s.track=key==='track'?i:null
-   if(p.trades)p.trades.track=''
+   if(key==='track')track(p,'fish',i);else untrack(p)
    save();close()
   }else if(key==='cast'&&canCast(p,i)){
    s.track=null

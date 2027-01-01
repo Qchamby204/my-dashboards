@@ -1,4 +1,5 @@
 import {lesson,lessonText,learned} from './coach.js'
+import {untrack} from './trail.js'
 
 // Only refine the courier objective. Explicit player tracking still wins.
 export function courierStep(p,task){
@@ -30,15 +31,8 @@ export function direction(id,keyboard,skill){
  if(id==='bag')return keyboard?'Press I to check your upgrade':'Tap your portrait to check new gear'
  return lessonText(id,keyboard)
 }
-export function resumeStory(p){
- // Keep every accepted outcome, collection and completed step.
- p.trackSide=false;p.trackBounty=null
- if(p.trades)p.trades.track=''
- if(p.requests)p.requests.active=-1
- if(p.fishing)p.fishing.track=null
- if(p.pacts)p.pacts.active=-1
- if(p.standing)p.standing.task=''
-}
+// Keep every accepted outcome, collection and completed step.
+export const resumeStory=untrack
 export const resumeButton=(p,run,btn)=>!run&&!p.trial&&p.progress[0]<8?btn('courier','Follow the courier story','edge'):''
 
 // Keep the next region legible even when the local contract is still open.
