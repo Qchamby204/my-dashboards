@@ -18,7 +18,7 @@ The design borrows the sense of discovery, class identity and long-term progress
 4. Check the bag after your first kill. Compare the shoulders, equip them and look at the character. Use **Appearance** to keep a favourite style. Open **Talents** every two levels to spend a point.
 5. In a boss fight, leave the red danger area. If a green sanctuary appears, stay inside it. For an optional detour, hunt Palestride in Sunvale to unlock the Hollow Forge.
 
-Keyboard controls are WASD to move, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, I for gear, M for map and J for journal.
+Keyboard controls are WASD to move, Q and E to turn, Space to attack, 1 to 8 for skills, F to interact, I for gear, M for map and J for journal.
 
 ## Your class
 

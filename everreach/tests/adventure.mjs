@@ -155,6 +155,11 @@ player(0,1)
  for(let i=0;i<40&&t-rollAt<rollTime;i++){step();p.x=wolf.x+2;p.z=wolf.z}
  step();assert.equal(rollCast,0);assert(cooldown[1]>t)
  // A heavy blow never knocks its victim out of the hero's reach.
+ // A press a moment early follows by itself. One far too early does not, and a roll forgets it.
+ rollAt=-9;rollCast=0;impacts.length=0;castLock=0;cooldown.fill(0);p.x=wolf.x+2;p.z=wolf.z
+ cast(1);cast(8);assert.equal(cooldown[8],0);assert.equal(early,null);castLock=t+.3;cast(8);assert.equal(early.k,8)
+ for(let i=0;i<30&&!cooldown[8];i++)step();assert(cooldown[8]>t,'the early press was lost')
+ cooldown[1]=t+2;cast(1);assert.equal(early,null);cooldown[1]=t+.3;cast(1);rollAt=-9;dodge();assert.equal(early,null);rollAt=-9;t+=2
  select(null);impacts.length=shoves.length=0;p.x=wolf.x+2.8;p.z=wolf.z
  attack(p,wolf,2,()=>{});for(let i=0;i<60;i++){t+=1/60;advanceCombat()}
  assert(dist(p,wolf)<=range());impacts.length=shoves.length=0;t+=5

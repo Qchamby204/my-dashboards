@@ -512,7 +512,7 @@ export function gearPanel(el,p,tab,onChange,hunt){
       '<div class="g-stats">'+field(stats(p))+'</div>';
     if(book){
       const item=(l,icon,name,text,price)=>'<div class="g-row g-detail g-ability'+(p.level<l?' g-locked':'')+'">'+icon+'<span class="g-txt"><strong>'+name+'</strong><small>'+(p.level<l?'Level '+l+(price?' · ':''):'')+(price||'')+'</small><small>'+text+'</small></span></div>';
-      const list=[1,2,3,5,6,7].map(k=>{const s=skillOf(kit,k);return [slotLevel[k],abilityGlyph(p,k),s.n,(s.t?s.t+' ':'')+describe(p,k,m),priceText(p,k,m)]});
+      const list=[1,2,3,5,6,7,8].map(k=>{const s=skillOf(kit,k);return [slotLevel[k],abilityGlyph(p,k),s.n,(s.t?s.t+' ':'')+describe(p,k,m),priceText(p,k,m)]});
       kit.tech.forEach((t,i)=>list.push([techLevel[i],'<span class="g-icon g-tech">'+ico('star')+'</span>',t[0],t[1],'Technique']));
       list.sort((x,y)=>x[0]-y[0]);
       const next=list.find(x=>x[0]>p.level);

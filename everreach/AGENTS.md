@@ -175,7 +175,7 @@ The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it 
 
 Every sound is rendered in the browser by `synth.js`, so there are no audio files. Add an effect to `effects`, its variant count to `variants` and its level to `trim` in `audio.js`, then call `audio.play(name, {x, z})`. Combat sounds listen to `feel.js` events. Pieces in `score.js` hold a melody, chords and parts. `tests/sound.mjs` fails if a melody and its harmony differ in length. `er.mix` stores the three volume sliders. `r0` to `r7` are the regions, `t0` to `t7` the towns and `b1` to `b7` the keepers' fights. A `fury` drum list waits until the keeper is below half health. After changing a piece, measure its loudness and adjust `levels`: regions and towns sit near -21 dB, fights near -17.5.
 
-A class rule is data: `{on, if, do}` in `classes.js`, with the grammar at the top of `kit.js`. `kit.js` never touches the scene. It asks `main.js` through the host object given to `new Fight()`. Every specialization needs its own resource loop, an interrupt in slot 6 and talents no other specialization has. `tests/classes.mjs` counts them.
+A class rule is data: `{on, if, do}` in `classes.js`, with the grammar at the top of `kit.js`. `kit.js` never touches the scene. It asks `main.js` through the host object given to `new Fight()`. Every specialization needs its own resource loop, four attacks by level 10 (slots 1, 2, 5 and 8, where 8 costs nothing and arrives at level 7), an interrupt in slot 6 and talents no other specialization has. `tests/classes.mjs` counts them. Slot 8 lights up through `ripe()` when its target is in the state it punishes. A press up to `earlyBy` seconds ahead of a button waits in `early` and follows by itself. Powers that ready every skill must name 8 too.
 
 A story step is `[type, line, options]` in `story.js`. `p.progress[i]` keeps its old meaning: 7 opens the cave and 8 is finished. The detail lives in `p.story[i]`. Places are metres from the town centre and must be open ground, which `tests/story.mjs` checks before it plays every chapter to the end. Set `rival` on a named opponent, `tale` on anything the story spawned, and leave `event` to road events.
 
@@ -222,6 +222,7 @@ Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creat
 ## Hero creation, skill fan and first load
 
 - `#create` is one layout for both ways of holding the phone: the hero fills the screen, `.choices` slides up from below (from the left when sideways). `animatePreview` reads where the panel stands and fits the hero, crown to dais, into the space it leaves free, so change the panel in CSS and the camera follows.
+- The four attack skills curl round Attack at equal distances; the defence, potion, interrupt and long skill stand behind them. Moving one needs a look at 375 by 667, 390 by 844 and sideways.
 - `tucked()` in `quiet.js` decides which skills step back; `opts.spread` ("Skill buttons") shows them all, and the dots button shows them for eight seconds.
 - Only what the first scene needs loads before the first step. Pictures for menus belong in `lateArt()` in `main.js`, and a dungeon keeper's model follows 20 seconds after arrival (`prime` in `beasts.js`). Save interface pictures as WebP at about quality 80.
 

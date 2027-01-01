@@ -1,34 +1,36 @@
 # Combat fairness review
 
+The table was measured again on 2027-01-01, after every class gained a fourth attack and a faster first skill. Kills are about a tenth to a fifth quicker than before. The findings below it describe the older numbers.
+
 | Level | Class | Kill (s) | DPS | HP healed | HP lost | From potions |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 10 | Warrior | 8.53 | 154 | 4 | 92 | 0 |
-| 10 | Paladin | 10.47 | 126 | 82 | 109 | 0 |
-| 10 | Hunter | 8.52 | 155 | 16 | 118 | 0 |
-| 10 | Rogue | 7.40 | 178 | 29 | 119 | 0 |
-| 10 | Mage | 9.32 | 141 | 29 | 131 | 0 |
-| 10 | Warlock | 9.86 | 134 | 85 | 136 | 0 |
-| 10 | Priest | 9.32 | 141 | 116 | 145 | 0 |
-| 10 | Druid | 10.11 | 130 | 89 | 139 | 0 |
-| 10 | Shaman | 10.59 | 124 | 23 | 120 | 0 |
-| 30 | Warrior | 14.34 | 340 | 104 | 315 | 0 |
-| 30 | Paladin | 16.97 | 287 | 337 | 401 | 0 |
-| 30 | Hunter | 13.97 | 349 | 205 | 402 | 78 |
-| 30 | Rogue | 11.88 | 410 | 104 | 348 | 0 |
-| 30 | Mage | 15.37 | 317 | 208 | 402 | 104 |
-| 30 | Warlock | 16.15 | 302 | 435 | 502 | 0 |
-| 30 | Priest | 16.58 | 294 | 530 | 599 | 0 |
-| 30 | Druid | 17.36 | 281 | 446 | 513 | 0 |
-| 30 | Shaman | 17.25 | 282 | 149 | 365 | 57 |
-| 60 | Warrior | 18.23 | 622 | 306 | 681 | 93 |
-| 60 | Paladin | 19.07 | 595 | 782 | 802 | 0 |
-| 60 | Hunter | 17.33 | 655 | 459 | 799 | 233 |
-| 60 | Rogue | 14.55 | 780 | 279 | 777 | 93 |
-| 60 | Mage | 18.94 | 599 | 512 | 891 | 326 |
-| 60 | Warlock | 21.11 | 538 | 1012 | 1220 | 0 |
-| 60 | Priest | 20.61 | 551 | 1237 | 1300 | 0 |
-| 60 | Druid | 20.58 | 551 | 806 | 1087 | 0 |
-| 60 | Shaman | 22.38 | 507 | 410 | 792 | 256 |
+| 10 | Warrior | 7.28 | 181 | 4 | 87 | 0 |
+| 10 | Paladin | 8.97 | 147 | 81 | 108 | 0 |
+| 10 | Hunter | 7.22 | 183 | 8 | 94 | 0 |
+| 10 | Rogue | 6.54 | 201 | 25 | 119 | 0 |
+| 10 | Mage | 7.32 | 180 | 16 | 99 | 0 |
+| 10 | Warlock | 8.65 | 152 | 70 | 102 | 0 |
+| 10 | Priest | 8.41 | 157 | 104 | 125 | 0 |
+| 10 | Druid | 8.47 | 156 | 61 | 125 | 0 |
+| 10 | Shaman | 9.08 | 145 | 0 | 79 | 0 |
+| 30 | Warrior | 12.84 | 379 | 52 | 244 | 0 |
+| 30 | Paladin | 14.28 | 341 | 295 | 337 | 0 |
+| 30 | Hunter | 12.01 | 406 | 114 | 342 | 0 |
+| 30 | Rogue | 10.27 | 475 | 104 | 329 | 0 |
+| 30 | Mage | 13.29 | 367 | 104 | 329 | 0 |
+| 30 | Warlock | 13.87 | 351 | 326 | 412 | 0 |
+| 30 | Priest | 14.42 | 338 | 417 | 500 | 0 |
+| 30 | Druid | 14.91 | 327 | 357 | 456 | 0 |
+| 30 | Shaman | 14.90 | 327 | 74 | 241 | 0 |
+| 60 | Warrior | 16.37 | 693 | 120 | 529 | 0 |
+| 60 | Paladin | 17.07 | 665 | 637 | 718 | 0 |
+| 60 | Hunter | 14.71 | 771 | 273 | 644 | 47 |
+| 60 | Rogue | 12.93 | 877 | 186 | 677 | 0 |
+| 60 | Mage | 14.47 | 784 | 186 | 638 | 0 |
+| 60 | Warlock | 17.21 | 659 | 699 | 920 | 0 |
+| 60 | Priest | 17.53 | 647 | 1016 | 1064 | 0 |
+| 60 | Druid | 16.64 | 682 | 728 | 887 | 0 |
+| 60 | Shaman | 19.68 | 577 | 235 | 575 | 103 |
 
 Each row combines six trials per specialization, for 324 solo fights. Every fight ended in a kill. The full baseline run produced the same results twice. The last column is part of HP healed. All hit point totals are means per fight.
 

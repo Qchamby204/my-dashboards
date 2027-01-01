@@ -21,6 +21,6 @@ export const needy=(list,below=.35)=>list.some(f=>f.down||f.hp/f.max<below)
 // The potion, the interrupt and the long cooldown wait out of sight until they would do some good.
 // Every button keeps its own place, so a thumb never has to look for one.
 export function tucked(k,{all=false,health=1,breakable=false,fight=false,ready=true,chosen=false}={}){
- if(all||chosen||k<4||k===5)return false
+ if(all||chosen||k<4||k===5||k===8)return false
  return k===4?health>=.7:k===6?!breakable:!(fight&&ready)
 }

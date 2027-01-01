@@ -296,13 +296,14 @@ body{-webkit-touch-callout:none}
  .lefty #play #use{left:var(--L)}
  #play:has(#use:not([hidden])) #coach:is(.at-attack,.at-skill){bottom:calc(var(--B) + var(--ab)*3.75 + 74px)}
 }
-/* The skill fan. Attack sits in the corner, the three you use all the time curl round it, and the
+/* The skill fan. Attack sits in the corner, the four attack skills curl round it, and the
    rest stand behind them. --x and --y are the distance from the corner, --s the size, all in --ab. */
 #combat .ability{--s:1.02;width:calc(var(--ab)*var(--s));height:calc(var(--ab)*var(--s));right:calc(var(--ab)*var(--x));bottom:calc(var(--ab)*var(--y));transition:opacity .18s,scale .18s,visibility .18s}
 #combat .ability:nth-child(1){--s:1.7;--x:.13;--y:.13}
-#combat .ability:nth-child(2){--s:1.2;--x:2.42;--y:.29}
-#combat .ability:nth-child(3){--s:1.2;--x:1.93;--y:1.69}
-#combat .ability:nth-child(6){--s:1.2;--x:.73;--y:2.4}
+#combat .ability:nth-child(2){--s:1.1;--x:2.45;--y:.25}
+#combat .ability:nth-child(3){--s:1.1;--x:2.21;--y:1.45}
+#combat .ability:nth-child(6){--s:1.1;--x:1.36;--y:2.29}
+#combat .ability:nth-child(9){--s:1.1;--x:.18;--y:2.53}
 #combat .ability:nth-child(4){--x:3.5;--y:1.78}
 #combat .ability:nth-child(5){--x:2.78;--y:3.04}
 #combat .ability:nth-child(7){--x:1.64;--y:3.71}
