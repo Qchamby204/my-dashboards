@@ -35,6 +35,8 @@ export const TOOLS = [
   { id: 'guild', name: 'Advisor Guild', loose: true, keys: ['advisor-guild:v1'] },
   { id: 'portfolio', name: 'Portfolio Studio', loose: true, keys: ['portfolio-studio:meeting:v1'] },
   { id: 'yourwealth', name: 'YourWealth', loose: true, keys: ['yourwealth_v1'] },
+  { id: 'united-way', name: 'United Way board hub', loose: true, keys: ['unitedway:state', 'unitedway:schema-version'] },
+  { id: 'biz-for-climate', name: 'BizforClimate board hub', loose: true, keys: ['bizforclimate:state', 'bizforclimate:schema-version'] },
   { id: 'northplan', name: 'NorthPlan', loose: true,
     keys: ['northplan_v1', 'northplan_snapshots_v1', 'northplan_disclaimer_dismissed', 'lifeStage', 'income', 'budgets', 'flowTargets', 'allocations', 'pyfTarget', 'cf_debts', 'cf_debt_strategy', 'chat_global', 'rec_checklist', 'year_end_checklist', 'months', 'activeMonth', 'adjustments', 'fcf'],
     prefixes: ['np:', 'twcf_'] }

@@ -2937,7 +2937,7 @@ function createLifeMapLocalStore(storage,validate){
   const HUD_PAGES = /\/(?:index|life-ledger|life-map|workout-forge|communication-trainer|the-chef|the-library|courier|the-hourglass|the-aqueduct|operations-cadence|reminders|neural-map)\.html$|\/$/;
   window.addEventListener?.('pageswap', e => {
     settle(e);
-    // Apps with the suite move (shared/suite-motion.js?v=e1d83cfb12e3) decide for themselves.
+    // Apps with the suite move (shared/suite-motion.js?v=72702e718df6) decide for themselves.
     if (window.SuiteMotion) return;
     const to = e.activation?.entry?.url;
     let path = '';
@@ -4007,7 +4007,7 @@ function createLifeMapLocalStore(storage,validate){
 })();
 
 </script>
-<script type="module" src="shared/atlas-project-transfer.js?v=d619f9280c31"></script>
+<script type="module" src="shared/atlas-project-transfer.js?v=f21196bb6f85"></script>
 <script type="module" src="shared/atlas-workflow.js?v=569f17e621d3"></script>
 </body>
 </html>

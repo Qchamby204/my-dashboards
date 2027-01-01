@@ -11,7 +11,7 @@
   if (window.SuiteMotion) return;
   const root = document.documentElement;
   // The everyday apps first. A slide goes right for a later app and left for an earlier one.
-  const ORDER = ['index', 'life-ledger', 'meridian', 'workout-forge', 'communication-trainer', 'the-hourglass', 'the-chef', 'the-library', 'the-herald'];
+  const ORDER = ['index', 'life-ledger', 'meridian', 'workout-forge', 'communication-trainer', 'the-hourglass', 'the-chef', 'the-library', 'the-herald', 'united-way', 'biz-for-climate'];
   const KEY = 'suite:motion:v1';
   const slug = href => {
     try {
