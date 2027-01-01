@@ -241,7 +241,7 @@ var PROGRAM=[
 
 {key:"LEGS", tag:"Legs", title:"Drive & Spring", accent:"#f0b73e", glow:"rgba(240,183,62,.5)",
  blurb:"Goblet squats, dumbbell hinges and single-leg work.",
- order:"Train the squat and hinge, then work one leg at a time and finish with calves and core.",
+ order:"Train the squat and hinge, then work one leg at a time and finish with glute bridges and core.",
  sections:[
   {name:"Warm-up", items:[
     {n:"Treadmill warm-up", s:"15 min", f:["Cardio"], c:"Start with an easy walk and gradually increase the pace.", track:"cardio", defMin:15, modes:["Treadmill walk","Treadmill run"]},
@@ -255,9 +255,9 @@ var PROGRAM=[
     {n:"Goblet squat", benchmark:true, sets:4, reps:"5–8", rest:"3 min", rpe:"RPE 8 \u00b7 2 RIR", f:["Strength"], c:"Hold one dumbbell at your chest and brace before each rep.", track:"load"},
     {n:"Dumbbell RDL", sets:3, reps:"8\u201310", rest:"2\u20133 min", rpe:"RPE 8", f:["Strength"], c:"For the Romanian deadlift, hinge at the hips with the dumbbells close to your legs.", track:"load"},
     {n:"Dumbbell rear-foot-elevated split squat", pair:true, sets:3, reps:"8\u201310/leg", rest:"90s", rpe:"RPE 8\u20139", f:["Strength","Power"], c:"Hold the dumbbells at your sides. For the elevated version, rest your rear foot on the flat bench.", track:"load"},
-    {n:"Dumbbell reverse lunge", sets:3, reps:"10\u201312/leg", rest:"90s", rpe:"RPE 9", f:["Strength"], c:"Keep your front foot planted. Complete the listed reps on each leg.", track:"load"},
+    {n:"Dumbbell reverse lunge", drop:true, sets:3, reps:"10\u201312/leg", rest:"90s", rpe:"RPE 9", f:["Strength"], c:"Keep your front foot planted. Complete the listed reps on each leg.", track:"load"},
     {n:"Dumbbell glute bridge", sets:3, reps:"12\u201315", rest:"60s", rpe:"RPE 9", f:["Aesthetic"], c:"Steady one dumbbell across your hips. Use the floor for bridges and the flat bench for hip thrusts.", track:"load"},
-    {n:"Standing dumbbell calf raise", sets:4, reps:"12\u201315", rest:"45\u201360s", rpe:"Near failure", f:["Aesthetic"], c:"Pause at the top and lower your heels slowly.", track:"load"}
+    {n:"Standing dumbbell calf raise", drop:true, sets:4, reps:"12\u201315", rest:"45\u201360s", rpe:"Near failure", f:["Aesthetic"], c:"Pause at the top and lower your heels slowly.", track:"load"}
   ]},
   {name:"Core", items:[
     {n:"Dumbbell diagonal lift", sets:3, reps:"12/side", rest:"60s", rpe:"RPE 9", f:["Core","Power"], c:"Move one dumbbell diagonally across your body with control. Repeat on each side.", track:"load"},
@@ -314,7 +314,14 @@ var PROGRAM=[
 PROGRAM.forEach(day=>day.sections.forEach(section=>section.items.forEach(item=>{item.home=true;})));
 PROGRAM.forEach(function(d){ d.sections.forEach(function(sec,si){ sec.items.forEach(function(it,ii){ it.id=d.key+"-"+si+"-"+ii; }); }); });
 function dayBy(k){ for(var i=0;i<PROGRAM.length;i++){ if(PROGRAM[i].key===k) return PROGRAM[i]; } return null; }
-function allItems(d){ var a=[]; d.sections.forEach(function(s){ s.items.forEach(function(it){ a.push(it); }); }); return a; }
+/* drop: taken out of the plan. Its slot keeps its id so history and the ids after it stay put,
+   and it stays visible only while today's draft still holds entries for it. */
+function hasDraftEntry(it){
+  if(typeof state==="undefined"||!state.draft) return false;
+  return homeNames(it).some(function(name){ var dr=state.draft[recordId(it,name)]; return dr&&(dr.done||(dr.sets||[]).some(function(x){return x&&((x.w!==""&&x.w!=null)||(x.r!==""&&x.r!=null));})||dr.note); });
+}
+function inPlan(it){ return !it.drop||hasDraftEntry(it); }
+function allItems(d){ var a=[]; d.sections.forEach(function(s){ s.items.forEach(function(it){ if(inPlan(it)) a.push(it); }); }); return a; }
 function daySectionOf(d,id){ for(var si=0;si<d.sections.length;si++){ if(d.sections[si].items.some(function(x){return x.id===id;})) return si; } return -1; }
 function defaultOrderIds(d){ return allItems(d).map(function(it){return it.id;}); }
 function getOrderIds(d){
@@ -336,7 +343,7 @@ function orderedItems(d){
   return getOrderIds(d).map(function(id){return byId[id];}).filter(Boolean);
 }
 function orderedSectionItems(d,sec){
-  var byId={}; sec.items.forEach(function(it){ byId[it.id]=it; });
+  var byId={}; sec.items.forEach(function(it){ if(inPlan(it)) byId[it.id]=it; });
   return getOrderIds(d).filter(function(id){return byId[id];}).map(function(id){return byId[id];});
 }
 function moveItem(dkey,id,dir){
@@ -467,7 +474,7 @@ function exHistory(exId){ var a=[]; state.sessions.forEach(function(s){ var it=s
 /* ---------- cardio ---------- */
 function itemById(eid){
   var base=String(eid).split("~")[0], found=null;
-  PROGRAM.forEach(function(d){ allItems(d).forEach(function(it){ if(it.id===base) found=it; }); });
+  PROGRAM.forEach(function(d){ d.sections.forEach(function(sec){ sec.items.forEach(function(it){ if(it.id===base) found=it; }); }); });
   return found;
 }
 function lastCardio(exId){
