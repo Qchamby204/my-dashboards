@@ -5,13 +5,13 @@ import {feel} from './feel.js'
 import {dayTint} from './light.js'
 const STEPS=18,BITS=6,EACH=BITS+1,COUNT=STEPS*EACH
 // Sets without a tier go by name, and take the next numbers after Firstlight.
-const named={hollowchoir:9}
+const named={hollowchoir:9,gravetoll:10,drownedking:11,stormshard:12,duskwing:13,lasthour:14,warhorn:15,ashenmaw:16,gravebloom:17,galetyrant:18,eclipse:19}
 // Which mark a complete set leaves, eight pieces as its last bonus asks, or 0.
 export const complete=gear=>{
  const c=gear?.chest,of=i=>named[i?.suit]||i?.tier||0,k=of(c);return k&&Object.values(gear).filter(i=>of(i)===k).length>=8?k:0
 }
 // How long each set's marks last, in seconds.
-const last=[0,2.2,2.6,3,2.8,2.6,3.6,2.6,2.6,3]
+const last=[0,2.2,2.6,3,2.8,2.6,3.6,2.6,2.6,3,2.8,3,2.2,2.6,3,2.4,2.6,3.2,2.4,3]
 export class Treads{
  // hero() is the model whose steps count, tier() the set it wears, slope(x,z) the lie of the land.
  constructor({hero,tier,slope}){
@@ -32,7 +32,7 @@ export class Treads{
     }
     // Bits leave the step in a small ring. Embers climb, petals are kicked up and settle, frost hangs.
     float t=age*span,turn=own*1.047+seed*6.,far=.14+.26*seed,rise,wide;
-    if(kind==7){rise=(.6+.9*seed)*t;wide=far+.07*sin(t*5.+own);}
+    if(kind==7||kind==16){rise=(.6+.9*seed)*t;wide=far+.07*sin(t*5.+own);}
     else if(kind==6||kind==2){rise=max(.02,(1.7+.6*seed)*t-1.35*t*t);wide=far+.2*min(t,1.2);turn+=t*.9;}
     else if(kind==3){rise=.1+.6*seed*(1.-exp(-t*3.))-.03*t;wide=far+.1*t;}
     else {rise=.05+(.35+.6*seed)*t*(1.-.18*t);wide=far+.05*t;}
@@ -50,6 +50,40 @@ export class Treads{
    vec2 slice(vec2 p,float n){float a=atan(p.y,p.x),k=6.28318/n;a=mod(a+k*.5,k)-k*.5;return length(p)*vec2(cos(a),sin(a));}
    float star(vec2 p,float n,float thin){vec2 q=slice(p,n);return 1.-smoothstep(0.,.14,abs(q.y)-thin*(1.-q.x));}
    float sole(vec2 p){p.x/=1.+.28*p.y;float ball=length((p-vec2(0.,.3))/vec2(.4,.5)),heel=length((p-vec2(0.,-.52))/vec2(.3,.3));return min(ball,heel);}
+   const vec3 glows[10]=vec3[10](vec3(1.,.58,.25),vec3(.27,.86,.75),vec3(.36,.77,1.),vec3(.71,.55,1.),vec3(.35,.71,1.),vec3(1.,.31,.22),vec3(1.,.54,.17),vec3(.42,1.,.29),vec3(.69,.42,1.),vec3(1.,.78,.38));
+   float seg(vec2 p,vec2 a,vec2 b,float w){vec2 q=p-a,d=b-a;return line(length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.)),w);}
+   // The sets that are not tiers. x is the bright drawing, y the darker ground under it. Forward is +y.
+   vec2 emblem(int k,vec2 p,float r,float age,float seed){
+    vec2 m=vec2(abs(p.x),p.y);float w=atan(p.y,p.x),s=0.,b=0.;
+    if(k==10){ // a bell, and its clapper off to one side
+     float half_=mix(.56,.2,smoothstep(-.55,.55,p.y))+.14*smoothstep(-.35,-.55,p.y),in_=step(-.56,p.y)*step(p.y,.56)*step(m.x,half_);
+     s=max(line(m.x-half_,.07)*step(-.56,p.y)*step(p.y,.55),seg(m,vec2(0.,-.56),vec2(.68,-.56),.09));s=max(s,seg(m,vec2(0.,.57),vec2(.2,.55),.08));s=max(s,1.-smoothstep(.1,.14,length(p-vec2(.2*sin(age*14.+seed*6.),-.74))));b=in_*.75;
+    }else if(k==11){ // wet stone, with small waves crossing it
+     float n=blot(p*4.+seed*30.),pool=1.-smoothstep(.62,.8,r+(n-.5)*.5),wave=line(fract(p.y*2.6+.09*sin(p.x*9.+seed*6.)-age*1.4)-.5,.16);b=pool*.7;s=max(wave*pool*.75,line(r+(n-.5)*.5-.68,.06));
+    }else if(k==12){ // a bolt struck into the ground, and the cracks it left
+     s=max(seg(p,vec2(.2,.85),vec2(-.16,.12),.11),max(seg(p,vec2(-.16,.12),vec2(.16,.04),.11),seg(p,vec2(.16,.04),vec2(-.14,-.85),.09)));
+     vec2 q=slice(p*mat2(.9,-.43,.43,.9),5.);s=max(s,line(q.y+.06*sin(q.x*16.+seed*9.),.05)*step(.3,q.x)*(1.-smoothstep(.7,.9,q.x))*.7);b=exp(-r*r*5.)*.4;
+    }else if(k==13){ // two open wings
+     for(int i=0;i<4;i++){float f=float(i),a=1.05-f*.5,l=.92-f*.13;vec2 d=vec2(cos(a),sin(a)),q=m-vec2(.07,-.12-f*.05);float x=dot(q,d)/l,y=dot(q,vec2(-d.y,d.x));s=max(s,(1.-smoothstep(0.,.05,abs(y)-.13*sqrt(max(0.,x*(1.-x)))*1.6))*step(0.,x)*step(x,1.));}
+     s=max(s,1.-smoothstep(.06,.1,length(p*vec2(1.,.45)+vec2(0.,.06))));b=s*.5;
+    }else if(k==14){ // a clock face, stopped at a different hour each step
+     vec2 q=slice(p,12.);float h=floor(seed*12.)*.5236;s=max(line(r-.8,.06),line(q.y,.05)*step(.6,q.x)*step(q.x,.74));
+     s=max(s,max(seg(p,vec2(0.),vec2(sin(h),cos(h))*.36,.1),seg(p,vec2(0.),vec2(sin(h*12.+age*2.),cos(h*12.+age*2.))*.58,.06)));b=(1.-smoothstep(.76,.84,r))*.5;
+    }else if(k==15){ // three marks of a charge, pointing the way
+     for(int i=0;i<3;i++){float y=.62-float(i)*.48;s=max(s,seg(m,vec2(0.,y),vec2(.56-.08*float(i),y-.38),.17)*(1.-.22*float(i)));}b=s*.6;
+    }else if(k==16){ // a bite: teeth closing from above and below
+     float x=fract(p.x*2.7+.5)-.5,arch=.72-.42*p.x*p.x,close=.16*(1.-smoothstep(0.,.1,age)),d=arch-abs(p.y)+close;
+     float tooth=step(m.x,.86)*step(0.,d)*step(d,.43)*(1.-smoothstep(-.02,.04,abs(x)*1.15-max(0.,.44-d)));s=max(tooth,line(d,.07)*step(m.x,.86));b=(1.-smoothstep(.3,.78,r))*.6;
+    }else if(k==17){ // a pale flower that grows where something was buried
+     float l=r/max(.05,smoothstep(0.,.25,age)),a=w*3.+seed*6.;float leaf=1.-smoothstep(-.06,.04,l-(.3+.56*abs(cos(a))));s=max(leaf*(.55+.45*smoothstep(.1,.8,l)),1.-smoothstep(.1,.15,r));s*=1.-.75*line(sin(a),.16)*step(.2,l);
+     vec2 q=slice(p*mat2(.5,-.87,.87,.5),6.);s=max(s,line(q.y-.12*sin(q.x*5.),.04)*step(.3,q.x)*(1.-smoothstep(.8,.95,l))*.8);b=(1.-smoothstep(.5,.9,r))*.35;
+    }else if(k==18){ // wind turning round the step
+     float a=fract((w+log(max(r,.02))*2.6+age*7.+seed*6.)/2.0944);s=line(a-.5,.2)*smoothstep(.12,.3,r)*(1.-smoothstep(.7,.95,r));s=max(s,exp(-r*r*70.));b=(1.-smoothstep(.4,.9,r))*.3;
+    }else{ // the sun behind the moon
+     float fl=.1*blot(vec2(w*3.,age*3.+seed*20.))+.05*sin(w*8.);s=smoothstep(.43,.47,r)*exp(-max(0.,r-.47)*(9.-30.*fl));s=max(s,(1.-smoothstep(.05,.1,length(p-vec2(.33,.33))))*1.);b=1.-smoothstep(.42,.5,r);
+    }
+    return vec2(min(1.,s),b);
+   }
    void main(){
     vec2 p=at;float r=length(p),out_=1.-smoothstep(.55,1.,age),a=0.,glow=0.;vec3 c=vec3(0.);
     if(own>.5){
@@ -59,9 +93,13 @@ export class Treads{
       c=kind==6?mix(vec3(.98,.42,.66),vec3(1.,.86,.93),p.y*.5+.5):mix(vec3(.55,.24,.1),vec3(.95,.6,.28),p.y*.5+.5);c*=day;a=body*fade;
      }else{
       float core=exp(-r*r*7.),ray=kind==7?0.:max(0.,1.-abs(p.x*p.y)*26.)*(1.-smoothstep(.1,.95,r));
-      c=kind==3?vec3(.66,.9,1.):kind==4?vec3(.78,.56,1.):kind==7?mix(vec3(1.,.78,.3),vec3(1.,.26,.05),age*1.3):kind==8?vec3(1.,.95,.78):kind==9?vec3(.37,.94,.86):kind==5?vec3(1.,.76,.26):vec3(.98,.84,.52);
+      c=kind==3?vec3(.66,.9,1.):kind==4?vec3(.78,.56,1.):kind==7?mix(vec3(1.,.78,.3),vec3(1.,.26,.05),age*1.3):kind==8?vec3(1.,.95,.78):kind==9?vec3(.37,.94,.86):kind>9?glows[kind-10]:kind==5?vec3(1.,.76,.26):vec3(.98,.84,.52);
       glow=(core+ray*.8)*fade;c=mix(c,vec3(1.),core*.55);
      }
+    }else if(kind>9){
+     vec2 e=emblem(kind,p,r,age,seed);vec3 h=glows[kind-10];float halo=exp(-r*r*4.)*(1.-smoothstep(.7,1.,r));
+     a=max(e.x*.85,e.y*.7)*out_;c=mix(kind==19?vec3(.05,.03,.1):h*.22,mix(h,vec3(1.),.25*e.x),e.x);glow=0.;
+     float shine=(e.x*.3+halo*(kind==19?0.:.16))*out_;gl_FragColor=vec4(c*a+h*shine,a);return;
     }else if(kind==3){ // a frost flower spreads out from the heel
      float grown=smoothstep(0.,.22,age)*1.02;vec2 q=slice(p,6.);
      float arm=line(q.y,.07*(1.15-q.x))*step(q.x,.95),twig=0.;
