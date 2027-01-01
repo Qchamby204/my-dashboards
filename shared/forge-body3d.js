@@ -18,12 +18,14 @@
 
   // WebGL first: without it the flat figure stays.
   const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; } })();
-  if (!gl) return;
+  // ?debug=1 shows why the 3D body did not appear.
+  const note = msg => { root.dataset.fh3dState = msg; if (q.get('debug') === '1') { const p = document.querySelector('#forge-heat .fh-hint'); if (p) p.textContent = '3D: ' + msg; } };
+  if (!gl) { setTimeout(() => note('no WebGL'), 1500); return; }
 
   let THREE = null, loading = null, failed = false;
   function load() {
     if (THREE || failed) return Promise.resolve(THREE);
-    if (!loading) loading = import(new URL('forge-three.js?v=08fd7545d13d', src).href).then(m => (THREE = m)).catch(() => { failed = true; return null; });
+    if (!loading) loading = import(new URL('forge-three.js?v=08fd7545d13d', src).href).then(m => (THREE = m)).catch(e => { failed = true; note('load failed ' + (e && e.message || e)); return null; });
     return loading;
   }
 
@@ -207,13 +209,14 @@
       if (!T || !spin.isConnected) { if (spin.isConnected) delete spin.dataset.fh3d; return; }
       const kind = spin.dataset.fhSpin || 'hero';
       let rig = rigs[kind];
-      try { if (!rig) rig = rigs[kind] = build(kind); } catch { failed = true; delete spin.dataset.fh3d; return; }
+      try { if (!rig) rig = rigs[kind] = build(kind); } catch (e) { failed = true; delete spin.dataset.fh3d; note('build failed ' + (e && e.message)); return; }
       rig.el = spin;
       spin.prepend(rig.renderer.domElement);
       spin.dataset.fh3d = 'on';
       spin.classList.add('is-3d');
       colour(rig, spin);
       draw(rig);
+      note('on');
     });
   }
   function refresh(spin) {
