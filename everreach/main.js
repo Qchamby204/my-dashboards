@@ -40,7 +40,7 @@ import {darken} from './shade.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
 import {lend,plinth,likeness} from './studio.js'
-import {makeMount,sit as astride,dismount,pace,chosen as myMount,mounts,stable} from './mounts.js'
+import {makeMount,sit as astride,dismount,pace,chosen as myMount,mounts,stable,whistle} from './mounts.js'
 import {grantTint,tints,weeklyTint} from './tints.js'
 import {stablePanel} from './stable.js'
 import {stir} from './stirring.js'
@@ -1892,7 +1892,7 @@ function wayfind(){
 }
 function stepPlay(dt){
  if(steed&&(death||held()||busyHands()))unseat()
- if(!run&&t>herdAt){herdAt=t+3;const now=stable(p).length;if(now>herd&&herd>=0)for(const m of stable(p))if(m.won&&!herdKnown.has(m.id))gifts.push([m.name+' is yours to ride','Tap the horseshoe to ride. Choose a mount in the Stable.']);herd=now;herdKnown=new Set(stable(p).map(m=>m.id))}
+ if(!run&&t>herdAt){if(herdAt)whistle(p);herdAt=t+(herdAt?3:8);const now=stable(p).length;if(now>herd&&herd>=0)for(const m of stable(p))if(m.won&&!herdKnown.has(m.id))gifts.push([m.name+' is yours to ride','Tap the horseshoe to ride. Choose a mount in the Stable.']);herd=now;herdKnown=new Set(stable(p).map(m=>m.id))}
  if(gifts.length&&!run&&!screen&&!death&&!held()&&t>aggro){announce(...gifts.shift(),5200);sound('open')}
  if(death){
   const q=cl((t-fallTime)/.91,0,1)

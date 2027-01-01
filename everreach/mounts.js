@@ -4,7 +4,8 @@
 //   p.steed  = the mount in use        p.steeds = mounts given as rewards
 import * as T from './three.js'
 import {makeBeast} from './models.js'
-import {fleshed} from './beasts.js'
+import {fleshed,fileFor} from './beasts.js'
+import {request} from './sculpt.js'
 import {keepers} from './lore.js'
 import {ninthDone} from './ninth.js'
 // size: shoulder height against the file's own. seat: where the rider sits, in the beast's own metres.
@@ -90,6 +91,8 @@ function saddle(m,figure,back_){
  put(new T.SphereGeometry(.06*k,12,8),trim,0,y+.15*k,.34*k);put(new T.CylinderGeometry(.03*k,.05*k,.14*k,8),hide,0,y+.07*k,.34*k)
  g.userData.top=y;g.userData.spread=Math.max(.5,Math.min(.95,.22+1.05*m.size*c.far[ROWS>>1][RAYS-4]));g.position.z=c.mid;return g
 }
+// Fetches the chosen beast before it is called.
+export const whistle=p=>{const m=mounts[chosen(p)],def=m&&fileFor({name:m.as,kind:m.kind,i:m.i===7?1:m.i,boss:!!m.boss});if(def)request(def.url)}
 // The beast, standing where the hero stands.
 export function makeMount(id){
  const m=mounts[id],model=makeBeast(m.kind,m.i===7?1:m.i,!!m.boss,m.as),f=model.userData.rig
@@ -101,7 +104,7 @@ export function makeMount(id){
  }
  f.ridden=true;model.userData.dressed=ready
  // The plain shape stays out of sight while the file travels, unless it is very late.
- const show=()=>{f.rig.visible=true},late=setTimeout(show,6000);late.unref?.();f.rig.visible=false
+ const show=()=>{f.rig.visible=true},late=setTimeout(show,15000);late.unref?.();f.rig.visible=false
  fleshed(model,{name:m.as,kind:m.kind,i:m.i===7?1:m.i,boss:!!m.boss})
  if(model.userData.figure)ready()
  return model
