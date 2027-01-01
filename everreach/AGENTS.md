@@ -118,6 +118,9 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Grass and flowers around the hero | `grass.js`, WebGL only. Keep it off laid ground with `keepClear(x,z,r)` or `paved(x,z)` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
+| The map of the land and of a dungeon: markers, drag, pinch, guide me | `atlas.js` draws it; `mapPins()` and `guideTo()` in `main.js`; `flow.css` |
+| What the gold marker follows, one thing at a time | `trail.js`; every screen that starts a trail calls `track()` there. `questList()` in `main.js` feeds the journal |
+| The market, and the bag's grid, sorting, locks and Wear best | `market.js`; `gear.js` (`cell`, `sell`, `wearBest`); opened by smiths and sellers in `townsfolk.js` |
 
 Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.
 
@@ -125,6 +128,8 @@ Use an HTTP development server to serve the repository root. Open `/everreach/` 
 cd everreach
 node tests/adventure.mjs
 node tests/bag.mjs
+node tests/market.mjs
+node tests/quests.mjs
 node tests/motion.mjs
 node tests/release.mjs
 node tests/visuals.mjs

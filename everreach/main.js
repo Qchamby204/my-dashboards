@@ -3,6 +3,7 @@ import {afterCellar,courierStep,usable,nextLesson,direction,resumeStory,resumeBu
 import {standing,standingPanel,townGoal,townUse,credit,townPrice} from './standing.js'
 import {jobs as townJobs} from './townjobs.js'
 import {landPanel,mazePanel} from './atlas.js'
+import {marketPanel,inTown} from './market.js'
 import {discoveryNote,lootNote} from './inscriptions.js'
 import {introduce,bondsPanel,assist,bondGoal,bondUse} from './pacts.js'
 import {hallMenu,hallRun} from './echoes.js'
@@ -10,7 +11,7 @@ import {forage} from './forage.js'
 import {activityGrid,pic} from './panelart.js'
 import {collectionPanel,encounter} from './collections.js'
 import {bank,canCast,fishingGoal,fishingPanel} from './fishing.js'
-import {choice,errand,requestsPanel,requestUse} from './requests.js'
+import {choice as settled,errand,requestsPanel,requestUse} from './requests.js'
 import {requests} from './requesttext.js'
 import {stories} from './bondtext.js'
 import {tradeGoal,dose,ration,recipes,plots} from './trades.js'
@@ -144,7 +145,7 @@ let showers,motes,grass
 const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zoneAt,hour:()=>climate.hour,night:()=>climate.night,sky:()=>climate.report,calm:()=>t>aggro&&!death,health:()=>st.maxHp,
  unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,perform:(n,i,x,z,band)=>{if(!muted)audio.perform(n,i,x,z,climate.night>.6,band)},festival:()=>festival,cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
  dialog:(a,b)=>dialog(a,b,true),button:(a,n,off)=>btn(a,n,'edge',off?'disabled':''),close:()=>closePanel(),loot:o=>loot(o),later:(fn,ms)=>{const h=p;setTimeout(()=>{if(p===h&&ui==='play')fn()},ms)},
- fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend,speak:(...a)=>speak(...a)})
+ fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend,speak:(...a)=>speak(...a),market:(e,line)=>openPanel('Market',{who:e.name,line})})
 // Trees, seams, beds and pools, and what the screen says about them. Every find passes through `on`.
 const harvest=new Harvest({get p(){return p},get t(){return t},get scene(){return scene},get model(){return model},ground,remove,
  shore:q=>poolAt(q.x,q.z)<2.3,busy:()=>t<aggro||!!death||!!held()||!!run,say:msg=>notify(msg,2600),
@@ -2249,7 +2250,7 @@ function dialog(title,body,esc=false){
 }
 function holdFocus(){if($('#panel').hidden)priorFocus=doc.activeElement}
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the quest to open the journal, where every quest has a Follow button. Use Match field companions there to recruit two allies for outdoor hunts.</p><h3>Use the map</h3><p>Tap the round map to see the land around you. Drag it, pinch it, and tap a marker or any open ground to be led there. World map travels between lands.</p><h3>Trade</h3><p>Smiths and traders in every town buy and sell. The market has new stock every day and at every level. Anything you sell can be bought back. Lock a piece in your bag and it is never sold.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
 }
 // Everything there is to do, each with the trail that leads there: this land's work first, then what waits elsewhere.
 function questList(){
@@ -2258,7 +2259,7 @@ function questList(){
  const side=(j,near)=>{const q=contract(p,j);if(q.done||!near&&!p.contracts?.[j])return;const {0:n,1:line,2:to}=sideTask(j);add('side',0,j,'Side quest '+(q.step+1)+' of 5',n,line,to,!!p.trackSide&&(p.trackAt??i)===j,'book')}
  const hunt=(b,j)=>{const {0:n,1:line,2:to}=bountyTask(b);add('bounty',b.type,j,'Bounty',n,line,to,tracking('bounty',b.type,j),'purse')}
  const ask=(n,near)=>{
-  const q=requests[n],s=p.requests||{},told=!!choice(p,n);if(s.visits?.[n]||!near&&!told&&s.active!==n)return
+  const q=requests[n],s=p.requests||{},told=!!settled(p,n);if(s.visits?.[n]||!near&&!told&&s.active!==n)return
   const at=Math.floor(n/2),to=entities.find(e=>e.i===at&&e.poi===(told?'guide':q.site))
   add('request',n,at,'Request',q.title,told?'Tell '+q.speaker+' what you decided':'Help '+q.speaker+' · '+(to?.name||land[at]),to,s.active===n,'letter')
  }
@@ -2390,7 +2391,7 @@ function openPanel(tab,node){
  offer=null
  const points=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
  const tabs=['Gear','Talents','Sets','Journal','Journey','Map','Menu']
- html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab||a==='Menu'&&['Notes','Trades','Requests','Fishing','Bonds','Standing','Stable'].includes(tab)?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
+ html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab||a==='Menu'&&['Notes','Trades','Requests','Fishing','Bonds','Standing','Stable','Market'].includes(tab)?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
  $('#nav .active').scrollIntoView({block:'nearest',inline:'nearest'})
  let pane=$('#pane')
  if(['Gear','Talents','Sets'].includes(tab)){
@@ -2400,7 +2401,7 @@ function openPanel(tab,node){
   pane.innerHTML=challenge();let el=$('#tierChoice');if(el)el.onchange=()=>{selectedTier=+el.value;openPanel('Journey')}
   el=$('#omenChoice');if(el)el.onchange=()=>{omenPicks[selectedMode]=+el.value;text('#omenSay',omenText(+el.value))}
  }else if(tab==='Map'){
-  if(!wideMap&&run)disposePanel=mazePanel(pane,run,p)
+  if(!wideMap&&run)disposePanel=mazePanel(pane,run,p,ruins[run.i])
   else if(!wideMap)disposePanel=landPanel({p,pane,run,pins:mapPins,goal:nextTask()[2],focus:mapAt,known:i=>i===here()||p.zones.includes(i),guide:guideTo,
    stop:following(p)?()=>{untrack(p);save();openPanel('Map');uiTick()}:null,travel:i=>{if(p.zones.includes(i)||p.level>=levels[i])teleport(i)},world:()=>{selectedMap=here();wideMap=true;openPanel('Map')}})
   else pane.innerHTML=mapHTML(),pane.onclick=e=>{let region=e.target.closest('[data-place]');if(region){selectedMap=+region.dataset.place;openPanel('Map')}}
@@ -2408,6 +2409,7 @@ function openPanel(tab,node){
  else if(tab==='Standing')disposePanel=standingPanel({p,pane,i:here(),home:lodging,entities,run,save,close:closePanel,fest:living.fest,busy:t<aggro,
   rest:()=>{heal(st.maxHp);climate.passUntil(climate.hour>6&&climate.hour<19?20:7)},
   lift:(basket,line)=>{living.lift(basket);announce('Lantern keeper',line,4300)}})
+ else if(tab==='Market')disposePanel=run?(pane.innerHTML='<p>Leave the encounter to trade.</p>',null):marketPanel({p,pane,i:here(),town:inTown(p,centres[here()]),...node,save,changed:k=>{sound(k==='buy'?'equip':'loot0');save();refreshUI()},wear:item=>{offer=item;wearOffer();display('toast',false)},travel:()=>teleport(here())})
  else if(tab==='Stable')disposePanel=stablePanel({p,pane,save,ride:()=>{closePanel();if(steed)unseat();ride()}})
  else if(tab==='Bonds')disposePanel=bondsPanel({p,pane,entities,save,run,close:closePanel})
  else if(tab==='Fishing')disposePanel=fishingPanel({p,pane,i:here(),climate,run,save,close:closePanel,caught:f=>{const xp=worthOf[f.i]*[4,8,16,60][f.rank],up=train(p,'fish',xp);if(up)toil.up('fish',up);return ' · +'+xp+' Fishing XP'}})
@@ -2551,7 +2553,7 @@ doc.addEventListener('click',e=>{
   case 'Journey':if(selectedMode==='Vault'&&!run)selectedMode='Dungeon';openPanel('Journey');break
   case 'upgrade':openPanel('Trades','upgrade:'+n);break
   case 'craft':openPanel('Trades',toil.k);break
-  case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Trades':case 'Requests':case 'Fishing':case 'Bonds':case 'Standing':case 'Stable':case 'Menu':openPanel(a);break
+  case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Trades':case 'Requests':case 'Fishing':case 'Bonds':case 'Standing':case 'Stable':case 'Market':case 'Menu':openPanel(a);break
   case 'mode':selectedMode=n;openPanel('Journey');break
   // Opens the page where the goal can be started: the right fight, or the map when it is somewhere else.
   case 'week':{

@@ -96,20 +96,20 @@ export function landPanel(h){
   else if(k==='town')h.travel(land_)
   else if(k==='world')h.world()
   else if(k[0]==='g'){const g=k.slice(2);if(!hidden.delete(g))hidden.add(g);e.target.closest('button').setAttribute('aria-pressed',!hidden.has(g));if(pick&&!shown().includes(pick)&&all.includes(pick))pick=null;tell();rows();later()}
-  else if(k[0]==='p'){choose(all[+k.slice(2)],true);pane.scrollTop=0}
+  else if(k[0]==='p'){choose(all[+k.slice(2)],true);pane.scrollTop=0;card.parentElement.scrollTop=0}
  }
  pane.addEventListener('click',click)
  const watch=typeof ResizeObserver==='undefined'?null:new ResizeObserver(fit);watch?.observe(canvas);fit()
  return ()=>{shut=true;watch?.disconnect();pane.removeEventListener('click',click)}
 }
 // The rooms of a dungeon, with the hero in them. A hidden room stays off it until the hero stands inside.
-export function mazePanel(pane,run,p){
+export function mazePanel(pane,run,p,name='This dungeon'){
  const {rects,den}=run.crawl.map,secret=run.crawl.plan?.hidden?.rooms||[],inside=({0:a,1:b,2:c,3:d})=>p.x>=a&&p.x<=b&&p.z>=c&&p.z<=d
  const found=run.crawl.found||secret.some(inside),rooms=rects.filter(r=>found||!secret.includes(r)),to=run.crawl.target?.()
  const x0=min(den.x-den.r,...rooms.map(r=>r[0]))-3,x1=max(den.x+den.r,...rooms.map(r=>r[1]))+3,z0=min(den.z-den.r,...rooms.map(r=>r[2]))-3,z1=max(den.z+den.r,...rooms.map(r=>r[3]))+3
  const at=(x,z)=>'translate('+x+' '+z+')',s=max(x1-x0,z1-z0)/24
  pane.innerHTML='<div class="split landmap"><div class="mapBox maze"><svg viewBox="'+[x0,z0,x1-x0,z1-z0].join(' ')+'" role="img" aria-label="Map of this dungeon"><g fill="#c9a877" stroke="#5b4330" stroke-width=".8">'+rooms.map(r=>'<rect x="'+r[0]+'" y="'+r[2]+'" width="'+(r[1]-r[0])+'" height="'+(r[3]-r[2])+'"/>').join('')+'<circle cx="'+den.x+'" cy="'+den.z+'" r="'+den.r+'"/></g><g fill="#c9a877">'+rooms.map(r=>'<rect x="'+(r[0]+.3)+'" y="'+(r[2]+.3)+'" width="'+(r[1]-r[0]-.6)+'" height="'+(r[3]-r[2]-.6)+'"/>').join('')+'<circle cx="'+den.x+'" cy="'+den.z+'" r="'+(den.r-.4)+'"/></g>'+
   '<g transform="'+at(den.x,den.z)+' scale('+s*.11+') translate(-12 -12)"><path d="'+marks.boss+'" fill="#8d2a55" fill-rule="evenodd"/></g>'+(to?'<circle cx="'+to.x+'" cy="'+to.z+'" r="'+s*.9+'" fill="none" stroke="#fff3b0" stroke-width="'+s*.25+'"/>':'')+
-  '<g transform="'+at(p.x,p.z)+' rotate('+(180-(p.angle||0)*180/Math.PI)+') scale('+s*.07+') translate(-12 -12)"><path d="'+marks.you+'" fill="#45dcff" stroke="#fff" stroke-width="2.4"/></g></svg></div><div class="flow"><h2>'+(run.crawl.title||'This dungeon')+'</h2><p>'+run.crawl.objective()+'</p><small>The ring shows where to go next. The skull marks the keeper.</small></div></div>'
+  '<g transform="'+at(p.x,p.z)+' rotate('+(180-(p.angle||0)*180/Math.PI)+') scale('+s*.07+') translate(-12 -12)"><path d="'+marks.you+'" fill="#45dcff" stroke="#fff" stroke-width="2.4"/></g></svg></div><div class="flow"><h2>'+(run.crawl.title||name)+'</h2><p>'+run.crawl.objective()+'</p><small>The ring shows where to go next. The skull marks the keeper.</small></div></div>'
  return ()=>{}
 }

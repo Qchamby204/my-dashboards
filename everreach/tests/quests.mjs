@@ -65,7 +65,15 @@ for(let i=0;i<8;i++)for(const job of ['home','job']){fresh(i);p.standing={[i]:{c
 // Following one thing lets go of every other, so the marker is always the last thing asked for.
 const all=[['bounty','cull',0],['side'],['request',0],['bond',0],['trade','wood'],['fish',0]]
 for(const a of all)for(const b of all){if(a===b)continue;fresh(0);p.pacts={active:-1,paths:{0:0}};p.bounties=[[{type:'cull',goal:9,count:0,i:0},{type:'spree',goal:9,count:0,i:0},{type:'gather',goal:9,count:0,i:0,spot:1}]];track(p,...a);const x=nextTask()[0];track(p,...b);const y=nextTask()[0];if(x===y)note('following '+b[0]+' after '+a[0]+' still shows '+x)}
+// The journal: every row has a Follow button that puts exactly that row on the trail.
+for(let i=0;i<8;i++){const set=()=>{fresh(i);p.zones=[0,1,2,3,4,5,6,7];p.pacts={active:-1,paths:{0:0,4:1}};p.contracts=[];for(let j=0;j<8;j++)p.contracts[j]={step:1,count:0};p.requests={answers:{2:0,9:1},visits:{},active:-1};p.standing={[i]:{credit:15}};questList()};set()
+ const n=questList().length;if(n<9)note(land[i]+' journal lists only '+n);const page=journal();if(/undefined|NaN|null/.test(page))note(land[i]+' journal: '+page.match(/.{30}(undefined|NaN|null).{20}/)?.[0])
+ for(let k=0;k<n;k++){set();const was=questList()[k];if(!page.includes('data-act="follow-'+k+'"')&&!was.on)note(land[i]+' no button for '+was.n);if(was.kind==='story')continue;followQuest(k);const now=questList().filter(q=>q.on);if(now.length!==1||now[0].kind!==was.kind||now[0].at!==was.at)note(land[i]+' following '+was.kind+' '+was.n+' shows '+now.map(q=>q.n));if(was.to&&!nextTask()[2])note(was.n+': no marker');followQuest(k);if(was.kind!=='chapter'&&following(p))note(was.n+' cannot be stopped')}}
+// The map: every marker is somewhere, has a name, and lets go once the hero stands there.
+for(let i=0;i<8;i++){fresh(i);p.zones=[0,1,2,3,4,5,6,7];p.scouted=['scout'+i];const pins=mapPins();for(const k of ['smith','trade','guide','cave','camp','scout','rescue','vault','wonder','pool','wood','ore','herbs','rare'])if(!pins.some(q=>q.k===k))note(land[i]+' map has no '+k)
+ for(const q of pins){if(!q.n||!Number.isFinite(q.x+q.z)||zoneAt(q.x,q.z)<0){note(land[i]+' bad marker '+q.k);continue}if(q.follow||q.k==='goal'||zoneAt(q.x,q.z)!==i)continue
+  guideTo(q);const to=nextTask()[2];if(!to){note(q.n+': marker leads nowhere');continue}const s=validSpot(to);if(Math.hypot(s.x-to.x,s.z-to.z)>4.5)note(land[i]+' '+q.n+' cannot be reached');p.x=s.x;p.z=s.z;arrive();if(p.pin)note(land[i]+' '+q.n+' never arrives')}}
 console.log(bad.length?bad.join('\\n'):'Every side quest, bounty, request, companion story and town job can be followed to its end');assert.equal(bad.length,0)
 `
-const extra="import {stories} from '"+base+"bondtext.js';import {dispatch} from '"+base+"requests.js';import {resolveBond} from '"+base+"pacts.js';import {townAction} from '"+base+"standing.js';"
+const extra="import {dispatch} from '"+base+"requests.js';import {resolveBond} from '"+base+"pacts.js';import {townAction} from '"+base+"standing.js';"
 try{await import('data:text/javascript;base64,'+Buffer.from(extra+code.slice(0,start)+tests+code.slice(start)+run).toString('base64'))}catch(err){console.error(err.name,err.message,err.stack.replace(/data:text\/javascript;base64,[^:]+:/g,'game:').slice(-900));process.exitCode=1}
