@@ -1,0 +1,25 @@
+/* The quest log, the map of the land and the market. The bag is in gear.css with the rest of the equipment. */
+.quests{gap:8px}
+.sheet .quest{display:grid;grid-template-columns:44px 1fr auto;gap:2px 11px;align-items:center;padding:9px 11px}
+.quest .pic{width:44px}
+.quest>div{min-width:0}.quest small{color:#e3c687;font-size:12.5px}.quest b{display:block;font-size:16px;line-height:1.25}.quest p{margin:2px 0 0;font-size:14px;line-height:1.35}
+.quest .edge{min-height:44px;padding:8px 13px;font-size:14px}
+.onIt{color:#ffe08a;font:600 14px Inter,sans-serif}
+.sheet .following{border-color:#ffd77f;padding:12px 14px;background:linear-gradient(100deg,#2b4a63c9,#12263cb8)}
+.following h3{margin:2px 0;font-size:20px}.following p{margin:0 0 9px}.following small{color:#ffe08a}
+.following .btn,.following .edge{min-height:44px}
+/* Map of the land */
+.landmap{grid-template-columns:1.5fr 1fr;height:100%;align-items:stretch}
+.landmap .flow{min-height:0;overflow:auto;align-content:start}
+.mapBox{position:relative;min-height:0;border:2px solid #b69656;border-radius:4px;overflow:hidden;background:#12354c;box-shadow:inset 0 0 0 2px #050f1c,0 2px 8px #0005}
+.mapBox canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+.mapName{position:absolute;left:50%;top:7px;transform:translateX(-50%);padding:3px 14px;border-radius:12px;background:#07121fd0;color:#ffe9b3;font:600 15px Cinzel,serif;pointer-events:none;white-space:nowrap}
+.mapKeys{position:absolute;right:8px;bottom:8px;display:grid;gap:8px}.mapKeys .round{width:44px;height:44px;font-size:24px;display:grid;place-items:center;padding:0}.mapKeys svg{width:22px}
+.mapBar{display:flex;gap:6px;flex-wrap:wrap}.mapBar button{flex:1;min-height:40px;padding:6px 8px;border:1px solid #7d8b98;border-radius:20px;background:#0c1c2dcc;color:#a5b4c2;font:600 13px Inter,sans-serif}
+.mapBar [aria-pressed=true]{border-color:#dcb566;color:#ffeab7;background:#1c3a52}
+.mapCard p{margin:0}.mapCard .tile b,.mapCard .tile small{display:block}.mapCard small{font-size:14px}
+.mapGo .btn,.mapGo .edge{flex:1 1 auto;min-height:46px;padding:8px 12px;font-size:14px;margin:0}
+.mapList{display:grid;gap:6px}.mapList .tile{display:grid;grid-template-columns:28px 1fr auto;gap:11px;align-items:center;min-height:48px;padding:6px 11px;color:inherit;text-align:left;touch-action:manipulation}
+.mapList canvas{width:28px;height:28px}.mapList b{display:block;font-size:15px}.mapList small{display:block;font-size:13px;opacity:.85}.mapList em{font-style:normal;color:#ffe0a0;font-size:14px}
+.maze{background:#171019}.maze svg{display:block;width:100%;height:100%;max-height:72vh}
+@media(orientation:portrait){.landmap{grid-template-columns:minmax(0,1fr);height:auto}.landmap .mapBox{height:min(46vh,420px)}.landmap .maze{height:58vh}.landmap .flow{overflow:visible}}

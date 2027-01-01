@@ -85,7 +85,7 @@ export class LivingWorld{
   people[i].forEach(([name,trade,cls,race,lines],k)=>{
    const home=settle((homes[k%homes.length]||list[k%list.length]).x,(homes[k%homes.length]||list[k%list.length]).z)
    const e=g.unit({x:home.x,z:home.z,i,name,cls,race,folk:trade,far:30})
-   e.home=home;e.lines=lines;e.turn=floor(random()*2);e.key=i+'/'+k;e.poi='folk';e.verb='Talk to ';e.use=()=>this.talk(e);e.v=k*1.7;e.pause=0
+   e.home=home;e.lines=lines;e.turn=floor(random()*2);e.key=i+'/'+k;e.poi='folk';e.verb=this.trades(e)?'Trade with ':'Talk to ';e.use=()=>{const line=this.talk(e);if(this.trades(e))g.market?.(e,line)};e.v=k*1.7;e.pause=0
    e.build=()=>this.dress(e)
    // Start where the hour says they should be.
    const goal=this.goalFor(e);if(goal){const s=settle(goal.x,goal.z);e.x=s.x;e.z=s.z;e.arrived=goal}
@@ -202,6 +202,7 @@ export class LivingWorld{
   if(g.time()>(e.next||0)){e.next=g.time()+1.8;g.attack(e,foe,0,()=>{if(foe.hp>foe.max*.35)foe.hp-=foe.max*.06})}
   return false
  }
+ trades(e){return e.folk==='smith'||e.folk==='seller'}
  talk(e){
   const {g}=this,{p}=g
   if(this.exchange?.pair.includes(e))this.exchange=null
@@ -217,7 +218,7 @@ export class LivingWorld{
    const here=p.met.filter(k=>k.startsWith(e.i+'/')).length
    if(here===people[e.i].length){g.earn(g.need()*.1,12+g.levelOf(e.i)*2);g.sound('discover');g.later(()=>g.announce('Friend of '+g.land(e.i),'You have met everyone who lives here. Experience and gold earned.',4200),4700)}
   }
-  g.save()
+  g.save();return line
  }
  rumour(i){
   const {p}=this.g,m=this.travellers.find(e=>e.folk==='pedlar'),list=[]

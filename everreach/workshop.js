@@ -1,5 +1,6 @@
 // The Skills screen: all ten at a glance, a page for each, making things, upgrading worn gear and the
 // capes. The rules are in skills.js. Anything that makes an item or changes the hero goes through `host`.
+import {track,untrack} from './trail.js'
 import {showCape} from './wardrobe.js'
 import * as S from './skills.js'
 import {icon} from './skillcape.js'
@@ -26,7 +27,9 @@ export const pieceName=(cls,slot,g)=>{
 // Colours of the eight grades, so a pile can be told apart at a glance.
 const grades=['#a8b2bd','#d98250','#a9dcf0','#cdb9ff','#ffcc4a','#62d596','#ff7a40','#fff0b4']
 const markOf={wood:'wood',ore:'mine',bar:'smith',herbs:'herb',hides:'hunt',fish:'fish',meal:'cook',dose:'brew',heart:'all'}
-const lump=(kind,g,size=22)=>'<i class="sk-good" style="--tone:'+(kind==='heart'?'#ff9ad0':grades[g])+'">'+icon(markOf[kind],size)+'</i>'
+// What each kind of supply is for, in the bag and at the market.
+export const uses={wood:'Woodcraft turns it into bows, staves and shafts for upgrades.',ore:'Smelt it into bars in Smithing. Towns ask for it too.',bar:'Smithing makes weapons, plate and upgrades from it.',herbs:'Alchemy brews it into draughts. Healers ask for it.',hides:'Tailoring makes leather, cloth and upgrades from it.',fish:'Cook it into a meal.',meal:'You eat one by yourself when you are hurt after a fight, and it strengthens you for five minutes.',dose:'Drunk with your next potion, for a stronger one.',heart:'Upgrades to +7 and beyond need one. It turns up now and then while you gather.'}
+export const lump=(kind,g,size=22)=>'<i class="sk-good" style="--tone:'+(kind==='heart'?'#ff9ad0':grades[g])+'">'+icon(markOf[kind],size)+'</i>'
 const b=(id,name,look='edge',off=false,label='')=>'<button class="'+look+'" data-craft="'+id+'"'+(off?' disabled':'')+(label?' aria-label="'+label+'"':'')+'>'+name+'</button>'
 const bar=(p,k)=>'<span class="sk-bar" style="--tone:'+skills[k].tint+'"><i style="width:'+(S.level(p,k)>=S.top?100:100*share(p,k)).toFixed(1)+'%"></i></span>'
 
@@ -155,8 +158,8 @@ export function workshopPanel(host){
   if(a==='pick')picked=x
   if(a==='track'){
    const kind=skills[x].kind
-   if(x==='fish'){const on=Number.isInteger(p.fishing?.track);p.trades.track='';(p.fishing??={}).track=on?null:host.zone}
-   else{if(p.fishing)p.fishing.track=null;p.trades.track=p.trades.track===kind?'':kind}
+   if(x==='fish'){if(Number.isInteger(p.fishing?.track))untrack(p);else track(p,'fish',host.zone)}
+   else{if(p.trades.track===kind)untrack(p);else track(p,'trade',kind)}
    host.save();return host.close()
   }
   if(a==='trophy')return host.go('Fishing')

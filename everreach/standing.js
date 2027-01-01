@@ -1,5 +1,6 @@
 import {jobs} from './townjobs.js'
 import {land} from './lore.js'
+import {track} from './trail.js'
 import {spend} from './skills.js'
 import {banner,meter,pic} from './panelart.js'
 
@@ -65,11 +66,7 @@ export function townAction(ctx,key){
   return j.dedication
  }
  if(key==='home'&&rank>=3||key==='job'&&rank>=4&&!r.job||key==='lead'&&rank===5&&fest?.i===i&&!fest.led){
-  if(p.trades)p.trades.track=''
-  if(p.fishing)p.fishing.track=null
-  if(p.requests)p.requests.active=-1
-  if(p.pacts)p.pacts.active=-1
-  s.town=i;s.task=key
+  track(p,'town',key,i)
   return 'go'
  }
  return ''

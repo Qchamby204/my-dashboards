@@ -56,6 +56,9 @@ export function mend(raw){
  if(h.week!=null&&!obj(h.week))delete h.week
  if(h.missed!=null){const o=obj(h.missed)?h.missed:{};h.missed={};for(const k in o)if(Object.hasOwn(troves,k))h.missed[k]=whole(o[k],0,2)}
  if(h.armless!=null){const o=obj(h.armless)?h.armless:{};h.armless={};for(const k in o)if(Object.hasOwn(arsenal,k))h.armless[k]=whole(o[k],0,3)}
+ if(h.pin!=null&&!(obj(h.pin)&&Number.isFinite(h.pin.x)&&Number.isFinite(h.pin.z)))delete h.pin
+ if(h.sold!=null)h.sold=(Array.isArray(h.sold)?h.sold:[]).filter(goodItem).map(i=>item(i)).slice(0,12)
+ if(h.market!=null){const m=obj(h.market)?h.market:{},lands={};for(const k in obj(m.lands)?m.lands:{})if(Array.isArray(m.lands[k])&&m.lands[k].every(goodItem))lands[k]=m.lands[k].map(i=>({...item(i),hard:Math.max(1,num(i.hard,7))}));h.market={key:String(m.key||''),lands}}
  if(h.sun!=null)h.sun=whole(h.sun,0,24)
  if(h.spire!=null)h.spire=whole(h.spire,0,40)
  if(h.omens!=null){const o=obj(h.omens)?h.omens:{};h.omens={};for(const k of ['Tower','Heroic','Raid'])if(o[k])h.omens[k]=whole(o[k],0,20)}

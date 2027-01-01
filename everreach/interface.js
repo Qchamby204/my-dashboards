@@ -1,6 +1,9 @@
 // The world and minimap use the same terrain sampler and collision boundaries.
-import {road,height,allowed,zoneAt} from './world.js'
+import {stamp} from './atlas.js'
+import {road,height,allowed,zoneAt,centres} from './world.js'
 let parchment
+// What the small round map shows as a picture instead of a dot.
+const signs={guide:'guide',cave:'cave',camp:'camp',scout:'scout',rescue:'rescue',vault:'vault',chest:'chest',wonder:'wonder',drain:'cave',herb:'herbs',find:'goal',tale:'goal',smith:'smith',seller:'trade',pedlar:'trade',wood:'wood',mine:'ore'}
 const wash=['#608844','#ad6a2d','#97b7cc','#775799','#c29148','#337b52','#833d39','#529588']
 function survey(){
  const m=parchment=document.createElement('canvas')
@@ -18,6 +21,26 @@ function survey(){
   }
  }
  g.putImageData(img,0,0)
+}
+export const parchmentOf=()=>{if(!parchment)survey();return parchment}
+// One land, three dots to the metre, with roofs where the town stands. Painted the first time its map is opened.
+const fine=[]
+export function detail(i){
+ if(fine[i])return fine[i]
+ const n=540,m=document.createElement('canvas');m.width=m.height=n
+ const g=m.getContext('2d'),img=g.createImageData(n,n),data=img.data,[a,b]=centres[i],ink=[1,3,5].map(k=>parseInt(wash[i].slice(k,k+2),16)),last=new Float32Array(n)
+ for(let j=0,o=0;j<n;j++){
+  let west=0
+  for(let k=0;k<n;k++){
+   const x=a+k/3-90,z=b+j/3-90,y=height(x,z),d=road(x,z),wall=!allowed(x,z),near=Math.hypot(x-a,z-b)
+   const ocean=Math.abs(x)<14&&Math.abs(Math.abs(z)-90)>3.6||y<.25
+   const col=ocean?[24,89,123]:wall?near<33?[126,82,54]:[44,62,46]:d<2.1?[226,190,118]:d<2.65?[131,103,62]:near<15?[188,160,108]:ink
+   const l=.94+((x*12.9898+z*78.233)%1+1)%1*.05+.06*Math.sin(x*.7+z*.3)+.2*Math.min(1,Math.max(-1,(k&&j?(west+last[k])/2:y)-y))
+   west=last[k]=y
+   data[o++]=col[0]*l;data[o++]=col[1]*l;data[o++]=col[2]*l;data[o++]=255
+  }
+ }
+ g.putImageData(img,0,0);return fine[i]=m
 }
 export function compass(c,p,yaw,run,near,dest,focus){
  if(!parchment)survey()
@@ -45,11 +68,12 @@ export function compass(c,p,yaw,run,near,dest,focus){
   if(e.wait||e.dead)continue
   const x=(e.x-p.x)*s,y=(e.z-p.z)*s
   if(x*x+y*y>8464)continue
-  c.fillStyle=e.enemy?e.boss?'#ff6cdc':e.rare?'#a695ff':'#ff6a55':e.folk?'#d9f2e4':e.poi?'#ffde62':'#6adfff'
+  const kind=e.boss?'boss':e.rare?'rare':e.enemy||e.ally?'':signs[e.poi]||signs[e.folk]||(e.skill&&!e.spent?signs[e.skill]:'')
+  if(kind){c.save();c.translate(x,y);c.rotate(yaw);stamp(c,kind,0,0,e.boss||e.poi!=='supply'?21:15,{on:e===focus,plain:e.poi==='supply'});c.restore();continue}
+  if(e.poi==='supply'||e.prop)continue
+  c.fillStyle=e.enemy?'#ff6a55':e.folk?'#d9f2e4':e.poi?'#ffde62':'#6adfff'
   c.strokeStyle=e===focus?'#fff':'#19252d'
-  c.beginPath()
-  if(e.poi&&!e.folk||e.boss){c.moveTo(x,y-7);c.lineTo(x+6,y);c.lineTo(x,y+7);c.lineTo(x-6,y);c.closePath()}
-  else c.arc(x,y,e===focus?6:e.folk?3:4,0,7)
+  c.beginPath();c.arc(x,y,e===focus?6:e.folk?3:4,0,7)
   c.fill();c.stroke()
  }
  if(dest){
