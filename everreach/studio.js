@@ -105,7 +105,7 @@ function build(){
 export function exhibit(canvas,figure,state,{tint='#66caeb',still=false}={}){
  hall??=build()
  const {scene,camera,rims}=hall,ctx=canvas.getContext('2d'),clock=performance.now()/1000,colour=new T.Color(tint)
- figure.userData.idles=true;attachShadow(figure,.74,()=>0)
+ figure.userData.idles=figure.userData.inHand=true;attachShadow(figure,.74,()=>0)
  let ratio=0,last=0,gone=false,height=2,width=2,shape
  // Sculpted bodies and their arms can arrive a moment after the hero does.
  const measure=()=>{
