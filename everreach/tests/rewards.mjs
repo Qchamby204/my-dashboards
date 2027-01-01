@@ -1,4 +1,5 @@
 // Relics, set powers, marks, bounties and the saved-hero changes that came with them.
+import {wrought,pictured} from '../wrought.js'
 import assert from 'node:assert/strict'
 import {relics,keeperTable,trophy,relicDrop,gearPowers,piecePrice} from '../rewards.js'
 import {bounties,bountyEvent,bountyText,bountyShare} from '../bounties.js'
@@ -81,7 +82,7 @@ console.log('Relics, tempering, marks, set powers, bounties and saved heroes pas
   assert.equal(name,drawn[body]||'items-'+body,`class ${cls} in set ${tier} wears ${body} and is drawn from ${name}`)
   assert.ok(existsSync(new URL('../'+name+'.webp',import.meta.url)),name+' is missing')
  }
- for(let cls=0;cls<9;cls++){assert.match(sheetFor(cls,8+cls%8,0,1),/^items-recruit-/);assert.equal(sheetFor(cls,8,5,3),'items');assert.equal(sheetFor(cls,8,0,4),'items')}
+ for(let cls=0;cls<9;cls++){assert.match(sheetFor(cls,8+cls%8,0,1),/^items-recruit-/);assert.equal(sheetFor(cls,8,5,3),'items');for(let r=2;r<5;r++){assert.equal(sheetFor(cls,8,0,r),'arms-wrought');assert(pictured.includes(wrought(cls,r)))}}
  console.log('Item pictures match the armour of all nine classes')
 }
 

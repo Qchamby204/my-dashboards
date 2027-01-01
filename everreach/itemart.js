@@ -1,5 +1,6 @@
 // Dyes the painted equipment pictures to match what the hero is actually wearing.
 import {finery} from './models.js'
+import {wrought,pictured} from './wrought.js'
 import {troves} from './troves.js'
 import {sheet,repaint,redye,retone} from './dyes.js'
 const size=168,done=new Map(),plated=new Set([0,1,8]),robed=new Set([4,5,6]),dyed=new Set(['items-plate','items-robe','items-leather']),art={},asked=new Set()
@@ -9,17 +10,17 @@ let waiting=[]
 const sets={1:'wayfarer',2:'copperthorn',4:'astral',6:'wildroot',8:'firstlight'}
 const tailored={3:['winterglass-plate','winterglass','winterglass-leather'],5:['sunlion','sunlion-robe','sunlion-leather'],7:['cinder','cinder-robe','cinder-leather']}
 // Plain and uncommon pieces are the clothes each trade starts in. Its weapon is the ninth picture
-// on the same sheet, and the hero carries it until a set or a legendary replaces it.
+// on the same sheet. Better ones have pictures of their own.
 const recruits=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
 export function sheetFor(cls,tile,tier,rarity=3,suit=''){
  if(troves[suit]&&tile<8)return 'items-'+suit
- if(tile>7)return tier||rarity>3?'items':'items-recruit-'+recruits[cls]
+ if(tile>7)return tier?'items':wrought(cls,rarity)?'arms-wrought':'items-recruit-'+recruits[cls]
  const cut=plated.has(cls)?0:robed.has(cls)?1:2,own=sets[tier]||tailored[tier]?.[cut]
  return own?'items-'+own:rarity<2?'items-recruit-'+recruits[cls]:['items-plate','items-robe','items-leather'][cut]
 }
-function dyeTile(name,tile,colours,rarity){
+function dyeTile(name,tile,colours,rarity,cls){
  const c=document.createElement('canvas');c.width=c.height=size
- const ctx=c.getContext('2d',{willReadFrequently:true}),img=art[name],k=img.naturalWidth/4,cell=tile>7?8:tile
+ const ctx=c.getContext('2d',{willReadFrequently:true}),img=art[name],k=img.naturalWidth/4,cell=name==='arms-wrought'?pictured.indexOf(wrought(cls,rarity)):tile>7?8:tile
  if(name==='items')repaint(ctx,img,tile,0,colours,false,size)
  else if(dyed.has(name))redye(ctx,img,tile,name.slice(6),colours,size)
  else if(rarity===1&&tile<8&&name.startsWith('items-recruit'))retone(ctx,img,cell,colours,size)
@@ -30,7 +31,7 @@ const arms=[8,9,10,11,12,13,14,12,15],places=['head','shoulders','chest','hands'
 export const tileOf=(cls,slot)=>slot==='weapon'?arms[cls]:places.indexOf(slot)
 // One finished icon for a message or a button. It paints itself in once the sheet has loaded.
 export function picture(cls,item,rim){
- return '<span class="find r'+(item.rarity||0)+'"><i'+(item.slot==='weapon'&&item.rarity===4?' style="background-position:'+tileOf(cls,'weapon')%4*100/3+'% '+Math.floor(tileOf(cls,'weapon')/4)*100/3+'%"':artMark(cls,item,tileOf(cls,item.slot)))+'></i></span>'
+ return '<span class="find r'+(item.rarity||0)+'"><i'+artMark(cls,item,tileOf(cls,item.slot))+'></i></span>'
 }
 // Marks an icon for dyeing. hydrate() paints it once it is on the page.
 export const artMark=(cls,item,tile)=>' data-dye="'+[cls,tile,item.tier||0,item.rarity||0,Math.round((item.level||60)/12)*12,item.suit||''].join()+'"'
@@ -46,7 +47,7 @@ export function hydrate(root){
     if(!asked.has(name)){asked.add(name);sheet(name+'.webp').then(img=>{art[name]=img;const now=waiting;waiting=[];for(const r of new Set(now))hydrate(r)})}
     return
    }
-   url=dyeTile(name,tile,finery(cls,{tier,rarity,level}),rarity);if(done.size>160)done.clear();done.set(key,url)
+   url=dyeTile(name,tile,finery(cls,{tier,rarity,level}),rarity,cls);if(done.size>160)done.clear();done.set(key,url)
   }
   e.style.background='url('+url+') center/100% 100%';delete e.dataset.dye
  })

@@ -186,7 +186,7 @@ const gold=n=>'<span class="g-gold">'+ico('gold')+' '+n+'</span>';
 const sprite=(i,n=4)=>'background-position:'+(i%n)*(100/(n-1))+'% '+Math.floor(i/n)*(100/(n-1))+'%';
 const glyph=(p,i,s)=>{
   const tile=tileOf(p.cls,s);
-  const art=i?'<i'+(s==='weapon'&&i.rarity===4?'':artMark(p.cls,i,tile))+' style="'+sprite(tile)+'"></i>':ico(s);
+  const art=i?'<i'+artMark(p.cls,i,tile)+' style="'+sprite(tile)+'"></i>':ico(s);
   return '<span class="g-icon'+(i?'':' g-empty')+'" style="--tone:'+(i?rareColour[i.rarity]:'#7f97a9')+'">'+art+'</span>'
 };
 const talentGlyph=(i,hue=0)=>'<span class="g-icon g-skill"><i style="'+sprite(i)+(hue?';filter:hue-rotate('+hue+'deg)':'')+'"></i></span>';
