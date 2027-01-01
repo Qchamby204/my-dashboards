@@ -26,9 +26,12 @@
 
   let THREE = null, body = null, loading = null, failed = false;
   async function readBody() {
-    const res = await fetch(new URL('forge-body.bin.gz', src).href);
+    const res = await fetch(new URL('forge-body.bin.gz?v=2', src).href);
     if (!res.ok) throw new Error('body ' + res.status);
-    const buf = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    let buf = await res.arrayBuffer();
+    // Unzip here unless the server already did.
+    const head = new Uint8Array(buf, 0, 2);
+    if (head[0] === 0x1f && head[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const dv = new DataView(buf);
     if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== 'FBD2') throw new Error('body format');
     const n = dv.getUint32(4, true), t = dv.getUint32(8, true);

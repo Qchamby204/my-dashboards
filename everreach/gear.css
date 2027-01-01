@@ -22,7 +22,7 @@
 .gear h4{font:700 clamp(15px,1.7vw,21px)/1.23 var(--g-display);margin:0;color:var(--g-ink);letter-spacing:.02em;text-shadow:0 2px 4px #010814}
 .gear p{font:400 14px/1.48 var(--g-ui);color:var(--g-muted);margin:12px 0}
 .gear button{
- position:relative;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;
+ position:relative;display:inline-flex;align-items:center;justify-content:center;touch-action:pan-x pan-y;
  min-width:0;min-height:43px;padding:7px 13px;gap:7px;margin:0;white-space:normal;
  color:#e9e6d6;font:600 14px/1.25 var(--g-ui);letter-spacing:normal;text-align:center;text-transform:none;
  text-shadow:0 1px 2px #000c;border-radius:4px;cursor:pointer;border:1px solid #927752;
@@ -375,7 +375,7 @@
 @media(max-width:480px){.gear button.g-toggle{padding:5px 2px;gap:4px;font-size:12px}.gear .g-toggle i{width:22px}.gear .g-toggle.on i:after{translate:7px 0}}
 /* The bag and the market: a grid of pictures, with what matters written on each. */
 .gear .g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px;margin-top:9px}
-.gear button.g-cell{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:72px;padding:6px 3px 4px;background:linear-gradient(#1a3047,#0c1b2c);border-color:#69849959;touch-action:manipulation}
+.gear button.g-cell{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:72px;padding:6px 3px 4px;background:linear-gradient(#1a3047,#0c1b2c);border-color:#69849959;touch-action:pan-x pan-y}
 .gear .g-cell .g-icon{width:44px;height:44px}
 .gear .g-cell b{font-size:13px;line-height:1.1;color:#dfe7ee}
 .gear button.g-cell.active{border-color:#ffd98a;background:linear-gradient(#28667c,#113448);box-shadow:0 0 0 1px #ffd98a}

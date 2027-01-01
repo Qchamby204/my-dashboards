@@ -25,10 +25,10 @@
 .work .tile .lead small{color:var(--dim)}
 .work .tile>p{font-size:14px;line-height:1.5}
 .work .tile>p.story{font-size:15px}
-.work button:not(.tile){min-height:46px;padding:8px 14px;font-size:14px;letter-spacing:.02em;touch-action:manipulation}
+.work button:not(.tile){min-height:46px;padding:8px 14px;font-size:14px;letter-spacing:.02em;touch-action:pan-x pan-y}
 .work .btn{margin-inline:6px}
 .work button:disabled{opacity:.55;filter:saturate(.4)}
-.work button.tile{width:100%;min-height:48px;color:inherit;touch-action:manipulation}
+.work button.tile{width:100%;min-height:48px;color:inherit;touch-action:pan-x pan-y}
 .choices{display:flex;gap:9px;flex-wrap:wrap}.choices>button{flex:1 1 130px}
 .meter{display:block;height:9px;border-radius:5px;border:1px solid #7a6336;background:#050d17;overflow:hidden}
 .meter i{display:block;height:100%;background:linear-gradient(#ffe6a0,#d5963c 60%,#8d551f);box-shadow:0 0 7px #ffc65c80}
@@ -45,7 +45,7 @@
 .fishRow .rank3{border-color:#ffb547;box-shadow:inset 0 0 16px #ffa63433}.fishRow .rank3 b{color:#ffc66b}
 .fishRow .now{color:#8ff0b0}
 .activities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.activities .tile{padding:7px 9px;min-height:60px;color:inherit;touch-action:manipulation}
+.activities .tile{padding:7px 9px;min-height:60px;color:inherit;touch-action:pan-x pan-y}
 .activities .pic{width:46px}.activities span{min-width:0}
 .ribbon{display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding-bottom:2px}
 .ribbon button{flex:1 0 auto}
@@ -68,7 +68,7 @@
 .tg,.angle-game{max-width:560px;margin:0 auto;display:grid;gap:10px;text-align:center;font:600 15px/1.35 Inter,sans-serif;padding:12px 14px;border:1px solid #b18e50;border-radius:6px;background:linear-gradient(125deg,#1b3b55b0,#0b1828d0);box-shadow:inset 0 0 0 2px #06101c,inset 0 0 0 3px #cba96738}
 .tg-head{display:flex;align-items:center;justify-content:space-between;gap:11px;font-size:14px;color:var(--gold);text-align:left}
 .tg-head>span,.tg-head>h3{flex:1;margin:0}
-.tg .tg-keys button,.angle-buttons button{min-height:58px;padding:8px;font-size:15px;touch-action:manipulation}
+.tg .tg-keys button,.angle-buttons button{min-height:58px;padding:8px;font-size:15px;touch-action:pan-x pan-y}
 .tg-head button{min-height:44px;min-width:84px;padding:6px 12px;font-size:13px}
 .tg-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .tg-keys button:only-child{grid-column:1/-1}
@@ -85,7 +85,7 @@
 .angle-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .angle-game small{color:var(--dim);font-weight:400}
 /* Keep context actions comfortably tappable without changing the equipment UI. */
-#play #use{min-height:48px;min-width:48px;line-height:1.2;touch-action:manipulation}
+#play #use{min-height:48px;min-width:48px;line-height:1.2;touch-action:pan-x pan-y}
 @media(max-width:620px){.work.fishing>.goodsRow>div{flex:1 1 calc(100% - 80px)}.fishing>.goodsRow{flex-wrap:wrap}.fishing>.goodsRow>button{flex:1}.activities .pic{width:40px}.activities .tile{gap:8px}.pair{grid-template-columns:minmax(0,1fr)}.fishRow{grid-template-columns:repeat(2,1fr)}.scene{flex-wrap:wrap}}
 @media(orientation:landscape) and (max-height:540px){
  .scene{min-height:64px;padding:7px 12px}.scene h2{font-size:20px}
@@ -135,7 +135,7 @@
 .sk-work{height:5px;border-radius:3px;background:#050b14;overflow:hidden}.sk-work i{display:block;height:100%;background:#ffd98a;animation:skwork linear both}
 @keyframes skwork{from{width:0}to{width:100%}}
 @media(min-width:700px){.sk-list{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sk-doors{grid-template-columns:1fr 1fr}}
-#craft{position:absolute;display:flex;align-items:center;gap:9px;padding:4px 14px 4px 4px;border:0;border-radius:27px;background:#07101cd9;color:#fff;z-index:3;touch-action:manipulation;text-align:left}
+#craft{position:absolute;display:flex;align-items:center;gap:9px;padding:4px 14px 4px 4px;border:0;border-radius:27px;background:#07101cd9;color:#fff;z-index:3;touch-action:pan-x pan-y;text-align:left}
 #craft[hidden]{display:none}#craft>span:last-child{display:grid;gap:1px}#craft b{font:600 14px/1.2 Inter,sans-serif;color:#fff3d2}#craft em{font:700 18px/1 Cinzel,serif;color:#ffe08a;margin-left:3px}#craft small{font-size:12.500px;color:#cfe0ee;white-space:nowrap}
 #craft{left:calc(var(--L) + 8px);bottom:calc(var(--B) + 158px)}
 .lefty #craft{left:auto;right:calc(var(--R) + 8px)}
@@ -189,7 +189,7 @@
 /* The menu under a held finger, and the marks a touch leaves. */
 #choose{position:absolute;max-height:calc(100% - 12px);overflow:auto;z-index:8;min-width:190px;max-width:calc(100vw - 16px);display:grid;padding:3px;border-radius:7px;background:linear-gradient(#101c2cf5,#060c15f7);box-shadow:0 0 0 1px #d9b46a8c,0 0 22px #ff9c3a33,0 12px 30px #000b;animation:chosen .12s ease-out}
 #choose small{padding:5px 11px 4px;font:600 12px/1.2 Cinzel,serif;color:#e6c583;letter-spacing:.04em}
-#choose button{min-height:42px;padding:6px 12px;border:0;border-top:1px solid #ffffff12;background:none;color:#fff;font:500 15.500px/1.2 Inter,sans-serif;text-align:left;touch-action:manipulation;text-shadow:none;box-shadow:none;border-radius:0}
+#choose button{min-height:42px;padding:6px 12px;border:0;border-top:1px solid #ffffff12;background:none;color:#fff;font:500 15.500px/1.2 Inter,sans-serif;text-align:left;touch-action:pan-x pan-y;text-shadow:none;box-shadow:none;border-radius:0}
 #choose button b{font-weight:600;color:#6fe4ff}#choose button.over,#choose button:active,#choose button:focus-visible{background:linear-gradient(90deg,#ff9c3a4d,#ff9c3a14);outline:0}
 #choose button:last-child{color:#b9c6d4}
 @media(hover:hover){#choose button:hover{background:linear-gradient(90deg,#ff9c3a4d,#ff9c3a14)}}
