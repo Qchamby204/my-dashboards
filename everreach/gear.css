@@ -268,7 +268,8 @@
  .gear .g-tools .g-face{width:32px;height:32px}
  .gear .g-studio{height:calc(100% - 44px)}
  .gear .g-collection .g-studio{min-height:178px;height:clamp(181px,47vh,222px)}
- .gear .g-rack{gap:4px}
+ .gear .g-rack{gap:3px}
+ .gear .g-studio .g-slot .g-icon{width:clamp(28px,min(13.5cqh,17cqw),68px)}
  .gear .g-item{width:94px;font-size:12px;gap:6px}
  .gear .g-item .g-icon{width:32px}
  .gear .g-crest{width:35px;font-size:15px}
