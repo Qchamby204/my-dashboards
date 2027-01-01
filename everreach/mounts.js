@@ -4,8 +4,10 @@
 //   p.steed  = the mount in use        p.steeds = mounts given as rewards
 import * as T from './three.js'
 import {makeBeast} from './models.js'
-import {fleshed} from './beasts.js'
+import {fleshed,fileFor} from './beasts.js'
+import {request} from './sculpt.js'
 import {keepers} from './lore.js'
+import {ninthDone} from './ninth.js'
 // size: shoulder height against the file's own. seat: where the rider sits, in the beast's own metres.
 export const mounts=[
  {name:'Briarfang',say:'A road wolf that outgrew its pack',as:'Briarwolf',kind:0,i:0,size:1.62,seat:[0,1.13,-.12],cloth:'#3f6b3a',trim:'#c9a04a'},
@@ -15,10 +17,15 @@ export const mounts=[
  {name:'Gilded Pride',say:'The last cub of a golden line',as:'Aurum',kind:4,i:4,boss:true,size:1.45,seat:[0,1.14,-.5],cloth:'#8e1626',trim:'#ffd76a'},
  {name:'Petalclaw',say:'Flowers open along its back in the rain',as:'Vinefang',kind:2,i:5,size:1.5,seat:[0,1.32,-.22],cloth:'#a51f63',trim:'#e6c46a'},
  {name:'Cinderhide',say:'Warm to ride, hard to groom',as:'Coalhide',kind:1,i:6,size:1.72,seat:[0,1.08,-.25],cloth:'#2b2228',trim:'#ff8a3c'},
- {name:'Dawnstag',say:'White as the first light over the spire',as:'The Copper Hart',kind:4,i:7,boss:true,size:1.34,seat:[0,1.42,-.3],cloth:'#2f62c4',trim:'#ffd76a',pale:true}
-].map((m,id)=>({...m,id,from:'Defeat '+keepers[id]}))
+ {name:'Dawnstag',say:'White as the first light over the spire',as:'The Copper Hart',kind:4,i:7,boss:true,size:1.34,seat:[0,1.42,-.3],cloth:'#2f62c4',trim:'#ffd76a',pale:true},
+ // These three are won by other deeds. `won` reads what the save already remembers.
+ {name:'Gravemane',say:'It answers only to those who outlast the dark',as:'Gravemane',kind:4,i:3,size:1.35,seat:[0,1.2,-.34],reach:0.46,cloth:'#2a1846',trim:'#9a6bff',from:'Finish chapter nine',won:p=>ninthDone(p)},
+ {name:'Emberwing',say:'Hatched in the heat above the Tower',as:'Emberwing',kind:4,i:6,size:1.35,seat:[0,1.2,-0.25],reach:0.4,cloth:'#3a1216',trim:'#ff9a3c',from:'Clear floor 20 of the Tower',won:p=>p.spire>=20},
+ {name:'Marrowfang',say:'Old bones that still love a chase',as:'Marrowfang',kind:4,i:2,size:1.35,seat:[0,1.2,-0.5],reach:0.5,cloth:'#16343f',trim:'#8fe6ff',from:'Defeat all eight rare champions',won:p=>p.rares?.length>=8}
+].map((m,id)=>({...m,id,from:m.from||'Defeat '+keepers[id]}))
 export const pace=1.35
-export const hasMount=(p,id)=>!!mounts[id]&&(!!p.bosses?.includes(id)||!!p.steeds?.includes(id)||!!p.trial&&id===0)
+const earned=(p,m)=>m.won?!!m.won(p):!!p.bosses?.includes(m.id)||!!p.trial&&m.id===0
+export const hasMount=(p,id)=>!!mounts[id]&&(earned(p,mounts[id])||!!p.steeds?.includes(id))
 export const stable=p=>mounts.filter(m=>hasMount(p,m.id))
 export const chosen=p=>hasMount(p,p.steed)?p.steed:stable(p).at(-1)?.id??null
 // White coat and golden horns for the last one, from the same painting.
@@ -84,16 +91,20 @@ function saddle(m,figure,back_){
  put(new T.SphereGeometry(.06*k,12,8),trim,0,y+.15*k,.34*k);put(new T.CylinderGeometry(.03*k,.05*k,.14*k,8),hide,0,y+.07*k,.34*k)
  g.userData.top=y;g.userData.spread=Math.max(.5,Math.min(.95,.22+1.05*m.size*c.far[ROWS>>1][RAYS-4]));g.position.z=c.mid;return g
 }
+// Fetches the chosen beast before it is called.
+export const whistle=p=>{const m=mounts[chosen(p)],def=m&&fileFor({name:m.as,kind:m.kind,i:m.i===7?1:m.i,boss:!!m.boss});if(def)request(def.url)}
 // The beast, standing where the hero stands.
 export function makeMount(id){
  const m=mounts[id],model=makeBeast(m.kind,m.i===7?1:m.i,!!m.boss,m.as),f=model.userData.rig
  const ready=()=>{
-  if(model.userData.saddled)return;model.userData.saddled=true
+  clearTimeout(late);show();if(model.userData.saddled)return;model.userData.saddled=true
   model.scale.setScalar(m.size/(f.rig.scale.y||1))
   if(m.pale)for(const o of model.userData.figure.meshes)o.material=wash(o.material)
   const s=saddle(m,model.userData.figure,f.body);f.body.add(s);model.userData.seat=s
  }
  f.ridden=true;model.userData.dressed=ready
+ // The plain shape stays out of sight while the file travels, unless it is very late.
+ const show=()=>{f.rig.visible=true},late=setTimeout(show,15000);late.unref?.();f.rig.visible=false
  fleshed(model,{name:m.as,kind:m.kind,i:m.i===7?1:m.i,boss:!!m.boss})
  if(model.userData.figure)ready()
  return model

@@ -6,6 +6,8 @@ import {quarry,rockTone} from './boulders.js'
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {monument,abodes} from './wares.js'
+import {haunt} from './haunts.js'
+import {haunted} from './gates.js'
 import {lightShader,carveRelief} from './light.js'
 import {paving} from './sunvale.js'
 import {CASTER} from './sun.js'
@@ -78,7 +80,7 @@ function lantern(j,h,x,z,a,lamps,s=1.2){
 }
 export function glow(j,x,y,z,r){j.lathe('Flame',x,y-r,z,[[0,0],[r*.4,r],[r*1.8,r],[r*2.4,0]],{sides:6})}
 
-function town(j,h,lamps,home){
+function town(j,h,lamps,home,sculpted){
  const [CX,CZ]=[-270,90],at=(u,v)=>[CX+u,CZ+v]
  // Five homes and the inn around the square: east, south, the way each faces and its size.
  for(const [u,v,a,q] of [[-15.5,11.5,2.07,1],[16,12.6,-2.08,.82],[-20.5,-8.5,1.3,.82],[22.5,-9.2,-1.1,1.04],[17,27,-2.35,.84],[-16.8,25.6,2.35,.96]]){
@@ -88,7 +90,7 @@ function town(j,h,lamps,home){
  // The inn sets tables outside. The smith works beside the forge.
  {const [x,z]=at(17,27);stack(j,h,x,z,-2.35,[['Table_Large',-1.6,6.3,.2],['Bench',-1.6,7.1,.2],['Bench',-1.5,5.5,.2],['Barrel_Apples',3.2,5.4,0,{s:1.1}]])}
  {const [x,z]=at(-11.2,24.2);stack(j,h,x,z,.6,[['Anvil_Log',0,0,.4,{s:1.15}],['Whetstone',-1.5,-.7,.7,{s:1.1}],['WeaponStand',-2.2,.9,1.8,{s:1.1}],['Workbench',-1.1,-2.1,.1],['Cauldron',.9,-1.4,0]])}
- cellar(j,h,...at(-46,-45));mill(j,h,...at(-31,13));dovecote(j,h,...at(-6.4,-18));
+ if(!sculpted)cellar(j,h,...at(-46,-45));mill(j,h,...at(-31,13));dovecote(j,h,...at(-6.4,-18));
  post(j,h,...at(12,-30),lamps);gate(j,h,CX+2.8,CZ+35);square(j,h,CX,CZ)
  for(const [u,v,a] of [[8.6,4.4,-1.05],[-8.7,5,1.02]]){
   const [x,z]=at(u,v);j.frame(x,h(x,z),z,a,1.35);j.put(u>0?'Stall_Cart_Empty':'Stall_Empty',0,0,0);j.put('FarmCrate_Apple',-.42,.98,.05,.05,{s:.85});j.put('FarmCrate_Carrot',.4,.98,.05,-.06,{s:.85})
@@ -364,13 +366,14 @@ export async function raiseSunvale(scene,{height,road,planted}){
  for(const m of ['Trim_Metal','MetalOrnaments'])if(kit.materials.has(m)){kit.materials.get(m).metalness=.35;kit.materials.get(m).roughness=.5}
  for(const m of wild.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
  await breath();forge(kit);await breath();greatTree(wild);quarry(wild,0)
- const j=new Joiner(kit,height);await breath();town(j,height,[],home);await breath();const street=await j.raiseSlowly(group);await breath();group.add(pave(kit,height,road))
+ const j=new Joiner(kit,height);await breath();const sculpted=await haunt(group,height,0);town(j,height,[],home,sculpted);await breath();const street=await j.raiseSlowly(group);await breath();group.add(pave(kit,height,road))
  const spots=[],greens=['#5fa52e','#76b23a','#4a9038','#93b640','#66a236'],golds=['#f5ae1c','#f08e1a','#f7be34','#ee7a22']
  // Stones banked over the cellar, with the oak standing on them.
- {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
-  for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Boulder_0_'+(1+(t*3|0)%3),tone:new T.Color('#b9ab94'),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}
+ {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')})
+  if(!sculpted){spots.push({kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')});for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Boulder_0_'+(1+(t*3|0)%3),tone:new T.Color('#b9ab94'),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}}
+ const loose=[]
  for(const [n,[kind,x,z,s]] of planted.entries()){
-  if(kind==='bloom'&&n%12||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13)continue
+  if(kind==='bloom'&&n%12||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13||haunted(0,x+270,z-90))continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12,tone:new T.Color(pick(greens))}
   if(kind==='great')Object.assign(q,{kind:pick(['Great_1','Great_3']),size:s*.74,tone:new T.Color(pick(golds))})
   else if(kind==='tree')rnd()<.16?Object.assign(q,{kind:'TwistedTree_3',size:s*.42,tone:new T.Color(pick(golds))}):Object.assign(q,{kind:pick(['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_5']),size:s*range(1.05,1.3)})
@@ -378,8 +381,11 @@ export async function raiseSunvale(scene,{height,road,planted}){
   else if(kind==='bloom')Object.assign(q,{kind:'Flower_4_Group',size:s*.46,reach:58,y:height(x,z)-.03,tone:null})
   else if(kind==='bush')Object.assign(q,{kind:rnd()<.45?'Bush_Common_Flowers':'Bush_Common',size:s})
   else{const k=s*range(.55,.8);Object.assign(q,{tone:new T.Color(rockTone(0)[n%2]),kind:'Boulder_0_'+(1+floor(rnd()*3)),size:[k*range(.9,1.2),k*range(.8,1.25),k],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12)})}
-  spots.push(q)
+  ;(/^(great|tree|fir)$/.test(kind)?loose:spots).push(q)
  }
- await breath();const grove=new Grove(wild,group,spots);await monument(group,(x,z)=>height(x,z)+.62,'sunvale',-270,82.6,0,.97);await unveil(scene,group)
- return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level);thin(street,camera,level)}}
+ await breath();const grove=new Grove(wild,group,spots);let trees=new Grove(wild,group,loose);await monument(group,(x,z)=>height(x,z)+.62,'sunvale',-270,82.6,0,.97);await unveil(scene,group)
+ return {group,grove,
+  // groves.js plants the painted trees in the same places.
+  shed(){group.remove(trees.group);trees.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.dispose?.()}});trees=null},
+  tick(time,camera,level){breeze.value=time;grove.sort(camera,level);trees?.sort(camera,level);thin(street,camera,level)}}
 }

@@ -5,8 +5,40 @@ import {carver,cream,oak,plank,pitch,gold,brass,slate,copper,patina,bone,ice} fr
 const {PI,sin,cos,abs,max,min}=Math,TAU=PI*2,dark=0x140f22,ember=0xff7a2a,white=0xfff6e2
 // Metres from the region's centre, and the turn that faces the town.
 export const gateAt=[-46,-45,.42],lairAt=[46,-45,-.42]
+// Where the sculpted entrances and lairs of haunts.js stand, each in its own axes: size, metres
+// out from the spot above, and the solid circles under it (tools/blender/generated/rings.py).
+export const delves=[
+ [5,-2.4,[[.4,-3.1,3.4],[-1.6,-2.9,3],[1.9,-3.1,3.2],[2.1,-.6,1.9],[-2.9,.1,1.2],[-4.1,-1.6,1.1],[3.1,-6.6,.7],[-2.6,-5.6,.9],[-.9,-6.6,.7],[1.4,1.4,.7],[-4.1,-4.6,.7],[4.4,-4.6,.9]]],
+ [5.1,-2.6,[[-.1,-3.1,4.1],[1.4,-2.9,3.4],[-.1,-5.1,3],[-2.9,-3.9,2.2],[-3.4,-1.4,1.4],[3.1,-3.9,2.1],[1.4,1.1,.7],[-1.4,1.1,.7]]],
+ [5.4,-1.8,[[.4,-2.9,3.2],[-2.9,-1.1,2.3],[3.1,-.9,2.3],[-2.6,-3.9,1.7],[-3.6,-.1,1.7],[4.4,-1.1,1.7],[-5.1,-1.9,.7],[-2.9,1.1,.9]]],
+ [5.6,-1.8,[[-.6,-3.9,2.2],[2.4,-1.6,1.9],[-2.1,-.9,1.6],[1.1,-3.9,2.1],[-2.4,-3.4,1.7],[3.6,-3.4,.9],[4.4,-4.9,.7],[2.9,.4,.9],[-4.4,-.4,.7],[-2.6,-.1,1.2]]],
+ [5.2,-1.5,[[-.4,-2.9,3],[-3.4,-2.9,2.6],[3.4,-1.1,2.2],[-3.4,-1.6,2.2],[3.4,-2.6,1.7],[-5.4,-2.6,1.4],[4.6,-.6,1.4],[1.9,-4.4,.9]]],
+ [5.4,-1.5,[[-2.6,-1.6,2.2],[2.6,-2.1,2.2],[-.4,-3.9,1.4],[2.4,-.9,1.9],[-2.1,-.4,1.6],[1.4,-4.1,.9],[-2.9,-2.6,1.7]]],
+ [5.4,-2.6,[[.1,-3.1,4.4],[-.9,-3.1,4.1],[1.9,-4.1,3.2],[-4.4,-1.1,1.1],[3.4,-1.6,1.5],[-4.1,-5.6,.7]]],
+ [5.6,.9,[[-.9,.4,1.9],[1.9,.1,1.6],[-3.1,-.1,1.2],[3.1,-.1,1.2],[5.1,.6,.7],[-5.1,.6,.7],[.9,.4,1.9]]]]
+export const dens=[
+ [5,-7.2,[[.4,-9.9,5.4],[-5.6,-5.6,3.5],[5.9,-4.9,3.4],[-4.4,-1.1,1.8],[4.6,-.6,1.6],[3.4,-8.4,4.3],[3.6,-13.4,2.2],[-3.1,-13.6,2],[-3.4,-8.4,4.1],[-5.4,-3.1,2.6],[-7.6,-4.9,2.2],[5.4,-2.9,2.6],[8.4,-5.9,1.4],[-3.4,-5.4,2.3],[4.9,-6.6,3.8],[6.4,-10.9,1.2],[-4.9,-.1,1.2]]],
+ [8.2,-4.9,[[-4.6,-5.6,3.2],[4.6,-4.9,3.2],[-4.1,-2.9,2.6],[3.9,-7.9,2.1],[3.9,-1.9,2.1],[-4.1,-8.1,1.9],[-3.9,-.6,1.3],[-6.6,-2.9,1.1],[4.6,-6.4,2.8],[4.6,-4.1,3.2],[4.4,-9.4,1.2],[-2.4,-8.1,.9]]],
+ [8.4,-7.9,[[-2.1,-8.1,5.5],[2.9,-6.6,5.5],[2.9,-10.1,5.3],[-.6,-10.6,5.2],[-6.1,-5.9,2.7],[-2.6,-4.9,3.7],[4.1,-2.9,2.6],[-2.1,-9.9,5.2],[-4.4,-1.1,.9],[5.9,-12.1,2.6],[-6.4,-8.9,2.2],[7.4,-4.9,1.6],[-.1,-14.9,1.6],[.4,-5.6,4.7],[2.9,-15.4,.9],[5.1,-13.6,1.9],[2.4,-.6,.7],[-2.6,-15.4,.9],[5.4,-2.1,1.7]]],
+ [8,-5.6,[[-.9,-5.9,5.5],[1.1,-4.9,5.5],[-1.4,-4.9,5.5],[3.6,-8.9,2.5],[4.6,-5.1,3.1],[-3.9,-9.1,2.2],[-4.9,-5.1,2.9],[.1,-6.6,5.4],[4.1,-1.4,1.6],[-1.1,-.9,2.1],[-2.1,-10.9,1.2]]],
+ [8,-6.8,[[1.4,-6.9,5.1],[-3.4,-7.6,4.1],[3.6,-7.6,3.9],[-4.6,-5.9,2.9],[-6.1,-10.1,1.7],[5.9,-10.4,1.5],[-1.9,-8.9,3.6],[-1.6,-2.6,1.2],[2.1,-1.6,1],[-3.9,-3.4,1.2],[1.9,-7.6,4.8],[4.1,-12.6,.7],[4.4,-5.6,2.7],[-5.6,-2.6,.7],[-2.1,-1.1,.7],[-1.9,-12.9,.7],[-5.6,-11.6,.9],[-6.4,-4.9,1.4],[1.9,-12.6,.7],[5.4,-11.6,.9]]],
+ [8,-6.4,[[3.4,-7.1,4.2],[-.9,-8.6,4.2],[-2.9,-2.6,2.2],[2.6,-1.9,2.2],[-6.6,-8.4,1.4],[-6.6,-4.6,1.4],[2.6,-11.9,1.6],[6.4,-4.6,1.9],[-2.9,-1.4,1.9],[-2.9,-5.1,2.4],[-6.6,-7.1,1.4],[5.6,-7.9,2.7],[-6.4,-3.4,1.2],[-6.1,-9.6,1.2],[-2.6,-12.4,1.1],[6.4,-3.4,1.3],[1.1,.1,.7],[3.6,-1.6,1.7]]],
+ [8.6,-5.6,[[-1.6,-6.6,5.5],[2.1,-6.6,5.4],[-.1,-3.9,5.4],[-5.6,-7.9,3.2],[5.6,-7.9,3.2],[-3.9,-3.9,3.2],[4.6,-3.4,2.4],[-4.4,-11.1,1.4],[2.4,-7.6,4.9],[-8.1,-10.4,.7],[4.9,-11.4,1.2],[7.9,-9.9,.9]]],
+ [8,-8.7,[[-.9,-3.9,3.9],[6.1,-6.4,3.5],[-6.4,-10.1,3.4],[6.1,-12.4,3.2],[-6.1,-6.1,3.7],[-.9,-13.9,2.2],[-.9,-9.9,2.2],[-5.4,-14.6,2.3],[2.1,-2.6,2.5],[-.9,-15.9,2.2],[-6.4,-12.1,3.4],[5.4,-14.9,1.9],[6.4,-9.9,3.2],[-3.9,-.1,.9],[3.6,-.1,.9],[-8.9,-3.1,.9],[-.9,-11.9,2.2],[7.6,-4.1,1.7],[4.1,-4.6,3],[-.9,-7.9,2.2],[-4.1,-15.9,1.4],[-2.9,-1.9,1.9]]]]
+const set=([u,v,a],k,den,m,n)=>{const t=k||den?a:0,c=cos(t),d=sin(t);return [u+m*c+n*d,v+n*c-m*d]}
+// Whether a plant at a place, from its region's middle, would grow into either of them.
+const feet=[...Array(8).keys()].map(k=>[delves,dens].flatMap((list,den)=>list[k][2].map(([m,n,r])=>[...set(den?lairAt:gateAt,k,den,m,n),r+1.7])))
+export const haunted=(k,u,v)=>feet[k].some(([x,z,r])=>(x-u)**2+(z-v)**2<r*r)
+// Their colliders and the lamp at each mouth. The plain shapes below bring none of their own.
+function footing(kit,k,[CX,CZ],den){
+ const spot=den?lairAt:gateAt
+ for(const [m,n,r] of (den?dens:delves)[k][2]){const [u,v]=set(spot,k,den,m,n);kit.block(CX+u,CZ+v,r)}
+ const [u,v]=set(spot,k,den,0,den?0:1),x=CX+u,z=CZ+v;kit.lamplight.push([x,kit.height(x,z)+2,z,den?1.6:1.3])
+}
+export const bear=(kit,centre)=>{footing(kit,0,centre,0);footing(kit,0,centre,1)}
 function bench(kit,[u,v,a],k,[CX,CZ],salt){
  const x=CX+u,z=CZ+v,t=carver(kit,x,kit.height(x,z),z,a,k*977+salt)
+ t.stop=t.glow=()=>{}
  // A smooth ring standing upright and facing the hero.
  t.ring=(m,h,n,r0,r1,l,color,count=16,kind=255,from=0,to=TAU)=>{
   for(let i=0;i<count;i++){
@@ -160,17 +192,14 @@ export function buildGate(kit,k,p,centre){
    glow(0,4,-1.2,1.8);glow(0,H+.6,-2.6,1.6)
   }
  ]
- make[k]();kit.setPlain(0)
- // What the carved doors in doors.js cover and the plain ones did not.
- const more={2:[[0,-10.5,4],[-5,-9.4,3.4],[5,-9.4,3.4],[-8.2,-8.4,2.5],[8.2,-8.4,2.5],[-7.7,.3,.9],[7.7,.3,.9]],3:[[-3.6,1.4,.8],[3.6,1.4,.8]],4:[[-7.2,-3.2,2.8],[7.2,-3.2,2.8]],5:[[-9.8,-4.2,1],[9.8,-4.2,1]],7:[[-5.4,-3.6,1.2],[5.4,-3.6,1.2],[-7.4,-3.6,1.2],[7.4,-3.6,1.2],[-9.2,-3.5,1],[9.2,-3.5,1]]}
- for(const q of more[k]||[])stop(...q)
+ make[k]();kit.setPlain(0);footing(kit,k,centre,0)
 }
 const finished=new Set([1,2,3,4,5,6,7])
 // The same chisel, with its middle moved.
-function carverAt(kit,t,m,n){const s=t.at(m,0,n),q=t.at(m,0,n+1),a=Math.atan2(q[0]-s[0],q[2]-s[2]),r=carver(kit,s[0],s[1],s[2],a,m*31+n*7+400|0);r.ring=(M,h,N,...o)=>t.ring(M+m,h,N+n,...o);return r}
+function carverAt(kit,t,m,n){const s=t.at(m,0,n),q=t.at(m,0,n+1),a=Math.atan2(q[0]-s[0],q[2]-s[2]),r=carver(kit,s[0],s[1],s[2],a,m*31+n*7+400|0);r.stop=r.glow=()=>{};r.ring=(M,h,N,...o)=>t.ring(M+m,h,N+n,...o);return r}
 
 export function buildLair(kit,k,p,centre){
- // What follows is hidden once lairs.js has raised the finished one. Its colliders and lamps stay.
+ // What follows is hidden once lairs.js has raised the finished one. Its colliders and lamps come from footing().
  if(finished.has(k))kit.setPlain(k+1)
  const {shadow,setFabric,mix}=kit,stone=p[4],flag=p[5],t=bench(kit,lairAt,k,centre,67),{range,at,b,rod,gem,lump,spin,both,stop,glow,ring,disc,braid,candle}=t
  const make=[null,
@@ -270,8 +299,5 @@ export function buildLair(kit,k,p,centre){
   }
  ]
  make[k]()
-  // The carved lairs reach further back than the plain ones did. Nobody walks through them.
-  const back={1:[[-3.6,-8,1.3],[3,-8.4,1.2]],2:[[0,-12.4,2],[-3.6,-12.2,2],[3.6,-12.2,2],[-6.8,-10.8,2],[6.8,-10.8,2],[-9.2,-8.6,2],[9.2,-8.6,2],[-4.6,-9,1.4],[4.6,-9,1.4]],4:[[-7,-11.8,1.9],[7,-11.8,1.9],[-4.4,-10.6,1.5],[6.6,-7.4,1.6],[-6.4,-2.2,1],[6.2,-2.2,1]],5:[[0,-11.4,1.8]],6:[[-6,-9.2,1.5],[6,-9.2,1.5]]}
-  for(const q of back[k]||[])stop(...q)
- kit.setPlain(0)
+ kit.setPlain(0);footing(kit,k,centre,1)
 }

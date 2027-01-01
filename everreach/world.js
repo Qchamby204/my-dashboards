@@ -1,7 +1,7 @@
 import * as T from './three.js';
 import {buildSunvale,townClear,crownDial,paving} from './sunvale.js';
 import {buildTown,townClearings} from './towns.js';
-import {buildGate,buildLair} from './gates.js';
+import {buildGate,buildLair,bear,haunted} from './gates.js';
 import {wonders,buildWonder,wonderAt,LEVEL,SLOPE} from './wonders.js';
 import {raiseSunvale,sunDial} from './hamlet.js'
 import {raiseEmberhold,slabs} from './emberhold.js';
@@ -698,7 +698,7 @@ export function buildWorld(scene){
   for(let k=0;k<8;k++){
     let [x,z]=centres[k],p=palette[k];
     buildWonder(kit,k,p,centres[k]);
-    if(k===0){buildSunvale(kit,p);continue}
+    if(k===0){buildSunvale(kit,p);bear(kit,centres[0]);continue}
     buildTown(kit,k,p,centres[k]);
     buildGate(kit,k,p,centres[k]);buildLair(kit,k,p,centres[k]);
   }
@@ -851,14 +851,14 @@ export function buildWorld(scene){
     }
   }
   // Nothing wild stands in a keeper's court: groves.js leaves it out, and it neither blocks nor shades.
-  const inCourt=(x,z)=>{const [u,v]=centres[zoneAt(x,z)];return zoneAt(x,z)>0&&plain>9&&cleared(x-u,z-v)},stop=(x,z,r)=>{if(!inCourt(x,z))block(x,z,r)},dim=(x,z,...o)=>{if(!inCourt(x,z))shadow(x,z,...o)};
+  const inCourt=(x,z)=>{const k=zoneAt(x,z),[u,v]=centres[k];return haunted(k,x-u,z-v)||k>0&&plain>9&&cleared(x-u,z-v)},stop=(x,z,r)=>{if(!inCourt(x,z))block(x,z,r)},dim=(x,z,...o)=>{if(!inCourt(x,z))shadow(x,z,...o)};
   function tree(x,z,s,p,k,fir=false,major=false){
     let y=height(x,z),u=x+s*range(-.16,.16),v=z+s*range(-.18,.18);
     if(plain)planted.push([major?'great':fir?'fir':'tree',x,z,s,sowing()]);
     select(x,z);dim(x+s*.5,z+s*.4,2.71*s,2.64*s,.63);
     dim(x,z,1.56*s,1.5*s,.71);
     // Painted trees have trunks too thick to walk through. Goldsteppe's firs are baobabs.
-    if(!major&&plain>9&&(k===3||k===4||k===5||k===7)&&!uprooted(k,x-centres[k][0],z-centres[k][1]))stop(x,z,(k===4&&fir?1.15:.4)*s);
+    if(!major&&plain&&!uprooted(k,x-centres[k][0],z-centres[k][1]))stop(x,z,(k===4&&fir?1.15:.4)*s);
     if(major){
       stop(x,z,.52*s);
       for(let j=0;j<18;j++)dim(x+s*range(-.76,4.72),z+s*range(.68,5.31),range(.6,1.62)*s,range(.62,1.93)*s,range(.22,.5));
@@ -1431,6 +1431,8 @@ export function buildWorld(scene){
       if(!k){const plain=off>152;if(v.plain!==plain){v.plain=plain;v.group.traverse(o=>{if(o.isMesh&&/^(WoodTrim|RockTrim|Gold|Trim_|RoundTilesGold|WindowGlass|Bush_)/.test(o.name)){if(plain){o.userData.kept=o.layers.mask;o.layers.mask=0}else if(o.userData.kept!==undefined)o.layers.mask=o.userData.kept}})}}if(v.group.visible)v.tick(time,camera,quality)}
     }
     if(!sown&&!stepWorld.simple)sow();
+    // Sunvale stands with the kit's trees until the painted ones are ready.
+    if(groves&&towns[0]?.shed){towns[0].shed();towns[0].shed=null}
     if(groves){breeze.value=time;groves.tick(camera,quality)}
     sky.position.copy(camera.position);
     windTime.value=time;windScale.value=quality===0?0:1;

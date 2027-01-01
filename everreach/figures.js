@@ -200,7 +200,8 @@ export const bodies={
  'arms-firstlight-bow':'models/arms-firstlight-bow.glb?v=c6af413bec4d',
  'arms-firstlight-knives':'models/arms-firstlight-knives.glb?v=4a802d82a9a8',
  'arms-firstlight-staff':'models/arms-firstlight-staff.glb?v=c1183f6ab5ad',
- 'arms-firstlight-axe':'models/arms-firstlight-axe.glb?v=44c9bd0b66f8'
+ 'arms-firstlight-axe':'models/arms-firstlight-axe.glb?v=44c9bd0b66f8',
+ 'long-shadow':'models/longshadow.glb?v=0b22a10b0da6'
 }
 
 // Ancestry: its face, its build, and the skin that shows on bare hands and chest.
@@ -208,9 +209,9 @@ const folk=[['human',1,1,1,'#d49173'],['highelf',.93,1.03,.96,'#f0c39c'],['darke
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 const cutName=(name,she)=>she&&bodies[name+'-w']?name+'-w':name,cut=(name,she)=>bodies[cutName(name,she)]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['set-hollowchoir','set-eclipse','set-gravetoll','set-drownedking','set-stormshard','set-duskwing','set-lasthour','set-warhorn','set-ashenmaw','set-gravebloom','set-galetyrant','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
+const helmed=new Set(['long-shadow','set-hollowchoir','set-eclipse','set-gravetoll','set-drownedking','set-stormshard','set-duskwing','set-lasthour','set-warhorn','set-ashenmaw','set-gravebloom','set-galetyrant','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
 // A full mask covers the face as well, beard and all.
-const masked=new Set(['set-hollowchoir','set-eclipse','set-gravetoll','set-drownedking','set-stormshard','set-duskwing','set-lasthour','set-warhorn','set-ashenmaw','set-gravebloom','set-galetyrant','set-wayfarer','set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
+const masked=new Set(['long-shadow','set-hollowchoir','set-eclipse','set-gravetoll','set-drownedking','set-stormshard','set-duskwing','set-lasthour','set-warhorn','set-ashenmaw','set-gravebloom','set-galetyrant','set-wayfarer','set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 // Everyone of a trade shares one cut. regalia.js gives each class and set its colours.
@@ -262,6 +263,14 @@ export function townsperson(model,{race=0,...who}){
 }
 // Travellers, companions and anyone else who fights: a hero's own armour.
 export const adventurer=(model,q)=>sculpted(model,bodyFor(q),{race:q.race,arms:armsFor(q),who:{...q,whole:true,she:q.she??isShe(q.name)},size:1.17})
+
+// The true form of the Long Shadow, for the end of chapter nine. It stands on a hero's joints, so every
+// pose, swing, brace and roar works. It brings its own clawed hands, so whatever the hero held is put away.
+export function longShadow(model){
+ for(const l of model.userData.rig.limbs)if(l.weapon)l.weapon.scale.setScalar(1e-4)
+ return sculpted(model,'long-shadow',{size:1.17})
+}
+export const callShadow=()=>request(bodies['long-shadow'])
 
 export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=who?.she??wear?.she,shown=()=>true}={}){
  const url=cut(name,she);if(!url||!model?.userData.rig?.limbs)return model
@@ -391,13 +400,13 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false
   g.boundingSphere=m.boundingSphere.clone();rig.add(g)
-  g.bind(new T.Skeleton(bones,shape?stretch(m.skeleton,own?n=>shape.S(n).multiply(match(limb(n),at,own)):shape.S,(stout[race]??1)+(own?name:''),!wear):m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.onBeforeRender=tick
+  g.bind(new T.Skeleton(bones,shape?stretch(m.skeleton,own?n=>shape.S(n).multiply(match(limb(n),at,own)):shape.S,(stout[race]??1)+(own?name:''),!wear&&name!=='long-shadow'):m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.onBeforeRender=tick
   g.visible=!g.userData.lod;worn.push(g)
  }
  if(f.cls===2&&!wear){const q=suit?.find(q=>q.worn>>7&1);f.spine=depth(q?.asset||asset,meshes.filter(m=>m.q===q).map(m=>m.mesh))}
  const helm=suit?.find(q=>q.worn&1)
  if(helm&&hollow.has(helm.name)&&!(helm.worn>>7&1)){const cap=new T.Mesh(skull,helm.name.startsWith('set-wayfarer')?leather:hood);cap.position.set(0,.13,-.05);if(cap.material===leather){cap.scale.set(1.16,1.3,1.1);cap.position.set(0,.125,-.04)}cap.userData.sculpted=true;f.head.add(cap)}
- const palms=wear?[]:fitHands(f,suit?.find(q=>q.worn>>3&1).name||name,flesh[race],{size:she?.92:1.04})
+ const palms=wear||name==='long-shadow'?[]:fitHands(f,suit?.find(q=>q.worn>>3&1).name||name,flesh[race],{size:she?.92:1.04})
  model.userData.figure={asset,meshes:worn,folk:!!wear,far(k){
   // Step 3 also thins what the hands hold. Only the lowest picture setting asks for it.
   const top=asset.steps[asset.steps.length-1]
