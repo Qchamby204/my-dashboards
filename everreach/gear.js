@@ -11,6 +11,7 @@ import {bestOmen} from './omens.js';
 import {troves,wornOf,gradeOf,share,roadFirst} from './troves.js';
 import {arsenal,families,armName,hasArm,armPlace,armWhere} from './families.js';
 import {levels} from './lore.js';
+import {wornCape,capeName} from './skills.js';
 import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
@@ -106,6 +107,7 @@ export function look(p){
   for(const s in p.transmog){const i=p.collection[p.transmog[s]];if(i&&g[s])g[s]=i}
   for(const s of wearable)if(g[s])g[s]=withTint(p,s,g[s]);
   if(g.back?.look)g.back={...g.back,shards:shardsLit(p)};
+  const cape=wornCape(p);if(cape)g.back={slot:'back',tier:0,rarity:0,name:capeName(cape.id),skillcape:cape};
   // Weapons are never part of a set, so four matching pieces lend the weapon their look.
   // A weapon style the player picked stays as picked.
   if(g.weapon&&!g.weapon.tier&&!g.weapon.arm&&g.weapon===p.gear.weapon){
@@ -266,7 +268,7 @@ const field=(a,b=[])=>Object.keys(a).map((k,j)=>{
  return '<span>'+ico(['weapon','health','defence','haste','crit','score'][j])+['Power','Health','Defence','Haste','Critical','Score'][j]+'<b>'+(pct?+(x*100).toFixed(1)+'%':x)+diff+'</b></span>'
 }).join('');
 const label=i=>(i.relic?'Relic · ':'')+(i.tier?'T'+i.tier+' · ':'')+ranks[i.rarity]+' · '+cap(i.slot)+' · iLvl '+i.ilvl;
-const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name:cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small>'+(leansOf(i).length?'<small class="g-lean">'+leanText(p,i)+'</small>':'')+'</span>'+extra;
+const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name+(i.plus?' +'+i.plus:''):cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small>'+(leansOf(i).length?'<small class="g-lean">'+leanText(p,i)+'</small>':'')+'</span>'+extra;
 const pane=(a,b)=>'<section class="g-pane">'+a+'</section><section class="g-pane">'+b+'</section>';
 const button=(id,name,cls='',disabled=false,hint='')=>'<button type="button" '+(hint?'aria-label="'+hint+'" title="'+hint+'" ':'')+'class="'+cls+'" data-gear-action="'+id+'" '+(disabled?'disabled':'')+'>'+name+'</button>';
 // Earned dyes are buttons. The others say where they come from.
@@ -348,7 +350,7 @@ export function gearPanel(el,p,tab,onChange){
       if(bag){
         right+='<div class="g-actions">'+button('equip','Equip','primary')+(treasured(pick)?'<small class="g-gold">'+(pick.look?'One of a kind':'Legendary')+' · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm ':'')+(spareTier(pick)?'Melt · 2 marks + ':confirm==='sell'?'sale ':'Sell ')+gold(price(pick))))+'</div>';
         right+='<p>Replaces '+(equipped?equipped.name+' · iLvl '+equipped.ilvl:'an empty slot')+'</p>';
-      }else right+='<div class="g-actions">'+button('style','Appearance'+(wearable.includes(slot)?' and dyes':'')+(p.transmog[slot]||p.dyed?.[slot]!=null?' · Active':''))+'</div>';
+      }else right+='<div class="g-actions">'+button('style','Appearance'+(wearable.includes(slot)?' and dyes':'')+(p.transmog[slot]||p.dyed?.[slot]!=null?' · Active':''))+(pick.look||pick.relic?'':'<button type="button" data-act="upgrade-'+slot+'">Upgrade</button>')+'</div>';
     }else right+='<div class="g-row g-detail">'+(bag?classGlyph(p):glyph(p,null,slot))+'<h4>'+(bag?'Character stats':cap(slot)+' · Empty')+'</h4></div>';
     right+='<div class="g-stats">'+field(old,bag&&pick?test(pick):undefined)+'</div>';
     const swap=bag&&pick?leanSwap(p,equipped,pick).filter(s=>s.endsWith(' damage')):[]; // the grid shows the rest

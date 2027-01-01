@@ -8,7 +8,12 @@ import {activityGrid} from './panelart.js'
 import {collectionPanel,encounter} from './collections.js'
 import {canCast,fishingGoal,fishingPanel} from './fishing.js'
 import {errand,requestsPanel,requestUse} from './requests.js'
-import {supplies,tradeGoal,tradesPanel,pelt,dose,ration,recipes} from './trades.js'
+import {tradeGoal,dose,ration,recipes} from './trades.js'
+import {skin,eat,train,base as worthOf,goods as grown,craft,mastered,capeName,capePerk,ids as skillIds} from './skills.js'
+import {raiseNodes,nodeModel,Harvest} from './harvest.js'
+import {workshopPanel} from './workshop.js'
+import {capeClock} from './skillcape.js'
+import {Toil} from './toil.js'
 import {FrameBudget,frameGap,stickPush} from './performance.js'
 import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
 import {addThreat,coverFor,jobs,chooseFoe,downFor,nextPlan,plans,rescueEvery,heroThreat,mostHurt,outfit,raise as rise,strike as strikeAlly,taunt} from './party.js'
@@ -55,7 +60,7 @@ import {castSun,gradeColour,casts} from './sun.js'
 import {skyMood,relief,edgeHero,outline,shadowEdge} from './light.js'
 import {Treads,complete} from './treads.js'
 import {Grass} from './grass.js'
-import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
+import {centres,allowed,zoneAt,poolAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {sculpted,townsperson,adventurer,bodyFor,armsFor,longShadow,callShadow} from './figures.js'
 import {lighten} from './thrift.js'
@@ -134,6 +139,21 @@ const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zo
  unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,perform:(n,i,x,z,band)=>{if(!muted)audio.perform(n,i,x,z,climate.night>.6,band)},festival:()=>festival,cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
  dialog:(a,b)=>dialog(a,b,true),button:(a,n,off)=>btn(a,n,'edge',off?'disabled':''),close:()=>closePanel(),loot:o=>loot(o),later:(fn,ms)=>{const h=p;setTimeout(()=>{if(p===h&&ui==='play')fn()},ms)},
  fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend,speak:(...a)=>speak(...a)})
+// Trees, seams, beds and pools, and what the screen says about them. Every find passes through `on`.
+const harvest=new Harvest({get p(){return p},get t(){return t},get scene(){return scene},get model(){return model},ground,remove,
+ shore:q=>poolAt(q.x,q.z)<2.3,busy:()=>t<aggro||!!death||!!held()||!!run,say:msg=>notify(msg,2600),
+ sound:(name,at)=>playSound(name,at||p),on:(r,j)=>{toil.gain(j.skill,r,{g:j.g});if(r.up||r.heart)save()},
+ show:e=>{removeUnit(e);if(near.includes(e)&&!showUnit(e))near=near.filter(o=>o!==e)},
+ walk:(e,dt,stop)=>{const moved=chase(p,e,6.6,dt,stop);p.angle=Math.atan2(e.x-p.x,e.z-p.z);return moved}})
+const toil=new Toil({get p(){return p},get t(){return t},get el(){return $('#craft')},float:(...a)=>floatAt(p,...a),announce,sound,
+ ascend:()=>ascend(3,.9,1.8,6),later:fn=>{const h=p;setTimeout(()=>{if(p===h)fn()},screen?900:1900)},master})
+// Level 99. The cape goes on in front of everyone, and the tenth brings one more.
+function master(k){
+ const cape=k=>({slot:'back',cape:k,name:capeName(k),note:'Level 99 · '+capePerk(k)}),all=mastered(p).length===skillIds.length
+ if(run||death||held()||ui!=='play')return setTimeout(()=>p&&master(k),4000)
+ const next=all&&k!=='all'?()=>{closePanel();setTimeout(()=>master('all'),600)}:null
+ clearPanel();if(!reveal(cape(k),next)){craft(p).cape=k;gearChanged()}
+}
 function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
 function befriend(e,on){
  if(on){introduce(p,e);friends.push(e);outfit(e,st.maxHp)}else{const n=friends.indexOf(e);if(n>=0)friends.splice(n,1);if(ward===e)ward=null}
@@ -245,7 +265,7 @@ function ride(){
  steed.position.copy(model.position);steed.rotation.y=model.rotation.y;sound('open');flash(p,0xffe2a0,1.3)
 }
 // Anything the hero does with their hands ends the ride.
-const busyHands=()=>run||t<aggro||approach||queued||rollCast||dash||t-rollAt<rollTime||t<hitTime||!!model.userData.dance&&t<model.userData.dance.start+model.userData.dance.length
+const busyHands=()=>run||harvest.job||t<aggro||approach||queued||rollCast||dash||t-rollAt<rollTime||t<hitTime||!!model.userData.dance&&t<model.userData.dance.start+model.userData.dance.length
 // Making a figure is tried twice, so that one slip never leaves anyone invisible.
 const steady=make=>{try{return make()}catch(e){console.warn('Made again after a slip',e);return make()}}
 function makePlayer(){
@@ -654,7 +674,7 @@ function playerAttack(foe,k){
 }
 
 function clearUnits(){
- tale.clear()
+ tale.clear();harvest.reset()
  ward=null
  endTalk();chat=waiting=null;hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
@@ -758,7 +778,7 @@ function valePeople(){
 }
 function populate(){
  clearUnits();lightWonders();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)
-  if(!i)smallShadow();supplies(p,i,unit,(i,x,z)=>validSpot(pos(i,x,z)),e=>openPanel('Trades',e),t)}
+  if(!i)smallShadow();raiseNodes(p,i,unit,(i,x,z)=>validSpot(pos(i,x,z)),e=>harvest.begin(e))}
  living.roam()
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
  placeBounties();tale.place(here());fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0;pullIn=1
@@ -773,7 +793,8 @@ function companion(){
 }
 function objectModel(e){
  if(locationTypes.includes(e.poi))return landmark(e.poi,e.i,e.empty)
- if(e.poi==='supply'||e.poi==='herb')return forage(e.kindTrade,e.i)
+ if(e.poi==='supply')return nodeModel(e)
+ if(e.poi==='herb')return forage(e.kindTrade,e.i)
  const m=new T.Group(),part=(geo,c,x,y,z,glow=false)=>{let o=new T.Mesh(geo,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.6}));o.position.set(x,y,z);m.add(o);return o}
  if(e.poi==='cave'){
   part(new T.OctahedronGeometry(.26),0x8cffff,0,2.5,1,true).scale.y=1.7
@@ -1150,7 +1171,7 @@ function kill(e){
  let i=e.i,n=p.progress[i],delta=e.level-p.level
  const k=(e.boss?7:e.elite||e.rival?3:e.tale?.8:e.champion?3:e.rare?4:e.share??1),gain=Math.ceil(xpKill(e.level)*k*cl(1+delta*.12,.09,1.45))
  earn(gain,(2+e.level)*k)
- if(e.name===beasts[i]){pelt(p);bounty({type:'cull'},i)}
+ if(e.name===beasts[i]){toil.gain('hunt',skin(p,i),{g:i});bounty({type:'cull'},i)}
  if(e.bySkill)bounty({type:'finish'},i)
  bounty({type:'spree'},i)
  if(e.champion){e.dead=true;bounty({type:'champion',name:e.name},i)}
@@ -1401,17 +1422,18 @@ function victory(){
 // Set pieces and legendaries get their own moment before the reckoning.
 let shown=null
 function reveal(item,then){
- if(!item||!(item.tier||item.suit||item.arm||item.rarity===4||item.fable)||shown===item)return false
+ if(!item||!(item.cape||item.tier||item.suit||item.arm||item.rarity===4||item.fable)||shown===item)return false
  shown=item;display('toast',false);resetInput()
  const was=screen;screen='dialog';holdFocus();display('panel',true)
  const beat=k=>{if(k==='gather')playSound('omen',p);else if(k==='strike'){sound('loot3');sting('level')}}
- if(!unveil($('#panel'),{p,item,look,set:item.tier?orders[item.tier-1]:troves[item.suit]?.n||arsenal[item.arm]?.n||'',ring:beat,buttons:btn('unveil-1','Wear it','btn')+btn('unveil-0','Keep in bag')})){screen=was;display('panel',false);return false}
+ if(!unveil($('#panel'),{p,item,look,set:item.tier?orders[item.tier-1]:troves[item.suit]?.n||arsenal[item.arm]?.n||'',ring:beat,buttons:btn('unveil-1','Wear it','btn')+btn('unveil-0',item.cape?'Not now':'Keep in bag')})){screen=was;display('panel',false);return false}
  unveiled=then;return true
 }
 let unveiled=null
 function endReveal(wear){
  const then=unveiled,item=shown;unveiled=null
- if(wear){offer=item;wearOffer();save()}
+ if(wear&&item.cape){craft(p).cape=item.cape;sound('equip');gearChanged()}
+ else if(wear){offer=item;wearOffer();save()}
  if(then)then();else closePanel()
 }
 function results(){
@@ -1568,7 +1590,7 @@ function move(a,dx,dz){
 }
 // The broken wagon lies beside its marker and turns with it.
 const wagonAt=e=>{const c=Math.cos(e.m?.rotation.y||0),n=Math.sin(e.m?.rotation.y||0);return {x:e.x-.94*c-2.17*n,z:e.z+.94*n-2.17*c}}
-const solidProp=(a,x,z)=>!run&&near.some(e=>e.poi==='rescue'&&e.m&&!e.look&&(w=>{const d=dist(w,{x,z});return d<1.75&&d<dist(w,a)})(wagonAt(e)))
+const solidProp=(a,x,z)=>!run&&near.some(e=>e.skill==='wood'&&e.m?(d=>d<.8&&d<dist(e,a))(dist(e,{x,z})):e.poi==='rescue'&&e.m&&!e.look&&(w=>{const d=dist(w,{x,z});return d<1.75&&d<dist(w,a)})(wagonAt(e)))
 // The hero follows the edge of whatever they brush against, and stops only when they walk straight at it.
 // In a corner they keep to the way they were going, or they would shudder from side to side.
 const brush={side:0,dir:0,end:0}
@@ -1889,7 +1911,9 @@ function uiTick(){
  looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&!e.duty&&dist(p,e)<4.8&&usable(p,e,!!target||t<aggro)).sort((a,b)=>want(a)-want(b))[0]
  if(!run)looting=requestUse(p,entities,()=>openPanel('Requests'))||bondUse(p,entities,()=>openPanel('Bonds'))||looting
  if(!run&&p.standing?.task)looting=townUse(p,townGoal(p,entities,lodging,living.fest),()=>openPanel('Standing'))||looting
- if(!run&&canCast(p,here())&&(!looting||fishingGoal(p)))looting={x:p.x,z:p.z,prompt:'Fish here',use:()=>openPanel('Fishing')}
+ if(!run&&canCast(p,here())&&(!looting||fishingGoal(p)))looting={x:p.x,z:p.z,prompt:'Fish here',use:()=>{const i=here(),[x,z]=poolAt.centre(i);fishingGoal(p)?openPanel('Fishing'):harvest.begin({x,z,i,poi:'pool'},'fish',i)}}
+ if(harvest.job)looting=null
+ toil.tick()
  display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  guideTick();tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw+swing);display('event',!!story)
@@ -1990,6 +2014,7 @@ function stepPlay(dt){
   glide(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
  }
  striding=moving;if(!moving&&!rolling)carried=0
+ const steered=moving||rolling||!!dash||approach
  if(dash&&!rolling){
   if(dash.foe.wait||!dash.foe.m||t>dash.end||!chase(p,dash.foe,34,dt,dash.foe.boss?3.6:2.4))dash=null
   else{moving=true;p.angle=Math.atan2(dash.foe.x-p.x,dash.foe.z-p.z)}
@@ -2012,6 +2037,7 @@ function stepPlay(dt){
   glide(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
   if(walked<4&&(walked+=s)>=4)learn('move')
  }
+ if(!run&&harvest.step(dt,steered))moving=striding=true
  if(!run&&old!==here()){checkZone();if(ui==='movie')return}
  if(target&&(!target.m||target.wait||dist(p,target)>39))select(null)
  if(target&&!target.locked&&!rolling){
@@ -2042,6 +2068,7 @@ function stepPlay(dt){
  stir({fight:model.userData.ready,health:p.hp/st.maxHp,move:model.userData.dance,night:run?0:climate.night,still:calm()},dt)
  thin()
  animateActor(model,!steed&&(moving||rolling),0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
+ harvest.carry()
  if(steed){
   steed.position.set(p.x,y,p.z);steed.rotation.y=model.rotation.y
   animateActor(steed,moving);perch=astride(model,steed)
@@ -2063,7 +2090,7 @@ function stepPlay(dt){
   else if(e.face!=null&&!e.look){e.m.rotation.y=e.face;animateActor(e.m,walk,e.v)}
   else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||e.folk&&living.fest||e.seat||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
  }
- if(t>aggro&&p.hp<st.maxHp&&t>healTime){healTime=t+1;heal(st.maxHp*(.06+ration(p)),false)}
+ if(t>aggro&&p.hp<st.maxHp&&t>healTime){healTime=t+1;if(p.hp<st.maxHp*.75){const g=eat(p);if(g>=0)floatAt(p,'Ate '+grown.meal[g].toLowerCase(),'#ffe2a0',2.4)}heal(st.maxHp*(.06+ration(p)),false)}
  if(t>saveTimer){saveTimer=t+6;save();if(!run&&t>aggro)turnPage()}
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
@@ -2122,8 +2149,8 @@ function labels(){
   let d=dist(e,p)
   const talking=e.speechUntil>t
   if(talking?e.label.said!==e.speech:e.label.said){e.label.said=talking?e.speech:'';e.label.querySelector('q')?.remove();if(talking){const q=doc.createElement('q');q.textContent=e.speech;e.label.prepend(q)}}
-  if((d>(e.folk?(talking||e.prop&&!e.paws?26:e.road?15:9):e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
-  let y=e.look?propHeight(e):e.folk?e.folk==='child'?1.95:e.prop?e.low??3.2:2.83:locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.poi==='supply'||e.poi==='herb'?1.75:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
+  if((d>(e.folk?(talking||e.prop&&!e.paws?26:e.road?15:9):e.boss?33:e.skill?e.spent?0:7:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
+  let y=e.look?propHeight(e):e.folk?e.folk==='child'?1.95:e.prop?e.low??3.2:2.83:locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.skill==='wood'?2.9:e.poi==='supply'||e.poi==='herb'?1.75:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
   project(e.label,e.x,e.m.position.y+y,e.z,e===target)
   if(e.label.hidden)continue
   const X=(proj.x+1)*innerWidth/2,Y=(1-proj.y)*innerHeight/2
@@ -2154,7 +2181,7 @@ function loop(now){
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
  const level=budget.detail(quality)
- t+=dt;frame++;finishClock(calm()?0:t);tickArms(calm()?0:t%628)
+ t+=dt;frame++;finishClock(calm()?0:t);capeClock(calm()?0:t%628);tickArms(calm()?0:t%628)
  if(ui==='create')animatePreview(dt)
  if(ui==='movie')animateMovie(dt)
  if(ui==='play'){p.played+=dt;stepPlay(dt)}
@@ -2291,9 +2318,11 @@ function openPanel(tab,node){
   lift:(basket,line)=>{living.lift(basket);announce('Lantern keeper',line,4300)}})
  else if(tab==='Stable')disposePanel=stablePanel({p,pane,save,ride:()=>{closePanel();if(steed)unseat();ride()}})
  else if(tab==='Bonds')disposePanel=bondsPanel({p,pane,entities,save,run,close:closePanel})
- else if(tab==='Fishing')disposePanel=fishingPanel({p,pane,i:here(),climate,run,save,close:closePanel})
+ else if(tab==='Fishing')disposePanel=fishingPanel({p,pane,i:here(),climate,run,save,close:closePanel,caught:f=>{const xp=worthOf[f.i]*[4,8,16,60][f.rank],up=train(p,'fish',xp);if(up)toil.up('fish',up);return ' · +'+xp+' Fishing XP'}})
  else if(tab==='Requests')disposePanel=requestsPanel({p,pane,i:here(),entities,run,earn,save,close:closePanel})
- else if(tab==='Trades')disposePanel=tradesPanel({p,pane,node,run,save,refresh:refreshUI,close:closePanel,retire:e=>{e.wait=t+45;updateNear()}})
+ else if(tab==='Trades')disposePanel=workshopPanel({p,pane,open:node,run,zone:here(),save,refresh:gearChanged,close:closePanel,go:openPanel,levelUp:(k,n)=>toil.up(k,n),sound,
+  wear:item=>{offer=item;wearOffer();display('toast',false)},
+  forge:(o,name)=>{const item=roll(p,{slot:o.slot,rarity:o.rarity,level:o.level});Object.assign(item,{name,ilvl:o.ilvl,made:true});p.inventory.push(item);return item}})
  else if(tab==='Notes')disposePanel=collectionPanel({p,pane,i:here(),save})
  else{
   pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+myFace()+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+(p.deeds?p.deeds+(p.deeds===1?' road deed · ':' road deeds · '):'')+(p.met?.length?p.met.length+(p.met.length===1?' person met · ':' people met · '):'')+(p.pets?.length?p.pets.length+' of 8 pets greeted · ':'')+Math.floor(p.played/60)+' minutes played</p><div class="row">'+resumeButton(p,run,btn)+btn('home','Save and exit','btn')+btn('help','How to play')+'</div>'+activityGrid()+'<div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,fight.m)+'</small>')+'</b><small>'+(j?describe(p,j,fight.m):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
@@ -2427,6 +2456,8 @@ doc.addEventListener('click',e=>{
   case 'order':plan=nextPlan(plan);notify(plan+'. '+plans[plan].say,3200);break
   case 'Journal':openPanel(run||p.trial&&b.id==='objective'&&!p.trackSide?'Journey':'Journal');break
   case 'Journey':if(selectedMode==='Vault'&&!run)selectedMode='Dungeon';openPanel('Journey');break
+  case 'upgrade':openPanel('Trades','upgrade:'+n);break
+  case 'craft':openPanel('Trades',toil.k);break
   case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Trades':case 'Requests':case 'Fishing':case 'Bonds':case 'Standing':case 'Stable':case 'Menu':openPanel(a);break
   case 'mode':selectedMode=n;openPanel('Journey');break
   // Opens the page where the goal can be started: the right fight, or the map when it is somewhere else.

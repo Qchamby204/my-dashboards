@@ -5,7 +5,7 @@ import {Reading,voiceFor,stings} from './score.js'
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),KEY='er.mix'
 const defaults={music:.7,ambience:.8,effects:.9}
 // Loudness trims, relative to a standard effect.
-const trim={talk0:.34,talk1:.32,talk2:.28,talk3:.26,tap:.22,open:.3,close:.26,page:.42,deny:.3,equip:.6,coin:.34,loot0:.3,loot1:.32,loot2:.36,loot3:.42,gather:.36,discover:.42,bell:.5,potion:.4,heal:.3,
+const trim={talk0:.34,talk1:.32,talk2:.28,talk3:.26,tap:.22,open:.3,close:.26,page:.42,deny:.3,equip:.6,coin:.34,loot0:.3,loot1:.32,loot2:.36,loot3:.42,gather:.36,pick:.34,snip:.26,plop:.34,timber:.5,skillup:.42,mastery:.6,discover:.42,bell:.5,potion:.4,heal:.3,
  swing:.3,swingHeavy:.42,stab:.3,bow:.46,arrowHit:.5,flesh:.55,armour:.5,stone:.55,crit:.62,guard:.62,hurt:.6,shield:.44,fall:.5,fallBig:.9,
  fire:.5,frost:.4,holy:.36,shadow:.46,nature:.42,storm:.56,arcane:.34,burst:.6,warn:.5,
  call0:.5,call1:.55,call2:.36,call3:.6,call4:.5,pain0:.36,pain1:.42,pain2:.3,pain3:.5,pain4:.42,howl:.3,growlBig:.75,roar:.85,keep1:.7,keep2:.8,keep3:.62,keep4:.85,keep5:.75,keep6:.85,keep7:.85,

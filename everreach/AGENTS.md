@@ -69,7 +69,11 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. Starfall, Goldsteppe, Thornwild and Dawnspire swap in two painted trees each (`painted`) once the hero is near. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
 | `boulders.js` | Every loose stone in the wild: shapes cut from planes with bevelled edges, and one paint table per region (`beds`: tone, moss or snow, bands, glowing cracks). Used by `groves.js` and `hamlet.js`. Rock that is part of the plain world is painted in `stoneCode` in `paint.js` |
 | Smooth modelled bodies from blended masses | `flesh.js` |
-| Trades, recipes and gathering spots; the six short games; gathered plants and ore | `trades.js` (`plots` holds open ground checked beside every town), `tradegames.js`, `forage.js` |
+| The ten skills from 1 to 99: experience, grades, recipes, upgrades to +10, meals, draughts and capes | `skills.js` holds every number and nothing that draws, saved in `p.craft`; checked by `tests/skills.mjs`. Grade 0 of ore, herbs and hides stays in `p.trades` for older saves, so spend goods with `owned` and `spend` |
+| Trees, seams and herb beds in the world, the tools, one try each beat | `harvest.js` (`groves`; `plots` in `trades.js`), plants and ore in `forage.js`, work poses in `toil()` in `motion.js`. A find passes through `on` of `harvest` in `main.js`: the one place for anything extra a find can bring |
+| The Skills screen; the ring, numbers and banners while working | `workshop.js`; `toil.js` |
+| The capes for level 99, three looks, emblems that are also the skill icons | `skillcape.js`; `setFashion` picks the look, worn through `look()` in `gear.js`, shown by `master()` in `main.js` |
+| The eleven old recipes and their short games | `trades.js`, `tradegames.js` |
 | Local requests; fishing and its line game; collections and titles; town standing | `requests.js`, `fishing.js` and `angling.js`, `collections.js` and `inscriptions.js`, `standing.js` |
 | Companion stories | `pacts.js`, saved in `p.pacts`. Friendships on the road are `bonds.js` and `p.bonds`. Never mix the two: they have different shapes |
 | How those screens look | `activities.css` and `panelart.js`. Pictures come from `trades.webp` and `fish.webp`, made by `tools/blender/sheets.py` |
@@ -124,6 +128,7 @@ node tests/release.mjs
 node tests/visuals.mjs
 node tests/mobile.mjs
 node tests/saves.mjs
+node tests/skills.mjs
 node tests/guide.mjs
 node tests/classes.mjs
 node tests/rewards.mjs

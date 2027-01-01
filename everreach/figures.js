@@ -331,6 +331,8 @@ export const bodyFor=({cls=0,gear={}})=>suitFor(cls,gear.chest)
 export function outfit({cls=0,gear={}}){
  const list=new Map()
  for(const s of ['chest',...parts,'tails']){
+  // A skill cape takes the place of whatever the suit has on its back.
+  if(s==='back'&&gear.back?.skillcape)continue
   const item=s==='tails'?gear.back&&!tailless.has(suitFor(cls,gear.back))?gear.back:gear.legs:gear[s],name=suitFor(cls,item),key=suits.has(name)||redyed(item)?name+finery(cls,item):name
   if(!list.has(key))list.set(key,{name,item,worn:0})
   list.get(key).worn|=1<<(s==='tails'?8:parts.indexOf(s))
@@ -340,7 +342,7 @@ export function outfit({cls=0,gear={}}){
   const name=suitFor(cls,null);if(!list.has(name))list.set(name,{name,item:null,worn:0});list.get(name).worn|=1<<9
  }
 // Firstlight goes through the cutter even when worn complete, because its sunburst is cut there.
- return list.size>1?[...list.values()]:[]
+ return list.size>1||gear.back?.skillcape?[...list.values()]:[]
 }
 
 // The weapons that belong to a set, for the hands that hold them.
