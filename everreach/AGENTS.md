@@ -35,7 +35,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Sculpted heroes and set weapons: which body a hero wears, fitting it to the joints in `models.js` | `figures.js`; made with `tools/blender/` (read its README), checked by `tests/figures.mjs` |
 | Armour shown piece by piece: which part of a suit belongs to which slot | `pieces.js`. `usual` holds the cuts in metres, `own` the exceptions for one suit. `outfit()` in `figures.js` picks the suits a hero mixes and `match` fits them to one body. A new suit needs a look from behind with each piece worn alone |
 | Sets that answer to a fight; the ring of light on the Firstlight helm | `stirring.js`: `ways` says how a set's corners move, `stir()` how bright and how open each set is. It reads fight, health and attacks once a frame and touches the hero only |
-| Footsteps of a complete set | `treads.js`: one shape for each tier in the shader and its seconds in `last`. `complete()` says which set counts |
+| Footsteps of a complete set | `treads.js`: one shape for each tier in the shader and its seconds in `last`. `complete()` says which set counts; sets without a tier are in `named` |
 | Light edge round the hero | `outline()` and `edgeHero()` in `light.js`, one colour for each region. Only the hero's own materials carry it |
 | Levelling gear in the colours of its region | `road` in `models.js`, one colour for each stretch of levels, dyed by `tone` in `regalia.js` and by `retone()` in `dyes.js` for bag pictures |
 | Full-screen reveal of a set piece or legendary | `reveal.js`, opened by `reveal()` in `main.js` before the results and after a world boss |

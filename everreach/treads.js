@@ -4,10 +4,14 @@ import * as T from './three.js'
 import {feel} from './feel.js'
 import {dayTint} from './light.js'
 const STEPS=18,BITS=6,EACH=BITS+1,COUNT=STEPS*EACH
-// The tier of a complete set, eight pieces as its last bonus asks, or 0.
-export const complete=gear=>{const t=gear?.chest?.tier||0;return t&&Object.values(gear).filter(i=>i?.tier===t).length>=8?t:0}
+// Sets without a tier go by name, and take the next numbers after Firstlight.
+const named={hollowchoir:9}
+// Which mark a complete set leaves, eight pieces as its last bonus asks, or 0.
+export const complete=gear=>{
+ const c=gear?.chest,of=i=>named[i?.suit]||i?.tier||0,k=of(c);return k&&Object.values(gear).filter(i=>of(i)===k).length>=8?k:0
+}
 // How long each set's marks last, in seconds.
-const last=[0,2.2,2.6,3,2.8,2.6,3.6,2.6,2.6]
+const last=[0,2.2,2.6,3,2.8,2.6,3.6,2.6,2.6,3]
 export class Treads{
  // hero() is the model whose steps count, tier() the set it wears, slope(x,z) the lie of the land.
  constructor({hero,tier,slope}){
@@ -55,7 +59,7 @@ export class Treads{
       c=kind==6?mix(vec3(.98,.42,.66),vec3(1.,.86,.93),p.y*.5+.5):mix(vec3(.55,.24,.1),vec3(.95,.6,.28),p.y*.5+.5);c*=day;a=body*fade;
      }else{
       float core=exp(-r*r*7.),ray=kind==7?0.:max(0.,1.-abs(p.x*p.y)*26.)*(1.-smoothstep(.1,.95,r));
-      c=kind==3?vec3(.66,.9,1.):kind==4?vec3(.78,.56,1.):kind==7?mix(vec3(1.,.78,.3),vec3(1.,.26,.05),age*1.3):kind==8?vec3(1.,.95,.78):kind==5?vec3(1.,.76,.26):vec3(.98,.84,.52);
+      c=kind==3?vec3(.66,.9,1.):kind==4?vec3(.78,.56,1.):kind==7?mix(vec3(1.,.78,.3),vec3(1.,.26,.05),age*1.3):kind==8?vec3(1.,.95,.78):kind==9?vec3(.37,.94,.86):kind==5?vec3(1.,.76,.26):vec3(.98,.84,.52);
       glow=(core+ray*.8)*fade;c=mix(c,vec3(1.),core*.55);
      }
     }else if(kind==3){ // a frost flower spreads out from the heel
@@ -93,6 +97,10 @@ export class Treads{
     }else if(kind==8){ // the first light: a small sun
      float disk=1.-smoothstep(.24,.3,r),ring=line(r-.42,.06),q=slice(p,12.).y,ray=line(q,.07*(1.1-r))*smoothstep(.48,.52,r)*(1.-smoothstep(.72,.95,r));
      float s=max(max(disk,ring),ray);c=mix(vec3(1.,.8,.36),vec3(1.,.98,.88),s);a=s*.75*out_;glow=(s*.4+exp(-r*r*3.5)*.3)*out_;
+    }else if(kind==9){ // a note dying away in an empty hall: rings that widen, and one pipe's mouth
+     float s=0.;for(int i=0;i<3;i++){float w=age*1.5-.16*float(i);if(w>0.)s=max(s,line(r-min(.92,.16+w*.8),.045)*(1.-smoothstep(.5,1.1,w)));}
+     float mouth=line(length(p*vec2(1.7,1.))-.2,.06);s=max(s,mouth*.9);
+     c=mix(vec3(.2,.7,.64),vec3(.45,.98,.9),s);a=s*.7*out_;glow=(s*.22+exp(-r*r*5.)*.28)*out_;
     }else if(kind==2){ // a ring of copper thorns
      float w=atan(p.y,p.x),vine=line(r-.55-.05*sin(w*5.+seed*6.),.09),th=slice(p,9.).y,thorn=line(th,.11*max(0.,.95-r)*2.)*step(.52,r)*(1.-smoothstep(.8,.92,r));
      float s=max(vine,thorn);c=mix(vec3(.42,.17,.08),vec3(.94,.56,.25),.5+.5*sin(w*3.+1.))*day;a=s*.9*smoothstep(0.,.15,age)*out_;
