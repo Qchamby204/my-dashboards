@@ -2,6 +2,7 @@
 // warm edge catches, cooler occlusion and continuous curved normals.
 // All profiles are points along Y, with radius X, radius Z and optional offsets.
 import {tints} from './tints.js';
+import {troves} from './troves.js';
 import {levels} from './lore.js'
 import {armed,forge} from './arms.js';
 import * as T from './three.js';
@@ -256,9 +257,9 @@ function part(parent,name,x=0,y=0,z=0){
 const cut=[METAL,METAL,HIDE,HIDE,CLOTH,CLOTH,CLOTH,HIDE,[.5,0,.1]];
 function style(cls,item){
   const [base,fabric,edging,light]=classes[cls],t=item?.tier||0,r=item?.rarity||0;
-  const body=cut[cls];
-  if(t&&orders[t]){
-    const [m,c,e,g]=orders[t];
+  const body=cut[cls],own=troves[item?.suit]?.colours||t&&orders[t];
+  if(own){
+    const [m,c,e,g]=own;
     return [dye(m,body),dye(item.dye!=null?tints[item.dye].hex:c,CLOTH),dye(e,METAL),dye(g,GLOW),t,r,false];
   }
   const rank=Math.min(1,(item?.level||0)/62),plain=r===0;

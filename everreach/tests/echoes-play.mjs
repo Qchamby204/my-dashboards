@@ -41,6 +41,7 @@ function exercise(){
    assert.equal(p.wins.Raid,wins+1)
    assert(p.marks>marks&&p.inventory.length>items)
    assert(p.inventory.includes(run.result.item))
+   assert.equal(run.result.item.suit,'hollowchoir')
   }
   return name
  }

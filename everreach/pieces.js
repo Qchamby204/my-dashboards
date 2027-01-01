@@ -6,13 +6,14 @@ const HEAD=0,SHOULDERS=1,CHEST=2,HANDS=3,WAIST=4,LEGS=5,FEET=6,BACK=7,TAILS=8,LI
 // Metres in the rest pose. `glove` runs along the arm: 1 is the elbow, 2 the wrist. What stands
 // further back than `pack`, above the belt, is a cloak, a pack or wings. Coat tails count apart, as
 // they go with the cloak if there is one and with the trousers if not.
-const usual={neck:1.67,chin:1.6,brow:.17,pad:1.46,inner:.2,glove:1.12,belt:1.29,hem:1.13,boot:.46,calf:.145,tail:-.07,pack:-.4,halo:-9,wide:.27,robe:false,cape:0}
+const usual={neck:1.67,chin:1.6,brow:.17,pad:1.46,inner:.2,glove:1.12,belt:1.29,hem:1.13,boot:.46,calf:.145,tail:-.07,pack:-.4,rise:0,halo:-9,wide:.27,robe:false,cape:0}
 const robe={robe:true},short={calf:.22}
 const own={
  'recruit-mage':robe,'recruit-warlock':robe,'recruit-priest':robe,'robe-fine':robe,'set-sunlion-robe':robe,
  'set-cinder-robe':{...robe,pack:-.17},'mage-winterglass':{...robe,pack:-.17,cape:.6},
  'recruit-hunter':short,'recruit-rogue':short,'recruit-druid':short,'recruit-shaman':short,'leather-fine':short,'set-winterglass-leather':short,'set-cinder-leather':short,
- 'set-sunlion-leather':{...short,boot:.36,pack:-.17},'set-wayfarer':{...short,pack:-.23,nape:-.05,side:.165},'set-firstlight':{halo:-.17}
+ 'set-sunlion-leather':{...short,boot:.36,pack:-.17},'set-wayfarer':{...short,pack:-.23,nape:-.05,side:.165},'set-firstlight':{halo:-.17},
+ 'set-hollowchoir':{...robe,pack:-.155,rise:1.44,pad:1.42,inner:.16,tail:-9},'set-hollowchoir-w':{pack:-.118}
 }
 const bare=/^recruit|fine|warrior-plate/                       // these leave the head to the hero's own face
 const along=(v,a,b)=>{const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z;return((v.x-a.x)*x+(v.y-a.y)*y+(v.z-a.z)*z)/(x*x+y*y+z*z)}
@@ -21,7 +22,7 @@ function slotOf(v,bone,at,q,crowned){
  const s=v.x>0?'l':'r',x=Math.abs(v.x),inside=v.y>1.58?Math.min(q.inner,.135):q.inner
  if(q.side&&v.y>1.6&&v.z<q.nape)return x>q.side?SHOULDERS:BACK
  if(bone==='head'&&v.y>1.6&&v.z>(q.nape||q.pack-.12))return crowned?HEAD:CHEST
- if(v.y>q.hem&&v.z<q.pack)return BACK
+ if(v.y>Math.max(q.hem,q.rise)&&v.z<q.pack)return BACK
  if(crowned&&v.y>1.6&&v.z<q.halo&&Math.hypot(v.x,v.y-1.825)<.42)return HEAD
  if(/^(elbow|hand|arm)/.test(bone)){
   const e=at['elbow'+s],t=bone[0]==='h'?2:bone[0]==='e'?1+along(v,e,at['hand'+s]):along(v,at['arm'+s],e)
@@ -41,13 +42,15 @@ function slotOf(v,bone,at,q,crowned){
  return v.z<q.tail&&(v.y>.85||d2>.12)?TAILS:LEGS
 }
 // These were sculpted with something large on the back. Without it the chest or the helm is open behind.
-export const open=new Set(['mage-winterglass','set-sunlion-leather','set-wayfarer']),hollow=new Set([...open,'set-cinder-robe'])
+export const open=new Set(['set-hollowchoir','set-hollowchoir-w','mage-winterglass','set-sunlion-leather','set-wayfarer']),hollow=new Set([...open,'set-cinder-robe'])
+// Nothing below the belt belongs to these backs, so the coat tails stay with the trousers.
+export const tailless=new Set(['set-hollowchoir'])
 // Each corner of a suit: the slot it belongs to, and whether the chest or the legs also run on
 // underneath there, so that no gap opens where another suit's piece begins.
 const maps=new Map()
 export function label(mesh,name){
  const g=mesh.geometry;if(maps.has(g))return maps.get(g)
- const plain=name.replace(/-w$/,''),q={...usual,...own[plain]},crowned=!bare.test(plain),P=g.attributes.position,B=g.attributes.skinIndex,W=g.attributes.skinWeight,n=P.count,slot=new Uint8Array(n),under=new Uint16Array(n),v=new T.Vector3(),at={}
+ const plain=name.replace(/-w$/,''),q={...usual,...own[plain],...own[name]},crowned=!bare.test(plain),P=g.attributes.position,B=g.attributes.skinIndex,W=g.attributes.skinWeight,n=P.count,slot=new Uint8Array(n),under=new Uint16Array(n),v=new T.Vector3(),at={}
  const names=mesh.skeleton.bones.map(b=>{const k=b.name.toLowerCase();at[k]=new T.Vector3().setFromMatrixPosition(b.matrixWorld);return k})
  // The file stores positions packed. This opens them out into metres.
  const flat=new T.Matrix4().multiplyMatrices(mesh.skeleton.bones[0].matrixWorld,mesh.skeleton.boneInverses[0])

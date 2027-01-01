@@ -56,6 +56,7 @@ c=co(o)
 if robe or cf.get('tails'):
     x,y,z=c.T;arm=armish(c)&(z>.78)
     if robe:cloth=(z<1.0)&~arm&(z>hem+.0)&~((z<hem+.12)&((np.abs(np.abs(x)-J['ankle'][0])<.115)&(np.abs(y-J['ankle'][1]+.06)<.17))&(z<hem+.02))
+    if robe and cf.get('drape'):d=cf['drape'];cloth|=(z<1.0)&~arm&((y>d[0])|(np.abs(x)>d[1]))   # a cloak may hang lower than the hem in front
     else:
         b=cf['tails'];cloth=(z<.98)&~arm&(z>b[2])&(y>b[0]+(b[1])*(.98-z))
     t=np.clip((1.0-z)/(1.0-hem),0,1);side=np.clip(.5+x/.30,0,1);side=side*side*(3-2*side);go=cf.get('sway',.8)*t**.8
@@ -78,6 +79,16 @@ if cf.get('mantle'):
             if nm[:3] in('arm','elb','han'):t_+=g.weight*f_;gs[g.group].add([v],g.weight*(1-f_),'REPLACE')
             elif nm=='torso':own=g.weight
         if t_:tg.add([v],own+t_,'REPLACE')
+# stiff things must not bend with the cloth around them: [x from, z at that x, slope outward, y to, share for the arm], and everything further back than `stiff`
+def hold(pick,shares):
+    for g in list(o.vertex_groups):g.remove([int(v) for v in pick])
+    for n,q in shares.items():
+        if q:(o.vertex_groups.get(n) or o.vertex_groups.new(name=n)).add([int(v) for v in pick],q,'REPLACE')
+if cf.get('plate'):
+    a,z0,sl,yb,q=cf['plate'];x,y,z=c.T
+    for s,k in(('L',1),('R',-1)):hold(np.nonzero((x*k>a)&(z>z0+(x*k-a)*sl)&(y<yb))[0],{'arm'+s:q,'torso':1-q})
+if cf.get('stiff'):
+    b=cf['stiff'];hold(np.nonzero(((c[:,1]>b[0]+np.maximum(0,b[2]-c[:,2])*b[3])|(len(b)>4)&(np.abs(c[:,0])>b[-1])&(c[:,1]>.12))&(c[:,2]>b[1]))[0],{'torso':1.})
 # a helm or mask that belongs to the set turns with the head
 if kept:
     x,y,z=c.T;w=np.clip((z-kept[0])/.06,0,1)*np.where(z>kept[2],np.abs(x)<.62,(np.abs(x)<kept[1])&(y<(kept[3] if len(kept)>3 else .13)));w=w*w*(3-2*w)*((z<kept[4]) if len(kept)>4 else 1)

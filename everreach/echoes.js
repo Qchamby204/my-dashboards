@@ -16,7 +16,7 @@ function page(p,difficulty,tier){
 }
 export function hallMenu(p,tier,btn){
  if(p.level!==60)return ''
- return '<section class="tile stackUp"><span class="eyebrow">Four-boss raid · Tier '+tier+'</span><h3>Hall of Echoes</h3><p>The keepers have fallen silent. Free their voices before the hall learns to speak with all eight. Four bosses with an AI party. Each victory saves a checkpoint for this tier.</p>'+
+ return '<section class="tile stackUp"><span class="eyebrow">Four-boss raid · Tier '+tier+'</span><h3>Hall of Echoes</h3><p>The keepers have fallen silent. Free their voices before the hall learns to speak with all eight. Four bosses with an AI party. Each victory saves a checkpoint for this tier. The last one always gives a piece of the Hollow Choir armour.</p>'+
  ['normal','hard'].map(mode=>{
   const {next,clears}=page(p,mode,tier)
   return btn('echo-'+mode,(mode==='hard'?'Hard · +2 marks':'Normal')+' · '+(next?'Resume ':'Start ')+(next+1)+'/4 · '+clears+' clears')+'<small>'+hall[next].join(' · ')+'</small>'

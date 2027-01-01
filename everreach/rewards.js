@@ -1,6 +1,8 @@
 // Powers carried by equipment: keeper relics, class legendaries and set bonuses.
 // Each power uses the same rule language as classes.js, so one engine runs them all.
 
+import {trovePowers} from './troves.js'
+
 export const relics={
  // Keepers. Two each: the first falls on the first victory.
  cairn:{keeper:0,slot:'shoulders',n:'Cairnmaw’s Mantle',t:'Breaking or perfectly blocking a heavy attack makes your level 10 skill free and 50% stronger.',on:[{on:'break',do:{free:5,boost:[5,.5]}},{on:'block',do:{free:5,boost:[5,.5]}}]},
@@ -126,7 +128,7 @@ export function gearPowers(p){
   if(n>=4)a.push(orderPowers[t-1])
   if(n>=8)a.push(classPowers[p.cls],crownPowers[t-1])
  }
- return a
+ return [...a,...trovePowers(p)]
 }
 // The relic a boss gives up. The first victory is certain. After that, missing ones come first.
 export function relicDrop(p,i,kind,chance,rnd=Math.random){
