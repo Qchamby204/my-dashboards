@@ -14,7 +14,7 @@
   const root = document.documentElement;
   if (!root || root.dataset.atlasApp !== 'workout-forge' || window.ForgeBody3D) return;
   const q = new URLSearchParams(location.search);
-  if (q.get('figure') !== '3d') return;   // preview only until it is switched on
+  if (q.get('figure') === 'flat') return;   // ?figure=flat shows the flat drawings
   const src = document.currentScript?.src || location.href;
   const note = msg => { root.dataset.fh3dState = msg; if (q.get('debug') === '1') { const p = document.querySelector('#forge-heat .fh-hint'); if (p) p.textContent = '3D: ' + msg; } };
   // three.js r170 needs WebGL 2 (Safari 15 and later).
