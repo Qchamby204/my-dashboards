@@ -339,6 +339,29 @@
     return s + '</svg>';
   }
 
+  /* ── Turntable: front and back on one figure you can spin ─────────────────
+     The front and back drawings sit on the two faces of a thin body. A stack of
+     dark silhouettes between them gives the body depth as it turns. */
+  const SIL_URI = 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 440"><ellipse cx="100" cy="36" rx="15.5" ry="19.5" fill="#000"/><path d="${silhouette}" fill="#000"/></svg>`) + '")';
+  const LAYERS = 12;
+  function spinMarkup(kind, angle, front, back, label) {
+    let layers = '';
+    for (let i = 0; i < LAYERS; i++) {
+      const z = (-1 + (2 * i + 1) / LAYERS) * 0.92, rim = i === 0 || i === LAYERS - 1;
+      layers += `<i style="--z:${z.toFixed(3)}" class="${rim ? 'is-rim' : ''}"></i>`;
+    }
+    const side = sideAt(angle);
+    return `<div class="fh-spin" data-fh-spin="${kind}" data-face="${side}" tabindex="0" role="slider" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${norm(angle)}" aria-valuetext="${side === 'front' ? 'Front' : 'Back'}" style="--sil:${SIL_URI.replace(/"/g, '&quot;')}">` +
+      `<span class="fh-floor" aria-hidden="true"></span>` +
+      `<div class="fh-rig" style="--a:${angle}deg">` +
+      `<div class="fh-slab" aria-hidden="true">${layers}</div>` +
+      `<div class="fh-face fh-face-front" data-view="front">${front}<span class="fh-shade"></span></div>` +
+      `<div class="fh-face fh-face-back" data-view="back">${back}<span class="fh-shade"></span></div>` +
+      `</div></div>`;
+  }
+  const norm = a => ((Math.round(a) % 360) + 360) % 360;
+  const sideAt = a => { const n = norm(a); return n > 90 && n < 270 ? 'back' : 'front'; };
+
   /* ── Words ───────────────────────────────────────────────────────────────── */
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const verb = k => INFO[k]?.plural ? 'are' : 'is';
@@ -366,7 +389,7 @@
   }
 
   /* ── Hero ────────────────────────────────────────────────────────────────── */
-  const ui = {side: 'front', selected: null, open: false, editing: null, ignited: false, lastHeat: null, groups: {}};
+  const ui = {side: 'front', angle: 0, focus: {name: null, angle: 0}, selected: null, open: false, editing: null, ignited: false, lastHeat: null, groups: {}};
   let pulse = null; // {muscles:Set, at:number}
   const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function legend() {
@@ -414,7 +437,7 @@
     h += '<div class="fh-head"><div class="fh-titles"><p class="fh-eyebrow" id="fh-title">Muscle heat</p>';
     h += '<h2 class="fh-headline">' + esc(st.headline) + '</h2></div>';
     h += '<div class="fh-toggle" role="group" aria-label="Figure side">' + ['front', 'back'].map(v => `<button type="button" data-fh-side="${v}" aria-pressed="${ui.side === v}">${v === 'front' ? 'Front' : 'Back'}</button>`).join('') + '</div></div>';
-    h += `<div class="fh-stage" data-side="${ui.side}"><div class="fh-view fh-front" data-view="front">${figure('front', c.heat, opts('front'))}<span class="fh-caption">Front</span></div><div class="fh-view fh-back" data-view="back">${figure('back', c.heat, opts('back'))}<span class="fh-caption">Back</span></div></div>`;
+    h += `<div class="fh-stage" data-side="${ui.side}">${spinMarkup('hero', ui.angle, figure('front', c.heat, opts('front')), figure('back', c.heat, opts('back')), 'Turn the figure. Drag sideways or use the arrow keys.')}<p class="fh-hint" aria-hidden="true"><span>↻</span> Drag to turn</p></div>`;
     if (st.callout) h += '<p class="fh-callout">' + esc(st.callout) + '</p>';
     h += '<p class="fh-readout" aria-live="polite">' + readout(c) + '</p>';
     h += legend();
@@ -433,13 +456,15 @@
     let flash = null, age = 0;
     if (pulse && !reduced()) {
       age = performance.now() - pulse.at;
-      if (age < PULSE_MS) flash = new Set([...pulse.muscles].filter(k => onSide(k, side))); else pulse = null;
+      if (age < PULSE_MS) flash = true; else pulse = null;
     }
     const words = 'Works <b>' + esc(map.p.map(label).join(', ').toLowerCase()) + '</b>' + (map.s.length ? ' · helps ' + esc(map.s.map(label).join(', ').toLowerCase()) : '');
     const k = map.p[0];
     const sets = c.week[k] ? setsWord(c.week[k]) + ' for ' + label(k).toLowerCase() + ' this week' : 'First ' + label(k).toLowerCase() + ' work this week';
+    if (ui.focus.name !== name) ui.focus = {name, angle: side === 'back' ? 180 : 0};
+    const fl = v => flash && new Set([...pulse.muscles].filter(k => onSide(k, v)));
     return '<div class="fh-focus" aria-label="Muscles this exercise works">' +
-      figure(side, c.heat, {focus: all, dim: true, flash, flashAge: age}) +
+      spinMarkup('focus', ui.focus.angle, figure('front', c.heat, {focus: all, dim: true, flash: fl('front'), flashAge: age}), figure('back', c.heat, {focus: all, dim: true, flash: fl('back'), flashAge: age}), 'Turn the figure. Drag sideways, tap or use the arrow keys.') +
       '<p><span>' + words + '</span><small class="mono">' + esc(sets) + '</small></p></div>';
   }
   function pulseFor(name) {
@@ -536,10 +561,8 @@
     const t = ev.target.closest('[data-fh-side],[data-m],[data-fh-edit],[data-fh-chip],[data-fh-reset]');
     if (!t) return;
     if (t.dataset.fhSide) {
-      ui.side = t.dataset.fhSide;
-      const stage = app.querySelector('#forge-heat .fh-stage');
-      if (stage) stage.dataset.side = ui.side;
-      app.querySelectorAll('#forge-heat [data-fh-side]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fhSide === ui.side)));
+      const spin = app.querySelector('#forge-heat [data-fh-spin]');
+      if (spin) turnTo(spin, nearest(ui.angle, t.dataset.fhSide));
       return;
     }
     if (t.dataset.m && t.closest('#forge-heat')) {
@@ -568,6 +591,113 @@
     }
   });
   app.addEventListener('toggle', ev => { if (ev.target.matches?.('[data-fh-weekly]')) ui.open = ev.target.open; if (ev.target.matches?.('[data-fh-group]')) ui.groups[ev.target.dataset.fhGroup] = ev.target.open; }, true);
+
+  /* ── Turntable motion ────────────────────────────────────────────────────── */
+  const DEG_PER_PX = 0.6;
+  const getA = kind => kind === 'focus' ? ui.focus.angle : ui.angle;
+  const setA = (kind, a) => { if (kind === 'focus') ui.focus.angle = a; else ui.angle = a; };
+  // The angle with the chosen side facing you that is closest to where the figure is now.
+  function nearest(a, side) {
+    const base = Math.round(a / 360) * 360, opts = side === 'back' ? [base - 180, base + 180] : [base - 360, base, base + 360];
+    return opts.reduce((b, x) => Math.abs(x - a) < Math.abs(b - a) ? x : b);
+  }
+  function apply(spin, a) {
+    const kind = spin.dataset.fhSpin, rig = spin.querySelector('.fh-rig');
+    setA(kind, a);
+    if (rig) rig.style.setProperty('--a', a + 'deg');
+    const r = a * Math.PI / 180, cos = Math.cos(r);
+    spin.style.setProperty('--sf', (Math.min(1, 1 - cos) * 0.62).toFixed(3));
+    spin.style.setProperty('--sb', (Math.min(1, 1 + cos) * 0.62).toFixed(3));
+    const side = sideAt(a);
+    if (spin.dataset.face !== side) spin.dataset.face = side;
+    spin.setAttribute('aria-valuenow', String(norm(a)));
+    spin.setAttribute('aria-valuetext', side === 'front' ? 'Front' : 'Back');
+    if (kind === 'hero') {
+      ui.side = side;
+      const hero = spin.closest('#forge-heat');
+      hero?.querySelector('.fh-stage')?.setAttribute('data-side', side);
+      hero?.querySelectorAll('[data-fh-side]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fhSide === side)));
+    }
+  }
+  const anims = new WeakMap();
+  function stop(spin) { const id = anims.get(spin); if (id) cancelAnimationFrame(id); anims.delete(spin); }
+  // Ease to an angle. With reduced motion, jump there.
+  function turnTo(spin, target, ms = 620) {
+    stop(spin);
+    const from = getA(spin.dataset.fhSpin);
+    if (reduced() || Math.abs(target - from) < 0.5) { apply(spin, target); return; }
+    const t0 = performance.now(), ease = u => 1 - Math.pow(1 - u, 3);
+    const step = now => {
+      const u = Math.min(1, (now - t0) / ms);
+      apply(spin, from + (target - from) * ease(u));
+      if (u < 1) anims.set(spin, requestAnimationFrame(step)); else anims.delete(spin);
+    };
+    anims.set(spin, requestAnimationFrame(step));
+  }
+  // After a flick, coast with friction, then settle on whichever side faces you.
+  function coast(spin, v) {
+    stop(spin);
+    if (reduced()) { turnTo(spin, nearest(getA(spin.dataset.fhSpin), sideAt(getA(spin.dataset.fhSpin)))); return; }
+    let last = performance.now();
+    const step = now => {
+      const dt = Math.min(40, now - last); last = now;
+      v *= Math.pow(0.9955, dt);
+      const a = getA(spin.dataset.fhSpin) + v * dt;
+      apply(spin, a);
+      if (Math.abs(v) > 0.09) anims.set(spin, requestAnimationFrame(step));
+      else turnTo(spin, nearest(a, sideAt(a)), 520);
+    };
+    anims.set(spin, requestAnimationFrame(step));
+  }
+  let drag = null, swallow = 0;
+  app.addEventListener('pointerdown', ev => {
+    const spin = ev.target.closest('[data-fh-spin]');
+    if (!spin || ev.button > 0) return;
+    stop(spin);
+    drag = {spin, id: ev.pointerId, x: ev.clientX, y: ev.clientY, a: getA(spin.dataset.fhSpin), on: false, lx: ev.clientX, lt: performance.now(), v: 0};
+  });
+  app.addEventListener('pointermove', ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) { if (Math.abs(dy) > 10) drag = null; return; }
+      drag.on = true;
+      drag.spin.classList.add('is-turning');
+      try { drag.spin.setPointerCapture(ev.pointerId); } catch {}
+    }
+    ev.preventDefault();
+    const now = performance.now(), dt = Math.max(1, now - drag.lt);
+    drag.v = drag.v * 0.6 + ((ev.clientX - drag.lx) * DEG_PER_PX / dt) * 0.4;
+    drag.lx = ev.clientX; drag.lt = now;
+    apply(drag.spin, drag.a + dx * DEG_PER_PX);
+  }, {passive: false});
+  const release = ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.on) return;
+    d.spin.classList.remove('is-turning');
+    swallow = performance.now();
+    const idle = performance.now() - d.lt > 90;
+    coast(d.spin, idle ? 0 : Math.max(-2.4, Math.min(2.4, d.v)));
+  };
+  app.addEventListener('pointerup', release);
+  app.addEventListener('pointercancel', release);
+  // A drag ends in a click; that click should not select a muscle or flip the figure.
+  app.addEventListener('click', ev => {
+    if (performance.now() - swallow < 350 && ev.target.closest('[data-fh-spin]')) { ev.stopPropagation(); ev.preventDefault(); return; }
+    const spin = ev.target.closest('[data-fh-spin="focus"]');
+    if (spin) { const a = getA('focus'); turnTo(spin, nearest(a + 180, sideAt(a + 180))); }
+  }, true);
+  app.addEventListener('keydown', ev => {
+    const spin = ev.target.closest?.('[data-fh-spin]');
+    if (!spin || ev.target !== spin) return;
+    const a = getA(spin.dataset.fhSpin);
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); turnTo(spin, a + (ev.key === 'ArrowRight' ? 45 : -45), 320); }
+    else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); const to = sideAt(a) === 'front' ? 'back' : 'front'; turnTo(spin, nearest(a, to)); }
+  });
+  // New markup (a repaint or focus mode moving on) keeps its shading in step with its angle.
+  const shadeAll = () => app.querySelectorAll('[data-fh-spin]').forEach(sp => { if (!anims.has(sp) && !(drag && drag.spin === sp)) apply(sp, getA(sp.dataset.fhSpin)); });
+  new MutationObserver(shadeAll).observe(app, {childList: true, subtree: true});
 
   window.ForgeHeat = Object.freeze({paint, focusMarkup, pulse: pulseFor, musclesFor, compute, heatRGB, MUSCLES: KEYS.slice(), label, plan: () => [...planMuscles()], range: k => INFO[k]?.range.slice()});
   paint();
