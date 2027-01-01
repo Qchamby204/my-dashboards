@@ -427,9 +427,8 @@ export function buildSunvale(kit,p){
   function rootCellar(){
     const u=-46,v=-45,x=CX+u,z=CZ+v,y=height(x,z+2);select(x,z);
     shadow(x,z-1,8,7,.72);shadow(x,z+2.6,3.2,2.6,.6);
-    // The foot of the Dawn Oak, which hamlet.js grows.
+    // The foot of the Dawn Oak, which hamlet.js grows. gates.js keeps the cellar's own colliders.
     block(-292,50,4.2);
-    block(x,z-4.2,4.5);block(x-3.5,z-1,1.9);block(x+3.5,z-1,1.9);
     // Earth bank and turf.
     for(let i=0;i<13;i++){
       const a=-1.75+i*.29,r=3.9+.5*sin(i*3),X=x+sin(a)*r,Z=z-3.2-cos(a)*2.6;
@@ -468,8 +467,7 @@ export function buildSunvale(kit,p){
       const X=x+s*6.8,Z=z-1.5,Y=height(X,Z);line([X,Y-.3,Z],[X-s*.5,Y+4.4,Z-.4],.34,oak);line([X-s*.5,Y+4.3,Z-.4],[X-s*2.5,Y+6.6,Z-1],.28,oak);line([X,Y+2,Z],[X-s*2.4,Y+2.4,Z-.7],.2,0x8c4b26);
       wall(u+s*6.2,v+1.6,u+s*8.8,v-2.8,1.4,.5);
     }
-    kit.setPlain(false);select(x,z);part(oct,x,y+3.95,z+1.32,.36,.58,.24,shard,0,0,0,2.3);
-    for(const s of [-1,1])part(oct,x+s*.5,y+3.8,z+1.05,.15,.32,.14,shard,0,s*.5,0,2);
+    kit.setPlain(false);select(x,z);
     for(let i=0;i<9;i++)letter(x+range(-2.4,2.4),z+range(2.8,6.5),range(0,TAU),true);
   }
   function drainMouth(){

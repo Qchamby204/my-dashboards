@@ -2,8 +2,9 @@
 import * as T from '../three.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {rare} from '../lore.js'
 import {fileFor} from '../beasts.js'
-assert.match(fileFor({kind:0,i:0,name:'Palestride'}).url,/briarwolf/,'a rare wolf wears the wolf')
+assert.equal(new Set([...rare,'Wisp','Wraith'].map((name,i)=>fileFor({kind:4,i:i%8,name}).url)).size,10,'every rare champion and servant has a shape of its own')
 assert.match(fileFor({kind:0,i:5,name:'Stray'}).url,/briarwolf/,'a wolf away from home is still a wolf')
 assert.match(fileFor({boss:true,kind:0,i:0,name:'Cairnmaw'}).url,/cairnmaw/)
 assert.equal(fileFor({boss:true,kind:0,i:0,name:'Nobody yet'}),undefined)

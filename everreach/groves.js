@@ -1,7 +1,8 @@
-// Trees, bushes, stones and crystals for the seven regions beyond Sunvale.
+// Trees for every region, and bushes, stones and crystals for the seven beyond Sunvale.
 // world.js sows them and shows plain ones until models/wild.glb arrives.
 // Trees are by Quaternius (CC0). Stones come from boulders.js. Crystals are cut here.
 import {cleared} from './lairs.js'
+import {haunted} from './gates.js'
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
@@ -16,7 +17,8 @@ const rnd2=(x,z)=>{const v=sin(x*12.9898+z*78.233)*43758.5453;return v-floor(v)}
 const rnd=()=>{seed=seed+0x6D2B79F5|0;let v=Math.imul(seed^seed>>>15,1|seed);v=v+Math.imul(v^v>>>7,61|v)^v;return((v^v>>>14)>>>0)/4294967296},range=(a,b)=>a+(b-a)*rnd(),pick=a=>a[floor(rnd()*a.length)]
 // What grows where. Trees are [model, size, share]. Great trees stand by the roads.
 const N='Tone_CommonTree_',W='Tone_TwistedTree_',P='Tone_Pine_'
-const lands=[null,
+const lands=[
+ {tree:[[N+1,1.18],[N+2,1.18],[N+3,1.18]],great:[W+1,.74],fir:[P+4,1.2],leaf:['#5fa52e','#76b23a','#4a9038','#93b640'],crown:['#f5ae1c','#f08e1a','#f7be34'],pine:['#5c9a4a','#4f8f55','#6ba648']},
  {tree:[[N+1,1.2],[N+3,1.15],[W+3,.46]],great:[W+1,.74],fir:[P+2,1.2],leaf:['#f0761e','#e2521c','#ffa327','#c93a1c','#ffbe3a'],crown:['#ff8a1f','#ffb02e','#e8501c'],pine:['#a85a24','#c2702a'],bush:['#d9591f','#e88a26','#b8431d']},
  {tree:[['Snow_Pine_2',1.2],['Snow_Pine_4',1.2]],great:['Snow_Pine_5',1.75],fir:['Snow_Pine_4',1.3],leaf:['#3f8f8c','#357a86','#4a9a86'],crown:['#3f8f8c'],pine:['#357a86','#2f6f80'],bush:['#4a8f8e','#5a9c9c'],snow:true,gems:.22,gem:['#6fd6ff','#a4ecff','#58b4f4']},
  {tree:[[N+2,1.2],[W+3,.48],[N+5,1.15]],great:[W+1,.76],fir:[P+4,1.25],leaf:['#a04be0','#c65fe0','#7c4ae6','#e07ad8'],crown:['#d76cf0','#b255f2','#f08ae0'],pine:['#5a43c0','#6b4fd0'],bush:['#9a52d8','#c069dc'],gems:.55,gem:['#b46bff','#ff7ae6','#7b7bff']},
@@ -81,7 +83,7 @@ function outfit(kit){
  for(const [k,s] of [71,1999,40961].entries()){parts.set('Gem_'+k,[cluster(8,s)]);parts.set('Gem_'+k+'_far',[cluster(4,s)])}
 }
 // Landmarks the towns raise and lines of sight the stories need, as [east, south, radius] from the middle of each region.
-const kept={1:[[15.4,44,11],[3.6,45,13],[3.6,33,10],[-9.9,45,9],[15,-30,10],[-15.5,-31,8]],2:[[-14,50,12],[-1,47,13],[0,31,9],[32,13,6]],3:[[-12,45.5,11],[-1.6,42,14],[15,-32,11],[-14.5,-29,8],[-24,26.6,2.6]],4:[[-14,51,13],[0,45,15],[0,60,9],[-15.5,-30,9],[-20.5,-34.5,8],[14.5,-29.5,7],[24,20,8],[-14,36,4.6]],5:[[-14.5,45,13],[-1,46,16],[-1,60,9],[15.5,-32,13],[-14.5,-29,7],[-15,29,6],[16,30,6]],6:[[15.5,-32,9],[-14.5,-29,9],[0,36,9]],7:[[4,48,14],[4,62,9],[11,-32,15],[-14.5,-30,7],[18,30,6],[-20.5,30.6,4]]}
+const kept={0:[[-22,-40,13]],1:[[15.4,44,11],[3.6,45,13],[3.6,33,10],[-9.9,45,9],[15,-30,10],[-15.5,-31,8]],2:[[-14,50,12],[-1,47,13],[0,31,9],[32,13,6],[-10,-46,3.6]],3:[[-12,45.5,11],[-1.6,42,14],[15,-32,11],[-14.5,-29,8],[-24,26.6,2.6]],4:[[-14,51,13],[0,45,15],[0,60,9],[-15.5,-30,9],[-20.5,-34.5,8],[14.5,-29.5,7],[24,20,8],[-14,36,4.6]],5:[[-14.5,45,13],[-1,46,16],[-1,60,9],[15.5,-32,13],[-14.5,-29,7],[-15,29,6],[16,30,6]],6:[[15.5,-32,9],[-14.5,-29,9],[0,36,9]],7:[[4,48,14],[4,62,9],[11,-32,15],[-14.5,-30,7],[18,30,6],[-20.5,30.6,4]]}
 export const uprooted=(k,x,z)=>!!kept[k]?.some(([u,v,r])=>hypot(x-u,z-v)<r)
 // Every other loose piece of a plant, for a copy seen from afar.
 function alternate({p,i}){
@@ -92,12 +94,16 @@ function alternate({p,i}){
  for(let k=0;k<i.length;k+=3){const r=root(i[k]);if(!order.has(r))order.set(r,order.size);if(order.get(r)%2===0)out.push(i[k],i[k+1],i[k+2])}
  return new i.constructor(out)
 }
-// Regions whose trees were painted as whole shapes: two models each, fetched on the way there. The kit's
+// Trees painted as whole shapes: one or two models for each region, fetched on the way there. The kit's
 // trees stand until they arrive. Each entry is [model, metres tall]. Tones only nudge the paint.
 const painted={
+ 0:{files:['models/tree-sunvale-a.glb?v=363a09ace175','models/tree-sunvale-b.glb?v=56c0610c9888'],tree:[['A',7.8],['A',8.8]],great:['A',13],fir:['B',11],lift:1.15,tone:['#ffffff','#fff4d8','#f2ffe0','#ffeecb']},
+ 1:{files:['models/tree-copperwood-a.glb?v=d21c63795f8c','models/tree-copperwood-b.glb?v=51573af84788'],tree:[['A',7.8],['B',10.5]],great:['A',12.5],fir:['B',13],lift:1.25,tone:['#ffffff','#fff0dc','#ffe6d0','#fff6e6']},
+ 2:{files:['models/tree-frostmere-a.glb?v=6a76fb2045a4','models/tree-frostmere-b.glb?v=09273f84fdeb'],tree:[['B',9.4],['B',11]],great:['A',12.5],fir:['B',12.5],lift:1.05,tone:['#ffffff','#f0f8ff','#e8f4ff','#f6fbff']},
  3:{files:['models/tree-starfall-a.glb?v=97a0a31ea801','models/tree-starfall-b.glb?v=d5bd0461861c'],tree:[['A',8.4],['B',9.6]],great:['A',12.5],fir:['B',11.5],lift:1.6,tone:['#ffe6ee','#fff0e6','#ffeafa','#e8ecff']},
  4:{files:['models/tree-goldsteppe-a.glb?v=c3d892baea39','models/tree-goldsteppe-b.glb?v=c707725d960b'],tree:[['A',7],['A',7.8]],great:['A',10.5],fir:['B',5.2],lift:1.3,tone:['#ffffff','#fff2dc','#fbffe2','#ffe9cc']},
  5:{files:['models/tree-thornwild-a.glb?v=7b14a2c28b38','models/tree-thornwild-b.glb?v=c33de379b492'],tree:[['A',8.2],['B',9]],great:['A',13.5],fir:['B',12.5],lift:1.4,tone:['#ffffff','#f4ffe6','#e6fff4','#fff6e0']},
+ 6:{files:['models/tree-ashenrift-a.glb?v=82ecec0f61bf'],tree:[['A',7.6],['A',9]],great:['A',12.5],fir:['A',10.5],lift:1.6,tone:['#ffffff','#fff0e6','#f6eaea','#ffe9dc']},
  7:{files:['models/tree-dawnspire-a.glb?v=c53814865cc2','models/tree-dawnspire-b.glb?v=94764cc1b752'],tree:[['A',8.2],['B',9.4]],great:['A',12.5],fir:['B',11.5],lift:1.15,tone:['#ffffff','#fff6e4','#f0fffb','#fff0e8']}
 }
 // Reads one region's two files into kit parts: three weights of each tree, ten metres tall before sizing.
@@ -124,8 +130,9 @@ export async function raiseGroves(scene,{height,planted}){
  outfit(kit);for(const k in lands)quarry(kit,+k)
  const spots=[],wild={}
  for(const [kind,x,z,s,k] of planted){
-  const L=lands[k];if(!L)continue
-  const [cx,cz]=centres[k];if(k&&cleared(x-cx,z-cz)||uprooted(k,x-cx,z-cz))continue
+  // hamlet.js keeps Sunvale's own bushes, flowers and stones.
+  const L=lands[k];if(!L||!k&&!/^(great|tree|fir)$/.test(kind))continue
+  const [cx,cz]=centres[k];if(k&&cleared(x-cx,z-cz)||haunted(k,x-cx,z-cz)||uprooted(k,x-cx,z-cz))continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12},tone=list=>new T.Color(pick(list)).multiplyScalar(range(.9,1.12))
   const grow=([model,size,wide=1],f)=>{q.kind=model;const g=size*f;q.size=wide===1?g:[g*wide,g*.86,g*wide]}
   if(kind==='great'){grow(L.great,s);q.tone=tone(L.crown)}
