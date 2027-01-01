@@ -116,6 +116,7 @@
       h += noteBox(it, eid, dr);
       h += nextButton(s, dr.done);
     } else {
+      h += holdBlock(it, eid, dr);
       h += noteBox(it, eid, dr);
       h += nextButton(s, dr.done);
     }
@@ -302,6 +303,7 @@
       }
       case 'rest': S().adjustRest(Number(el.dataset.d)); paintRest(); break;
       case 'rest-skip': stopTimer(); paintRest(); break;
+      case 'hold-go': case 'hold-next': case 'hold-reset': holdAction(a, effId(s.it)); break;
       case 'pause': S().pauseLive(); break;
       case 'hide': state.live.hidden = true; saveLive(); render(); break;
       case 'later': {
@@ -328,6 +330,96 @@
     const d = ev.target.closest?.('.forge-focus [data-ff-note]');
     if (d) ui.note[d.dataset.ffNote] = d.open;
   }, true);
+
+  /* ── Hold timer for timed checks (side plank, forearm plank, high knees) ─────
+     Counts up through each hold, chimes at the low end of the target and again at
+     the top, and moves to the next hold or side. It lives in memory only: nothing
+     here writes the draft. "Mark done" stays the one way to record the exercise. */
+  const holds = {};   // eid -> {k, startedAt, banked, lo, hi, total, side, chimed}
+  function holdPlan(it) {
+    const m = String(it.s || '').match(/^(\d+)\u00d7(\d+)(?:\u2013(\d+))?s(\/side)?$/);
+    if (!m) return null;
+    const sets = +m[1], lo = +m[2], hi = +(m[3] || m[2]), side = !!m[4];
+    return {sets, lo, hi, side, total: sets * (side ? 2 : 1)};
+  }
+  const holdState = (eid, p) => holds[eid] || (holds[eid] = {k: 0, startedAt: null, banked: 0, chimed: 0, ...p});
+  const holdSecs = h => (h.banked + (h.startedAt ? Date.now() - h.startedAt : 0)) / 1000;
+  function holdLabel(h) {
+    if (h.k >= h.total) return 'All ' + h.total + ' holds done';
+    const set = h.side ? Math.floor(h.k / 2) + 1 : h.k + 1, of = h.sets;
+    return 'Hold ' + set + ' of ' + of + (h.side ? (h.k % 2 ? ' · right side' : ' · left side') : '');
+  }
+  function holdBlock(it, eid, dr) {
+    const p = holdPlan(it);
+    if (!p) return '';
+    const h = holdState(eid, p), secs = holdSecs(h), over = h.k >= h.total;
+    const frac = Math.min(1, secs / h.hi), goal = h.lo === h.hi ? h.hi + ' s' : h.lo + '–' + h.hi + ' s';
+    let x = '<section class="ff-hold' + (h.startedAt ? ' is-running' : '') + (secs >= h.lo ? ' is-met' : '') + '" data-hold="' + esc(eid) + '" aria-label="Hold timer">';
+    x += '<div class="ff-countdown"><svg class="ff-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ff-ring-bg"/><circle cx="60" cy="60" r="52" class="ff-ring-fg" data-hold-ring style="stroke-dashoffset:' + (326.73 * (1 - frac)).toFixed(2) + '"/></svg>';
+    x += '<div class="ff-ring-text"><small data-hold-label>' + esc(holdLabel(h)) + '</small><b class="mono" data-hold-time role="timer">' + clk(Math.floor(secs)) + '</b><small>Goal ' + goal + '</small></div></div>';
+    x += '<div class="ff-hold-actions">';
+    if (!over) {
+      x += '<button type="button" class="ff-primary" data-ff="hold-go">' + (h.startedAt ? 'Pause' : secs > 0 ? 'Resume' : 'Start hold') + '</button>';
+      if (secs > 0) x += '<button type="button" data-ff="hold-next">' + (h.k === h.total - 1 ? 'Finish last hold' : h.side && h.k % 2 === 0 ? 'Switch sides' : 'Next hold') + '</button>';
+    }
+    if (h.k > 0 || secs > 0) x += '<button type="button" data-ff="hold-reset">Start over</button>';
+    x += '</div></section>';
+    return x;
+  }
+  let holdAudio = null;
+  function holdChime(notes) {
+    try { navigator.vibrate?.(notes.length > 1 ? [160, 80, 160] : 90); } catch {}
+    const ctx = holdAudio;
+    if (!ctx || document.hidden) return;
+    Promise.resolve(ctx.resume()).then(() => {
+      const t = ctx.currentTime;
+      notes.forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.0001, t + i * 0.2); g.gain.exponentialRampToValueAtTime(0.3, t + i * 0.2 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.2 + 0.16);
+        o.start(t + i * 0.2); o.stop(t + i * 0.2 + 0.17);
+      });
+    }).catch(() => {});
+  }
+  // Sound mixes with music where the browser allows it; otherwise only vibration and the ring.
+  function holdAudioReady() {
+    if (holdAudio) return;
+    try {
+      if (navigator.audioSession) { navigator.audioSession.type = 'ambient'; if (navigator.audioSession.type !== 'ambient') return; }
+      else if (/iPhone|iPad|iPod/.test(navigator.userAgent || '') || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return;
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (C) holdAudio = new C();
+    } catch { holdAudio = null; }
+  }
+  function holdAction(a, eid) {
+    const it = session()?.it, p = it && holdPlan(it);
+    if (!p) return;
+    const h = holdState(eid, p);
+    if (a === 'hold-go') {
+      if (h.startedAt) { h.banked += Date.now() - h.startedAt; h.startedAt = null; }
+      else { holdAudioReady(); h.startedAt = Date.now(); }
+    } else if (a === 'hold-next') {
+      h.k = Math.min(h.total, h.k + 1); h.startedAt = null; h.banked = 0; h.chimed = 0;
+      if (h.k < h.total) { holdAudioReady(); h.startedAt = Date.now(); }   // the next hold starts right away
+    } else if (a === 'hold-reset') {
+      holds[eid] = {...p, k: 0, startedAt: null, banked: 0, chimed: 0};
+    }
+    render();
+  }
+  function paintHold() {
+    const box = app.querySelector('.forge-focus [data-hold]');
+    if (!box) return;
+    const h = holds[box.dataset.hold];
+    if (!h || !h.startedAt) return;
+    const secs = holdSecs(h);
+    const t = box.querySelector('[data-hold-time]'), ring = box.querySelector('[data-hold-ring]'), txt = clk(Math.floor(secs));
+    if (t && t.textContent !== txt) t.textContent = txt;
+    if (ring) ring.style.strokeDashoffset = (326.73 * (1 - Math.min(1, secs / h.hi))).toFixed(2);
+    box.classList.toggle('is-met', secs >= h.lo);
+    if (h.chimed < 1 && secs >= h.lo && h.lo < h.hi) { h.chimed = 1; holdChime([784]); }
+    if (h.chimed < 2 && secs >= h.hi) { h.chimed = 2; holdChime([784, 1047, 1319]); }
+  }
+  setInterval(paintHold, 200);
 
   /* ── Rest ring: driven by the session layer's timer, repainted in place ─────── */
   let lastRest = null;

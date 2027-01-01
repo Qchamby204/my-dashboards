@@ -207,3 +207,20 @@ html.acc-large-text #app#app .forge-focus .ff-count {display:none!important;}
 #app#app .forge-focus .ff-wake-notice {align-self:flex-start!important;flex:none!important;min-height:44px!important;margin:0!important;padding:0 4px!important;border:0!important;background:none!important;color:#f5cf91!important;text-align:left!important;}
 #app#app .forge-focus .ff-wake-notice[hidden] {display:none!important;}
 #app#app .forge-focus .ff-menu-card .forge-wake-status:disabled {color:#b1bacd!important;background:none!important;cursor:default!important;}
+
+/* Hold timer for timed checks: a large ring that fills toward the top of the goal. */
+#app#app .forge-focus .ff-hold {display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;margin-top:12px!important;padding:16px 14px 14px!important;border-radius:22px!important;background:color-mix(in srgb,var(--acc) 7%,#0b0f19)!important;border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)!important;}
+#app#app .forge-focus .ff-hold .ff-countdown {position:relative!important;display:grid!important;place-items:center!important;width:min(62vw,210px)!important;aspect-ratio:1!important;}
+#app#app .forge-focus .ff-hold .ff-ring {grid-area:1/1!important;width:100%!important;height:100%!important;}
+#app#app .forge-focus .ff-hold .ff-ring circle {stroke-width:7!important;}
+#app#app .forge-focus .ff-hold .ff-ring-fg {transition:stroke .3s!important;}
+#app#app .forge-focus .ff-hold.is-met .ff-ring-fg {stroke:#5fd39a!important;}
+#app#app .forge-focus .ff-hold .ff-ring-text {grid-area:1/1!important;justify-items:center!important;text-align:center!important;gap:2px!important;}
+#app#app .forge-focus .ff-hold .ff-ring-text b {font-size:clamp(2.4rem,12vw,3.2rem)!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums!important;}
+#app#app .forge-focus .ff-hold .ff-ring-text small {font-size:.8rem!important;}
+#app#app .forge-focus .ff-hold-actions {display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;width:100%!important;}
+#app#app .forge-focus .ff-hold-actions .ff-primary {margin-top:6px!important;}
+#app#app .forge-focus .ff-hold-actions button:not(.ff-primary) {flex:1 1 40%!important;min-height:48px!important;border-radius:14px!important;font-weight:600!important;color:#dfe4f2!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;cursor:pointer!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-hold {background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-hold-actions button:not(.ff-primary) {background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:999px!important;color:#fff!important;}
+@media (prefers-reduced-motion:reduce){#app#app .forge-focus .ff-hold .ff-ring-fg{transition:none!important}}
