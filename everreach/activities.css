@@ -109,6 +109,8 @@
 .sk-head>div{flex:1;min-width:0;display:grid;gap:3px}.sk-head small{color:#b9cad9;font-size:13px}
 .sk-level{font:700 28px/1 Cinzel,serif;color:var(--tone);text-shadow:0 0 16px var(--tone)}
 .work .sk-back{min-width:40px!important;width:40px;padding:0!important;display:grid;place-items:center}
+.sk-view{display:block;width:100%;height:clamp(150px,27vh,250px);border-radius:6px;border:1px solid #33465c;background:#0a1320;position:sticky;top:-6px;z-index:2;box-shadow:0 -8px 0 #081320,0 8px 16px #040a12}
+@media(max-height:520px){.sk-view{position:static;height:136px}}
 .sk-ring{display:grid;place-items:center;flex:none;aspect-ratio:1;border-radius:50%;color:var(--tone);background:radial-gradient(#0a1320 58%,#0000 60%),conic-gradient(var(--tone) var(--part),#26354a 0);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tone) 60%,#0000))}
 .sk-bar{display:block;height:6px;border-radius:3px;background:#050b14;overflow:hidden;box-shadow:0 0 0 1px #ffffff14}
 .sk-bar i{display:block;height:100%;background:var(--tone);box-shadow:0 0 8px var(--tone)}

@@ -37,7 +37,7 @@ const bar=(p,k)=>'<span class="sk-bar" style="--tone:'+skills[k].tint+'"><i styl
 export function workshopPanel(host){
  const {p,pane}=host;stock(p);S.craft(p).seen=true
  let {0:page='',1:picked=null}=String(host.open||'').split(':'),g=null,cancel=null,job=null,say='',fresh=null
- const stop=()=>{clearTimeout(job?.timer);job=null}
+ const stop=()=>{clearTimeout(job?.timer);job=null;view?.stop()}
  const costs=list=>'<span class="costs">'+list.map(([k,gr,n])=>'<span class="'+(S.have(p,k,gr)<n?'short':'')+'">'+lump(k,gr,16)+S.have(p,k,gr)+'/'+n+' '+(k==='heart'?'Heartstone':S.goods[k][gr])+'</span>').join('')+'</span>'
  const head=(k,title,sub)=>'<header class="sk-head" style="--tone:'+(k?skills[k].tint:'#ffd98a')+'">'+b('home','<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>','edge sk-back',false,'All skills')+(k?ring(k,share(p,k),54):'')+'<div><h2>'+title+'</h2><small>'+sub+'</small>'+(k?bar(p,k):'')+'</div>'+(k?'<b class="sk-level">'+S.level(p,k)+'</b>':'')+'</header>'
  const note=()=>'<p class="say" role="status">'+say+'</p>'
@@ -116,8 +116,16 @@ export function workshopPanel(host){
  function draw(keep=true){
   const top=pane.scrollTop
   pane.innerHTML=!page?home():'<section class="work sk">'+(page==='upgrade'?upgrades():page==='capes'?capes():skills[page].kind?gatherPage(page):makePage(page))+'</section>'
-  hydrate(pane);pane.scrollTop=keep?top:0
+  hydrate(pane);atWork();pane.scrollTop=keep?top:0
   const chip=pane.querySelector('.sk-chip[aria-pressed=true]');if(chip)chip.parentNode.scrollLeft=chip.offsetLeft-chip.parentNode.offsetLeft-40
+ }
+ // The hero works at the top of the page. The picture is kept from one drawing of the page to the next.
+ let view=null
+ function atWork(){
+  const k=page==='upgrade'?p.gear[picked]&&S.upgrade(p,p.gear[picked]).skill:skills[page]&&!skills[page].kind?page:''
+  if(!k||!host.bench)return
+  const fresh_=!view||view.gone;if(fresh_)view=host.bench();if(!view)return
+  pane.querySelector('.sk-head').after(view.canvas);view.show(k,S.tier(p,k),page==='upgrade'?S.grade(p,k):g??0);if(fresh_)view.start()
  }
  const pace=620
  function rise(k,up){if(up){say='<b class="sk-up">'+skills[k].n+' '+S.level(p,k)+'</b> '+S.gained(k,S.level(p,k)-up,S.level(p,k)).slice(0,2).join(' · ');host.levelUp(k,up)}}
@@ -125,6 +133,7 @@ export function workshopPanel(host){
  function work(id,left){
   const r=S.recipes(p,page).find(r=>r.id===id)
   if(!r||!S.craftable(p,r)){stop();draw();return}
+  view?.beat(pace)
   job={id,left,timer:setTimeout(()=>{
    const q=S.make(p,r);if(!q){stop();return draw()}
    host.sound({smith:'anvil',carve:'chop',sew:'snip',cook:'quench',brew:'potion'}[page])
@@ -165,11 +174,11 @@ export function workshopPanel(host){
   }
   if(a==='trophy')return host.go('Fishing')
   if(a==='wear'&&fresh){host.wear(fresh);say=fresh.name+' equipped';fresh=null}
-  if(a==='improve'){const i=p.gear[picked],q=S.improve(p,i);if(q){host.sound('anvil');say=i.name+' is now +'+i.plus;rise(q.skill,q.up);host.refresh()}}
+  if(a==='improve'){const i=p.gear[picked],q=S.improve(p,i);if(q){view?.beat(pace);host.sound('anvil');say=i.name+' is now +'+i.plus;rise(q.skill,q.up);host.refresh()}}
   if(a==='cape'){const c=S.craft(p);c.cape=c.cape===x?undefined:x;if(!c.cape)delete c.cape;else showCape(p);host.sound('equip');host.refresh()}
   if(a==='old')return play(old[+x])
   draw()
  }
  pane.addEventListener('click',click);draw(false)
- return ()=>{stop();cancel?.();pane.removeEventListener('click',click)}
+ return ()=>{stop();view?.canvas.remove();cancel?.();pane.removeEventListener('click',click)}
 }
