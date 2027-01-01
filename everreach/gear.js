@@ -6,6 +6,7 @@ import {wearRelics} from './relicwear.js';
 import {canBorrow,exhibit} from './studio.js';
 import {calm} from './settings.js';
 import {artMark,hydrate,tileOf} from './itemart.js';
+import {tints,owns,setTint,withTint,wearable} from './tints.js';
 import {bestOmen} from './omens.js';
 import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
@@ -92,6 +93,7 @@ export function initGear(p){
 export function look(p){
   const g={...p.gear};
   for(const s in p.transmog){const i=p.collection[p.transmog[s]];if(i&&g[s])g[s]=i}
+  for(const s of wearable)if(g[s])g[s]=withTint(p,s,g[s]);
   if(g.back?.look)g.back={...g.back,shards:shardsLit(p)};
   // Weapons are never part of a set, so four matching pieces lend the weapon their look.
   // A weapon style the player picked stays as picked.
@@ -251,6 +253,15 @@ const label=i=>(i.relic?'Relic · ':'')+(i.tier?'T'+i.tier+' · ':'')+ranks[i.ra
 const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name:cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small>'+(leansOf(i).length?'<small class="g-lean">'+leanText(p,i)+'</small>':'')+'</span>'+extra;
 const pane=(a,b)=>'<section class="g-pane">'+a+'</section><section class="g-pane">'+b+'</section>';
 const button=(id,name,cls='',disabled=false,hint='')=>'<button type="button" '+(hint?'aria-label="'+hint+'" title="'+hint+'" ':'')+'class="'+cls+'" data-gear-action="'+id+'" '+(disabled?'disabled':'')+'>'+name+'</button>';
+// Earned dyes are buttons. The others say where they come from.
+function palette(p,slot){
+  const worn=p.dyed?.[slot]??null,have=tints.filter(c=>owns(p,c.id)),locked=tints.filter(c=>c.id<16&&!owns(p,c.id));
+  const chip=c=>button('dye:'+c.id,'<i style="--dye:'+c.hex+'"></i>','g-dye'+(worn===c.id?' active':''),false,c.name);
+  return '<div class="g-palette"><h5>Dye<small>'+(worn==null?'Original colour':tints[worn].name)+'</small></h5><div>'+button('dye:','<i></i>','g-dye g-plain'+(worn==null?' active':''),false,'Original colour')+have.map(chip).join('')
+    +locked.map(c=>'<span class="g-dye" title="'+c.name+': '+c.from+'"><i style="--dye:'+c.hex+'"></i></span>').join('')+'</div>'
+    +(have.length?'<div class="g-actions">'+button('dyeall',worn==null?'Original colour on all armour':tints[worn].name+' on all armour')+'</div>':'')
+    +(locked.length?'<small>Next: '+locked[0].name+'. '+locked[0].from+'.</small>':'')+'</div>'
+}
 const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t+' '+crownPowers[t-1].n+': '+crownPowers[t-1].t:'')+'</div>').join('')+'</div>';
 const quote=p=>6*(2+p.level);
 
@@ -288,14 +299,14 @@ export function gearPanel(el,p,tab,onChange){
       function rack(indices){return indices.map(k=>{
         const s=slots[k],i=p.gear[s];
         const hint=cap(s)+' · '+(i?i.name+' · Level '+i.ilvl:'Empty');
-        const content=glyph(p,i,s)+(p.transmog[s]?'<span class="g-lustre">'+ico('star')+'</span>':'');
+        const content=glyph(p,withTint(p,s,i),s)+(p.transmog[s]||p.dyed?.[s]!=null?'<span class="g-lustre">'+ico('star')+'</span>':'');
         return button('slot:'+s,content,'g-slot'+(s===slot?' active':''),false,hint)
       }).join('')}
       left+=studio(classes[p.cls],rack([0,1,2,7,8]),rack([3,4,5,6]),classes[p.cls]+' · Lv. '+p.level)
     }
     let right='';
     if(appearance&&equipped){
-      right='<div class="g-tools">'+button('done','Done','active')+'<h4>'+cap(slot)+' styles</h4></div><p>Change appearance without changing stats. Styles stay unlocked after you sell gear.</p>';
+      right='<div class="g-tools">'+button('done','Done','active')+'<h4>'+cap(slot)+' styles</h4></div><p>Change appearance without changing stats. Styles stay unlocked after you sell gear.</p>'+(wearable.includes(slot)?palette(p,slot):'');
       right+=button('look:','Use equipped style',!p.transmog[slot]?'active':'');
       for(const i of Object.values(p.collection).filter(i=>i.slot===slot)){
         const id=styleID(i),active=p.transmog[slot]===id;
@@ -308,7 +319,7 @@ export function gearPanel(el,p,tab,onChange){
       if(bag){
         right+='<div class="g-actions">'+button('equip','Equip','primary')+(treasured(pick)?'<small class="g-gold">'+(pick.look?'One of a kind':'Legendary')+' · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm ':'')+(spareTier(pick)?'Melt · 2 marks + ':confirm==='sell'?'sale ':'Sell ')+gold(price(pick))))+'</div>';
         right+='<p>Replaces '+(equipped?equipped.name+' · iLvl '+equipped.ilvl:'an empty slot')+'</p>';
-      }else right+='<div class="g-actions">'+button('style','Appearance'+(p.transmog[slot]?' · Active':''))+'</div>';
+      }else right+='<div class="g-actions">'+button('style','Appearance'+(wearable.includes(slot)?' and dyes':'')+(p.transmog[slot]||p.dyed?.[slot]!=null?' · Active':''))+'</div>';
     }else right+='<div class="g-row g-detail">'+(bag?classGlyph(p):glyph(p,null,slot))+'<h4>'+(bag?'Character stats':cap(slot)+' · Empty')+'</h4></div>';
     right+='<div class="g-stats">'+field(old,bag&&pick?test(pick):undefined)+'</div>';
     const swap=bag&&pick?leanSwap(p,equipped,pick).filter(s=>s.endsWith(' damage')):[]; // the grid shows the rest
@@ -466,6 +477,8 @@ export function gearPanel(el,p,tab,onChange){
       case 'style': appearance=true;break;
       case 'done': appearance=false;break;
       case 'look': if(arg)p.transmog[slot]=arg;else delete p.transmog[slot];save=keep=true;break;
+      case 'dye': setTint(p,slot,arg===''?null:+arg);save=keep=true;break;
+      case 'dyeall':for(const s of wearable)setTint(p,s,p.dyed?.[slot]??null);save=keep=true;break;
       case 'tier': tier=+arg;break;
       case 'spec':
         if(p.spec!==+arg){

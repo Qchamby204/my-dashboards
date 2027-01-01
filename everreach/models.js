@@ -1,6 +1,7 @@
 // Everreach characters. Each joint carries an indexed mesh with shaped profiles,
 // warm edge catches, cooler occlusion and continuous curved normals.
 // All profiles are points along Y, with radius X, radius Z and optional offsets.
+import {tints} from './tints.js';
 import {levels} from './lore.js'
 import {armed,forge} from './arms.js';
 import * as T from './three.js';
@@ -258,7 +259,7 @@ function style(cls,item){
   const body=cut[cls];
   if(t&&orders[t]){
     const [m,c,e,g]=orders[t];
-    return [dye(m,body),dye(c,CLOTH),dye(e,METAL),dye(g,GLOW),t,r,false];
+    return [dye(m,body),dye(item.dye!=null?tints[item.dye].hex:c,CLOTH),dye(e,METAL),dye(g,GLOW),t,r,false];
   }
   const rank=Math.min(1,(item?.level||0)/62),plain=r===0;
   // Common kit is iron, hide and undyed wool. Colour and gilding are earned.
@@ -270,6 +271,7 @@ function style(cls,item){
     const from=shade(road[Math.max(0,levels.findLastIndex(l=>l<=Math.min(60,item?.level||1)))]);
     main.lerp(from,.78);weave.lerp(from,.88);
   }
+  if(item?.dye!=null){main.set(tints[item.dye].hex);weave.copy(main)}
   main.finish=body;weave.finish=CLOTH;trim.finish=plain?SATIN:METAL;
   const inset=plain?shade(trim,.62):dye(glowDye[r],GLOW);
   if(plain)inset.finish=SATIN;
@@ -1610,7 +1612,7 @@ function flow(f,model,time,dt,moving){
       s.surgeV+=((surge-s.surge)*150-s.surgeV*15)*h;s.surge+=s.surgeV*h;
     }
     const boss=f.beast&&f.rig.scale.y>1.9;
-    let rate=f.beast?(boss?3.2+s.speed*.95:4.6+s.speed*2.05):4.4+s.speed*1.06;
+    let rate=f.ridden?3.8+s.speed*.84:f.beast?(boss?3.2+s.speed*.95:4.6+s.speed*2.05):4.4+s.speed*1.06;
     // A run turns over faster than a walk, so that no stride is longer than the leg.
     if(!f.beast&&model.userData.figure)rate+=(7+s.speed*.92-rate)*running(s.speed);
     // How far the ground passes under the hips, in leg lengths' own units, for each radian of the gait.

@@ -1,0 +1,36 @@
+// Armour dyes. A finished chapter gives the dye of its land and a beaten keeper gives a second one,
+// so heroes from before dyes existed already own what they have earned.
+//   p.dyed  = {slot: dye}     what is worn
+//   p.tints = [dye, ...]      dyes paid out as rewards: grantTint(p,id)
+import {land,keepers} from './lore.js'
+export const tints=[
+ ['Courier blue','#2763cf'],['Kiln rust','#b64a14'],['Glacier','#45c3cf'],['Violet dusk','#6a34bd'],
+ ['Saffron','#e59a12'],['Deep moss','#2f7034'],['Ember','#dd3414'],['Dawn silk','#f2dfbd'],
+ ['Standing stone','#7d8b90'],['Verdigris','#1f8f7c'],['Midnight ice','#17336b'],['Moon rose','#dd6ba8'],
+ ['Royal crimson','#960f2b'],['Thornflower','#bb1773'],['Soot','#2c2a31'],['Cloud white','#f4f6fb'],
+ // Rewards only.
+ ['Wildfire','#a6d910'],['Coral','#ff7757'],['Nightshade','#3b1a5c'],['Sky silk','#70b7f2']
+].map(([name,hex],id)=>({id,name,hex,from:id<8?'Finish the '+land[id]+' chapter':id<16?'Defeat '+keepers[id-8]:'A special reward'}))
+export const wearable=['head','shoulders','chest','hands','waist','legs','feet','back']
+export function owns(p,id){
+ if(!tints[id])return false
+ if(p.tints?.includes(id))return true
+ return id<8?!!p.trial||!!p.completed?.includes(id):id<16?!!p.bosses?.includes(id-8):false
+}
+export function grantTint(p,id){
+ if(!tints[id]||owns(p,id))return false;
+ (p.tints??=[]).push(id);return true
+}
+// A dyed piece is a copy that carries its colour. The item in the bag stays as it was.
+export function withTint(p,slot,item){
+ const id=p.dyed?.[slot]
+ return item&&id!=null&&owns(p,id)?{...item,dye:id}:item
+}
+export function setTint(p,slot,id){
+ if(!wearable.includes(slot))return false
+ if(id==null){if(p.dyed)delete p.dyed[slot];return true}
+ if(!owns(p,id))return false;
+ (p.dyed??={})[slot]=id;return true
+}
+// The next dye that only weekly goals pay, or null once the hero has them all.
+export const weeklyTint=p=>tints.find(c=>c.id>15&&!owns(p,c.id))?.id??null

@@ -95,3 +95,8 @@
  .work{padding-bottom:12px}
  .fishRow .pic{max-width:84px}
 }
+.herd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.herd .tile.chosen{border-color:#ffe08a;box-shadow:0 0 0 1px #ffe08a80}
+.herd .missing .mountFace{filter:grayscale(1) brightness(.5)}
+.herd .mountFace.pale{filter:grayscale(.85) brightness(1.7)}
+.herd .missing .mountFace.pale{filter:grayscale(1) brightness(.6)}

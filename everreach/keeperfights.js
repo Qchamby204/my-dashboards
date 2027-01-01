@@ -60,9 +60,9 @@ export const fights=[null,
   {n:'The eighth light',say:'Out, then in, then out',pose:'roar',beats:f=>[at(0,1.8,2,e=>[dot(e.x,e.z,5)]),at(1.7,1.7,2,e=>[band(e.x,e.z,5,11)]),...f?[at(3.4,1.7,2,e=>[dot(e.x,e.z,5)])]:[]]}]},
  // The Long Shadow, chapter nine. It fights like something learning its own size.
  {hue:9,color:0x8a5cff,fury:'The Long Shadow is afraid. It reaches further.',moves:[
-  {n:'Long hours',say:'Walk ahead of the sweep',pose:'brace',beats:f=>{let a,d;return [0,.8,1.6,2.4,...f?[3.2,4]:[]].map((q,j)=>at(q,1.5,1.7,(e,p,rnd)=>{a??=aim(e,p)-.7*(d=rnd()<.5?-1:1);return [lane(e.x,e.z,a+d*j*.52,17,1.5),lane(e.x,e.z,a+d*j*.52+PI,17,1.5)]}))}},
+  {n:'Long hours',say:'Walk ahead of the sweep',pose:'brace',beats:f=>{let a,d;return [0,.8,1.6,2.4,...f?[3.2,4]:[]].map((q,j)=>at(q,1.75,1.7,(e,p,rnd)=>{a??=aim(e,p)-.7*(d=rnd()<.5?-1:1);return [lane(e.x,e.z,a+d*j*.52,17,1.5),lane(e.x,e.z,a+d*j*.52+PI,17,1.5)]}))}},
   {n:'The last light',say:'Stand in the light',pose:'roar',wind:2.6,haven:true,beats:f=>[haven(0,2.7,2.7,4.6),...f?[haven(2.7,2.4,2.7,5)]:[]]},
-  {n:'Your own shadow',say:'Leave it behind you',pose:'roar',beats:f=>[0,.9,1.8,...f?[2.7,3.6]:[]].map(q=>under(q,1.5,2.2,1.4,{linger:4.5}))},
+  {n:'Your own shadow',say:'Leave it behind you',pose:'roar',beats:f=>[0,1,2,...f?[3]:[]].map(q=>under(q,1.75,2.1,1.4,{linger:4}))},
   {n:'Nightfall',say:'In close, then away',pose:'brace',beats:f=>[at(0,2.1,2.3,e=>[band(e.x,e.z,4.6,14)]),at(1.9,1.8,2.2,e=>[dot(e.x,e.z,5)]),...f?[at(3.7,1.8,2.2,e=>[band(e.x,e.z,4.6,14)])]:[]]}]}
 ]
 // A shape laid over the ground. A second skin fills it as the blow approaches.
