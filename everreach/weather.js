@@ -24,7 +24,7 @@ export class Climate{
   this.hour=hour;this.now={...blank};this.local=[];this.zone=-1;this.kind='clear';this.age=0;this.flash=0;this.bolt=20;this.skip=0
  }
  pick(zone){
-  const table=Object.entries(seasons[zone]);let n=this.random()*table.reduce((s,[,w])=>s+w,0)
+  const table=Object.entries(seasons[zone]);let n=this.random()*table.reduce((s,{1:w})=>s+w,0)
   for(const [name,w] of table){n-=w;if(n<=0)return name}
   return 'clear'
  }

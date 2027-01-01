@@ -17,6 +17,7 @@ import * as T from './three.js'
 import {lightShader} from './light.js'
 import {CASTER} from './sun.js'
 import {lighten} from './thrift.js'
+import {tidy,remember} from './tidy.js'
 
 const assets=new Map(),here=new Map(),queue=[]
 let tools=null
@@ -34,7 +35,10 @@ async function parser(){
    const def=p.json.images[i]
    if(def.bufferView===undefined||typeof createImageBitmap==='undefined')return usual(i,l)
    const bytes=await p.getDependency('bufferView',def.bufferView)
-   const tex=new T.Texture(await createImageBitmap(new Blob([bytes],{type:def.mimeType}),{colorSpaceConversion:'none',premultiplyAlpha:'none'}))
+   const as={colorSpaceConversion:'none',premultiplyAlpha:'none'};let image=await createImageBitmap(new Blob([bytes],{type:def.mimeType}),as)
+   // On a phone the pictures that only say what glows are kept at half size. They are a quarter of all the memory.
+   if(image.width>512&&/_e(_|$)/.test(def.name||'')&&globalThis.matchMedia?.('(pointer:coarse)').matches)try{const small=await createImageBitmap(image,{...as,resizeWidth:512,resizeHeight:Math.round(512*image.height/image.width),resizeQuality:'high'});image.close();image=small}catch{}
+   const tex=new T.Texture(image)
    tex.flipY=false;tex.needsUpdate=true;tex.userData.mimeType=def.mimeType
    return tex
   }
@@ -51,6 +55,8 @@ export function request(url){
  return assets.get(url)
 }
 export const ready=url=>here.get(url)||null
+// Called while playing. What has been let go is fetched again from this device when it is next needed.
+export const settleDown=(roots,now)=>tidy(roots,now,here,url=>{here.delete(url);assets.delete(url)})
 
 async function load(url){
  const [loader,res]=await Promise.all([tools??=parser().catch(e=>{tools=null;throw e}),fetch(url,{priority:/models\/(recruit|head|arms)/.test(url)?'high':'low'})])
@@ -108,7 +114,7 @@ export function finish(m){
  m.customProgramCacheKey=()=>'sculpt-2'+lit
  return m
 }
-const heated=new Map()
+const heated=remember(new Map())
 export function hot(m){
  let h=heated.get(m)
  if(!h){

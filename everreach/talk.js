@@ -6,7 +6,7 @@ const clean=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function draw(){
   const {name,face,lines,choices}=scene,last=page>=lines.length-1,only=choices.length===1&&!choices[0][2]&&choices[0]
   $('#talk').innerHTML='<div class="speech">'+(face==null?'':'<span class="portrait'+(photo?'':' waiting')+'"'+(photo?' style="background-image:url('+photo+')"':'')+'></span>')+'<div><b>'+clean(name)+'</b><p>'+clean(lines[page])+'</p></div>'+(last&&!only?'':'<button class="more" data-act="answer-'+(last?0:'next')+'">'+(last?clean(only[0]):'Continue')+'</button>')+'</div>'+
-    (last&&!only?'<div class="answers">'+choices.map(([label,,hint],i)=>'<button data-act="answer-'+i+'">'+clean(label)+(hint?'<small>'+clean(hint)+'</small>':'')+'</button>').join('')+'</div>':'')
+    (last&&!only?'<div class="answers">'+choices.map(({0:label,2:hint},i)=>'<button data-act="answer-'+i+'">'+clean(label)+(hint?'<small>'+clean(hint)+'</small>':'')+'</button>').join('')+'</div>':'')
 }
 export const talking=()=>!!scene
 export function talk(next,onEnd){hush();scene=next;photo='';page=0;done=onEnd;$('#talk').hidden=false;draw()}

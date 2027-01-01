@@ -94,7 +94,7 @@ const routes = [
 export function contract(p,i){
   const route=routes[i], state=p.contracts?.[i];
   const step=Math.min(4,state?.step||0), done=state?.step===5;
-  const [event,detail,goal=1]=route.steps[step];
+  const {0:event,1:detail,2:goal=1}=route.steps[step];
   return {
     name:route.name,detail:done?route.ending:detail,event:done?null:event,
     count:done?goal:state?.count||0,goal,step,done

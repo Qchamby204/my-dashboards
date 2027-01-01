@@ -4,6 +4,7 @@
 // in with simpler people until the sculpted files arrive.
 import * as T from './three.js'
 import {bright} from './folk.js'
+import {remember} from './tidy.js'
 
 // Coat and trimming, three pairs for each region, in map order. Guards wear the first.
 const colours=[
@@ -41,7 +42,7 @@ export function wearFor({trade,town=0,name='',child=false,chief=false}={}){
 
 // The red of the shine picture says which cloth takes which colour: about a third for
 // the coat, two thirds for the trimming. Skin is near nothing and all else is full.
-const vats=new Map()
+const vats=remember(new Map())
 export function dyed(m,a,b){
  if(!m.roughnessMap)return m
  const key=m.uuid+a+b;if(vats.has(key))return vats.get(key)

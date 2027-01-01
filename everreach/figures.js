@@ -4,6 +4,7 @@
 import * as T from './three.js'
 import {request,ready} from './sculpt.js'
 import {lighten} from './thrift.js'
+import {lend,remember} from './tidy.js'
 import {regalia,redyed,suits} from './regalia.js'
 import {finery} from './models.js'
 import {wrought} from './wrought.js'
@@ -204,6 +205,8 @@ export const bodies={
  'long-shadow':'models/longshadow.glb?v=0b22a10b0da6'
 }
 
+lend(Object.values(bodies))
+
 // Ancestry: its face, its build, and the skin that shows on bare hands and chest.
 const folk=[['human',1,1,1,'#d49173'],['highelf',.93,1.03,.96,'#f0c39c'],['darkelf',.93,1.03,.96,'#7a68a8'],['dwarf',1.13,.82,1.1,'#df9068'],['orc',1.12,1.05,1.1,'#6f9444'],['undead',.95,1,.92,'#93a392'],['dragonkin',1.12,1.06,1.1,'#a8402e'],['fellborn',1.03,1.02,1.02,'#b4483e'],['auralin',.93,1.03,.96,'#8fb4e6']]
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
@@ -298,7 +301,7 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
 }
 
 // Skin is marked in the shine picture, so one body serves every ancestry.
-const skins=new Map()
+const skins=remember(new Map())
 // What each ancestry's own face is painted with, a touch brighter, so arms and hands match it.
 const flesh=['#d08a70','#b98660','#5a5170','#a3512f','#8f8145','#85827a','#a1483a','#9c302c','#6f88a8']
 function skinned(m,race){
@@ -331,7 +334,7 @@ function stretch(skeleton,S,key,tuck){
 }
 
 // How far the back of an outfit stands out behind the spine, so that a bow lies on it and not in it.
-const backs=new Map()
+const backs=remember(new Map())
 function depth(asset,meshes){
  if(backs.has(asset))return backs.get(asset)
  const far=[]
@@ -367,7 +370,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
  // Yesterday's shapes step aside; what the hero carries stays.
  const held=new Set();for(const l of f.limbs)l.weapon?.traverse(o=>held.add(o))
  rig.traverse(o=>{if((o.isMesh||o.isSprite)&&!held.has(o)&&o.name!=='relic'&&!o.userData.sculpted){o.visible=false;o.userData.replaced=true}})
- {const [,x,y,z]=folk[race]||folk[0];const w=she?[.92,.985,.95]:[1,1,1];rig.scale.set(size*x*w[0],size*y*w[1],size*z*w[2])}
+ {const {1:x,2:y,3:z}=folk[race]||folk[0];const w=she?[.92,.985,.95]:[1,1,1];rig.scale.set(size*x*w[0],size*y*w[1],size*z*w[2])}
  const hips=new T.Group();hips.name='hips';hips.position.copy(P('hips'));rig.add(hips);f.hips=hips
  f.body.position.copy(P('torso'))
  const from=(node,n,base)=>node.position.copy(P(n)).sub(P(base))

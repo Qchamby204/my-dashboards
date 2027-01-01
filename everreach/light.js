@@ -1,6 +1,7 @@
 // One mobile-friendly light shared by all lit surfaces. Select the strongest
 // nearby cast and shade vertices, without another shadow or screen pass.
 import {Vector4,Vector3,Color,Matrix4} from './three.js'
+import {remember} from './tidy.js'
 // Daylight multiplies every lit surface. Lamps and spells add to it afterwards.
 export const dayTint=new Vector3(1,1,1),nightGlow={value:0}
 export const lampSpots=Array.from({length:5},()=>new Vector4())
@@ -41,7 +42,7 @@ const edges=['#9fb4b8','#93aec4','#8c8f9c','#a8b2c8','#8fb0c8','#a9b79a','#a6e4f
 export function edgeHero(region,inside,night=0){edgeWas.set(edges[inside?3:region]||edges[0]);heroEdge.set(edgeWas.r,edgeWas.g,edgeWas.b).multiplyScalar(!inside&&region===6?.9:.5+.25*night)}
 // The same material with that edge. The hero wears it, and the Long Shadow in its own violet.
 export const shadowEdge=new Vector3(.62,.34,1.25)
-const outlined=new Map()
+const outlined=remember(new Map())
 export function outline(m,edge=heroEdge){
  if(m.userData.edged)return m
  const kept=outlined.get(m);if(kept)return kept

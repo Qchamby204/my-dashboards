@@ -76,7 +76,7 @@ export class Mason{
   }
   turn(x,y,z,rows,n=10){
     let last
-    for(const [h,r,color,kind=STONE,glow=0] of rows){
+    for(const {0:h,1:r,2:color,3:kind=STONE,4:glow=0} of rows){
       const ring=Array.from({length:n},(_,i)=>[x+sin(i*TAU/n)*r,y+h,z+cos(i*TAU/n)*r])
       if(last&&color!=null)for(let i=0;i<n;i++){const k=(i+1)%n;this.face(last[i],last[k],ring[k],ring[i],color,kind,glow)}
       last=ring

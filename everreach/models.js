@@ -792,7 +792,7 @@ function pauldron(a,cls,s,st,equipped,simple){
   loft(.014*s,0,0,[[-.233,0],[-.175,w*.674,.16],[-.145,w*.709,.176],[-.097,w*.805,.19],[-.066,w*.937,.207],[-.043,w*.942,.205],[.054,w*.877,.193],[.142,w*.579,.139],[.166,0]], [ink,e,m,shadow,e,m,m,e],simple?7:12);
   const rise=[.182,.171,.125,.113,.107,.137,.147,.106,.151][cls]+t*.004;
   loft(x,0,0,[[-.068,0],[-.052,w,.211],[-.029,w*1.043,.218],[.007,w,.213],[rise*.526,w*.916,.199],[rise*.871,w*.606,.144],[rise,w*.345,.116],[rise+.018,0]], [ink,e,shade(e,.626),m,shade(m,1.14),shade(m,.814),e],14);
-  const roll=(path,col,n=6)=>sweep(path.map(([xx,y,z,w,d])=>[xx*s,y,z,w,d]),col,n);
+  const roll=(path,col,n=6)=>sweep(path.map(({0:xx,1:y,2:z,3:w,4:d})=>[xx*s,y,z,w,d]),col,n);
   for(const side of signs){
     const z=.213*side;
     // Borders rise to a point toward the nape and dip at the brooch.

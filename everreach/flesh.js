@@ -30,11 +30,11 @@ export function flesh(rows,{step=.035,blend=.05,plain=false}={}){
   let [shape,hue,x,y,z]=row;if(shape[0]==='!'){if(plain&&max(...row.slice(5,8))<.045)continue;if(plain&&/ball|tube|cone/.test(shape))shape=shape==='!ball'?'!nut':'!gem';hard.push([shape.slice(1),...row.slice(1)]);continue}
   const c=tone.set(hue).toArray()
   if(shape==='limb'){
-   const [,,,,,X,Y,Z,r,R]=row,A=[x,y,z],B=[X,Y,Z],d=B.map((v,k)=>v-A[k]),l=d[0]**2+d[1]**2+d[2]**2
+   const {5:X,6:Y,7:Z,8:r,9:R}=row,A=[x,y,z],B=[X,Y,Z],d=B.map((v,k)=>v-A[k]),l=d[0]**2+d[1]**2+d[2]**2
    for(let k=0;k<3;k++){lo[k]=min(lo[k],A[k]-r,B[k]-R);hi[k]=max(hi[k],A[k]+r,B[k]+R)}
    soft.push({c,at:(u,v,w)=>{const t=clamp(((u-x)*d[0]+(v-y)*d[1]+(w-z)*d[2])/l);return hypot(u-x-d[0]*t,v-y-d[1]*t,w-z-d[2]*t)-r-(R-r)*t}})
   }else{
-   const [,,,,,w,h,d,rx=0,ry=0,rz=0]=row,m=place.makeRotationFromEuler(turn.set(rx,ry,rz)).elements.slice(),R=[w/2,h/2,d/2],small=min(...R)
+   const {5:w,6:h,7:d,8:rx=0,9:ry=0,10:rz=0}=row,m=place.makeRotationFromEuler(turn.set(rx,ry,rz)).elements.slice(),R=[w/2,h/2,d/2],small=min(...R)
    const at=(u,v,q)=>{u-=x;v-=y;q-=z;const a=(u*m[0]+v*m[1]+q*m[2])/R[0],b=(u*m[4]+v*m[5]+q*m[6])/R[1],e=(u*m[8]+v*m[9]+q*m[10])/R[2],n=hypot(a,b,e),g=hypot(a/R[0],b/R[1],e/R[2]);return n<.0001?-small:n*(n-1)/g}
    if(shape==='paint'){paint.push({c,at});continue}
    soft.push({c,at});[x,y,z].forEach((v,k)=>{const r=hypot(m[k]*R[0],m[k+4]*R[1],m[k+8]*R[2]);lo[k]=min(lo[k],v-r);hi[k]=max(hi[k],v+r)})

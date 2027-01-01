@@ -96,6 +96,12 @@ p.gold=10;earn(0,20.55);assert.equal(p.gold,31)
 // A figure that cannot be made is left out and tried again. The game goes on.
 console.warn=noop;settle();let slips=3;const shy=unit({x:p.x+3,z:p.z,i:here(),poi:'folk',name:'Shy',build:()=>{if(slips-->0)throw new TypeError('undefined is not a function');return makeHero({simple:true})}})
 updateNear();assert(!shy.m&&!near.includes(shy));updateNear();assert.equal(slips,1,'it waits before trying again');t+=5;updateNear();assert(shy.m&&near.includes(shy))
+// The fourth piece of a set opens the next tier from the reveal screen as well as from the bag.
+player(0);p.maxTier=1;for(const k of ['head','chest','legs'])p.gear[k]={...p.gear[k],tier:1};for(const k of ['shoulders','hands','waist','feet','back','weapon'])p.gear[k]={...p.gear[k],tier:0}
+{const e=entities.find(e=>e.boss&&e.i===1);if(e)e.locked=true;const last={...p.gear.feet,tier:1};p.inventory.push(last);offer=last;wearOffer();assert.equal(p.maxTier,2);if(e)assert(!e.locked)}
+// A scene never plays with the hero sunk into a mount, and news for one hero is not told to the next.
+steed=makeMount(0);scene.add(steed);cinematic(2,false);assert.equal(steed,null);movieEnd()
+init3d=()=>true;gifts.push(['x','y']);startHero(p);assert.equal(gifts.length,0)
 console.log('Threat, healing, summons, rolls, bounties and escorts passed')
 `
 const shelf=new Map();globalThis.localStorage={getItem:k=>shelf.get(k)??null,setItem:(k,v)=>void shelf.set(k,v),removeItem:k=>void shelf.delete(k)}

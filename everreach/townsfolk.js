@@ -273,7 +273,7 @@ export class LivingWorld{
   }
   if(now<(this.nextChatter??0)||this.hushed>now||!g.calm())return
   this.nextChatter=now+2;const i=g.zone(p.x,p.z),here=this.folk.filter(e=>e.i===i&&e.m&&!e.away&&!e.playing&&!(e.pause>now)&&hypot(e.x-p.x,e.z-p.z)<13)
-  const list=banter[i].filter(b=>b!==this.lastBanter).map(b=>({b,pair:[here.find(e=>e.folk===b[0]),here.find(e=>e.folk===b[1])]})).filter(({pair:[a,b]})=>a&&b&&hypot(a.x-b.x,a.z-b.z)<5.5&&min(hypot(a.x-p.x,a.z-p.z),hypot(b.x-p.x,b.z-p.z))>2.4)
+  const list=banter[i].filter(b=>b!==this.lastBanter).map(b=>({b,pair:[here.find(e=>e.folk===b[0]),here.find(e=>e.folk===b[1])]})).filter(({pair:{0:a,1:b}})=>a&&b&&hypot(a.x-b.x,a.z-b.z)<5.5&&min(hypot(a.x-p.x,a.z-p.z),hypot(b.x-p.x,b.z-p.z))>2.4)
   if(!list.length)return
   const {b,pair}=any(list);this.lastBanter=b;this.exchange={pair,lines:b.slice(2),turn:0,next:now};this.nextChatter=now+38+random()*40
  }
@@ -541,7 +541,7 @@ export class LivingWorld{
  }
  choose(){
   const {g}=this,night=g.night()>.6,i=g.zone(g.p.x,g.p.z),pool=[['ambush',3.4],['stand',2.6],['lost',2.4],['frenzy',2.4],['duel',g.p.level>=4?1.6:0],['strays',night||i===2||i===6?0:2.2],['race',1.7],['wisp',night?3.4:0],['star',night?(i===3?6:2.4):0]].filter(([k,w])=>w&&k!==this.kind)
-  let n=random()*pool.reduce((s,[,w])=>s+w,0);for(const [k,w] of pool){n-=w;if(n<=0)return k}
+  let n=random()*pool.reduce((s,{1:w})=>s+w,0);for(const [k,w] of pool){n-=w;if(n<=0)return k}
   return 'ambush'
  }
  // A clear, reachable spot near a road, out of town and ahead of the hero.
