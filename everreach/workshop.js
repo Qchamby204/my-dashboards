@@ -62,7 +62,7 @@ export function workshopPanel(host){
   const rows=S.goods[s.kind].map((n,i)=>{const far=l<S.gates[i];return '<div class="tile sk-row'+(far?' locked':'')+(i===here?' here':'')+'">'+lump(s.kind,i,24)+'<div><b>'+n+'</b><small>'+land[i]+(i===here?' · You are here':'')+' · '+S.base[i]*(k==='hunt'?5:1)+' XP</small></div><strong>'+(far?'Level '+S.gates[i]:'×'+S.have(p,s.kind,i))+'</strong></div>'}).join('')
   return head(k,s.n,xpLine(k)+(finds&&!shut?' · '+num(finds)+(k==='hunt'?finds>1?' beasts':' beast':finds>1?' finds':' find'):''))+note()+
    (host.run?'':shut?'<p class="sk-about sk-short">'+land[here]+' asks for '+s.n+' '+S.gates[here]+'. Train in '+land[S.bestLand(p,k)]+'.</p>':b('track:'+k,tracked?'Stop showing the way':'Show me the nearest','btn'))+
-   '<p class="sk-about">'+(best>here?'<b>'+S.goods[s.kind][best]+' in '+land[best]+' gives more: '+S.base[best]*(k==='hunt'?5:1)+' XP each.</b> ':'')+s.about+(k==='hunt'?'':' Stand close and press '+s.verb+'.')+'</p>'+shelf+coming(k)+
+   '<p class="sk-about">'+(best>here?'<b>'+S.goods[s.kind][best]+' in '+land[best]+' gives more: '+S.base[best]*(k==='hunt'?5:1)+' XP each.</b> ':'')+s.about+(k==='hunt'?'':' Tap '+{fish:'the ripples',wood:'a tree',mine:'a rock',herb:'a bed'}[k]+' to walk over and start. Press and hold for more choices.')+'</p>'+shelf+coming(k)+
    '<h3>What it is for</h3><div class="sk-list"><p class="sk-about">'+s.feeds+'</p><div class="choices">'+s.into.map(q=>b('page:'+q,icon(q,20)+skills[q].n,'edge sk-into')).join('')+(k==='fish'?b('trophy','Trophy fishing','edge',host.run):'')+'</div></div>'+
    '<h3>Where to train</h3><div class="sk-list">'+rows+'</div>'+capeTile(k)
  }
@@ -88,7 +88,7 @@ export function workshopPanel(host){
   const keep=!r.gear&&!r.tool
   return '<div class="tile sk-row sk-make'+(gate&&!done?' locked':'')+'">'+(r.gear?'<i class="sk-slot">'+picture(p.cls,{slot:r.slot,rarity:gear.rarity,tier:0,ilvl:gear.ilvl})+'</i>':r.tool?toolPic(r.tool,r.g,44):r.out?lump(r.out[0],r.g,24):lump(k2kind(r),r.g,24))+
    '<div><b>'+title(r)+'</b><small>'+text+' · '+num(r.xp)+' XP'+(S.burns(p,r)>0&&open?' · Burns '+Math.round(S.burns(p,r)*100)+'%':'')+'</small>'+costs(r.cost)+(lack?'<small class="sk-get">'+source(lack)+'</small>':'')+(busy?'<span class="sk-work"><i style="animation-duration:'+pace+'ms"></i></span>':'')+'</div>'+
-   (gate?'<strong>'+gate+'</strong>':'<span class="sk-do">'+(busy?b('stop','Stop','btn'):b('make:'+r.id+':1','Make','btn',!n)+(keep&&n>1?b('make:'+r.id+':'+n,'All '+n,'edge'):''))+'</span>')+'</div>'
+   (gate?'<strong>'+gate+'</strong>':'<span class="sk-do">'+(busy?b('stop','Stop','btn'):b('make:'+r.id+':1','Make','btn',!n)+(keep&&n>5?b('make:'+r.id+':5','Make 5','edge'):'')+(keep&&n>1?b('make:'+r.id+':'+n,'All '+n,'edge'):''))+'</span>')+'</div>'
  }
  const k2kind=r=>r.cost[0][0]
  const special=r=>{const gear=r.kind==='smithing'&&options(p)[0],off=!affordable(p,r)||r.kind==='smithing'&&!gear

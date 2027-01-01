@@ -8,14 +8,20 @@ export const ring=(k,part,size=40)=>'<span class="sk-ring" style="--tone:'+skill
 // One tool from the sheet that tools/toolsheet.mjs photographs: five skills down, eight tiers across.
 const rows=['wood','mine','fish','herb','hunt']
 export const toolPic=(k,g,size=56,extra='')=>'<i class="sk-tool '+extra+'" style="width:'+size+'px;height:'+size+'px;background-position:'+(g*100/7).toFixed(2)+'% '+rows.indexOf(k)*25+'%"></i>'
+const starts={wood:'You swing your axe at the tree',mine:'You swing your pickaxe at the rock',herb:'You bend to the herbs',fish:'You cast out your line'}
 // host: p, t, el, float(text,colour,height), announce, sound, ascend, later(fn), master(k)
 export class Toil{
  constructor(host){this.h=host;this.until=0}
  gain(k,r,{g=0,kind=skills[k].kind}={}){
   const h=this.h;h.float('+'+r.xp+' XP'+(r.n>1&&k!=='hunt'?' ×'+r.n:''),skills[k].tint,2.5)
   if(r.heart){h.float('✦ Heartstone','#ff9ad0',3.1);h.sound('star')}
-  this.k=k;this.what=goods[kind][g]+' '+have(h.p,kind,g);this.until=h.t+6
+  this.k=k;this.said='';this.what=goods[kind][g]+' '+have(h.p,kind,g);this.until=h.t+6
   if(r.up)this.up(k,r.up)
+ }
+ // The first stroke, in the card that will count the finds.
+ start(j){
+  const c=craft(this.h.p);this.k=j.skill;this.until=this.h.t+7
+  this.said=c.chose?starts[j.skill]:'Press and hold it for more choices'
  }
  // A level always says what it brought, or what is coming. A new tool has the banner to itself.
  up(k,n){
@@ -29,7 +35,7 @@ export class Toil{
  tick(){
   const h=this.h,on=h.t<this.until&&this.until-h.t<9,el=h.el;el.hidden=!on;if(!on)return
   const p=h.p,k=this.k,l=level(p,k),left=l>=top?'Mastered':Math.ceil(xpFor(l+1)-craft(p).xp[k]).toLocaleString('en')+' XP to '+(l+1)
-  const line=ring(k,share(p,k),44)+'<span><b>'+skills[k].n+' <em>'+l+'</em></b><small>'+(craft(p).seen?left+' · '+this.what:'Tap for tools and rewards')+'</small></span>'
+  const line=ring(k,share(p,k),44)+'<span><b>'+skills[k].n+' <em>'+l+'</em></b><small>'+(this.said?this.said:craft(p).seen?left+' · '+this.what:'Tap for tools and rewards')+'</small></span>'
   if(this.line!==line){this.line=line;el.innerHTML=line;el.setAttribute('aria-label',skills[k].n+' '+l+', '+left+'. Open skills')}
  }
 }

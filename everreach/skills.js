@@ -15,10 +15,10 @@ export const maxXp=2e8
 
 // kind: what it gathers. use: what its goods are for.
 export const skills={
- fish:{n:'Fishing',kind:'fish',tool:'rod',verb:'Fish',tint:'#4fb4ff',deep:'#123a68',about:'Cast at the pool in every land.',feeds:'Cook your catch into meals that heal you after a fight.',into:['cook']},
- wood:{n:'Woodcutting',kind:'wood',tool:'axe',verb:'Chop',tint:'#7fd06a',deep:'#1f4a26',about:'Chop the groves beside every town.',feeds:'Wood makes bows, staves and hafts, and upgrades weapons.',into:['carve','smith']},
- mine:{n:'Mining',kind:'ore',tool:'pickaxe',verb:'Mine',tint:'#c3ccd8',deep:'#3a4252',about:'Break open the rocks beside every town.',feeds:'Ore becomes bars for blades, plate and upgrades.',into:['smith']},
- herb:{n:'Foraging',kind:'herbs',tool:'sickle',verb:'Pick',tint:'#b6e858',deep:'#3c5416',about:'Pick the herb beds beside every town.',feeds:'Herbs become robes, and draughts for your potions.',into:['sew','brew']},
+ fish:{n:'Fishing',kind:'fish',tool:'rod',verb:'Fish',tint:'#4fb4ff',deep:'#123a68',about:'Every land has a pool. The ripples show where the fish are.',feeds:'Cook your catch into meals that heal you after a fight.',into:['cook']},
+ wood:{n:'Woodcutting',kind:'wood',tool:'axe',verb:'Chop',tint:'#7fd06a',deep:'#1f4a26',about:'Groves stand beside every town.',feeds:'Wood makes bows, staves and hafts, and upgrades weapons.',into:['carve','smith']},
+ mine:{n:'Mining',kind:'ore',tool:'pickaxe',verb:'Mine',tint:'#c3ccd8',deep:'#3a4252',about:'Rocks with ore lie beside every town.',feeds:'Ore becomes bars for blades, plate and upgrades.',into:['smith']},
+ herb:{n:'Foraging',kind:'herbs',tool:'sickle',verb:'Pick',tint:'#b6e858',deep:'#3c5416',about:'Herb beds grow beside every town.',feeds:'Herbs become robes, and draughts for your potions.',into:['sew','brew']},
  hunt:{n:'Hunting',kind:'hides',tool:'knife',verb:'Hunt',tint:'#d99a5a',deep:'#54301a',about:'Defeat local beasts. Each one gives hides.',feeds:'Hides become leather armour, straps and linings.',into:['sew','smith']},
  smith:{n:'Smithing',tint:'#ff8a3c',deep:'#4c1d14',about:'Smelt ore, then forge tools, blades and plate.'},
  carve:{n:'Woodcraft',tint:'#e0b46a',deep:'#4a3014',about:'Carve bows, staves and hafts.'},
@@ -89,6 +89,7 @@ export function spend(p,kind,n){
 export function unlocks(k){
  const list=[],s=skills[k],put=(at,n)=>list.push([at,n])
  if(s.kind)gates.forEach((at,g)=>{put(at,toolName(k,g));put(at,goods[s.kind][g])})
+ if(k==='fish')gates.forEach((at,g)=>put(baitAt(g),'Bait for big '+goods.fish[g].toLowerCase()))
  if(k==='smith')gates.forEach((at,g)=>{put(at,goods.bar[g]);put(toolAt(g),'Temper '+metals[g].toLowerCase()+' tools');put(gearAt(g),'Gear for hero level '+levels[g])})
  if(k==='carve'||k==='sew')gates.forEach((at,g)=>{put(at,(k==='carve'?'Arrow shafts of ':'Straps of ')+goods[k==='carve'?'wood':'hides'][g].toLowerCase());put(gearAt(g),'Gear for hero level '+levels[g])})
  if(k==='cook')gates.forEach((at,g)=>put(at,goods.meal[g]))
@@ -125,17 +126,20 @@ export const toolGain=(k,g,keen)=>k==='hunt'?round(spare(g,keen)*100)+'% chance 
 
 // Gathering: one try each beat. A higher level finds more, until almost none fail.
 export const grade=(p,k)=>gates.findLastIndex(at=>at<=level(p,k))
-export const chance=(p,k,g)=>min(.96,.5+.013*(level(p,k)-gates[g])+.02*tier(p,k))
+export const chance=(p,k,g,way)=>min(.96,.5+.013*(level(p,k)-gates[g])+.02*tier(p,k))*(way==='bait'?.6:1)
+// The second way to fish a pool: fewer bites and more experience from each, so a good hour is worth about the same.
+export const baitAt=g=>min(95,gates[g]+5)
+export const worthOf=(g,way)=>round(base[g]*(way==='bait'?1.75:1))
 // How often a find is the last one in a tree, a seam, a bed or a shoal.
-const spent={wood:1/12,mine:1/6,herb:1/7,fish:1/18}
-export const regrow={wood:26,mine:22,herb:24,fish:6}
+const spent={wood:1/12,mine:1/6,herb:1/7,fish:1/40}
+export const regrow={wood:26,mine:22,herb:24}
 export const perked=(p,k)=>{const c=p.craft?.cape;return !!c&&(c==='all'?mastered(p).length===ids.length:c===k&&level(p,k)>=top)}
-export function tryGather(p,k,g,rnd=Math.random){
+export function tryGather(p,k,g,rnd=Math.random,way=''){
  if(level(p,k)<gates[g])return null
- if(rnd()>=chance(p,k,g))return {n:0}
+ if(rnd()>=chance(p,k,g,way))return {n:0}
  const n=perked(p,k)&&rnd()<.1?2:1,heart=rnd()<1/140
  add(p,skills[k].kind,g,n);if(heart)add(p,'heart',0,1)
- return {n,heart,xp:base[g],up:train(p,k,base[g]),done:rnd()<spent[k]}
+ const xp=worthOf(g,way);return {n,heart,xp,up:train(p,k,xp),done:rnd()<spent[k]}
 }
 // Hides come with the fight. Someone who cannot yet work a land's hides learns from the best they can.
 export function skin(p,i,rnd=Math.random){

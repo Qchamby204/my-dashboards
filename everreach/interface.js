@@ -69,8 +69,8 @@ export function compass(c,p,yaw,run,near,dest,focus,news){
   const x=(e.x-p.x)*s,y=(e.z-p.z)*s
   if(x*x+y*y>8464)continue
   const kind=e.boss?'boss':e.rare?'rare':e.enemy||e.ally?'':signs[e.poi]||signs[e.folk]||(e.skill&&!e.spent?signs[e.skill]:'')
-  if(kind){c.save();c.translate(x,y);c.rotate(yaw);stamp(c,kind,0,0,e.boss||e.poi!=='supply'?21:15,{on:e===focus,plain:e.poi==='supply'});if(news?.has(e))hail(c,9,-9,25);c.restore();continue}
-  if(e.poi==='supply'||e.prop)continue
+  if(kind){c.save();c.translate(x,y);c.rotate(yaw);stamp(c,kind,0,0,e.boss||!['supply','shoal'].includes(e.poi)?21:15,{on:e===focus,plain:['supply','shoal'].includes(e.poi)});if(news?.has(e))hail(c,9,-9,25);c.restore();continue}
+  if(e.poi==='supply'||e.poi==='shoal'||e.prop)continue
   c.fillStyle=e.enemy?'#ff6a55':e.folk?'#d9f2e4':e.poi?'#ffde62':'#6adfff'
   c.strokeStyle=e===focus?'#fff':'#19252d'
   c.beginPath();c.arc(x,y,e===focus?6:e.folk?3:4,0,7)

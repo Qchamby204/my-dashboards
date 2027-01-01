@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import * as T from '../three.js'
 import * as S from '../skills.js'
-import {groves,raiseNodes} from '../harvest.js'
+import {groves,raiseNodes,Harvest} from '../harvest.js'
+import {place} from '../choose.js'
 import {plots,stock} from '../trades.js'
 import {buildWorld,allowed,centres,poolAt} from '../world.js'
 import {mend} from '../saves.js'
@@ -38,13 +39,30 @@ for(let i=0;i<8;i++){
  while(open.length){const [x,z]=open.pop();for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=x+a,v=z+b,k=key(u,v);if(Math.abs(u)<66&&Math.abs(v)<76&&!seen.has(k)&&allowed(cx+u,cz+v)){seen.add(k);open.push([u,v])}}}
  const near=(x,z,r)=>[...seen].some(k=>{const [u,v]=k.split(',').map(Number);return Math.hypot(u-x,v-z)<r})
  const nodes=[];raiseNodes(hero(),i,e=>(nodes.push(e),e),(i,x,z)=>({x,z}),()=>{})
- assert.equal(nodes.length,groves[i].length+plots[i].length*3)
- for(const e of nodes){assert.ok(near(e.x,e.z,2.2),e.name+' at '+e.x+','+e.z+' in land '+i);assert.ok(S.skillOfKind(e.kindTrade)===e.skill&&e.name)}
- assert.deepEqual([...new Set(nodes.map(e=>e.skill))].sort(),['herb','mine','wood'])
+ assert.equal(nodes.length,groves[i].length+plots[i].length*3+1)
+ for(const e of nodes.filter(e=>e.poi==='supply')){assert.ok(near(e.x,e.z,2.2),e.name+' at '+e.x+','+e.z+' in land '+i);assert.ok(S.skillOfKind(e.kindTrade)===e.skill&&e.name)}
+ assert.deepEqual([...new Set(nodes.map(e=>e.skill))].sort(),['fish','herb','mine','wood'])
  const [px,pz]=poolAt.centre(i);assert.ok([...seen].some(k=>{const [u,v]=k.split(',').map(Number);return poolAt(cx+u,cz+v)<2.3&&Math.hypot(cx+u-px,cz+v-pz-4)<10}),'pool '+i)
 }
 // The button tells a beginner what it takes.
 {const p=hero({level:12}),n=[];raiseNodes(p,7,e=>(n.push(e),e),()=>({}),()=>{});assert.match(n[0].prompt,/Woodcutting 90/);set(p,'wood',90);assert.match(n[0].prompt,/^Chop /)}
+
+// Work as it goes in the field: a tree falls, the next one nearby is taken up, and a shoal moves on.
+{
+ const p=hero({x:0,z:0}),n=[],said=[],found=[];raiseNodes(p,0,e=>(n.push(e),e),(i,x,z)=>({x,z}),()=>{})
+ let t=0,near=n;for(const e of n){e.m=new T.Group();e.m.userData.ripple=()=>{}}
+ const model=new T.Group(),h=new Harvest({p,get t(){return t},scene:new T.Scene(),model,ground:()=>0,remove(){},near:()=>near,shore:()=>true,busy:()=>false,say:m=>said.push(m),sound(){},on:(r,j)=>found.push(j.skill),show:e=>{e.m=new T.Group()},walk:(e,dt,stop)=>{p.x=e.x;p.z=e.z+stop;return false}})
+ const run=s=>{for(let k=0;k<s*10&&h.job;k++){t+=.1;h.step(.1,false)}},tree=n.find(e=>e.skill==='wood'),fish=n.find(e=>e.poi==='shoal')
+ assert.deepEqual(h.choices(tree).map(c=>c[0]),['Chop down','Keep chopping']);assert.equal(h.choices(fish).length,3)
+ h.begin(tree);run(900);assert.ok(!h.job&&tree.spent&&found.length>0,'one tree, then a stop');assert.match(h.examine(tree),/stump/);assert.match(h.refuse(tree),/stump/)
+ found.length=0;h.begin(h.next(tree),{keep:true});run(200);assert.ok(h.job&&h.job.keep,'still going after 200 s');run(200);assert.ok(!h.job,'rests after five minutes');assert.ok(found.length>60)
+ h.begin(fish,{method:'bait'});assert.ok(!h.job);assert.match(said.at(-1),/^Bait needs Fishing 6/)
+ set(p,'fish',6);const was=fish.school;h.begin(fish,{method:'bait'});run(3000);assert.ok(!h.job&&fish.school!==was&&!fish.spent&&poolAt(fish.x,fish.z)<1.2)
+}
+// Bait: fewer fish, and about the same experience for the time.
+for(const l of [6,40,99]){const p=hero();set(p,'fish',l);const g=S.grade(p,'fish'),r=S.chance(p,'fish',g,'bait')*S.worthOf(g,'bait')/S.chance(p,'fish',g)/S.worthOf(g);assert.ok(r>1&&r<1.1,'bait '+r)}
+// The menu stays on the screen wherever the finger is, and clear of the finger where it can.
+for(const [W,H] of [[402,660],[852,393],[320,568]])for(const x of [0,W/2,W])for(const y of [0,H/2,H]){const q=place(x,y,210,300,W,H);assert.ok(q.left>=8&&q.left+210<=W-8&&q.top>=8&&q.top+300<=H-8)}
 
 // The whole climb of a gathering skill, always at the best grade and with the best tools it can use.
 for(const k of ['wood','mine','herb','fish']){
@@ -61,7 +79,7 @@ for(const k of S.gathers){
  const p=hero();let last=9;assert.equal(S.toolName(k,S.tier(p,k)),'Bronze '+S.skills[k].tool)
  for(let g=0;g<8;g++){set(p,k,S.gates[g]);assert.equal(S.tier(p,k),g);assert.ok(S.beat(p,k)<last);last=S.beat(p,k);assert.ok(S.unlocks(k).some(([at,n])=>at===S.gates[g]&&n===S.toolName(k,g)))
   const m=toolModel(k,g),b=new T.Box3().setFromObject(m);assert.ok(m.geometry.attributes.position.count<6000);assert.ok([...b.min,...b.max].every(Number.isFinite));if(k!=='hunt')assert.equal(toolModel(k,g).geometry,m.geometry)}
- S.craft(p).tools[k]=7;assert.ok(S.beat(p,k)<last);assert.equal(S.nextUp(p,k)[0],99)
+ S.craft(p).tools[k]=7;assert.ok(S.beat(p,k)<last);assert.equal(S.nextUp(p,k)[0],k==='fish'?95:99)
  for(const l of [1,9,10,59,98])assert.ok(set(p,k,l)||S.ahead(p,k).every(([at,n])=>at>l&&n.length))
 }
 // An older save with a tool forged past its level keeps it as tempered until the skill catches up.

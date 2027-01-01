@@ -186,3 +186,16 @@
 .bets{display:block;color:#ffd98a;font-style:normal;font-size:.9em}
 #play.blinded::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 52%,#07060c55 0 8%,#07060cf5 34%);animation:dusk 2.6s ease both}
 @keyframes dusk{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
+/* The menu under a held finger, and the marks a touch leaves. */
+#choose{position:absolute;max-height:calc(100% - 12px);overflow:auto;z-index:8;min-width:190px;max-width:calc(100vw - 16px);display:grid;padding:3px;border-radius:7px;background:linear-gradient(#101c2cf5,#060c15f7);box-shadow:0 0 0 1px #d9b46a8c,0 0 22px #ff9c3a33,0 12px 30px #000b;animation:chosen .12s ease-out}
+#choose small{padding:5px 11px 4px;font:600 12px/1.2 Cinzel,serif;color:#e6c583;letter-spacing:.04em}
+#choose button{min-height:42px;padding:6px 12px;border:0;border-top:1px solid #ffffff12;background:none;color:#fff;font:500 15.500px/1.2 Inter,sans-serif;text-align:left;touch-action:pan-x pan-y;text-shadow:none;box-shadow:none;border-radius:0}
+#choose button b{font-weight:600;color:#6fe4ff}#choose button.over,#choose button:active,#choose button:focus-visible{background:linear-gradient(90deg,#ff9c3a4d,#ff9c3a14);outline:0}
+#choose button:last-child{color:#b9c6d4}
+@media(hover:hover){#choose button:hover{background:linear-gradient(90deg,#ff9c3a4d,#ff9c3a14)}}
+.touch{position:absolute;z-index:3;width:24px;height:24px;margin:-12px;pointer-events:none;--c:#ff5a3c}.touch.walk{--c:#ffd75a}
+.touch:before,.touch:after{content:'';position:absolute;left:11px;top:1px;width:3px;height:22px;border-radius:2px;background:var(--c);box-shadow:0 0 7px var(--c);transform:rotate(45deg)}.touch:after{transform:rotate(-45deg)}
+.touch:not(.press){animation:crossed .42s ease-out both}
+.touch.press{width:64px;height:64px;margin:-32px;border-radius:50%;border:3px solid #ffd98a;box-shadow:0 0 14px #ff9c3a99,inset 0 0 14px #ff9c3a66;animation:pressed .3s ease-out both}.touch.press:before,.touch.press:after{display:none}
+@keyframes chosen{from{opacity:0;transform:scale(.94)}}@keyframes crossed{from{transform:scale(1.25)}60%{opacity:1}to{transform:scale(.5);opacity:0}}@keyframes pressed{from{transform:scale(1.5);opacity:0}}
+#game:has(#craft:not([hidden])) #coach{visibility:hidden}

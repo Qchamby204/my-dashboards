@@ -18,7 +18,8 @@ import {moves as bondMoves} from './bondmoves.js'
 import {tradeGoal,dose,ration,recipes,plots} from './trades.js'
 import {showCape} from './wardrobe.js'
 import {add as addGoods,owned,skin,eat,train,upgrade,base as worthOf,goods as grown,craft,mastered,capeName,capePerk,ids as skillIds,skills as craftSkills} from './skills.js'
-import {raiseNodes,nodeModel,Harvest,groves} from './harvest.js'
+import {raiseNodes,nodeModel,Harvest,groves,isNode} from './harvest.js'
+import {Choices} from './choose.js'
 import {workshopPanel} from './workshop.js'
 import {capeClock} from './skillcape.js'
 import {Toil} from './toil.js'
@@ -194,6 +195,7 @@ const harvest=new Harvest({get p(){return p},get t(){return t},get scene(){retur
  shore:q=>poolAt(q.x,q.z)<2.3,busy:()=>t<aggro||!!death||!!held()||!!run,say:msg=>notify(msg,2600),
  sound:(name,at)=>playSound(name,at||p),on:(r,j)=>{if(j.skill!=='fish'&&r.n&&stoneFind(p)){addGoods(p,craftSkills[j.skill].kind,j.g,1);floatAt(p,'One more','#7fd8ff',2.9)}toil.gain(j.skill,r,{g:j.g});stocked=true;byways.chance(j.skill==='fish'?'fish':'tool');if(r.up||r.heart)save()},
  show:e=>{removeUnit(e);if(near.includes(e)&&!showUnit(e))near=near.filter(o=>o!==e)},
+ near:()=>near,start:j=>toil.start(j),
  walk:(e,dt,stop)=>{const moved=chase(p,e,6.6,dt,stop);p.angle=Math.atan2(e.x-p.x,e.z-p.z);return moved}})
 const toil=new Toil({get p(){return p},get t(){return t},get el(){return $('#craft')},float:(...a)=>floatAt(p,...a),announce,sound,
  ascend:()=>ascend(3,.9,1.8,6),later:fn=>{const h=p;setTimeout(()=>{if(p===h)fn()},screen?900:1900)},master})
@@ -243,7 +245,7 @@ function reloadHeroes(){
 function setUI(n){if(n==='title')display('toast',false);ui=n;['title','create','movie','play'].forEach(k=>display(k,k===n));resetInput();frame=0}
 let hub=null
 function dropStick(){stickId=hub=null;stick.x=stick.z=0;$('#stick').style.transform='';$('#stick i').style.transform='none'}
-function resetInput(){stick={x:0,z:0};keys={};drag=null;dropStick()}
+function resetInput(){stick={x:0,z:0};keys={};drag=null;trip=null;menu.lift();menu.close();dropStick()}
 function home(){
  if(run)leaveRun(false)
  save();stopScene();p=null;preview=null;screen='';display('panel',false);setUI('title');reloadHeroes()
@@ -736,7 +738,7 @@ function playerAttack(foe,k){
 }
 
 function clearUnits(){
- tale.clear();harvest.reset()
+ tale.clear();harvest.reset();trip=null;aim=null
  ward=null
  endTalk();chat=waiting=null;hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
@@ -840,7 +842,7 @@ function valePeople(){
 }
 function populate(){
  clearUnits();lightWonders();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i);byways.populate(i);wordsmith.populate(i)
-  if(!i)smallShadow();raiseNodes(p,i,unit,(i,x,z)=>validSpot(pos(i,x,z)),e=>harvest.begin(e))}
+  if(!i)smallShadow();raiseNodes(p,i,unit,(i,x,z)=>validSpot(pos(i,x,z)),(e,o)=>harvest.begin(e,o))}
  living.roam()
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
  placeBounties();tale.place(here());fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0;pullIn=1
@@ -855,7 +857,7 @@ function companion(){
 }
 function objectModel(e){
  if(locationTypes.includes(e.poi))return landmark(e.poi,e.i,e.empty)
- if(e.poi==='supply')return nodeModel(e)
+ if(isNode(e))return nodeModel(e)
  if(e.poi==='herb')return forage(e.kindTrade,e.i)
  const m=new T.Group(),part=(geo,c,x,y,z,glow=false)=>{let o=new T.Mesh(geo,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.6}));o.position.set(x,y,z);m.add(o);return o}
  if(e.poi==='cave'){
@@ -2099,9 +2101,9 @@ function uiTick(){
  {const b=$('#combat').firstElementChild,w=wordOn(p),on=w!=null&&wordsmith.left()<=0;if(b?.classList&&b.classList.contains('spoken')!==on){b.classList.toggle('spoken',on);if(on)b.style.setProperty('--tone',wordBook[w].tint)}}
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('battle',t<aggro&&!!target?.enemy);$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  offerUse(obj?.[2])
- if(harvest.job)looting=null
+ if(harvest.job||trip)looting=null
  toil.tick()
- display('use',!!looting);if(looting)text('#use',looting.prompt||(news.has(looting)&&'Talk to '||looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
+ display('use',!!looting);if(looting)text('#use',useText(looting))
  guideTick();tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw+swing);display('event',!!story)
  if(story){$('#event').classList?.toggle('badge',!quiet.open('event',story.name+story.goal,t,{always:opts.words}));text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
@@ -2135,11 +2137,72 @@ function uiTick(){
 // What the button by the thumb would do here. The thing being followed comes first.
 function offerUse(aim){
  const want=e=>dist(e,p)+(e.paws?4:e.folk?1.6:0)-(e===aim?4:0)
- looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&!e.duty&&dist(p,e)<4.8&&usable(p,e,!!target||t<aggro)).sort((a,b)=>want(a)-want(b))[0]
+ looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&e.poi!=='shoal'&&!e.dead&&!e.mute&&!e.duty&&dist(p,e)<4.8&&usable(p,e,!!target||t<aggro)).sort((a,b)=>want(a)-want(b))[0]
  if(!run)looting=requestUse(p,entities,()=>openPanel('Requests'))||bondUse(p,entities,()=>openPanel('Bonds'))||looting
  if(!run&&p.standing?.task)looting=townUse(p,townGoal(p,entities,lodging,living.fest),()=>openPanel('Standing'))||looting
- if(!run&&canCast(p,here())&&(!looting||fishingGoal(p)))looting={x:p.x,z:p.z,prompt:'Fish here',use:()=>{const i=here(),[x,z]=poolAt.centre(i);fishingGoal(p)?openPanel('Fishing'):harvest.begin({x,z,i,poi:'pool'},'fish',i)}}
+ if(!run&&canCast(p,here())&&(!looting||fishingGoal(p)))looting={x:p.x,z:p.z,prompt:'Fish here',use:()=>{const e=near.find(e=>e.poi==='shoal'&&e.i===here());fishingGoal(p)?openPanel('Fishing'):e&&harvest.begin(e)}}
 }
+// The hero walks over to what was tapped and does it there. Any steering, skill or fight calls it off.
+let trip=null,aim=null
+function goTo(e,act,stop=isNode(e)?4:e.folk||e.cls!=null?2.6:3.4){
+ harvest.stop();trip=null
+ if(dist(p,e)<=Math.max(stop+.1,act?4.7:0))return act?.()
+ select(null);trip={e,act,stop,best:1e9,since:t}
+}
+function walkOver(dt){
+ const {e,act,stop}=trip,d=dist(p,e)
+ if(e.dead||e.away||e.wait){trip=null;return false}
+ if(d<trip.best-.3){trip.best=d;trip.since=t}
+ const on=d>stop+.05&&chase(p,e,6.6,dt,stop);p.angle=Math.atan2(e.x-p.x,e.z-p.z)
+ if(d<=stop+.1){trip=null;act?.();return false}
+ if(t-trip.since>2){trip=null;if(d<4.7&&act)act();else notify('The way is blocked.');return false}
+ return on
+}
+// A ring on the ground around what the hero is walking to or working on.
+function ringAim(){
+ const e=trip?.e||harvest.job?.e
+ if(aim&&(aim.e!==e||aim.ring.parent!==scene)){remove(aim.ring);aim=null}
+ if(!e||e.spent)return
+ if(!aim){const o=ring(new T.Color(e.skill?craftSkills[e.skill].tint:'#ffd98a').getHex(),1.25,.8);scene.add(o);aim={e,ring:o}}
+ aim.ring.position.set(e.x,(e.poi==='shoal'?2.42:ground(e.x,e.z))+.1,e.z);aim.ring.scale.setScalar((e.skill==='wood'?1.15:1.45)+.07*Math.sin(t*5))
+}
+const useText=e=>e.prompt||(news.has(e)&&'Talk to '||e.verb&&e.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:e.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[e.poi])+e.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase())
+// What lies under a finger: the closest enemy, person, place, tree, rock or shoal. A tree answers all the way up.
+function under(x,y){
+ let best=null,score=1e6
+ for(const e of near){
+  if(!e.m||e.wait||(!e.enemy&&!e.poi))continue
+  if(dist(p,e)>4.8&&(e.secret&&!e.found||e.poi==='dig'&&!p.trail?.won))continue
+  const tall=e.skill==='wood'&&!e.spent
+  for(const h of tall?[.97,2.3,3.6]:[e.boss?2:e.poi==='shoal'?2.45-e.m.position.y:.97]){
+   vec.set(e.x,e.m.position.y+h,e.z).project(camera)
+   if(vec.z>1||vec.z<0)continue
+   const d=Math.hypot((vec.x+1)*.5*innerWidth-x,(1-vec.y)*.5*innerHeight-y)
+   if(d<Math.max(30,innerHeight*(e.boss?2.4:1.3)/Math.max(1,camera.position.distanceTo(e.m.position)))&&d<score){best=e;score=d}
+  }
+ }
+ return best
+}
+const enter=e=>{looting=e;interact()}
+const inspect=e=>notify(isNode(e)?harvest.examine(e):e.enemy?e.name+': level '+e.level+', '+Math.ceil(e.hp)+' of '+e.max+' health.':e.name+', '+Math.round(dist(p,e))+' metres away.',4200)
+function work(e,o){if(o?.keep&&e.spent)e=harvest.next(e)||e;const no=harvest.refuse(e,o?.method);no?notify(no,2600):goTo(e,()=>harvest.begin(e,o))}
+// Every choice for what is under the finger. The first is what a tap does.
+const menu=new Choices({get root(){return $('#play')},sound,find(x,y,ask){
+ if(ui!=='play'||screen||run||death||held()||t<aggro||target?.active)return null
+ const e=under(x,y);if(!e||e.secret&&!e.found||ask)return e&&!(e.secret&&!e.found)?[]:null
+ const node=isNode(e),tone=e.enemy?'#ffd84a':e.folk||e.cls!=null?'#ffe98a':'',list=[]
+ if(node){
+  const s=craftSkills[e.skill]
+  for(const {0:verb,1:what,2:o} of harvest.choices(e))list.push([verb,what,s.tint,()=>{craft(p).chose=1;work(e,o)}])
+  list.push(['Examine',e.name,s.tint,()=>inspect(e)],['Open',s.n,s.tint,()=>openPanel('Trades',e.skill)])
+ }else{
+  if(e.enemy)list.push(['Attack',e.name,tone,()=>select(e)])
+  else if(!e.mute&&!e.duty&&dist(p,e)<45&&usable(p,e,false)){const {0:verb,1:what=''}=useText(e).split(/ (?=[^ ]*[A-Z])(.*)/s);list.push([verb,what,tone,()=>goTo(e,()=>enter(e))])}
+  list.push(['Examine',e.name,tone,()=>inspect(e)])
+ }
+ list.splice(-1,0,['Walk here','','',()=>goTo(e,null,2.4)])
+ return list
+}})
 function guideTick(){
  if(offer&&(t>offerUntil||!p.inventory.includes(offer)))offer=null
  // The offer waits its turn while someone is being heard.
@@ -2214,7 +2277,8 @@ function stepPlay(dt){
   glide(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
  }
  striding=moving;if(!moving&&!rolling)carried=0
- const steered=moving||rolling||!!dash||approach
+ if(moving||rolling||dash||approach||target?.enemy||t<aggro||held())trip=null
+ const steered=moving||rolling||!!dash||approach||!!trip
  if(dash&&!rolling){
   if(dash.foe.wait||!dash.foe.m||t>dash.end||!chase(p,dash.foe,34,dt,dash.foe.boss?3.6:2.4))dash=null
   else{moving=true;p.angle=Math.atan2(dash.foe.x-p.x,dash.foe.z-p.z)}
@@ -2238,6 +2302,8 @@ function stepPlay(dt){
   if(walked<4&&(walked+=s)>=4)learn('move')
  }
  if(!run&&harvest.step(dt,steered))moving=striding=true
+ if(trip&&walkOver(dt))moving=striding=true
+ if(!run)ringAim()
  if(!run&&old!==here()){checkZone();if(ui==='movie')return}
  if(target&&(!target.m||target.wait||dist(p,target)>39))select(null)
  if(target&&!target.locked&&!rolling){
@@ -2820,6 +2886,10 @@ $('#stick').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);hol
 $('#stick').onpointermove=e=>{if(e.pointerId===stickId)updateStick(e)}
 $('#view').onpointerdown=e=>{
  e.target.setPointerCapture(e.pointerId)
+ // A touch beside an open menu only closes it.
+ if(menu.close()){e.preventDefault();return}
+ if(e.button===2){menu.show(e.clientX,e.clientY);return}
+ if(!touches.size)menu.press(e,()=>{drag=null;if(e.pointerId===stickId)dropStick()});else menu.lift()
  if(nearStick(e)){holdStick(e,true);return}
  touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
  // A second finger on the view zooms. The first keeps its place.
@@ -2832,6 +2902,7 @@ function zoom(k){cameraDist=opts.zoom=cl(cameraDist*k,4.6,11)}
 $('#view').addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(cl(e.deltaY,-120,120)*.0013));clearTimeout(zoomTimer);zoomTimer=setTimeout(keepOptions,400)},{passive:false})
 let zoomTimer=0
 $('#view').onpointermove=e=>{
+ if(menu.move(e))return
  if(e.pointerId===stickId){updateStick(e);return}
  if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
  if(touches.size===2){const g=gap();if(spread>20&&g>20)zoom(spread/g);spread=g;return}
@@ -2842,20 +2913,20 @@ $('#view').onpointermove=e=>{
 }
 function point(x,y){
  if(held()){if(!talking())run.crawl.skip();return}
- let best=null,score=1e6
- for(const e of near){
-  if(!e.m||e.wait||(!e.enemy&&!e.poi))continue
-  vec.set(e.x,e.m.position.y+(e.boss?2:.97),e.z).project(camera)
-  if(vec.z>1||vec.z<0)continue
-  let d=Math.hypot((vec.x+1)*.5*innerWidth-x,(1-vec.y)*.5*innerHeight-y)
-  if(d<Math.max(30,innerHeight*(e.boss?2.4:1.3)/Math.max(1,camera.position.distanceTo(e.m.position)))&&d<score){best=e;score=d}
+ const e=under(x,y)
+ if(e?.enemy)select(e)
+ else if(e?.poi){
+  menu.spark('act',x,y)
+  if(isNode(e))work(e)
+  else if(dist(p,e)<4.8)enter(e)
+  else if(run||t<aggro||e.mute||e.duty||dist(p,e)>45)notify('Move closer to '+e.name+'.')
+  else goTo(e,()=>enter(e))
  }
- if(best?.enemy)select(best)
- else if(best?.poi){if(dist(p,best)<4.8){looting=best;interact()}else notify('Move within 4 metres of '+best.name+'.')}
  // A missed tap in the middle of a fight keeps the target.
  else if(!target?.active||dist(p,target)>20)select(null)
 }
 function pointerEnd(e){
+ if(menu.up(e)){if(e.pointerId===stickId)dropStick();touches.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;return}
  if(e.pointerId===stickId){
   const tap=hub?.loose&&hub.moved<9;dropStick()
   if(tap&&e.type==='pointerup'&&ui==='play'&&!screen)point(e.clientX,e.clientY)
@@ -2880,6 +2951,7 @@ doc.addEventListener('keydown',e=>{
  keyboard=true
  let k=e.key.toLowerCase()
  if(k==='escape'){
+  if(menu.close())return
   if(screen)closePanel();else if(ui==='play')openPanel('Menu');else if(ui==='create')home();else if(ui==='movie')movieEnd();return
  }
  if(ui!=='play'||screen)return
