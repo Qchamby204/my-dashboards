@@ -348,11 +348,10 @@ body{-webkit-touch-callout:none}
 .week[open] summary:after{transform:rotate(225deg)}
 .week .tile,.week>small{margin:0 10px 10px;display:block}
 
-/* The mount button takes the empty back row between fights. */
-#play #ride{--x:3.5;--y:1.68;position:absolute;right:calc(var(--R) + var(--ab)*var(--x));bottom:calc(var(--B) + 20px + var(--ab)*var(--y));width:var(--ab);height:var(--ab);padding:0;border-radius:50%;border:2px solid #b98f48;background:radial-gradient(circle at 50% 32%,#2b5069,#0b1b2b 72%);box-shadow:0 0 0 1px #05101a,0 2px 7px #0009;color:#ffe3a3;display:grid;place-items:center}
+/* The mount button stands over the stick, clear of every skill. */
+#play #ride{position:absolute;left:calc(var(--L) + 8px);bottom:calc(var(--B) + 142px);width:var(--ab);height:var(--ab);padding:0;border-radius:50%;border:2px solid #b98f48;background:radial-gradient(circle at 50% 32%,#2b5069,#0b1b2b 72%);box-shadow:0 0 0 1px #05101a,0 2px 7px #0009;color:#ffe3a3;display:grid;place-items:center}
 #play #ride[hidden]{display:none}
 #play #ride svg{width:62%;height:62%}
 #play #ride.on{background:radial-gradient(circle at 50% 32%,#c8862c,#4a2608 76%);color:#fff3cf}
 #play #ride:active{filter:brightness(1.35)}
-.lefty #play #ride{right:auto;left:calc(var(--L) + var(--ab)*var(--x))}
-@media(max-height:540px) and (orientation:landscape){#play #ride{bottom:calc(var(--B) + 15px + var(--ab)*var(--y))}}
+.lefty #play #ride{left:auto;right:calc(var(--R) + 8px)}

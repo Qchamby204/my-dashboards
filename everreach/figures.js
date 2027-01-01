@@ -331,18 +331,18 @@ export const bodyFor=({cls=0,gear={}})=>suitFor(cls,gear.chest)
 export function outfit({cls=0,gear={}}){
  const list=new Map()
  for(const s of ['chest',...parts,'tails']){
-  // A skill cape takes the place of whatever the suit has on its back.
-  if(s==='back'&&gear.back?.skillcape)continue
-  const item=s==='tails'?gear.back&&!tailless.has(suitFor(cls,gear.back))?gear.back:gear.legs:gear[s],name=suitFor(cls,item),key=suits.has(name)||redyed(item)?name+finery(cls,item):name
+  // A skill cape takes the place of whatever the suit has on its back, and a hidden cloak leaves it bare.
+  if(s==='back'&&(gear.back?.skillcape||gear.back?.hidden))continue
+  const item=s==='tails'?gear.back&&!gear.back.hidden&&!tailless.has(suitFor(cls,gear.back))?gear.back:gear.legs:gear[s],name=suitFor(cls,item),key=suits.has(name)||redyed(item)?name+finery(cls,item):name
   if(!list.has(key))list.set(key,{name,item,worn:0})
   list.get(key).worn|=1<<(s==='tails'?8:parts.indexOf(s))
  }
  const chest=[...list.values()].find(q=>q.worn>>2&1)
  if(open.has(chest.name)&&!(chest.worn>>7&1)){
-  const name=suitFor(cls,null);if(!list.has(name))list.set(name,{name,item:null,worn:0});list.get(name).worn|=1<<9
+  list.set('lining',{name:suitFor(cls,null),item:null,worn:1<<9,lining:true})
  }
 // Firstlight goes through the cutter even when worn complete, because its sunburst is cut there.
- return list.size>1||gear.back?.skillcape?[...list.values()]:[]
+ return list.size>1||gear.back?.skillcape||gear.back?.hidden?[...list.values()]:[]
 }
 
 // The weapons that belong to a set, for the hands that hold them.
@@ -406,6 +406,13 @@ function skinned(m,race){
  tint.value.r/=own.r;tint.value.g/=own.g;tint.value.b/=own.b
  c.userData={...m.userData};c.onBeforeCompile=(s,r)=>{base(s,r);s.uniforms.skinTint=tint;s.fragmentShader='uniform vec3 skinTint;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\ndiffuseColor.rgb*=mix(skinTint,vec3(1.),smoothstep(.1,.24,texelRoughness.r));')}
  c.customProgramCacheKey=()=>name+'-skin';skins.set(key,c);return c
+}
+
+// The plain shirt under an armour that is open behind is darkened, so it reads as padding.
+const padding=remember(new Map())
+function padded(m){
+ if(padding.has(m.uuid))return padding.get(m.uuid)
+ const c=m.clone();c.userData={...m.userData};c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.color.set('#5f6b86').multiply(m.color);padding.set(m.uuid,c);return c
 }
 
 // The bodies were sculpted short in the leg and broad in the chest. Each part is drawn out along
@@ -493,7 +500,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
  for(const {mesh:m,q,own} of meshes){
   const bones=m.skeleton.bones.map(b=>m.userData.hat&&b.name.toLowerCase()==='head'?stand:joint.get(b.name.toLowerCase())||f.body)
   tide(m.material);if(m.userData.face)m.material.color.setScalar(.84)   // faces sit in full sun
-  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,cutName(q.name,she),q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,cutName(q?.name||name,she),moodOf(q?q.item:who?.gear?.chest));if(lively)g.material=outline(g.material);g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,cutName(q.name,she),q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:q?.lining?padded(skinned(m.material,race)):skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,cutName(q?.name||name,she),moodOf(q?q.item:who?.gear?.chest));if(lively)g.material=outline(g.material);g.castShadow=g.receiveShadow=true
   if(wear&&g.userData.face&&(worn_||!/^crown/i.test(m.name)))g.castShadow=false
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false

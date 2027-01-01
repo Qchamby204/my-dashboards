@@ -41,6 +41,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Light edge round the hero | `outline()` and `edgeHero()` in `light.js`, one colour for each region. Only the hero's own materials carry it |
 | Levelling gear in the colours of its region | `road` in `models.js`, one colour for each stretch of levels, dyed by `tone` in `regalia.js` and by `retone()` in `dyes.js` for bag pictures |
 | Dyes for armour | `tints.js` holds the colours, who owns them and what is dyed (`p.dyed`, `p.tints`). `look()` in `gear.js` puts `dye` on the worn piece, `dye` and `tone` in `regalia.js` colour the cloth and leave metal and skin, `retone()` in `dyes.js` does the bag pictures. Colours 16 to 19 are rewards: `grantTint(p,weeklyTint(p))` |
+| What a hero chooses to show: looks per slot, hidden cloak, helm or shoulders, the weapon that goes with a set | `wardrobe.js` (`p.transmog`, `p.unseen`), applied by `look()` in `gear.js`, drawn by `showLook()` and `styles()` there. Four pieces of any set lend the weapon its look. Checked by `tests/wardrobe.mjs` |
 | Mounts | `mounts.js`: one creature from the roads for each keeper, at riding size. The blanket is laid over the outline of the creature's own back, so a new mount needs only a size and how far along the back to sit. `sit()` bends the rider after the usual pose. `stable.js` is the screen, `ride()` and `unseat()` in `main.js` start and end it. Any fight, skill, door or talk ends the ride |
 | Mounts won by other deeds | `won` in `mounts.js` reads the save: Gravemane for finishing chapter nine, Emberwing for floor 20 of the Tower, Marrowfang for all eight rare champions. Keep new ids at the end |
 | The Long Shadow's true form | `longShadow(hero)` in `figures.js` dresses a hero's joints in it; `callShadow()` fetches the file early |
@@ -136,6 +137,7 @@ node tests/story.mjs
 node tests/company.mjs
 node tests/omens.mjs
 node tests/weekly.mjs
+node tests/wardrobe.mjs
 node tests/pacing.mjs
 node tests/sound.mjs
 node tests/weather.mjs
