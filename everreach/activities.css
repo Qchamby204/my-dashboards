@@ -52,7 +52,7 @@
 .ribbon button[aria-pressed=true]{color:#ffe5a6;box-shadow:inset 0 0 0 2px #ffd584,inset 0 0 14px #37b6fe66}
 .codex{--trim:#cba967}
 .codex>.scene{border-color:var(--trim);box-shadow:0 0 0 1px var(--trim)}
-.cover0{--trim:#ffbd5c}.cover1{--trim:#53dfd5}.cover2{--trim:#adbfce}.cover3{--trim:#8a99fb}.cover4{--trim:#acd37c}.cover5{--trim:#f09060}.cover6{--trim:#f696ad}.cover7{--trim:#fff6e8}.cover8{--trim:#c08aff}.cover9{--trim:#ffc21f}.cover10{--trim:#ff4a4a}
+.cover0{--trim:#ffbd5c}.cover1{--trim:#53dfd5}.cover2{--trim:#adbfce}.cover3{--trim:#8a99fb}.cover4{--trim:#acd37c}.cover5{--trim:#f09060}.cover6{--trim:#f696ad}.cover7{--trim:#fff6e8}.cover8{--trim:#c08aff}.cover9{--trim:#ffc21f}.cover10{--trim:#ff4a4a}.cover11{--trim:#d9a24a}.cover12{--trim:#8f7cc8}.cover13{--trim:#ff7a2c}
 .folios{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:9px}
 .folios .tile:not(.ink){background:#0a1726b0;border-color:#5d6f8040}
 .folios .tile:not(.ink) b{color:#a9b8c5}
@@ -171,3 +171,18 @@
 .pick3 .active{background:#ffd98a;color:#2a1a08;text-shadow:none}
 .peril{margin:12px 0}
 .known strong{color:#ffd98a}
+.trail[style]{border-color:var(--tone)}
+.boastRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.boastRow button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:9px 10px;text-align:left;white-space:normal;height:auto;line-height:1.25}
+.boastRow small,.boastRow i{font-family:Inter,system-ui,sans-serif;font-variant:normal;text-transform:none;letter-spacing:0}
+.boastRow small{opacity:.9;font-size:13px;font-weight:400}
+.boastRow i{margin-top:auto;color:#ffd98a;font-style:normal;font-size:.82em}
+.boastRow .active{border-color:#ffd98a;background:#ffd98a26}
+.hunters .tile{border-left:3px solid var(--tone)}
+.hunters .tile p{margin:5px 0 9px}
+.hunters .tile b{display:block}
+.nightCard{margin-top:10px;border-color:#ff8a3c;background:linear-gradient(170deg,#1a1220,#0c0a12 60%,#3a1a10)}
+.nightCard p{margin:6px 0}
+.bets{display:block;color:#ffd98a;font-style:normal;font-size:.9em}
+#play.blinded::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 52%,#07060c55 0 8%,#07060cf5 34%);animation:dusk 2.6s ease both}
+@keyframes dusk{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}

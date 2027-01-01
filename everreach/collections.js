@@ -1,3 +1,4 @@
+import {hunters} from './stalkers.js'
 import {readings} from './inscriptions.js'
 import {land,beasts,rare,keepers} from './lore.js'
 import {orders,slots,classes} from './gear.js'
@@ -57,11 +58,14 @@ export function catalog(p){
   row('Last Cast',Fish.every(x=>x.done),'Catch all 32 species'),
   row('Looks Behind Things',Secrets.every(x=>x.done),'Find all 24 secret places'),
   row('Treasure Hunter',(p.trailsDone||0)>=5,'Finish five treasure trails'),
-  row('The Grim',isGrim(p),'Beat '+grimNeed+' different keepers with the world set to Grim')
+  row('The Grim',isGrim(p),'Beat '+grimNeed+' different keepers with the world set to Grim'),
+  row('Word of Honour',(p.boasted?.won||0)>=10,'Keep ten boasts'),
+  row('Hunts the Hunters',hunters.every(h=>p.stalked?.[h.id]?.won),'Beat all eight hunters for hire'),
+  row('Saw the Morning',!!p.night?.wins,'Last the Long Night')
  ]
  return {Creatures,Landmarks,Secrets,Fish,Recipes,Armour,Feats,Lore:readings(p)}
 }
-const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl','Violet','Treasure gold','Blood red']
+const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl','Violet','Treasure gold','Blood red','Tavern brass','Dusk','Ember']
 export function equipAward(p,n){
  if(!Number.isInteger(n)||n!==-1&&!catalog(p).Feats[n]?.done)return false
  book(p).award=n
@@ -69,7 +73,7 @@ export function equipAward(p,n){
 }
 const picture=(page,k,done)=>page==='Fish'?fishPic(Math.floor(k/4),k%4,done):page==='Recipes'?recipePic(k,done?'':'unknown'):
  page==='Creatures'&&k%5<3?beastPic(k%5===2?[3,1,5,3,4,2,3,4][Math.floor(k/5)]:[0,1,2,3,0,2,1,4][Math.floor(k/5)],done):
- page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod','key','purse','smithing'][k],done?'':'unknown'):''
+ page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod','key','purse','smithing','purse','lantern','lantern'][k],done?'':'unknown'):''
 export function collectionPanel({p,pane,i,save}){
  let page='Notes'
  const button=(key,text,on=false)=>`<button class="edge" data-book="${key}" aria-pressed="${on}">${text}</button>`

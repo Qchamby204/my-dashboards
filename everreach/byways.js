@@ -9,10 +9,12 @@ import {begin,luck,odds,step,place,advance,cluePage,clueText,folk,dusk,warmth,wa
 import {carve,nickname,helped} from './memory.js'
 import {standing} from './standing.js'
 import {track} from './trail.js'
+import {Stalkers} from './stalkers.js'
+import {stones,stoneModel,touchStone,stoneOf,stoneText,stoneLevel} from './stones.js'
 const solid={knight:1,stump:1,toll:1.15,ladder:.5,stair:1.1,plinth:.8,bed:.9,tea:.8,garden:1,anvil:.6,cart:1.2,rope:.4,shadow:.6}
 const town=[-5,5],hypot=Math.hypot
 export class Byways{
- constructor(g){this.g=g;this.told=new Set();this.warm=null;this.solid=false}
+ constructor(g){this.g=g;this.stalkers=new Stalkers(g);this.told=new Set();this.warm=null;this.solid=false}
  // Called for each land whenever its people and beasts are put in place.
  populate(i){
   const {g}=this
@@ -22,10 +24,23 @@ export class Byways{
    const done=foundSecret(g.p,s),name=s.name.replace(/^The /,'')
    g.unit({...at,i,poi:'secret',secret:s,found:done,name:s.name,prompt:s.verb.endsWith('the ')?s.verb+name:s.verb+s.name.replace(/^The /,'the '),far:58,turned:Math.atan2(-s.at[0],-s.at[1]),build:()=>secretModel(s.id),use:()=>this.open(s)})
   }
-  if(i===7)this.solid=true
+  this.stone(i);if(i===7)this.solid=true
   if(g.p.statues?.[i])this.stand(i)
   this.ground(i)
  }
+ // --- Standing stones ---
+ stone(i){
+  const {g}=this,s=stones[i],at=g.pos(i,...s.at);if(!this.solid)block(at.x,at.z,.9)
+  g.unit({...at,i,poi:'stone',stone:i,name:s.n.replace('The ','The ')+' stone',prompt:'Touch the '+s.n.slice(4)+' stone',far:62,turned:Math.atan2(-s.at[0],-s.at[1]),build:()=>stoneModel(i,g.p.stone===i),use:()=>this.touch(i)})
+ }
+ touch(i){
+  const {g}=this,{p}=g,s=stones[i],e=g.entities().find(e=>e.stone===i),had=stoneOf(p)
+  if(p.level<stoneLevel)return g.remark('','The stone is warm, but it does not know you yet. Come back at level '+stoneLevel+'.',4200)
+  const set=()=>{const old=p.stone,on=touchStone(p,i);(p.stonesSeen??=[]).includes(i)||p.stonesSeen.push(i);for(const k of [old,i]){const q=g.entities().find(e=>e.stone===k);if(q){g.remove(q);this.stone(k)}}g.arrive();g.restat();g.save();g.sting('discover');if(on)g.shine();g.announce(on?'Blessing of '+s.n.replace('The','the'):'The blessing is gone',on?s.give:'You carry no blessing now.',4200)}
+  if(!(p.stonesSeen??=[]).includes(i))p.stonesSeen.push(i)
+  g.speak(e||p,{name:s.n+' stone',lines:['“'+s.line+'”',stoneText(s)+(had&&had!==s?' You carry the blessing of '+had.n.replace('The','the')+' now, and you can only hold one.':'')],choices:p.stone===i?[['Keep it',()=>{}],['Put the blessing down',set]]:[['Take the blessing',set],['Leave it',()=>{}]]})
+ }
+ stoneCard(){const s=stoneOf(this.g.p);return s?'<div class="tile trail" style="--tone:'+s.tint+'"><b>Blessing of '+s.n.replace('The','the')+'</b><p>'+stoneText(s)+'</p><small>Touch another standing stone to change it.</small></div>':''}
  find(s){return this.g.entities().find(e=>e.secret===s)}
  open(s){
   const {g}=this,{p}=g
@@ -69,7 +84,7 @@ export class Byways{
   g.announce('“That one’s mine”','Somebody else has been following the same trail.',3200)
  }
  // The rival is down. What they were guarding waits until it is opened.
- slain(e){if(e.treasure&&this.g.p.trail){this.g.p.trail.won=1;this.refresh();this.g.save()}}
+ slain(e){this.stalkers.slain(e);if(e.treasure&&this.g.p.trail){this.g.p.trail.won=1;this.refresh();this.g.save()}}
  next(){
   const {g}=this,{p}=g,r=advance(p);if(!r)return
   this.refresh();g.sting('discover');g.save();this.read('The next clue')
@@ -97,7 +112,7 @@ export class Byways{
  }
  card(){
   const {p}=this.g,t=p.trail,s=step(p)
-  return s?'<div class="tile trail"><b>Treasure trail · Clue '+(t.at+1)+' of '+t.steps.length+'</b><p>'+(t.won?'The chest is open to you. Go back and see what is inside.':s.kind==='map'||s.kind==='warm'?clueText(s).split('. ')[0]+'.':s.kind==='mirror'?'The writing runs the wrong way.':'“'+clueText(s)+'”')+'</p>'+this.g.button('clue-read','Read the clue')+'</div>':''
+  return this.stalkers.card()+(s?'<div class="tile trail"><b>Treasure trail · Clue '+(t.at+1)+' of '+t.steps.length+'</b><p>'+(t.won?'The chest is open to you. Go back and see what is inside.':s.kind==='map'||s.kind==='warm'?clueText(s).split('. ')[0]+'.':s.kind==='mirror'?'The writing runs the wrong way.':'“'+clueText(s)+'”')+'</p>'+this.g.button('clue-read','Read the clue')+'</div>':'')
  }
  // --- People remember ---
  helped(i,kind){
@@ -111,6 +126,8 @@ export class Byways{
  // Once a second: what the page in your hand feels like, what shows at the edge of the road, and the statue.
  watch(){
   const {g}=this,{p}=g,i=g.here(),s=step(p)
+  this.stalkers.watch();this.stalkers.near()
+  if(p.crowd&&g.calm()){const e=g.near().find(e=>e.folk&&e.name&&hypot(e.x-p.x,e.z-p.z)<9);if(e){g.remark(e.name,p.crowd,4800);delete p.crowd;return}}
   for(const e of g.near())if(e.secret&&!e.found&&!this.told.has(e.secret.id)&&hypot(e.x-p.x,e.z-p.z)<27&&awake(e.secret,g.hour())&&g.calm()){this.told.add(e.secret.id);g.remark('',e.secret.glimpse,4800);return}
   if(s?.kind==='warm'&&s.i===i&&!p.trail.won){
    const q=place(s),at=g.pos(i,q.u,q.v),n=warmth(hypot(at.x-p.x,at.z-p.z));if(n!==this.warm){const closer=this.warm==null||n<this.warm;this.warm=n;if(g.calm())g.notify(warmthText(n)+(closer||n>3?'':' You are walking away from it.'),2400)}

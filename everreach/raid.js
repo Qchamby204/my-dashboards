@@ -7,19 +7,19 @@ import {at,aim,dot,band,wedge,lane,charge,under} from './keeperfights.js'
 const {PI,sin,cos,hypot}=Math
 export const waves=4
 // What each way of fighting does. Every move can be walked out of.
-const blade=[
+export const blade=[
  {n:'Shield rush',say:'Step out of the way',pose:'brace',wind:2.2,beats:f=>f?[charge(0,1.4,1.7),charge(2,1.15,1.7)]:[charge(0,1.4,1.7)]},
  {n:'Wide cut',say:'Move to the side',pose:'brace',beats:()=>{let a;return [at(0,1.5,1.7,(e,p)=>{a=aim(e,p);return [wedge(e.x,e.z,a,.9,8)]}),at(1.5,1.4,1.7,e=>[wedge(e.x,e.z,a+PI,.9,8)])]}},
  {n:'Ground breaker',say:'Get clear, then step in',pose:'roar',beats:f=>[at(0,1.7,1.9,e=>[dot(e.x,e.z,5)]),...f?[at(1.6,1.6,1.7,e=>[band(e.x,e.z,5,10)])]:[]]}]
-const bow=[
+export const bow=[
  {n:'Long shot',say:'Step out of the line',pose:'brace',beats:f=>[0,1.15,...f?[2.3]:[]].map(q=>at(q,1.3,1.6,(e,p)=>[lane(e.x,e.z,aim(e,p),18,1.1)]))},
  {n:'Rain of arrows',say:'Keep moving',pose:'roar',wind:2.2,beats:f=>[0,.7,1.4,...f?[2.1]:[]].map(q=>under(q,1.4,2.5,1.3))},
  {n:'Fan of thorns',say:'Stand between them',pose:'brace',beats:()=>[at(0,1.7,1.8,(e,p)=>[-1,-.5,0,.5,1].map(q=>lane(e.x,e.z,aim(e,p)+q,15,.95)))]}]
-const spell=[
+export const spell=[
  {n:'Falling light',say:'Find a gap',pose:'roar',wind:2.2,beats:f=>[0,1.3,...f?[2.6]:[]].map(q=>at(q,1.5,1.4,(e,p,rnd)=>{const w=rnd()*6;return [dot(p.x,p.z,2.3),...[0,1,2].map(j=>dot(p.x+sin(w+j*PI*2/3)*5.6,p.z+cos(w+j*PI*2/3)*5.6,2.1))]}))},
  {n:'Turning cross',say:'Stand between the beams',pose:'brace',beats:f=>{let a;return [0,1,...f?[2]:[]].map(j=>at(j*1.45,1.6,1.6,(e,p)=>{a??=aim(e,p);return [0,1,2,3].map(k=>lane(e.x,e.z,a+k*PI/2+j%2*PI/4,15,1.25))}))}},
  {n:'Closing ring',say:'Step in close',pose:'roar',beats:()=>[at(0,2.2,1.9,e=>[band(e.x,e.z,4,13)])]}]
-const knife=[
+export const knife=[
  {n:'Three steps',say:'Move aside, three times',pose:'brace',wind:2.6,beats:()=>[charge(0,1.2,1.4,13),charge(1.7,1.05,1.4,13),charge(3.3,1.05,1.4,13)]},
  {n:'Smoke',say:'Leave the smoke',pose:'roar',beats:f=>[0,.8,1.6,...f?[2.4]:[]].map(q=>under(q,1.5,2,1.2,{linger:3.5}))},
  {n:'Turning blades',say:'Get clear',pose:'brace',beats:()=>[at(0,1.5,1.8,e=>[dot(e.x,e.z,5.4)])]}]
