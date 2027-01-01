@@ -58,7 +58,7 @@ const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),wh
 import {beside} from './sight.js'
 import {fleshed,prime,summon,faceOf} from './beasts.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt,leanSwap,leanText,leanPowers} from './gear.js?v=de2a48c1f617'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt,leanSwap,leanText,leanPowers} from './gear.js'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
@@ -2382,6 +2382,8 @@ doc.addEventListener('contextmenu',e=>{if(e.target.closest('#play,#create'))e.pr
 window.addEventListener('storage',e=>{if(e.key===storage&&ui==='title'&&!screen)home()})
 applyOptions(doc.documentElement)
 home();if(saveNote)notify(saveNote,8000)
+// From here on an error is the game's own, not half an update. See the script at the end of index.html.
+if(globalThis.everreach)globalThis.everreach.started=true
 requestAnimationFrame(loop)
 // The title comes first, then what the first scene needs. Panel art waits until the hero has found their feet,
 // so nobody waits for a map or a dungeon poster before the first step.

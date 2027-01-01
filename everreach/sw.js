@@ -1,20 +1,23 @@
 // Offline play for this folder only. Code always comes from the network when
-// there is one, checked against the server, so modules of one release load
-// together. Artwork comes from the cache first and refreshes behind the scenes.
+// there is one, checked against the server. Code and models are kept under the
+// stamp of their contents, so a dropped connection can never bring back a file
+// of an older release among new ones: it fails, and the page tries again. Artwork comes from the cache first and refreshes behind the scenes.
 const cacheName='everreach:shelf-1',home=new URL('./',self.registration.scope).href
-// Sculpted models keep their version, so a new release never meets an old model.
 const model=url=>/\.glb$/.test(new URL(url).pathname)
-const plain=url=>{const u=new URL(url);if(!model(url))u.search='';u.hash='';return u.href.replace(/index\.html$/,'')}
+const stamped=url=>{const u=new URL(url);return model(url)||/\.(js|css)$/.test(u.pathname)&&u.searchParams.has('v')}
+const plain=url=>{const u=new URL(url);if(!stamped(url))u.search='';u.hash='';return u.href.replace(/index\.html$/,'')}
 self.addEventListener('install',()=>self.skipWaiting())
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const n of await caches.keys())if(n.startsWith('everreach:')&&n!==cacheName)await caches.delete(n)
+ // Scripts stored before they carried a stamp are of no more use.
+ const c=await caches.open(cacheName);for(const k of await c.keys())if(/\.(js|css)$/.test(new URL(k.url).pathname)&&!stamped(k.url)&&!/synth/.test(k.url))await c.delete(k)
  await self.clients.claim()
 })()))
 async function fresh(url){
  const res=await fetch(url,{cache:'no-cache',credentials:'same-origin'})
  if(res.ok&&res.status===200){const c=await caches.open(cacheName);
   await c.put(plain(url),res.clone()).catch(()=>{})
-  if(model(url))for(const k of await c.keys())if(k.url!==plain(url)&&new URL(k.url).pathname===new URL(url).pathname)await c.delete(k)
+  if(stamped(url))for(const k of await c.keys())if(k.url!==plain(url)&&new URL(k.url).pathname===new URL(url).pathname)await c.delete(k)
  }
  return res
 }

@@ -178,3 +178,9 @@ Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creat
 - `#create` is one layout for both ways of holding the phone: the hero fills the screen, `.choices` slides up from below (from the left when sideways). `animatePreview` reads where the panel stands and fits the hero, crown to dais, into the space it leaves free, so change the panel in CSS and the camera follows.
 - `tucked()` in `quiet.js` decides which skills step back; `opts.spread` ("Skill buttons") shows them all, and the dots button shows them for eight seconds.
 - Only what the first scene needs loads before the first step. Pictures for menus belong in `lateArt()` in `main.js`, and a dungeon keeper's model follows 20 seconds after arrival (`prime` in `beasts.js`). Save interface pictures as WebP at about quality 80.
+
+## Releases that arrive in pieces
+
+- Run `node tools/stamp.mjs` after every edit or merge. It writes the import map and the preload list in `index.html`, so every script is asked for by the stamp of its contents. Import other scripts as plain `'./name.js'`, never with `?v=`. In a merge conflict in `index.html`, keep either side and run it.
+- `sw.js` keeps scripts under that stamp. When a connection drops it fails rather than hand over an older file. `tests/update.mjs` checks this.
+- The script at the end of `index.html` repairs a start that fails: it drops stored code, never saves, fetches the release whole and starts again, once. `everreach.started` in `main.js` marks the point after which errors are the game's own.
