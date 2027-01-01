@@ -37,6 +37,9 @@ import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
 import {lend,plinth,likeness} from './studio.js'
+import {makeMount,sit as astride,dismount,pace,chosen as myMount,mounts} from './mounts.js'
+import {tints} from './tints.js'
+import {stablePanel} from './stable.js'
 import {stir} from './stirring.js'
 import {unveil} from './reveal.js'
 import {picture,hydrate} from './itemart.js'
@@ -99,7 +102,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
  if(heroes.some(h=>h.kills>2))skipLessons()
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
-let rail=null,queued=0,autoTurn=0,closingIn=0,swing=0,swingSide=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let steed=null,perch=0,gifts=[],rail=null,queued=0,autoTurn=0,closingIn=0,swing=0,swingSide=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,seenTier=1,omenPicks={},selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
@@ -214,9 +217,27 @@ function ring(color,r,a=1,solid=false){
  v.rotation.x=-Math.PI/2;v.scale.setScalar(r);return v
 }
 function stopScene(){
- clearUnits();remove(model);remove(leaving);model=leaving=null;festival?.stop();faceSun(false)
+ clearUnits();unseat();remove(model);remove(leaving);model=leaving=null;festival?.stop();faceSun(false)
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
+// Riding is for the open road. Any fight, door or conversation sets the hero down.
+function unseat(){
+ if(!steed)return
+ remove(steed);steed=null;dismount(model)
+ if(model&&ui==='play')flash(p,0xffe2a0,1)
+}
+function ride(){
+ if(ui!=='play'||screen||death||held())return
+ if(steed){unseat();return}
+ const id=myMount(p)
+ if(id==null)return notify('Defeat a keeper to win a mount.')
+ if(run)return notify('There is no room to ride in here.')
+ if(t<aggro||target?.enemy&&dist(p,target)<range()+7)return notify('Finish the fight first.')
+ approach=false;queued=0;steed=makeMount(id);shadow(steed,1.15);scene.add(steed)
+ steed.position.copy(model.position);steed.rotation.y=model.rotation.y;sound('open');flash(p,0xffe2a0,1.3)
+}
+// Anything the hero does with their hands ends the ride.
+const busyHands=()=>run||t<aggro||approach||queued||rollCast||dash||t-rollAt<rollTime||t<hitTime||!!model.userData.dance&&t<model.userData.dance.start+model.userData.dance.length
 function makePlayer(){
  remove(model);model=dressed({cls:p.cls,race:p.race,she:p.she,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
@@ -270,6 +291,7 @@ function begin(){
  const q=preview,dress=testing&&q.tier
  if(dress){q.trial=true;q.level=60}
  p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,she:q.she,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
+ if(testing&&p.trial){p.steeds=mounts.map(m=>m.id);p.tints=tints.map(c=>c.id)}
  if(dress)for(const slot of slots)p.gear[slot]=roll(p,slot==='weapon'?{slot,rarity:4}:{slot,tier:q.tier})
  p.hp=stats(p).maxHp;heroes.unshift(p);navigator.storage?.persist?.().catch?.(()=>{});startHero(p,true)
 }
@@ -908,7 +930,7 @@ function gearChanged(){
 }
 function finishChapter(i,show=true,how='elite'){
  if(p.progress[i]!==7||!tale.ends(i,how))return false
- p.progress[i]=8;p.completed.push(i);earn(need(p.level)*.82,30+levels[i]);loot({level:p.level,rarity:2,slot:'weapon'});temper(p);setDial(p.completed.length);save();if(show)cinematic(i,true)
+ p.progress[i]=8;p.completed.push(i);gifts.push(['You earned the '+tints[i].name+' dye','Open your gear and choose Appearance and dyes to wear it.']);earn(need(p.level)*.82,30+levels[i]);loot({level:p.level,rarity:2,slot:'weapon'});temper(p);setDial(p.completed.length);save();if(show)cinematic(i,true)
  return true
 }
 function interact(){
@@ -1072,7 +1094,7 @@ function kill(e){
  if(e.rival)loot({level:e.level,rarity:Math.random()<.2?3:2})
  else if(e.ambush||e.champion)loot({level:e.level,rarity:Math.random()<(e.champion?.5:.18)?2:1})
  else if(e.boss){
-  if(!p.bosses.includes(i))p.bosses.push(i)
+  if(!p.bosses.includes(i)){p.bosses.push(i);gifts.push([mounts[i].name+' is yours to ride','Tap the horseshoe to ride. You also earned the '+tints[i+8].name+' dye for your armour.'])}
   const relic=relicDrop(p,i,'keeper',.22)
   if(relic)loot({relic:relic.id,level:e.level})
   if(eligible)addMarks(markGain.World)
@@ -1099,7 +1121,7 @@ function launch(mode,solo,route,deep=false){
  if(!run&&mode==='Dungeon'&&barred())return notify('Find out what happened to the courier first. Follow your quest.')
  if(run||(!arenaModes.includes(mode)&&mode!=='Vault')||(!['Dungeon','Vault'].includes(mode)&&p.level<60))return
  const i=here(),tier=cl(selectedTier,1,p.maxTier)
- closePanel();save();clearUnits();remove(model);model=null
+ closePanel();save();clearUnits();unseat();remove(model);model=null
  run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0,omen:Math.min(omenPicks[mode]||0,openOmen(p,mode,tier)),traits:omenTraits()}
  if(mode==='Raid'&&['normal','hard'].includes(route))summon(),run.echo=hallRun({p,run,mode:route,time:()=>t,max:()=>st.maxHp,friends:()=>friends,unit,chase,ring,remove,retire,select,add:o=>scene.add(o),update:updateNear,raise:rise,announce,save,hurtAlly,damage,heal})
  if(mode==='Dungeon')return i?enterDelve(deep):enterCellar(route,deep)
@@ -1758,6 +1780,7 @@ function uiTick(){
  $('#telegraph').classList.toggle('open',!!winded||!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
+ display('ride',!run&&!held()&&!opts.spread&&t>aggro&&!target?.enemy&&myMount(p)!=null);$('#ride').classList.toggle('on',!!steed)
  const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
  roller.classList.toggle('resting',rest>0);roller.style.setProperty('--angle',rest*360+'deg')
  let hiding=false
@@ -1803,6 +1826,8 @@ function wayfind(){
  text('#way span',Math.round(d)+' m');return at
 }
 function stepPlay(dt){
+ if(steed&&(death||held()||busyHands()))unseat()
+ if(gifts.length&&!run&&!screen&&!death&&!held()&&t>aggro){announce(...gifts.shift(),5200);sound('open')}
  if(death){
   const q=cl((t-fallTime)/.91,0,1)
   animateActor(model,false,0,q)
@@ -1856,7 +1881,7 @@ function stepPlay(dt){
    e.active=true;updateNear();announce('Ambush','A prowler blocks the road. Defeat it for bonus loot.')
   }
   approach=false;queued=0;autoTurn=0
-  let a=Math.atan2(dx,dz)-yaw-swing,s=Math.min(len,1)*dt*7.6
+  let a=Math.atan2(dx,dz)-yaw-swing,s=Math.min(len,1)*dt*7.6*(steed?pace:1)
   glide(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
   if(walked<4&&(walked+=s)>=4)learn('move')
  }
@@ -1878,7 +1903,7 @@ function stepPlay(dt){
  }
  if(ui!=='play')return
  if(!run&&here()!==old&&!p.zones.includes(here())){checkZone();if(ui==='movie')return}
- const y=ground(p.x,p.z);camY+=cl(dt*10,0,1)*(y-camY)
+ const y=ground(p.x,p.z);camY+=cl(dt*10,0,1)*(y+(steed?perch*.75:0)-camY)
  model.position.set(p.x,y,p.z)
  // Maintain the direction of a committed swing. Ease back into travel on recovery.
  const facing=t<hitTime&&target?.m?Math.atan2(target.x-p.x,target.z-p.z):p.angle
@@ -1887,7 +1912,11 @@ function stepPlay(dt){
  model.userData.idles=!held();model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
  stir({fight:model.userData.ready,health:p.hp/st.maxHp,move:model.userData.dance,night:run?0:climate.night,still:calm()},dt)
  thin()
- animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
+ animateActor(model,!steed&&(moving||rolling),0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
+ if(steed){
+  steed.position.set(p.x,y,p.z);steed.rotation.y=model.rotation.y
+  animateActor(steed,moving);perch=astride(model,steed)
+ }
  if(!run)living.step(dt)
  lingering(arena);if(death||ui!=='play')return
  for(const e of near){
@@ -1914,7 +1943,7 @@ function stepPlay(dt){
  const veiling=near.find(shrouds)
  veil+=(Number(!!veiling)-veil)*(1-Math.exp(-dt*7))
  if(veiling&&!drag){const diff=Math.atan2(veiling.x-p.x,p.z-veiling.z)-yaw;yaw+=Math.sign(Math.atan2(Math.sin(diff),Math.cos(diff)))*dt*3.4}
- const crawl=run?.crawl,loom=(target?.boss?closingIn:0)*(1-veil),reach=cameraDist+(closingIn*.95+loom*1.5)*(1-veil)
+ const crawl=run?.crawl,loom=(target?.boss?closingIn:0)*(1-veil),reach=cameraDist+(steed?1.1:0)+(closingIn*.95+loom*1.5)*(1-veil)
  const steep=cl(tilt+closingIn*.2-loom*.3,-.05,1.18),a=steep+Math.max(0,.7-steep)*veil
  // Step to one side in a close fight, so the hero never hides the enemy.
  besideMe(dt,reach)
@@ -2042,7 +2071,7 @@ function dialog(title,body,esc=false){
 }
 function holdFocus(){if($('#panel').hidden)priorFocus=doc.activeElement}
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact and G to wear a better item.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
 }
 function contractCard(i){
  let q=contract(p,i)
@@ -2105,7 +2134,7 @@ function openPanel(tab,node){
  offer=null
  const points=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
  const tabs=['Gear','Talents','Sets','Journal','Journey','Map','Menu']
- html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab||a==='Menu'&&['Notes','Trades','Requests','Fishing','Bonds','Standing'].includes(tab)?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
+ html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab||a==='Menu'&&['Notes','Trades','Requests','Fishing','Bonds','Standing','Stable'].includes(tab)?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
  $('#nav .active').scrollIntoView({block:'nearest',inline:'nearest'})
  let pane=$('#pane')
  if(['Gear','Talents','Sets'].includes(tab)){
@@ -2120,6 +2149,7 @@ function openPanel(tab,node){
  else if(tab==='Standing')disposePanel=standingPanel({p,pane,i:here(),home:lodging,entities,run,save,close:closePanel,fest:living.fest,busy:t<aggro,
   rest:()=>{heal(st.maxHp);climate.passUntil(climate.hour>6&&climate.hour<19?20:7)},
   lift:(basket,line)=>{living.lift(basket);announce('Lantern keeper',line,4300)}})
+ else if(tab==='Stable')disposePanel=stablePanel({p,pane,save,ride:()=>{closePanel();if(steed)unseat();ride()}})
  else if(tab==='Bonds')disposePanel=bondsPanel({p,pane,entities,save,run,close:closePanel})
  else if(tab==='Fishing')disposePanel=fishingPanel({p,pane,i:here(),climate,run,save,close:closePanel})
  else if(tab==='Requests')disposePanel=requestsPanel({p,pane,i:here(),entities,run,earn,save,close:closePanel})
@@ -2228,6 +2258,7 @@ doc.addEventListener('click',e=>{
   case 'skill':cast(+n);break
   case 'answer':answer(n);break
   case 'spread':askedSkills=t+8;uiTick();break
+  case 'ride':ride();break
   case 'dodge':if(!e.detail)dodge();break // Touch and mouse rolled on the way down.
   case 'courier':resumeStory(p);save();closePanel();break
   case 'companions':{
@@ -2254,7 +2285,7 @@ doc.addEventListener('click',e=>{
   case 'order':plan=nextPlan(plan);notify(plan+'. '+plans[plan].say,3200);break
   case 'Journal':openPanel(run||p.trial&&b.id==='objective'&&!p.trackSide?'Journey':'Journal');break
   case 'Journey':if(selectedMode==='Vault'&&!run)selectedMode='Dungeon';openPanel('Journey');break
-  case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Trades':case 'Requests':case 'Fishing':case 'Bonds':case 'Standing':case 'Menu':openPanel(a);break
+  case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Trades':case 'Requests':case 'Fishing':case 'Bonds':case 'Standing':case 'Stable':case 'Menu':openPanel(a);break
   case 'mode':selectedMode=n;openPanel('Journey');break
   case 'travel':if(!run&&(p.zones.includes(selectedMap)||p.level>=levels[selectedMap]))teleport(selectedMap);break
   case 'echo':launch('Raid',false,n);break
@@ -2368,6 +2399,7 @@ doc.addEventListener('keydown',e=>{
  if(k==='shift'||k==='c')dodge()
  if(k>='1'&&k<='7'&&k.length===1)cast(+k)
  if(k==='f')interact()
+ if(k==='r')ride()
  if(k==='g'&&offer)wearOffer()
  if(k==='i'||k==='m'||k==='j')openPanel(({i:'Gear',m:'Map',j:'Journal'})[k])
 })
