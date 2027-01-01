@@ -148,7 +148,11 @@ export function keeperFight(e,g,lesson=0,own=null){
   }
   if(e.afraid>t)return
   next||=t+(own?own.first*(.6+g.random()*.8):3.2)
-  if(!minor&&!fury&&e.hp<e.max*.5){fury=true;g.announce(e.name,fight.fury,3000);next=min(next,t+1.8)}
+  if(!minor&&!fury&&e.hp<e.max*.5){
+   fury=true;g.announce(e.name,fight.fury,3000)
+   // The last fight stops here, while the shadow lets go of the hero's shape.
+   if(e.grand){clear();drop();next=t+3;stance('roar',2.6);g.unveil?.(e)}else next=min(next,t+1.8)
+  }
   if(e.winded){if(t<e.winded)return false;e.winded=0;e.soak=1;stance(null)}
   // A keeper drawing breath to roar keeps its burning ground but starts nothing new.
   if(!cast){if(e.breath||t<next||gap(e,p)>(own?own.reach:lesson?11:15)||minor&&g.sees&&!g.sees(e,p)||own&&!own.ready(e,p))return;begin()}
