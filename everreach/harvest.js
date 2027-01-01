@@ -9,7 +9,7 @@ import {plots} from './trades.js'
 import {build} from './storyprops.js'
 import {skills,goods,gates,level,tryGather,beat,regrow,tier,chance,worthOf,baitAt} from './skills.js'
 import {poolAt,height} from './world.js'
-import {toolModel} from './tools.js'
+import {toolModel,edgeOf} from './tools.js'
 
 const {sin,cos,PI,min,max,hypot,atan2}=Math
 // Two groves for each land, in metres from the town centre. tests/skills.mjs walks to every tree.
@@ -107,10 +107,21 @@ export function nodeModel(e){
 }
 
 const metal=['#eab070','#b9c2cc','#a9dcf0','#d3c8ee','#ffcc4a','#58c98a','#ff6a34','#ff5a68']
+// How far the face of the work stands out from its middle, towards someone at p. A tree may be slim or broad.
+const ray=new T.Raycaster(),from_=new T.Vector3(),to_=new T.Vector3(),seen=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true}
+function face(e,p,y,ground){
+ const d=hypot(e.x-p.x,e.z-p.z)||1,x=(p.x-e.x)/d,z=(p.z-e.z)/d;if(!e.m?.isObject3D)return .42
+ e.m.updateWorldMatrix(true,true);ray.set(from_.set(e.x+x*3,ground+y,e.z+z*3),to_.set(-x,0,-z));ray.far=3
+ const hit=ray.intersectObject(e.m,true).find(q=>seen(q.object));return max(.2,min(.95,hit?3-hit.distance:.42))
+}
+// How far a hero stands from the face of the work, for each unit of their size, and where the edge lands.
+const arm={wood:[1,.42,1.1],mine:[1.06,.06,.72],herb:[0,0,0]}
+// Most work is done standing a little side on, so that the stroke is seen past their shoulder.
+const aside={wood:.42,mine:.34,herb:.3}
 const thread=new T.LineBasicMaterial({color:'#eef6ff',transparent:true,opacity:.6});thread.userData.shared=true
 
 // Chips of bark, sparks of ore and torn leaves, all in one draw.
-const COUNT=28,spot_=new T.Object3D()
+const COUNT=28,LINE=12,spot_=new T.Object3D()
 class Chips{
  constructor(){
   this.mesh=new T.InstancedMesh(new T.TetrahedronGeometry(.075),new T.MeshLambertMaterial({color:'#fff'}),COUNT);this.mesh.frustumCulled=false
@@ -130,7 +141,7 @@ class Chips{
 }
 
 // How each kind of work looks and sounds. `hit` is the share of a beat at which the tool lands.
-const ways={wood:{kind:'chop',near:1.55,hits:2,sound:'chop',chip:heart},mine:{kind:'mine',near:1.75,hits:2,sound:'pick',chip:metal},herb:{kind:'forage',near:1.25,hits:1,sound:'snip',chip:['#7fd06a','#ffb02e','#b8f4ff','#e69bff','#f4e25a','#6cf08c','#ff8a4a','#b4ffe2']},fish:{kind:'fish',near:0,hits:0,sound:'plop'}}
+const ways={wood:{kind:'chop',hits:2,sound:'chop',chip:heart},mine:{kind:'mine',hits:2,sound:'pick',chip:metal},herb:{kind:'forage',hits:1,sound:'snip',chip:['#7fd06a','#ffb02e','#b8f4ff','#e69bff','#f4e25a','#6cf08c','#ff8a4a','#b4ffe2']},fish:{kind:'fish',hits:0,sound:'plop'}}
 export const landing=.46
 
 // What the menu calls each kind of work, and how far to look for the next of its kind.
@@ -154,8 +165,15 @@ export class Harvest{
  begin(e,{method='',keep=0}={}){
   const h=this.h,no=this.refuse(e,method);if(no)return h.say(no)
   const fresh=!keep||keep===true
-  this.stop();this.job={e,skill:e.skill,g:e.i,method,keep:keep===true?h.t+REST:keep,start:0,next:0,hits:0,way:ways[e.skill],found:0};this.tried=h.t
+  this.stop();this.job={e,skill:e.skill,g:e.i,method,keep:keep===true?h.t+REST:keep,start:0,next:0,hits:0,way:ways[e.skill],found:0};this.measure(this.job);this.tried=h.t
   if(fresh)h.start?.(this.job)
+ }
+ // Where to stand, so that this hero with this tool meets the work at arm's length.
+ measure(j){
+  const h=this.h,{y:tall,z:size}=h.model?.userData?.rig?.rig.scale||{y:1.2,z:1.2},edge=j.skill==='fish'?[0,0]:edgeOf(j.skill,tier(h.p,j.skill)),{0:off,1:more,2:y}=arm[j.skill]||[0,0,0]
+  // A short hero cuts lower down the trunk.
+  j.edge=edge;j.high=j.skill==='wood'?y*min(1.15,tall/1.2):y;j.face=off?face(j.e,h.p,j.high,h.ground(j.e.x,j.e.z)):0
+  j.near=off?j.face+(off+more*edge[0])*size:j.skill==='herb'?.84*size:0
  }
  // The nearest of the same kind that still stands.
  next(e){
@@ -186,20 +204,25 @@ export class Harvest{
  // The weapon is put away for as long as the tool is out. Called after the hero is posed.
  carry(){
   const h=this.h,j=this.job,f=h.model?.userData.rig,l=f?.limbs[0]
-  if(!j?.start||!l?.weapon?.parent){this.drop();return}
+  if(!j?.start||!l?.weapon?.parent||f.using!=null&&!l.held){this.drop();return}
   if(this.held&&(this.held.model!==h.model||this.held.skill!==j.skill||this.held.tier!==tier(h.p,j.skill)))this.drop()
   if(!this.held){
-   const t=toolModel(j.skill,tier(h.p,j.skill));if(j.skill==='fish'){const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),thread);line.frustumCulled=false;t.add(line);t.userData.line=line;const cork=build([['stone','#e0482e',0,0,0,.07],['stone','#fff4dc',0,-.05,0,.06]]);t.add(cork);t.userData.cork=cork}
-   l.weapon.parent.add(t);this.held={tool:t,model:h.model,skill:j.skill,tier:tier(h.p,j.skill),away:f.limbs.filter(q=>q.weapon).map(q=>[q.weapon,q.weapon.scale.clone()])}
+   const t=toolModel(j.skill,tier(h.p,j.skill));if(j.skill==='fish'){const line=new T.Line(new T.BufferGeometry().setFromPoints(Array.from({length:LINE},()=>new T.Vector3())),thread);line.frustumCulled=false;t.add(line);t.userData.line=line;const cork=build([['stone','#e0482e',0,0,0,.07],['stone','#fff4dc',0,-.05,0,.06]]);t.add(cork);t.userData.cork=cork}
+   (l.held?l.elbow:l.weapon.parent).add(t);this.held={tool:t,model:h.model,skill:j.skill,tier:tier(h.p,j.skill),away:f.limbs.filter(q=>q.weapon).map(q=>[q.weapon,q.weapon.scale.clone()])}
   }
   const {tool:t,away}=this.held
-  t.position.copy(l.weapon.position);t.quaternion.copy(l.weapon.quaternion);t.scale.setScalar(.92)
-  for(const [w] of away)w.scale.setScalar(1e-4)
+  const at=l.held||l.weapon;t.position.copy(at.position);t.quaternion.copy(at.quaternion);t.scale.setScalar(.92)
+  // A bow stays on the back. Anything else is out of the way.
+  if(!(f.slung>=1))for(const [w] of away)w.scale.setScalar(1e-4)
   if(t.userData.line){
-   // The line runs from the tip of the rod to the cork on the water.
+   // The line runs from the tip of the rod to the cork. It flies out with the cast, then lies slack until something pulls.
    h.model.updateMatrixWorld(true)
-   const a=h.p.angle,bob=.05*sin(h.t*2.3)-(j.tug>h.t?.16*sin((j.tug-h.t)*22)+.1:0),reach=max(2.6,min(7,hypot(j.e.x-h.p.x,j.e.z-h.p.z))),to=new T.Vector3(h.p.x+sin(a)*reach,2.36+bob,h.p.z+cos(a)*reach);t.worldToLocal(to)
-   const q=t.userData.line.geometry.attributes.position;q.setXYZ(0,0,1.92,.02);q.setXYZ(1,to.x,to.y,to.z);q.needsUpdate=true;t.userData.cork.position.copy(to)
+   const a=h.p.angle,age=h.t-j.start,pull=j.tug>h.t?(j.tug-h.t)/.7:0,bob=.05*sin(h.t*2.3)-(pull?.16*sin(pull*15)+.1:0),reach=max(3,min(7,hypot(j.e.x-h.p.x,j.e.z-h.p.z)))
+   const tip=t.localToWorld(from_.set(0,1.92,.02)),to=to_.set(h.p.x+sin(a)*reach,2.36+bob,h.p.z+cos(a)*reach),fly=max(0,min(1,(age-.62)/.5)),q=t.userData.line.geometry.attributes.position
+   if(fly<1){const s=1-(1-fly)**2;to.set(tip.x+(to.x-tip.x)*s,(tip.y-.35)*(1-fly)+to.y*fly+1.1*fly*(1-fly)*2,tip.z+(to.z-tip.z)*s)}
+   const slack=(fly<1?.1:.34)*(1-min(1,pull*3))
+   for(let i=0;i<LINE;i++){const k=i/(LINE-1);spot_.position.lerpVectors(tip,to,k).y-=slack*4*k*(1-k);t.worldToLocal(spot_.position);q.setXYZ(i,spot_.position.x,spot_.position.y,spot_.position.z)}
+   q.needsUpdate=true;t.worldToLocal(to);t.userData.cork.position.copy(to)
    t.userData.cork.quaternion.copy(t.getWorldQuaternion(new T.Quaternion())).invert()
   }
  }
@@ -218,16 +241,16 @@ export class Harvest{
   const d=hypot(j.e.x-h.p.x,j.e.z-h.p.z),to=atan2(j.e.x-h.p.x,j.e.z-h.p.z)
   if(!j.start){
    // Anglers stop at the edge of the water, everyone else within reach of the work.
-   if(t-this.tried<6&&(j.skill==='fish'?!h.shore(h.p):d>j.way.near+.12)&&h.walk(j.e,dt,j.way.near||3.5))return true
+   if(t-this.tried<6&&(j.skill==='fish'?!h.shore(h.p):d>j.near+.06)&&h.walk(j.e,dt,j.near||3.5))return true
    this.swing(j,t)
   }
-  h.p.angle=to
+  h.p.angle=to+(aside[j.skill]||0)
   const {hits}=j.way,pace=j.beat/(hits||1),n=Math.floor((t-j.start)/pace+1-landing)
   if(hits&&n>j.landed){
    j.landed=n;h.sound(j.way.sound,j.e)
    if(!this.chips){this.chips=new Chips();h.scene.add(this.chips.mesh)}else if(this.chips.mesh.parent!==h.scene)h.scene.add(this.chips.mesh)
-   this.chips.mesh.visible=true;const k=max(0,d-.45)
-   this.chips.burst(h.p.x+sin(to)*k,h.ground(j.e.x,j.e.z)+(j.skill==='wood'?1.05:j.skill==='mine'?.75:.35),h.p.z+cos(to)*k,to,j.way.chip[j.e.i],j.skill==='herb'?3:5)
+   this.chips.mesh.visible=true;const k=max(0,d-(j.face||.15))
+   this.chips.burst(h.p.x+sin(to)*k,h.ground(j.e.x,j.e.z)+(j.high||.35),h.p.z+cos(to)*k,to,j.way.chip[j.e.i],j.skill==='herb'?3:5)
    if(j.e.m&&j.skill==='wood')j.e.jolt=t
   }
   if(j.e.m&&j.skill==='wood'){const q=max(0,1-(t-(j.e.jolt??-9))/.35);j.e.m.rotation.z=.018*q*sin(q*26)*cos(to);j.e.m.rotation.x=-.018*q*sin(q*26)*sin(to)}
@@ -235,7 +258,7 @@ export class Harvest{
    j.next+=j.beat
    const r=tryGather(h.p,j.skill,j.g,Math.random,j.method)
    if(r?.n){
-    j.found+=r.n;if(j.skill==='fish'){j.tug=t+.7;h.sound('plop',j.e)}
+    j.found+=r.n;if(j.skill==='fish'){j.tug=t+.7;h.model.userData.toil.tug=t;h.sound('plop',j.e)}
     if(r.done){
      if(j.e.poi==='supply')this.spend(j.e,to)
      else{settle(j.e,(j.e.school+1+Math.floor(Math.random()*(schools.length-1)))%schools.length);h.show(j.e);if(!j.keep)h.say('The fish have moved. Look for the ripples.')}
@@ -250,8 +273,8 @@ export class Harvest{
  }
  // A run of strokes at the pace of the tool in hand.
  swing(j,t){
-  j.beat=beat(this.h.p,j.skill);j.start=t;j.next=t+j.beat;j.landed=0
-  this.h.model.userData.toil={kind:j.way.kind,start:t,pace:j.beat/(j.way.hits||1),turn:sin(j.e.x)>0?1:-1}
+  this.measure(j);j.beat=beat(this.h.p,j.skill);j.start=t;j.next=t+j.beat;j.landed=0
+  this.h.model.userData.toil={kind:j.way.kind,start:t,high:j.high?j.high+max(-.35,min(.35,this.h.ground(j.e.x,j.e.z)-this.h.ground(this.h.p.x,this.h.p.z))):undefined,pace:j.beat/(j.way.hits||1),edge:j.edge,aside:aside[j.skill]||0,gap:hypot(j.e.x-this.h.p.x,j.e.z-this.h.p.z)-j.face}
  }
  spend(e,to){
   const h=this.h;e.spent=h.t+regrow[e.skill];e.mute=true;this.nodes.push(e)
