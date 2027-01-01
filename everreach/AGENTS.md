@@ -134,6 +134,10 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Boasts before a fight | `boasts.js`; laid in `launch()`, settled in `victory()`, lost in `defeat()` |
 | The eight hunters who stalk you | `stalkers.js` (who, tricks, ambushes, pay), owned by `byways.js`; models in `hunterModel()` in `main.js` |
 | The Long Night | `longnight.js` (waves, darkness, card, prizes); entered by `enterNight()` in `main.js`; the two cloaks are drawn in `skillcape.js` |
+| The Arena | `ladder.js` (ranks, rivals, bets, the crowd, the fan); entered by `enterArena()` in `main.js`; the champion's cloak is drawn in `skillcape.js` |
+| Words of Dawn | `words.js` (walls, parts, shouts). Hold the attack button to shout. A new wall must pass `tests/legend.mjs` |
+| Weapons that grow | `deeds.js` (deeds, levels, title), `kindle.js` (the glow and the trail). `witness()` in `main.js` reports what the hero did |
+| Saved outfits | `outfits.js`; the page is in `gear.js`. A new dye raises the limit in `outfits.js` and `saves.js` |
 
 Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.
 

@@ -18,12 +18,14 @@ export const emblem={
  brew:'M9.500 2.500H14.500M10.500 2.500V8.500L4.500 18C3.500 20 4.500 21.500 6.500 21.500H17.500C19.500 21.500 20.500 20 19.500 18L13.500 8.500V2.500M7 15H17M10 18h.01M13.500 17.500h.01',
  ember:'M12 2C15 7 19 9.500 18.500 15C18 19.500 15 22 12 22C9 22 6 19.500 5.500 15C5.200 11.500 8 10 8.500 6.500C10.500 8 11 9.500 11 11C12.500 9 13 5.500 12 2Z',
  ash:'M12 3a9 9 0 1 0 .01 0ZM12 7a5 5 0 1 0 .01 0ZM12 .8v2M12 21.200v2M.8 12h2M21.200 12h2',
+ arena:'M6 2.500L18 19M18 2.500L6 19M3.500 15.500L9 20.500M20.500 15.500L15 20.500M12 2.500L13.200 5.500L12 8L10.800 5.500ZM5 21.500h3M16 21.500h3',
  all:'M12 1.500L14.500 8L21.500 8.500L16 13L18 20L12 16L6 20L8 13L2.500 8.500L9.500 8ZM12 9.500L13.500 12L12 14.500L10.500 12Z'
 }
 export const icon=(k,size=24)=>'<svg class="mark" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" aria-hidden="true"><path d="'+emblem[k]+'" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const all={tint:'#ffe2a0',deep:'#1c1838'}
 const nights={ember:{tint:'#ff8a34',deep:'#3a1208',hot:'#ffd27a'},ash:{tint:'#dfe8ff',deep:'#0b0c12',hot:'#ffffff'}}
-const hues=k=>k==='all'?all:nights[k]||skills[k]
+const arena={tint:'#ffb04a',deep:'#3a0d10'}
+const hues=k=>k==='all'?all:k==='arena'?arena:nights[k]||skills[k]
 
 // What grows, swims or burns along the hem of each cape.
 const motif={
@@ -37,6 +39,7 @@ const motif={
  sew:(g,x,y,s)=>{g.moveTo(x-s*.7,y-s*.7);g.lineTo(x+s*.7,y+s*.7);g.moveTo(x+s*.7,y-s*.7);g.lineTo(x-s*.7,y+s*.7)},
  cook:(g,x,y,s)=>{g.moveTo(x,y+s);g.bezierCurveTo(x-s*1.2,y,x+s*.9,y,x,y-s)},
  brew:(g,x,y,s)=>{g.moveTo(x+s*.5,y);g.arc(x,y,s*.5,0,PI*2);g.moveTo(x+s*.75,y-s*.8);g.arc(x+s*.5,y-s*.8,s*.25,0,PI*2)},
+ arena:(g,x,y,s)=>{g.moveTo(x,y+s);g.lineTo(x-s*.25,y-s*.6);g.lineTo(x,y-s);g.lineTo(x+s*.25,y-s*.6);g.closePath();g.moveTo(x-s*.55,y+s*.45);g.lineTo(x+s*.55,y+s*.45)},
  all:(g,x,y,s)=>{for(let i=0;i<4;i++){const a=i*PI/4;g.moveTo(x-sin(a)*s,y-cos(a)*s);g.lineTo(x+sin(a)*s,y+cos(a)*s)}}
 }
 const W=512,H=768,gold='#f2c35c'

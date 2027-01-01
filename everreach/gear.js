@@ -14,6 +14,8 @@ import {arsenal,families,armName,hasArm,armPlace,armWhere,armHunt} from './famil
 import {levels} from './lore.js';
 import {wornCape,capeName,goods,kinds,have,add,salvage,pooled,listed as goodsText} from './skills.js';
 import {lump,uses} from './workshop.js';
+import {stageOf,deedsHTML} from './deeds.js';
+import {outfitAt,saveOutfit,clearOutfit,wearOutfit,wearing,lacking,spaces} from './outfits.js';
 import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
@@ -116,6 +118,9 @@ export function look(p){
   if(g.weapon&&!g.weapon.tier&&!g.weapon.arm&&g.weapon===p.gear.weapon&&p.transmog?.weapon!=='own'){
     const set=lender(g);if(set)g.weapon={...g.weapon,...(troves[set]?{arm:set}:{tier:set})};
   }
+  // A named weapon in the hand shows what it has earned. A look borrowed from another weapon shows nothing.
+  const lit=g.weapon?.arm&&g.weapon.arm===p.gear.weapon?.arm?stageOf(p,g.weapon.arm):0;
+  if(lit)g.weapon={...g.weapon,lit:{stage:lit,tint:arsenal[g.weapon.arm].tint}};
   // A hidden cloak leaves the back bare. Without a helm or shoulders the hero wears what is underneath.
   for(const s of hideable)if(isHidden(p,s)){if(s==='back')g.back={slot:'back',tier:0,rarity:0,hidden:true};else delete g[s]}
   return g;
@@ -325,7 +330,7 @@ export function details(p,i,worn=p.gear[i.slot]){
 export const heading=(p,i)=>'<div class="g-row g-detail" style="--tone:'+rareColour[i.rarity]+'">'+row(p,i,i.slot)+'</div>';
 export {gold,pane,button};
 const sorts={new:'Newest',best:'Strongest',type:'By slot'};
-export function gearPanel(el,p,tab,onChange,hunt){
+export function gearPanel(el,p,tab,onChange,hunt,busy=()=>false){
   const root=document.createElement('div');
   root.className='gear g-'+tab.toLowerCase(); el.replaceChildren(root);
   const pose={yaw:-.32};
@@ -336,7 +341,7 @@ export function gearPanel(el,p,tab,onChange,hunt){
     return by==='best'?all.sort((a,b)=>b.i.ilvl-a.i.ilvl||b.i.rarity-a.i.rarity):by==='type'?all.sort((a,b)=>slots.indexOf(a.i.slot)-slots.indexOf(b.i.slot)||b.i.ilvl-a.i.ilvl):all;
   };
   const first=()=>listed()[0]?.j??-1;
-  let supplies=false,good='';
+  let supplies=false,good='',closet=false;
   const armed=id=>({slot:'weapon',tier:0,rarity:3,level:60,arm:id,name:armName(id,p.cls)});
   const ownedArms=()=>families.filter(id=>hasArm(p,id)).length;
   const doors=at=>[['armour','Armour'],['armoury','Weapons'],['wardrobe','My look']].map(([id,n])=>button(id,n,id===at?'active':'')).join('');
@@ -375,7 +380,7 @@ export function gearPanel(el,p,tab,onChange,hunt){
       families.map(id=>{const f=arsenal[id],has=hasArm(p,id),l=f.region==null?60:levels[f.region];
         return button('family:'+id,glyph(p,armed(id),'weapon')+'<span class="g-txt"><strong style="color:'+f.tint+'">'+armName(id,p.cls)+'</strong><small>'+f.n+' · '+armPlace(id)+'</small></span>'+(p.gear.weapon?.arm===id?'<small>Equipped</small>':has?ico('check'):p.level<l?ico('lock'):''),'g-row '+(id===family?'active':''))}).join('');
     const right='<div class="g-collection"><h4 style="color:'+a.tint+'">'+armName(family,p.cls)+'</h4>'+huntFor(family)+studio(armName(family,p.cls),'','','Preview',a.tint)+'</div>'+
-      '<p class="g-power">'+a.power.t+'</p><p>'+armWhere(family)+'</p><p>'+(held?'You are carrying it now.':hasArm(p,family)?'Found. You can wear its look on any weapon.':(p.level<low?'Opens at level '+low+'.':'Not found yet.')+(lentLook(family)?' Your '+a.n+' armour already lets you use its look.':''))+'</p>'+
+      '<p class="g-power">'+a.power.t+'</p>'+deedsHTML(p,family)+'<p>'+armWhere(family)+'</p><p>'+(held?'You are carrying it now.':hasArm(p,family)?'Found. You can wear its look on any weapon.':(p.level<low?'Opens at level '+low+'.':'Not found yet.')+(lentLook(family)?' Your '+a.n+' armour already lets you use its look.':''))+'</p>'+
       (p.gear.weapon&&(hasArm(p,family)||lentLook(family))?'<div class="g-actions">'+(look(p).weapon.arm===family?'<small>On your hero now</small>':button('wield:'+family,'Use this look'))+'</div>':'');
     return pane(left,right);
   }
@@ -393,7 +398,7 @@ export function gearPanel(el,p,tab,onChange,hunt){
     const equipped=p.gear[slot];
     const old=stats(p);
     const test=i=>stats({...p,gear:{...p.gear,[i.slot]:i}});
-    const headings=button('worn','Equipped',!bag&&!supplies?'active':'')+button('bag','Bag ('+p.inventory.length+')',bag?'active':'')+button('supplies','Supplies',supplies?'active':'');
+    const headings=button('worn','Worn',!bag&&!supplies?'active':'')+button('bag','Bag '+p.inventory.length,bag?'active':'')+button('supplies','Supplies',supplies?'active':'')+button('closet','Outfits');
     let left='<div class="g-tools">'+headings+gold(p.gold)+'</div>'+(said?'<p class="g-say" role="status">'+said+'</p>':'');
     if(supplies)return showSupplies(left);
     if(pick?.fresh)delete pick.fresh;
@@ -425,7 +430,7 @@ export function gearPanel(el,p,tab,onChange,hunt){
     const swap=bag&&pick?leanSwap(p,equipped,pick).filter(s=>s.endsWith(' damage')):[]; // the grid shows the rest
     if(swap.length)right+='<p class="g-swap">'+swap.map(s=>'<span class="'+(s[0]==='+'?'gain':'loss')+'">'+s+'</span>').join('')+'</p>';
     if(pick?.rarity===4)right+='<p class="g-power">'+legendPowers[p.cls].t+' '+desc(legends[p.cls][1])+'.</p>';
-    if(arsenal[pick?.arm])right+='<p class="g-power">'+arsenal[pick.arm].n+'. '+arsenal[pick.arm].power.t+'</p>';
+    if(arsenal[pick?.arm])right+='<p class="g-power">'+arsenal[pick.arm].n+'. '+arsenal[pick.arm].power.t+'</p>'+deedsHTML(p,pick.arm);
     if(pick?.look)right+='<p class="g-gold">'+shardsLit(p)+' of 8 rays lit · +'+shardsLit(p)+'% power and health. Each recovered shard lights another and tempers the cloak to your level.</p>';
     if(relics[pick?.relic]){
       right+='<p class="g-power">'+relics[pick.relic].t+'</p>';
@@ -450,6 +455,27 @@ export function gearPanel(el,p,tab,onChange,hunt){
       right+='<div class="g-actions"><button type="button" data-act="Market">Look for '+(slot==='weapon'?'a weapon':cap(slot).toLowerCase()+' gear')+' at the market</button></div>';
     }
     return pane(left,right)
+  }
+  // Three saved outfits. What an outfit is called comes from what is in it.
+  const outfitName=n=>{const o=outfitAt(p,n);return o?specs[p.cls][o.spec]:'Empty'};
+  function outfitLook(n){
+    const o=outfitAt(p,n),gear={};if(!o)return null;
+    const have=[...Object.values(p.gear),...p.inventory];
+    for(const s of slots){const i=have.find(i=>i?.oid&&i.oid===o.gear[s])||(o.gear[s]?null:p.gear[s]);if(i)gear[s]=i}
+    return {...p,gear,spec:o.spec,talents:o.talents,transmog:o.transmog,unseen:o.unseen,dyed:o.dyed,craft:{...p.craft,cape:o.cape}};
+  }
+  function showOutfits(){
+    const quiet=!busy();
+    let a='<div class="g-tools">'+button('shut','Back')+'<h4>Outfits</h4>'+'<small>'+[0,1,2].filter(n=>outfitAt(p,n)).length+' of '+spaces+' saved</small></div>'+(said?'<p class="g-say" role="status">'+said+'</p>':'');
+    for(let n=0;n<spaces;n++){
+      const o=outfitAt(p,n),as=outfitLook(n),on=wearing(p,n),gone=lacking(p,n);
+      if(!o){a+='<div class="g-outfit g-bare"><b>Outfit '+(n+1)+'</b><small>Nothing saved here yet.</small>'+'<div class="g-actions">'+button('fitsave:'+n,'Save what I have on','primary')+'</div></div>';continue}
+      const g=look(as),st=stats(as),spend=o.talents.reduce((x,y)=>x+y,0);
+      a+='<div class="g-outfit'+(on?' active':'')+'"><b>'+(n+1)+' · '+outfitName(n)+'</b><small>'+kitOf(as).how+'</small><div class="g-fit">'+slots.map(s=>'<span'+(gone.includes(s)?' class="g-veiled"':'')+'>'+glyph(p,g[s],s)+'</span>').join('')+'</div>'+
+        '<small>Power '+st.power+' · Health '+st.maxHp+' · '+spend+' talent '+(spend===1?'point':'points')+'</small>'+(gone.length?'<small class="loss">Gone from your bag: '+gone.map(s=>o.names[s]).join(', ')+'. What you wear there now stays on.</small>':'')+
+        '<div class="g-actions">'+(on?'<small>'+ico('check')+' You have this on</small>':button('fitwear:'+n,'Change into this','primary',!quiet)+button('fitsave:'+n,confirm==='fitsave:'+n?'Replace it, sure?':'Save over it'))+button('fitclear:'+n,confirm==='fitclear:'+n?'Empty it, sure?':'Empty')+'</div></div>';
+    }
+    return pane(a,studio('your hero',rack([0,1,2,7,8],look(p),true),rack([3,4,5,6],look(p),true),specs[p.cls][p.spec]+' · '+stats(p).score+' gear score')+'<p>'+(quiet?'An outfit holds your gear, your specialization with its talents, and the looks, dyes and cape you picked. One tap changes all of it.':'You are in a fight. You can change once it is over.')+'</p><p>Pieces in an outfit are locked, so they are never sold or broken down by accident. Upgrading a piece upgrades it in every outfit.</p>');
   }
   // Everything gathered and made, by kind. One tap says where more comes from and what it is for.
   function showSupplies(left){
@@ -537,12 +563,12 @@ export function gearPanel(el,p,tab,onChange,hunt){
     const scroll=[...root.children].map(e=>e.scrollTop);
     const prior=root.querySelector?.('.g-actor');
     const focused=document.activeElement?.matches?.(':focus-visible')&&document.activeElement.dataset.gearAction;
-    root.innerHTML=tab==='Talents'?showTalents():armoury?showArms():wardrobe?showLook():tab==='Sets'?showSets():showGear();
+    root.innerHTML=tab==='Talents'?showTalents():closet?showOutfits():armoury?showArms():wardrobe?showLook():tab==='Sets'?showSets():showGear();
     root.classList?.toggle('g-look',wardrobe&&!armoury);
     [...root.children].forEach((e,i)=>{if(scroll[i]&&(!i||keep))e.scrollTop=scroll[i]});
     const canvas=root.querySelector?.('.g-actor');
     if(canvas){
-      const kit=armoury?{...look(p),weapon:armed(family)}:wardrobe?look(p):tab==='Sets'?Object.fromEntries(slots.map(s=>[s,troves[tier]?s==='weapon'&&arsenal[tier]?armed(tier):{slot:s,tier:0,suit:tier,rarity:3,level:60}:{slot:s,tier,rarity:3,level:60}])):look(p);
+      const kit=armoury?{...look(p),weapon:{...armed(family),...stageOf(p,family)?{lit:{stage:stageOf(p,family),tint:arsenal[family].tint}}:null}}:wardrobe?look(p):tab==='Sets'?Object.fromEntries(slots.map(s=>[s,troves[tier]?s==='weapon'&&arsenal[tier]?armed(tier):{slot:s,tier:0,suit:tier,rarity:3,level:60}:{slot:s,tier,rarity:3,level:60}])):look(p);
       // Reuse the rendered portrait while browsing slots or opening the wardrobe.
       // Choosing a weapon or a cloak brings it into view.
       const held=armoury||wardrobe&&slot==='weapon',turned=wardrobe&&slot==='back',key=JSON.stringify(kit)+held+turned;
@@ -571,7 +597,7 @@ export function gearPanel(el,p,tab,onChange,hunt){
       case 'wearbest': if(wearBest(p)){openTier(p);filter='';sel=first();save=true}break;
       case 'page': sel=listed()[+arg*pageSize].j;break;
       case 'bag': filter='';bag=true;supplies=false;appearance=false;sel=first();break;
-      case 'slot': filter='';bag=supplies=false;appearance=false;slot=arg;break;
+      case 'slot': filter='';bag=supplies=closet=false;appearance=false;slot=arg;break;
       case 'item': sel=+arg;appearance=false;break;
       case 'equip':{
         const [item]=p.inventory.splice(sel,1);
@@ -628,7 +654,11 @@ export function gearPanel(el,p,tab,onChange,hunt){
       case 'dye': setTint(p,slot,arg===''?null:+arg);save=keep=true;break;
       case 'dyeall':for(const s of wearable)setTint(p,s,p.dyed?.[slot]??null);save=keep=true;break;
       case 'armoury': armoury=true;break;
-      case 'armour': case 'shut': armoury=wardrobe=false;break;
+      case 'armour': case 'shut': armoury=wardrobe=closet=false;break;
+      case 'closet': closet=true;bag=supplies=appearance=false;break;
+      case 'fitsave':if(outfitAt(p,+arg)&&confirm!==action){next=action;keep=true;break}saveOutfit(p,+arg);word='Saved.';save=keep=true;break;
+      case 'fitclear':if(confirm!==action){next=action;keep=true;break}clearOutfit(p,+arg);save=keep=true;break;
+      case 'fitwear':{if(busy())return;const gone=wearOutfit(p,+arg);if(!gone)return;openTier(p);word=outfitName(+arg)+' is on.';save=keep=true;break}
       case 'family': family=arg;break;
       case 'tier': tier=troves[arg]?arg:+arg;break;
       case 'spec':

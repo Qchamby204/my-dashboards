@@ -263,6 +263,11 @@ export class Soundstage{
   }
   while(s.events.length&&s.events[0].when<now+.22){const e=s.events.shift();this.sound(e,e.when,e.level,e.span,s.g)}
  }
+ // The music falls away for a few seconds and comes back slowly.
+ silence(seconds){
+  if(!this.live)return
+  const at=this.time;this.duck.gain.cancelScheduledValues(at);this.duck.gain.setTargetAtTime(0,at,.22);this.duck.gain.setTargetAtTime(1,at+seconds,1.1)
+ }
  sting(name){
   const notes=stings[name]
   if(!this.live||!notes)return

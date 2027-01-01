@@ -71,6 +71,11 @@ for(const f of folk)assert.ok(people[+f[0][0]]?.[+f[0][2]],'nobody answers to '+
   assert.equal(p.trail,undefined)
  }
  assert.ok(Math.max(...first)<15,'the first clue takes too long')
+// A long trail in one land never runs out of places, and never digs the same hole twice.
+for(const zones of [[0],[0,1],[0,1,2,3,4,5,6,7]])for(let n=0;n<4000;n++){
+ const t=begin({level:60,zones},0),seen=new Set(t.steps.map(({0:k,1:z,2:m})=>(k==='mirror'?'riddle':k==='warm'?'map':k)+z+'/'+m))
+ assert.equal(t.steps.length,5);assert.equal(seen.size,5)
+}
  const p=hero();for(let n=0;n<11;n++){begin(p,0);while(!advance(p).done);}
  assert.ok([28,29,30,31,32,33].every(id=>owns(p,id)),'eleven trails should give every trail dye')
 }
@@ -91,5 +96,5 @@ assert.equal(luck(hero({level:4}),1,0),false)
 // Saves from elsewhere.
 {const bad=mend({...hero(),peril:7,grim:[1,1,'x',9],trail:{at:4,steps:[['riddle',0,0]]},secrets:{rope:5,candles:1},statues:{1:{cls:99,gear:{}},9:{}},road:[],falls:'x',dyed:{head:33}})
  assert.equal(bad.peril,undefined);assert.deepEqual(bad.grim,[1]);assert.equal(bad.trail,undefined);assert.deepEqual(bad.secrets,{candles:1});assert.deepEqual(bad.statues,{});assert.equal(bad.road,undefined);assert.equal(bad.falls,undefined);assert.equal(bad.dyed.head,33)}
-assert.equal(tints.length,34)
+assert.equal(tints.length,36)
 console.log('Byways: 24 secrets reachable, 400 trails finished, names, statues and three worlds checked')
