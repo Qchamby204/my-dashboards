@@ -20,7 +20,7 @@ html[data-atlas-app="workout-forge"] .fh-toggle button:focus-visible{outline:2px
 
 /* The figure is a turntable: drag sideways to spin it all the way round. */
 html[data-atlas-app="workout-forge"] .fh-stage{position:relative;display:flex;flex-direction:column;align-items:center;margin:8px 0 0;container-type:inline-size}
-html[data-atlas-app="workout-forge"] .fh-spin{--w:min(250px,100cqw,22.7vh);--d:calc(var(--w) * .075);position:relative;width:var(--w);aspect-ratio:200/440;perspective:calc(var(--w) * 4.2);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+html[data-atlas-app="workout-forge"] .fh-spin{--w:min(250px,100cqw,22.7vh);--d:calc(var(--w) * .11);position:relative;width:var(--w);aspect-ratio:200/440;perspective:calc(var(--w) * 4.2);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
 html[data-atlas-app="workout-forge"] .fh-spin.is-turning{cursor:grabbing}
 html[data-atlas-app="workout-forge"] .fh-spin:focus-visible{outline:2px solid var(--fh-ember);outline-offset:8px;border-radius:24px}
 html[data-atlas-app="workout-forge"] .fh-rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--a,0deg));will-change:transform}
@@ -32,6 +32,9 @@ html[data-atlas-app="workout-forge"] .fh-slab{position:absolute;inset:0;transfor
 html[data-atlas-app="workout-forge"] .fh-slab i,html[data-atlas-app="workout-forge"] .fh-shade{position:absolute;inset:0;-webkit-mask:var(--sil) center/100% 100% no-repeat;mask:var(--sil) center/100% 100% no-repeat}
 html[data-atlas-app="workout-forge"] .fh-slab i{transform:translateZ(calc(var(--d) * var(--z)));background:#101114}
 html[data-atlas-app="workout-forge"] .fh-slab i.is-rim{background:#1b1d22}
+html[data-atlas-app="workout-forge"] .fh-slab i{opacity:var(--sl,1)}
+html[data-atlas-app="workout-forge"] .fh-side{position:absolute;top:0;bottom:0;left:39%;width:22%;transform:rotateY(90deg);pointer-events:none}
+html[data-atlas-app="workout-forge"] .fh-side svg{display:block;width:100%;height:100%}
 html[data-atlas-app="workout-forge"] .fh-shade{pointer-events:none;background:#000;opacity:var(--sf,0)}
 html[data-atlas-app="workout-forge"] .fh-face-back .fh-shade{opacity:var(--sb,0)}
 html[data-atlas-app="workout-forge"] .fh-floor{position:absolute;left:8%;right:8%;bottom:-3.5%;height:7%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,154,60,.16),rgba(255,154,60,0) 70%),radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0))}

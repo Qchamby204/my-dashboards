@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"d342e875d1d1"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"fd83c3c58c53"}</script>
 <link rel="stylesheet" href="shared/suite-settings.css?v=039dcfc56047">
 <script src="shared/suite-settings.js?v=60fbdc589283"></script>
 <script src="shared/atlas-cloud-v2.js?v=8b0d40166e8e"></script>
@@ -109,13 +109,13 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 </head>
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=cb9cfd6235f9">
-<link rel="stylesheet" href="shared/forge-heat.css?v=8e134257f698">
+<link rel="stylesheet" href="shared/forge-heat.css?v=93dd591ff356">
 <link rel="stylesheet" href="shared/forge-home.css?v=23fc74266cff">
 <link rel="stylesheet" href="shared/forge-daylight.css?v=afdd7e373855">
 <script src="shared/forge-week.js?v=acc69c09b7e1"></script>
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
-<script src="shared/forge-progression.js?v=9d46247c4248"></script>
+<script src="shared/forge-progression.js?v=5463c6b8ced0"></script>
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
@@ -254,7 +254,7 @@ var PROGRAM=[
     {n:"Dumbbell squat to calf raise", sets:4, reps:"3\u20135", rest:"2 min", rpe:"Fast, controlled", f:["Power"], c:"Rise briskly onto your toes and lower under control. Keep your feet on the floor.", track:"load"},
     {n:"Goblet squat", benchmark:true, sets:4, reps:"5–8", rest:"3 min", rpe:"RPE 8 \u00b7 2 RIR", f:["Strength"], c:"Hold one dumbbell at your chest and brace before each rep.", track:"load"},
     {n:"Dumbbell RDL", sets:3, reps:"8\u201310", rest:"2\u20133 min", rpe:"RPE 8", f:["Strength"], c:"For the Romanian deadlift, hinge at the hips with the dumbbells close to your legs.", track:"load"},
-    {n:"Dumbbell rear-foot-elevated split squat", sets:3, reps:"8\u201310/leg", rest:"90s", rpe:"RPE 8\u20139", f:["Strength","Power"], c:"Hold the dumbbells at your sides. For the elevated version, rest your rear foot on the flat bench.", track:"load"},
+    {n:"Dumbbell rear-foot-elevated split squat", pair:true, sets:3, reps:"8\u201310/leg", rest:"90s", rpe:"RPE 8\u20139", f:["Strength","Power"], c:"Hold the dumbbells at your sides. For the elevated version, rest your rear foot on the flat bench.", track:"load"},
     {n:"Dumbbell reverse lunge", sets:3, reps:"10\u201312/leg", rest:"90s", rpe:"RPE 9", f:["Strength"], c:"Keep your front foot planted. Complete the listed reps on each leg.", track:"load"},
     {n:"Dumbbell glute bridge", sets:3, reps:"12\u201315", rest:"60s", rpe:"RPE 9", f:["Aesthetic"], c:"Steady one dumbbell across your hips. Use the floor for bridges and the flat bench for hip thrusts.", track:"load"},
     {n:"Standing dumbbell calf raise", sets:4, reps:"12\u201315", rest:"45\u201360s", rpe:"Near failure", f:["Aesthetic"], c:"Pause at the top and lower your heels slowly.", track:"load"}
@@ -408,7 +408,7 @@ function dayBenchmark(day,items=state.draft,date=todayISO(),final=false){
 }
 function benchmarkChoice(it,result){
   if(!result?.mastered||state.live||state.draft[result.id])return '';
-  const nextLoad=ForgeProgression.nextDumbbell(result.load,1);
+  const nextLoad=ForgeProgression.nextDumbbell(result.load,1,it.pair);
   if(nextLoad>result.load && nextLoad/result.load<=1.100001)return '';
   const choices=homeNames(it);
   const next=it.defaultVariant && effIdx(it)<it.defaultVariant ? it.defaultVariant : choices.length-1;
@@ -549,7 +549,7 @@ function setRows(it, accent, dayKey){
   var prev=lastSets(eid);
   var nsets=it.sets||3;
   var h='<div style="margin-top:8px;display:flex;flex-direction:column;gap:5px">';
-  if(it.home&&!it.recordId) h+='<small>'+(/rollout/i.test(effName(it))?'Log reps. Leave weight blank.':'Weight per dumbbell (lb)')+'</small>';
+  if(it.home&&!it.recordId) h+='<small>'+(/rollout/i.test(effName(it))?'Log reps. Leave weight blank.':it.pair?'Weight of both dumbbells together (lb)':'Weight per dumbbell (lb)')+'</small>';
   for(var i=0;i<nsets;i++){
     var cur=d.sets[i]||{w:"",r:""};
     var pv=prev&&prev[i]?prev[i]:null;
@@ -1607,7 +1607,7 @@ render();
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
 <script src="shared/forge-goals.js?v=6e7c10ab3783"></script>
-<script src="shared/forge-heat.js?v=03f28baf96b5"></script>
+<script src="shared/forge-heat.js?v=56e6faa735e1"></script>
 <script src="shared/glance-summary.js?v=44cbce557dd5" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 </body>

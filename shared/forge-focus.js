@@ -52,7 +52,7 @@
     else if (prev[k]) { w = prev[k].w ?? ''; r = prev[k].r ?? ''; }
     else if (prev.length) { w = prev[prev.length - 1].w ?? ''; r = prev[prev.length - 1].r ?? ''; }
     else r = range(it)?.lo || '';
-    if (!before && it.home && !it.recordId && !isBody(it) && !ForgeProgression.onRack(w)) w = '';
+    if (!before && it.home && !it.recordId && !isBody(it) && !ForgeProgression.onRack(w, it.pair)) w = '';
     if (isBody(it) && !before && !prev.length) w = '';
     return {w: String(w ?? ''), r: String(r ?? '')};
   }
@@ -159,7 +159,7 @@
       const editing = logged(st.sets[st.at]);
       const step = stepFor(it, st.eid);
       h += '<div class="ff-editor" data-eid="' + esc(st.eid) + '" data-k="' + st.at + '">';
-      h += stepper('w', 'Weight', v.w, isBody(it) && v.w === '' ? 'Body' : 'lb', step, st.eid, it.home && !it.recordId ? 'per dumbbell' : '', it.home && !it.recordId && !isBody(it));
+      h += stepper('w', 'Weight', v.w, isBody(it) && v.w === '' ? 'Body' : 'lb', step, st.eid, it.home && !it.recordId ? (it.pair ? 'both dumbbells' : 'per dumbbell') : '', it.home && !it.recordId && !isBody(it));
       h += stepper('r', 'Reps', v.r, 'reps', 1, st.eid, it.reps ? 'aim ' + esc(it.reps) : '');
       h += '</div>';
       h += '<button type="button" class="ff-primary" data-ff="log">' + (editing ? 'Update set ' + (st.at + 1) : 'Log set ' + (st.at + 1) + ' of ' + st.n) + '</button>';
@@ -258,7 +258,7 @@
     const input = e.box.querySelector('[data-ff-field="' + field + '"]');
     const cur = num(input.value) || 0, it=session().it;
     const next = field==='w' && it.home && !it.recordId && !isBody(it)
-      ? ForgeProgression.nextDumbbell(cur,delta) : Math.max(0, Math.round((cur + delta) * 100) / 100);
+      ? ForgeProgression.nextDumbbell(cur,delta,it.pair) : Math.max(0, Math.round((cur + delta) * 100) / 100);
     input.value = field === 'r' ? String(Math.round(next)) : fmt(next);
     const c = ui.edit[e.eid] || (ui.edit[e.eid] = {i: e.k});
     c[field] = input.value;

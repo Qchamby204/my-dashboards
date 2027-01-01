@@ -344,6 +344,12 @@
      dark silhouettes between them gives the body depth as it turns. */
   const SIL_URI = 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 440"><ellipse cx="100" cy="36" rx="15.5" ry="19.5" fill="#000"/><path d="${silhouette}" fill="#000"/></svg>`) + '")';
   const LAYERS = 12;
+  // Side view, drawn across the body's depth (chest at the left edge). It faces you
+  // when the front and back are edge-on.
+  const PROFILE_D = 'M14 56 Q12 70 10 78 Q1 92 2 112 Q3 135 6 150 Q3 170 5 190 Q8 208 9 222 Q5 250 7 285 Q9 315 11 335 Q14 375 15 410 Q15 422 14 428 Q2 430 1 436 L30 436 Q31 426 26 418 Q27 400 32 380 Q36 358 30 340 Q34 310 36 280 Q42 258 43 238 Q44 220 38 205 Q34 190 36 170 Q39 145 41 120 Q43 95 38 80 Q33 72 31 66 Q30 60 30 56 Z';
+  const PROFILE = `<svg viewBox="0 0 44 440" preserveAspectRatio="none"><defs><linearGradient id="fhpf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f2126"/><stop offset=".5" stop-color="#15171b"/><stop offset="1" stop-color="#0d0e11"/></linearGradient></defs>` +
+    `<ellipse cx="22" cy="35" rx="16" ry="20" fill="url(#fhpf)"/><path d="${PROFILE_D}" fill="url(#fhpf)"/>` +
+    `<g style="opacity:var(--sp,0)"><ellipse cx="22" cy="35" rx="16" ry="20"/><path d="${PROFILE_D}"/></g></svg>`;
   function spinMarkup(kind, angle, front, back, label) {
     let layers = '';
     for (let i = 0; i < LAYERS; i++) {
@@ -355,6 +361,7 @@
       `<span class="fh-floor" aria-hidden="true"></span>` +
       `<div class="fh-rig" style="--a:${angle}deg">` +
       `<div class="fh-slab" aria-hidden="true">${layers}</div>` +
+      `<div class="fh-side" aria-hidden="true">${PROFILE}</div>` +
       `<div class="fh-face fh-face-front" data-view="front">${front}<span class="fh-shade"></span></div>` +
       `<div class="fh-face fh-face-back" data-view="back">${back}<span class="fh-shade"></span></div>` +
       `</div></div>`;
@@ -608,6 +615,8 @@
     const r = a * Math.PI / 180, cos = Math.cos(r);
     spin.style.setProperty('--sf', (Math.min(1, 1 - cos) * 0.62).toFixed(3));
     spin.style.setProperty('--sb', (Math.min(1, 1 + cos) * 0.62).toFixed(3));
+    spin.style.setProperty('--sp', ((1 - Math.abs(Math.sin(r))) * 0.7).toFixed(3));
+    spin.style.setProperty('--sl', Math.min(1, Math.abs(cos) * 3).toFixed(3));
     const side = sideAt(a);
     if (spin.dataset.face !== side) spin.dataset.face = side;
     spin.setAttribute('aria-valuenow', String(norm(a)));
