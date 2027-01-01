@@ -62,7 +62,8 @@ import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
-import {gearPowers,relicDrop,keeperTable,omenTable,omenRelic,strayRelic,trophy,relics,markGain} from './rewards.js'
+import {weekly,weekText,weekEvent,bossTwist,floorTwist,daysLeft,weekMarks,weekBonus,weekGold} from './weekly.js'
+import {gearPowers,relicDrop,keeperTable,omenTable,omenRelic,strayRelic,trophy,relics,markGain,seekSun,sunMissed,sunText} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
 import {land,levels,beasts,kinds,seconds,secondKinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
 import {openCourt,within} from './courts.js'
@@ -77,7 +78,7 @@ import {Motes} from './motes.js'
 import {sights,sightID,closePage,noticed,everything} from './fieldnotes.js'
 import {Incidental} from './incidental.js'
 import {placesOf,setPlaces,LivingWorld} from './townsfolk.js'
-import {townPlaces} from './towns.js'
+import {townGap,townPlaces} from './towns.js'
 import {Climate,Showers,applyLight,weatherName} from './weather.js'
 // Townsfolk live where each region's houses stand.
 centres.forEach((c,k)=>{if(k)setPlaces(k,townPlaces(k,c),false)})
@@ -646,6 +647,12 @@ function validSpot(o){
 }
 const locationTypes=['camp','scout','rescue','vault']
 const shrineNames=['Hollow Forge','Small Hours','Altar of Snow','The Dark Lens','The Salt Tomb','The Last Nest','The Ember Gate','The Dawn Mirror']
+// A town belongs to its people. A beast's spot moves outward until it is clear of every house and doorstep.
+function beyondTown(i,x,z,gap){
+ const l=Math.hypot(x,z)
+ for(let r=l;r<l+26;r+=1.5){const u=x/l*r,v=z/l*r;if(townGap(i,u,v)>=gap&&allowed(pos(i,u,v).x,pos(i,u,v).z))return pos(i,u,v)}
+ return pos(i,x,z)
+}
 // Pack sizes from the nearest to the furthest. The first beasts of a land hunt in threes.
 const packs=[3,3,4,4,4,5]
 // The leader is tougher than its kin. The last of a pack is the one that shoots, heals or shields.
@@ -659,13 +666,14 @@ function population(i){
  if(!p.found.includes(i))unit({...validSpot(pos(i,38,35)),i,poi:'chest',name:'Lost coffer'})
  ;(home?clueSpots:[[-9,12],[10,8],[-22,-20]]).forEach(([x,z],j)=>{if(!tales[i]&&!p.picked.includes(i*3+j))unit({...validSpot(pos(i,x,z)),i,j,poi:'find',name:home?clues[j][0]:finds[i],verb:home?'Examine ':undefined})})
  if(home)valePeople()
- // Three stand alone near the town. The rest hunt in packs: a leader, its kin and one of the land's second creature.
+ // Three stand alone in the fields. The rest hunt in packs: a leader, its kin and one of the land's second creature.
  for(let j=0;j<3+packs.length;j++){
   // Sunvale's pack keeps to the fields once the gate is clear.
   const size=packs[j-3]||0,rank=size?4+(j-3)*4:j
   let a=rank*2.4,r=home?Math.max(37,30+rank*1.75):size?Math.max(33,19+rank*2.13):19+rank*2.13
   if(home&&Math.hypot(r*Math.sin(a)-4,r*Math.cos(a)-46)<19)a+=.75
-  let place=validSpot(j<3&&!saved?pos(i,...(home?pack[j]:[[-2,22],[3,16],[-6,16]][j])):pos(i,r*Math.sin(a),r*Math.cos(a)))
+  if(j<3&&!home){a=[1.75,5.05,5.95][j];r=36}
+  let place=validSpot(j<3&&home&&!saved?pos(i,...pack[j]):beyondTown(i,r*Math.sin(a),r*Math.cos(a),size?8:6))
   const foe={i,enemy:true,level:lvl+Math.floor((end-lvl)*rank/25),kind:kinds[i],name:beasts[i],pack:j<3}
   if(!size){unit({...place,...foe});continue}
   for(let k=0;k<size;k++){
@@ -676,7 +684,7 @@ function population(i){
  unit({...validSpot(pos(i,-48,42)),i,enemy:true,kind:4,level:lvl+3,name:rare[i],rare:true,factor:2.3,force:1.35})
  unit({...validSpot(pos(i,home?-66:-43,home?-26:-36)),i,enemy:true,kind:3,level:lvl+3,name:'Shard Warden',elite:true,factor:3,force:1.5})
  // Cairnmaw is still under the oak until the first cellar run drives it out.
- if(!home||saved||p.trial||p.level===60)unit({...pos(i,46,-40),i,enemy:true,kind:home?0:4,level:p.level===60?60:end,name:keepers[i],boss:true,factor:p.level===60?11+i*1.85:6.5,force:p.level===60?1.5+i*.16:1.86})
+ if(!home||saved||p.trial||p.level===60)unit({...pos(i,46,-40),i,enemy:true,kind:home?0:4,level:p.level===60?60:end,name:keepers[i],boss:true,factor:p.level===60?11+i*1.85:6.5,force:p.level===60?1.5+i*.16:1.86,affix:bossTwist(p,i)})
  for(let j=0;j<4;j++)unit({...validSpot(pos(i,[6,-12,-26,24][j],[10,0,22,-22][j])),i,wander:true,name:['Lio','Maren','Brannoc','Quill','Edda','Ulric','Ivo','Nyra','Renn','Talvi','Cedra','Wren'][(i*4+j)%12],cls:(i*4+j+2)%9,race:(i+j*3)%9})
 }
 // Odile's place at the post house.
@@ -813,7 +821,7 @@ function bounty(event,i=here()){
  }
  if(done.length){if(!run)placeBounties(i);save()}
 }
-const words={beasts,land,courier,ruins,plural:i=>plural(i)}
+const words={beasts,land,courier,ruins,keepers,plural:i=>plural(i)}
 // Champions and herbs exist only while a bounty asks for them.
 function placeBounties(i=here()){
  if(p.trial&&!p.zones.includes(i))return
@@ -822,7 +830,7 @@ function placeBounties(i=here()){
  for(const b of bounties(p,i)){
   if(b.type==='champion'&&!entities.some(e=>e.champion&&e.i===i&&!e.dead)){
    const [x,z]=spots[b.spot%6]
-   unit({...validSpot(pos(i,x,z)),i,enemy:true,champion:true,affix:b.affix,level:bountyLevel(p,i,levels),kind:(kinds[i]+2)%4,name:b.name,factor:2.6,force:1.2})
+   unit({...beyondTown(i,x,z,6),i,enemy:true,champion:true,affix:b.affix,level:bountyLevel(p,i,levels),kind:(kinds[i]+2)%4,name:b.name,factor:2.6,force:1.2})
   }
   if(b.type==='gather'&&!entities.some(e=>e.poi==='herb'&&e.i===i&&!e.dead))for(let j=b.count;j<b.goal;j++){
    const a=b.spot+j*1.7,r=16+j*6;unit({...validSpot(pos(i,r*Math.sin(a),r*Math.cos(a))),i,poi:'herb',name:herbName(i)})
@@ -1075,7 +1083,7 @@ function kill(e){
   if(!p.bosses.includes(i))p.bosses.push(i)
   const relic=relicDrop(p,i,'keeper',.22)
   if(relic)loot({relic:relic.id,level:e.level})
-  if(eligible)addMarks(markGain.World)
+  if(eligible){addMarks(markGain.World);weekGoal({type:'boss',i,affix:e.affix})}
   if(eligible){if(p.legend===0){p.legend=1;announce('The last shard','Next, finish a tower run.')}const won=rollSet(i+1,.49);setTimeout(()=>{if(!run&&!screen&&ui==='play'&&!death&&p.inventory.includes(won))reveal(won)},1500)}
   else loot({level:e.level,rarity:Math.random()<.16?3:2})
  }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);const relic=relicDrop(p,i,'rare',.3);if(relic)loot({relic:relic.id,level:e.level});loot({level:e.level,rarity:Math.random()<.085?3:2})}
@@ -1085,6 +1093,18 @@ function kill(e){
  if(e.elite&&!e.event&&i!==0)finishChapter(i)
  if(!run&&p.level<60)floatAt(p,'+'+gain*(p.fast?4:1)+' XP','#9cecfe',2.75)
  save()
+}
+// A weekly goal pays the moment it is met. The third one of the week pays again.
+function weekGoal(e){
+ const {done,all}=weekEvent(p,e);if(!done.length)return ''
+ for(const g of done){addMarks(weekMarks);p.gold+=weekGold}
+ const prize=all?weekPrize():'',line=weekMarks*done.length+' order marks and '+weekGold*done.length+' gold.'+prize
+ sting('discover');announce('Weekly goal met',line,3600);save();return ' Weekly goal met: '+line
+}
+function weekPrize(){addMarks(weekBonus);p.caches=(p.caches||0)+1;return ' All three are done: '+weekBonus+' more marks and a keeper’s cache.'}
+function weekCard(){
+ const q=!run&&weekly(p);if(!q)return ''
+ return '<details class="week"><summary>This week’s goals · '+q.goals.filter(g=>g.done).length+' of 3</summary>'+q.goals.map((g,j)=>{const [n,d]=weekText(g,words);return '<div class="tile"><b>'+(g.done?'✓ ':'')+n+'</b><p>'+d+'</p>'+(g.done?'':btn('week-'+j,'Go there'))+'</div>'}).join('')+'<small>Each pays '+weekMarks+' order marks and '+weekGold+' gold. All three add '+weekBonus+' marks and a keeper’s cache. New goals in '+daysLeft()+(daysLeft()===1?' day.':' days.')+'</small></details>'
 }
 function addMarks(n){p.marks=(p.marks||0)+n;floatAt(p,'+'+n+(n===1?' order mark':' order marks'),'#ffe08a',3.3)}
 function rollSet(tier,chance){
@@ -1128,12 +1148,12 @@ function arriveAt(c){
 }
 // Five floors for each armour tier. A fall starts again from the floor it happened on.
 function enterSpire(from){
- const {tier,traits}=run,omen=run.omen?omenScale(run.omen):null
+ const {tier,traits}=run,omen=run.omen?omenScale(run.omen):null,twist=floorTwist(p,tier)
  scene=new T.Scene()
  arriveAt(climb(scene,{__proto__:lent(),hue:gems[tier-1],order:orders[tier-1],
   region:n=>n%8,beast:i=>({kind:kinds[i],name:beasts[i]}),omen,guard:omen?traits.guard:undefined,boss:omen&&run.omen>3?traits.keeper:undefined,
-  floor:n=>{const best=n>(p.spire||0);p.gold+=20*run.tier;if(best){p.spire=n;addMarks(1)}announce('Floor '+n+' cleared',best?'Your highest yet · 1 order mark':'');sting('discover');save()}
- },{tier,start:from?.floor||0}))
+  floor:(n,f)=>{if(twist?.f===f)weekGoal({type:'floor',tier,...twist});const best=n>(p.spire||0);p.gold+=20*run.tier;if(best){p.spire=n;addMarks(1)}announce('Floor '+n+' cleared',best?'Your highest yet · 1 order mark':'');sting('discover');save()}
+ },{tier,start:from?.floor||0,twist}))
 }
 function enterField(){
  scene=new T.Scene()
@@ -1249,9 +1269,11 @@ function victory(){
   p.gold+=130*tier;p.marks=(p.marks||0)+markGain[mode];more+=' '+markGain[mode]+(markGain[mode]===1?' order mark':' order marks')+' earned.'
   if(mode==='Tower'){p.floors++;if(p.floors===1){give(p,{slot:'back',rarity:3}).name='Spirewalker’s Cape';more+=' Your first ascent also earned the Spirewalker’s Cape.'}}
   if(p.legend===1&&mode==='Tower'){p.legend=2;more+=' The forge awaits a heroic victory.'}
-  else if(p.legend===2&&mode==='Heroic'){p.legend=3;more+=' Seek the sun fragment in a raid or tower.'}
-  if(p.legend===3&&(mode==='Raid'||mode==='Tower')&&Math.random()<.017){item=loot({rarity:4});p.legend=4}
+  else if(p.legend===2&&mode==='Heroic'){p.legend=3;p.sun=0;more+=' Seek the sun fragment in a raid or tower.'}
+  const seeking=p.legend===3&&(mode==='Raid'||mode==='Tower')
+  if(seeking&&seekSun(p)){item=loot({rarity:4});p.legend=4}
   else item=rollSet(tier,chance[mode]+omenScale(run.omen||0).drop)
+  if(seeking&&p.legend===3)more+=' No sun fragment this time. '+sunText(p.sun)
   if(run.omen){
    const pay=omenScale(run.omen);p.marks+=pay.marks;more+=' The omen adds '+pay.marks+'.'
    // The rank counts first, so a relic won with it arrives at its full strength.
@@ -1261,6 +1283,7 @@ function victory(){
   }
  }
  if(run.echo)more+=run.echo.finish()
+  if(mode==='Raid'||mode==='Heroic'||mode==='Battleground')more+=weekGoal({type:{Raid:'raid',Heroic:'heroic',Battleground:'field'}[mode],i,them:run.crawl?.score?.[1]})
  save();sting('victory');run.result={item,more};uiTick();results()
 }
 // Set pieces and legendaries get their own moment before the reckoning.
@@ -2051,7 +2074,7 @@ function contractCard(i){
 const lootTable=(list,from=()=>'')=>'<ul class="relics">'+list.map(r=>'<li class="'+(p.relics?.includes(r.id)?'have':'')+'"><b>'+r.n+'</b> · '+from(r)+r.slot+'<br>'+r.t+'</li>').join('')+'</ul>'
 function journal(){
  let i=run?.i??here(),n=p.progress[i],q=run?null:nextTask(i)
- return '<div class="split"><div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(i+1)+'</span><h2>'+chapter[i]+'</h2></div><div class="story">'+(n===8?closing[i]+(remembered(p,i)?' '+remembered(p,i):''):story[i])+'</div><div class="list">'+(tales[i]?chapterSteps(p,i).map(s=>[s.text,s.done,s.now]):valeSteps.map((name,j)=>[name,n>=[3,6,7,8][j],n<[3,6,7,8][j]&&(!j||n>=[3,6,7,8][j-1])])).filter(([,done,now])=>done||now).map(([name,done,now])=>'<div class="tile'+(now?' active':'')+'">'+(done?'✓ ':'◇ ')+name+'</div>').join('')+'</div></div><div class="flow">'+contractCard(i)+bountyCard(i)+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer southeast of town, a rare creature in the southwest, a cave in the northwest and a keeper in the northeast. Defeat the rare creature to unlock a hidden vault west of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any tower or raid. Each victory has a 1.7% chance.','The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','World map')+'</div></div></div>'
+ return '<div class="split"><div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(i+1)+'</span><h2>'+chapter[i]+'</h2></div><div class="story">'+(n===8?closing[i]+(remembered(p,i)?' '+remembered(p,i):''):story[i])+'</div><div class="list">'+(tales[i]?chapterSteps(p,i).map(s=>[s.text,s.done,s.now]):valeSteps.map((name,j)=>[name,n>=[3,6,7,8][j],n<[3,6,7,8][j]&&(!j||n>=[3,6,7,8][j-1])])).filter(([,done,now])=>done||now).map(([name,done,now])=>'<div class="tile'+(now?' active':'')+'">'+(done?'✓ ':'◇ ')+name+'</div>').join('')+'</div></div><div class="flow">'+contractCard(i)+bountyCard(i)+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer southeast of town, a rare creature in the southwest, a cave in the northwest and a keeper in the northeast. Defeat the rare creature to unlock a hidden vault west of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any Tower or Raid. '+sunText(sunMissed(p)),'The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','World map')+'</div></div></div>'
 }
 function illustration(mode){
  const n=['Dungeon','Heroic','Tower','Raid','Battleground','Vault'].indexOf(mode)
@@ -2063,7 +2086,7 @@ function challenge(){
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
  const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Climb floors '+((selectedTier-1)*floors+1)+' to '+selectedTier*floors+' alone. Every floor has its own room, enemies and rule, and a warden holds the last. '+(p.spire?'Your highest floor is '+p.spire+' of 40.':'Your first win also awards a special cape.'),Heroic:here()?'Return to '+ruins[here()]+' at full strength. Open the keeper’s door again, then face what waits behind it. Win solo or bring two allies.':'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Raise three flags across the Banner Fields and hold them. Each one earns points, and the first side to 100 wins. Three soldiers fight beside you, solo or with your party.'}
- return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+ return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div>'+weekCard()+'<div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
 }
 // Rank zero is the ordinary fight. The next rank opens when the last one is beaten.
 function omenPick(mode){
@@ -2256,6 +2279,13 @@ doc.addEventListener('click',e=>{
   case 'Journey':if(selectedMode==='Vault'&&!run)selectedMode='Dungeon';openPanel('Journey');break
   case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Trades':case 'Requests':case 'Fishing':case 'Bonds':case 'Standing':case 'Menu':openPanel(a);break
   case 'mode':selectedMode=n;openPanel('Journey');break
+  // Opens the page where the goal can be started: the right fight, or the map when it is somewhere else.
+  case 'week':{
+   const g=weekly(p)?.goals[n];if(!g)break
+   if(g.type==='boss'||g.type==='heroic'&&here()!==g.i){selectedMap=g.i;if(g.type==='heroic')selectedMode='Heroic';openPanel('Map');break}
+   selectedMode={floor:'Tower',field:'Battleground',heroic:'Heroic',raid:'Raid'}[g.type];if(g.type==='floor')selectedTier=g.tier
+   openPanel('Journey');$('.encounter')?.scrollIntoView?.({block:'start'});break
+  }
   case 'travel':if(!run&&(p.zones.includes(selectedMap)||p.level>=levels[selectedMap]))teleport(selectedMap);break
   case 'echo':launch('Raid',false,n);break
   case 'solo':case 'party':launch(selectedMode,a==='solo'||selectedMode==='Tower');break

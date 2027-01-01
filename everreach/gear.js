@@ -7,7 +7,7 @@ import {canBorrow,exhibit} from './studio.js';
 import {calm} from './settings.js';
 import {artMark,hydrate,tileOf} from './itemart.js';
 import {bestOmen} from './omens.js';
-import {relics,legendPowers,orderPowers,classPowers,piecePrice} from './rewards.js';
+import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
 // The collection holds one copy of each appearance. Equipment and inventory hold distinct rolls.
@@ -251,7 +251,7 @@ const label=i=>(i.relic?'Relic · ':'')+(i.tier?'T'+i.tier+' · ':'')+ranks[i.ra
 const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name:cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small>'+(leansOf(i).length?'<small class="g-lean">'+leanText(p,i)+'</small>':'')+'</span>'+extra;
 const pane=(a,b)=>'<section class="g-pane">'+a+'</section><section class="g-pane">'+b+'</section>';
 const button=(id,name,cls='',disabled=false,hint='')=>'<button type="button" '+(hint?'aria-label="'+hint+'" title="'+hint+'" ':'')+'class="'+cls+'" data-gear-action="'+id+'" '+(disabled?'disabled':'')+'>'+name+'</button>';
-const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t:'')+'</div>').join('')+'</div>';
+const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t+' '+crownPowers[t-1].n+': '+crownPowers[t-1].t:'')+'</div>').join('')+'</div>';
 const quote=p=>6*(2+p.level);
 
 export function gearPanel(el,p,tab,onChange){

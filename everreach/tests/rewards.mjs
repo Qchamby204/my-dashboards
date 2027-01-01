@@ -1,6 +1,6 @@
 // Relics, set powers, marks, bounties and the saved-hero changes that came with them.
 import assert from 'node:assert/strict'
-import {relics,keeperTable,trophy,relicDrop,gearPowers,piecePrice} from '../rewards.js'
+import {relics,keeperTable,trophy,relicDrop,gearPowers,piecePrice,crownPowers,orderPowers,seekSun,sunChance,sunMissed,sunText,sunWins} from '../rewards.js'
 import {bounties,bountyEvent,bountyText,bountyShare} from '../bounties.js'
 import {need,keepProgress,skillNames} from '../lore.js'
 import {initGear,give,gearPanel,stats,slots,look} from '../gear.js'
@@ -42,7 +42,18 @@ const press=gearAction=>root.onclick({target:{closest:()=>({dataset:{gearAction}
 }
 {// Set powers follow the four and eight piece thresholds.
  const p=hero({level:60});const wear=n=>{for(const s of slots.slice(0,n))p.gear[s]=give(p,{tier:3,slot:s})}
- wear(3);const three=gearPowers(p).length;wear(4);assert.equal(gearPowers(p).length,three+1);wear(8);assert.equal(gearPowers(p).length,three+2);assert(stats(p).score>800)
+ wear(3);const three=gearPowers(p).length;wear(4);assert.equal(gearPowers(p).length,three+1);wear(8);assert.equal(gearPowers(p).length,three+3);assert(stats(p).score>800)
+}
+{// Eight pieces of every order finish with a power of their own.
+ const seen=new Set();for(let t=1;t<=8;t++){const p=hero({level:60});for(const s of slots.slice(0,8))p.gear[s]=give(p,{tier:t,slot:s});const a=gearPowers(p);assert(a.includes(orderPowers[t-1])&&a.includes(crownPowers[t-1]));seen.add(JSON.stringify(a.at(-1)))}
+ assert.equal(seen.size,8)
+}
+{// The legendary: the chance climbs with every win, and the 25th is certain.
+ for(let n=1;n<sunWins;n++)assert(sunChance(n)>sunChance(n-1))
+ const p={wins:{}};let n=1;while(!seekSun(p,()=>.999))n++;assert.equal(n,sunWins);assert.equal(p.sun,undefined)
+ let total=0,half=0;for(let k=0;k<4000;k++){const q={sun:0};let w=1;while(!seekSun(q,rnd))w++;total+=w;if(w<=11)half++}
+ assert(total/4000>8&&total/4000<14,'average '+total/4000);assert(half>1600&&half<2600)
+ assert.equal(sunMissed({wins:{Raid:6,Tower:3}}),9);assert.equal(sunMissed({wins:{Raid:90}}),24);assert.match(sunText(24),/certain/);assert.match(sunText(0),/2%.*25 wins/)
 }
 {// Bounties: three at a time, never two alike, replaced on completion, a cache every third.
  const w={beasts:[...Array(8)].map(()=>'Wolf'),plural:()=>'Wolves',land:Array(8).fill('Land'),courier:Array(8).fill('Sera'),ruins:Array(8).fill('Vault')}

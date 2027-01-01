@@ -86,6 +86,32 @@ export const classPowers=[
  {t:'Every five seconds in combat, thunder rolls out from you for 110% damage.',on:[{on:'second',every:5,do:{burst:[7,1.1]}}]}
 ]
 
+// Eight matching pieces also finish what the order started, so each tier plays differently at the top.
+export const crownPowers=[
+ {n:'Long stride',t:'Every third skill gives 10% haste and 10% more damage for 6 seconds.',on:[{on:'cast',every:3,do:{buff:['haste',.1,6]}},{on:'cast',every:3,do:{buff:['pow',.1,6]}}]},
+ {n:'Full bramble',t:'Raising your guard throws out thorns: 150% damage within 6 metres, and attackers bleed for 30% a second over 4 seconds.',on:[{on:'guard',do:{burst:[6,1.5]}},{on:'struck',if:'guard',do:{dot:[.3,4]}}]},
+ {n:'Shatter',t:'Slowed and stunned foes take 12% more damage. Killing one chills everything within 7 metres.',m:{slowPow:.12},on:[{on:'kill',do:{areaSlow:[7,.5,4]}}]},
+ {n:'Falling sky',t:'Every fourth critical strike brings down a star: 180% damage around your target.',on:[{on:'crit',every:4,do:{area:[4,1.8]}}]},
+ {n:'The long roar',t:'Your level 20 skill gives 18% more damage for 8 seconds. A kill readies it again.',on:[{on:'cast',k:6,do:{buff:['pow',.18,8]}},{on:'kill',icd:6,do:{reset:6}}]},
+ {n:'Heartwood',t:'Falling below half health heals 6% a second for 5 seconds and grants a 15% shield. Once every 20 seconds.',on:[{on:'low',icd:20,do:{hot:[.06,5],shield:.15}}]},
+ {n:'Wildfire',t:'Burns, curses and wounds have a 12% chance each second to burst for 120% damage around their target.',on:[{on:'tick',chance:.12,icd:1,do:{area:[4,1.2]}}]},
+ {n:'High noon',t:'Your level 35 skill grants a 20% shield and readies every other skill. While it lasts, every third attack strikes again for 180% damage.',on:[{on:'cast',k:7,do:{shield:.2,reset:[1,2,3,5,6]}},{on:'attack',if:'seven',every:3,do:{hit:1.8}}]}
+]
+
+// The sun fragment, the last step to a legendary. Each Raid or Tower win without it adds one part in a
+// hundred to the next chance, and the 25th win is certain.
+export const sunWins=25
+export const sunChance=missed=>missed>=sunWins-1?1:.02+.01*Math.max(0,missed)
+// Heroes who were already searching before this was counted keep the wins they have.
+export const sunMissed=p=>p.sun??Math.min(sunWins-1,(p.wins?.Raid||0)+(p.wins?.Tower||0))
+// Counts one win.
+export function seekSun(p,rnd=Math.random){
+ const missed=sunMissed(p)
+ if(rnd()<sunChance(missed)){delete p.sun;return true}
+ p.sun=missed+1;return false
+}
+export const sunText=missed=>{const left=sunWins-missed;return left===1?'Your next Raid or Tower win is certain to drop it.':'The next win has a '+Math.round(sunChance(missed)*100)+'% chance. It is certain within '+left+' wins.'}
+
 // Every power the hero is wearing, for the combat rules.
 export function gearPowers(p){
  const worn=Object.values(p.gear||{}),a=[]
@@ -96,7 +122,7 @@ export function gearPowers(p){
  for(let t=1;t<=8;t++){
   const n=worn.filter(i=>i.tier===t).length
   if(n>=4)a.push(orderPowers[t-1])
-  if(n>=8)a.push(classPowers[p.cls])
+  if(n>=8)a.push(classPowers[p.cls],crownPowers[t-1])
  }
  return a
 }
