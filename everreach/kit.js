@@ -195,14 +195,14 @@ export class Fight{
   if(old){old.end=Math.max(old.end,end);old.m=fresh?m:Math.max(m,old.m)}
   else dots.push({key,m,end,next:t+1})
  }
- slow(e,v,s){v=e.boss?v*.5:v;if(!(e.slow?.end>this.host.t)||e.slow.v<=v)e.slow={v,end:this.host.t+s}}
+ slow(e,v,s){v=e.boss||e.grand?v*.5:v;if(!(e.slow?.end>this.host.t)||e.slow.v<=v)e.slow={v,end:this.host.t+s}}
  mark(e,v,s){const t=this.host.t;if(!(e.mark?.end>t)||e.mark.v<=v)e.mark={v,end:t+s}}
  // Bosses shrug off most of a stun. Any foe resists a second one that follows too closely.
  stun(e,s){
   const t=this.host.t
   if(e.stunSafe>t)return
-  const len=s*(e.boss?.4:e.elite?.65:1)
-  e.afraid=Math.max(e.afraid||0,t+len);e.stunSafe=t+len+(e.boss?7:3)
+  const len=s*(e.boss||e.grand?.4:e.elite?.65:1)
+  e.afraid=Math.max(e.afraid||0,t+len);e.stunSafe=t+len+(e.boss||e.grand?7:3)
   this.fire('stun',{foe:e})
  }
  heal(share,show=true){

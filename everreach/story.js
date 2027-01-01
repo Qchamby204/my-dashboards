@@ -1,3 +1,4 @@
+import {ninth,ninthSteps,ninthName,ninthAt,ninthFits,ninthOpen,settle} from './ninth.js'
 // Chapters two to eight. Each has its own shape: a trail, a sequence, a search, a rescue, a duel, a choice.
 // p.progress[i] keeps its old meaning for every other system (7 opens the cave, 8 is finished).
 // p.story[i]={s:step,n:count,c:choice} holds the detail. Chapter one still runs on p.progress alone.
@@ -80,6 +81,8 @@ export const tales=[null,
  ['delve','Clear Crown of Morning',{only:'dungeon'}]
 ]}]
 
+tales[ninth]={steps:ninthSteps}
+
 const deed=(p,i)=>{const c=p.story?.[i]?.c;return c==null?'':tales[i].steps.find(s=>s[0]==='choice')?.[2].picks[c]?.end||''}
 export const remembered=deed
 // The share of the old counter each finished step is worth, so that 7 always means "only the cave is left".
@@ -87,35 +90,39 @@ const markAt=(i,s)=>{const n=tales[i].steps.length-1;return s>n?8:s===n?7:Math.m
 export function chapterState(p,i){
  if(!tales[i])return null
  if(!Array.isArray(p.story))p.story=[]
- const steps=tales[i].steps,was=p.progress[i]||0
+ const steps=tales[i].steps,was=i===ninth?0:p.progress[i]||0
  let q=p.story[i]
  if(!q||typeof q!=='object'||!Number.isInteger(q.s)||q.s<0||q.s>steps.length){
   // A hero from before these chapters resumes at the matching point.
   let s=0;while(s<steps.length&&markAt(i,s+1)<=was)s++
-  q=p.story[i]={s:was>=8?steps.length:Math.min(s,steps.length-1),n:0}
+  q=p.story[i]={s:i===ninth?0:was>=8?steps.length:Math.min(s,steps.length-1),n:0}
  }
  if(was>=8)q.s=steps.length
+ if(i===ninth)settle(p,q)
  q.n=Math.max(0,Math.floor(+q.n||0))
  return q
 }
-export const chapterSteps=(p,i)=>{const q=chapterState(p,i);return tales[i].steps.map((s,j)=>({text:s[1],done:j<q.s,now:j===q.s}))}
+export const chapterSteps=(p,i)=>{const q=chapterState(p,i);return tales[i].steps.map((s,j)=>({text:s[1],done:j<q.s,now:j===q.s})).filter((_,j)=>i!==ninth||ninthFits(p,tales[i].steps[j]))}
 
 const warmth=['Silence','A whisper','A voice, faint','Close now','Right under you']
 export class Tale{
  // host: p t here() unit(o) drop(e) spot(i,x,z) beasts near() dist reward(share,o) say(title,line) speak(who,name,pages,picks)
  //       chime(name,options) pulse(o,colour,r) finish(i) guide(i) name(i) level(i) torch(on) save()
  constructor(host){this.h=host;this.clear()}
- clear(){this.i=-1;this.props=[];this.foes=[];this.on=null;this.mood='';this.zone?.remove();this.zone=null;this.fill=0;this.h.torch?.(0)}
- get q(){return this.i<0?null:chapterState(this.h.p,this.i)}
- get step(){return this.i<0?null:tales[this.i].steps[this.q.s]||null}
+ clear(){this.i=this.book=-1;this.props=[];this.foes=[];this.on=null;this.mood='';this.zone?.remove();this.zone=null;this.fill=0;this.h.torch?.(0)}
+ // The chapter a region is in. Its own comes first, then chapter nine when the trail has reached it.
+ bookAt(i){const p=this.h.p;return tales[i]&&(p.progress[i]||0)<8?i:ninthAt(p)===i?ninth:tales[i]?i:-1}
+ get title(){return this.book===ninth?ninthName:this.h.name(this.i)}
+ get q(){return this.book<0?null:chapterState(this.h.p,this.book)}
+ get step(){return this.book<0?null:tales[this.book].steps[this.q.s]||null}
  // Put the current step of a region into the world. Called whenever the hero arrives.
  place(i){
   // Enemies still fighting are left to be beaten. They fade once the hero is well away.
   const loose=this.foes.filter(f=>f.enemy&&!f.rival&&!f.dead&&!f.wait)
   for(const e of [...this.props,...this.foes])if(!loose.includes(e))this.h.drop(e)
   this.clear();this.loose=[...(this.loose||[]),...loose]
-  if(!tales[i]||this.h.p.trial)return
-  this.i=i;chapterState(this.h.p,i)
+  const book=this.bookAt(i);if(book<0||this.h.p.trial)return
+  this.i=i;this.book=book;chapterState(this.h.p,book)
   const step=this.step;if(!step)return
   const [type,,o={}]=step,q=this.q;this.since=this.h.t
   const prop=(at,j,more={})=>{const e=this.h.unit({...this.h.spot(i,...at),i,poi:'tale',j,look:o.look,name:o.name,verb:o.verb||'Use',...more});this.props.push(e);return e}
@@ -127,36 +134,38 @@ export class Tale{
    list.forEach((e,j)=>{const to=list[j+1]||end;e.answer=Math.atan2(to.x-e.x,to.z-e.z);e.len=Math.hypot(to.x-e.x,to.z-e.z);e.turn=1+(j*2+i)%3;e.face=e.answer+e.turn*Math.PI/2})
   }
   if(type==='race')o.at.forEach((a,j)=>prop(a,j))
-  if(type==='defend')prop(o.at[0],0,{verb:o.ready,name:'',ready:1})
+  if(type==='defend')prop(o.at[0],0,{verb:o.ready,name:o.figure?o.name:'',ready:1,...this.figure(o)})
   if(type==='hold'&&o.at[q.n]){const e=prop(o.at[q.n],q.n,{mute:1});this.zone=this.h.ring(e,6.5,'#ffe08a')}
   if(type==='escort')prop(o.at[0],0,{verb:o.ready,name:'',ready:1,look:'wagon'})
   if(type==='carry'){o.at.forEach((a,j)=>prop(a,j,{verb:'Take',name:j?'Way brazier':o.name,mute:j>0}));prop(o.to,9,{look:'forge',mute:1,name:o.goal})}
   if(type==='choice'&&o.at)prop(o.at[0],0)
   if(type==='duel')this.duel(o)
  }
+ // The shadow itself: the hero's own shape.
+ figure(o){const p=this.h.p;return o.figure?{look:undefined,cls:p.cls,race:p.race,she:p.she,shade:'friend',self:1}:null}
  foe(o,at,more={}){
   this.foes=this.foes.filter(f=>!f.dead&&!f.wait||f.rival)
-  const e=this.h.unit({...this.h.spot(this.i,...at),i:this.i,enemy:true,tale:true,level:this.h.level(this.i),kind:o.kind??0,name:o.foe,factor:.72,force:.8,...more})
+  const e=this.h.unit({...this.h.spot(this.i,...at),i:this.i,enemy:true,tale:true,level:this.h.level(this.i,this.book===ninth),kind:o.kind??0,name:o.foe,factor:.72,force:.8,shade:o.shade,...more})
   e.active=true;this.foes.push(e);return e
  }
  duel(o){
-  const p=this.h.p,e=this.foe(o,o.at[0],{kind:null,cls:o.self?p.cls:o.cls,race:o.self?p.race:o.race,name:o.name,factor:o.factor,force:1.2,rival:true,bg:true})
+  const p=this.h.p,e=this.foe(o,o.at[0],{kind:null,cls:o.self?p.cls:o.cls,race:o.self?p.race:o.race,name:o.name,factor:o.factor*(o.grand?this.h.grand?.()||1:1),force:1.2,rival:true,bg:true,...o.grand?{grand:true,self:1,she:p.she}:null})
   e.active=false
  }
  order(o){this.on={type:'order',seq:Array.from({length:o.count},(_,j)=>j).sort(()=>this.h.random()-.5),got:0,show:this.h.t+1.2,beat:0}}
  // Finish the step, or record one part of it.
  part(line,goal){
   const q=this.q;q.n++
-  if(line)this.h.say(this.h.name(this.i),line)
+  if(line)this.h.say(this.title,line)
   if(q.n>=goal)return this.next()
-  this.h.reward(.03);this.place(this.i);this.h.save()
+  this.h.reward(.03,{},this.book===ninth);this.place(this.i);this.h.save()
  }
  next(line){
-  const i=this.i,p=this.h.p,q=this.q,steps=tales[i].steps;if(q.s>=steps.length)return
-  q.s++;q.n=0
-  p.progress[i]=Math.max(p.progress[i],Math.min(7,markAt(i,q.s)))
-  this.h.chime('discover');if(line)this.h.say(this.h.name(i),line)
-  this.h.reward(.85/(steps.length-1));this.place(i);this.h.save()
+  const i=this.i,p=this.h.p,q=this.q,late=this.book===ninth,name=this.title,steps=tales[this.book].steps;if(q.s>=steps.length)return
+  q.s++;q.n=0;if(late)settle(p,q);else p.progress[i]=Math.max(p.progress[i],Math.min(7,markAt(i,q.s)))
+  this.h.chime('discover');if(line)this.h.say(name,line)
+  this.h.reward(late?.08:.85/(steps.length-1),{},late);this.place(i);this.h.save()
+  if(late&&q.s>=steps.length)this.h.finale()
  }
  // The Warden and the dungeon end a chapter. `how` is 'elite' or 'dungeon'. True when it counts.
  ends(i,how){
@@ -185,7 +194,7 @@ export class Tale{
   if(type==='gather'){
    const q=this.q,line=o.lines[bits(q.n)];q.n|=1<<e.j;this.h.chime('gather');this.h.pulse(e,'#bfe9ff',2);this.gone(e)
    if(bits(q.n)>=o.at.length)return this.next(line)
-   this.h.say(this.h.name(this.i),line);this.h.reward(.03);this.foe(o,this.beside(e,5),{});this.h.save();return
+   this.h.say(this.title,line);this.h.reward(.03,{},this.book===ninth);this.foe(o,this.beside(e,5),{});this.h.save();return
   }
   if(type==='trail'){this.h.chime('page');this.h.pulse(e,'#ffd58a',2);return this.part(o.lines[this.q.n],o.at.length)}
   if(type==='order'){
@@ -196,7 +205,7 @@ export class Tale{
     on.got++;this.h.chime('bell',{pitch:.8+.18*e.j});this.h.pulse(e,'#9dffc0',2.4);on.show=t+9
     if(on.got>=o.count)this.next(o.done)
    }else{
-    this.h.chime('deny');this.h.pulse(e,'#ff7b62',3);on.got=0;on.beat=0;on.show=t+1.6;this.h.say(this.h.name(this.i),'Not that one. Watch again.')
+    this.h.chime('deny');this.h.pulse(e,'#ff7b62',3);on.got=0;on.beat=0;on.show=t+1.6;this.h.say(this.title,'Not that one. Watch again.')
     if(this.foes.filter(f=>!f.dead&&!f.wait).length<2)this.foe({foe:this.h.beast(this.i),kind:this.h.kind(this.i)},this.beside(e,6))
    }
    return
@@ -207,7 +216,7 @@ export class Tale{
    if(!this.props.length)return this.next(o.done)
    if(this.props.length%2)this.foe({foe:this.h.beast(this.i),kind:this.h.kind(this.i)},this.beside(e,7));return
   }
-  if(type==='defend'){this.gone(e);const w=this.ward({x:e.x,z:e.z},{still:1,look:o.look,name:o.name,sturdy:2.4});this.on={type:'defend',w,wave:0,next:t+1.5};return}
+  if(type==='defend'){this.gone(e);const w=this.ward({x:e.x,z:e.z},{still:1,look:o.look,name:o.name,sturdy:2.4,...this.figure(o)});this.on={type:'defend',w,wave:0,next:t+1.5};return}
   if(type==='escort'){this.gone(e);const w=this.ward({x:e.x,z:e.z},{cls:3,race:2,tow:'wagon',trade:'drover',name:o.name,sturdy:1.7});this.on={type:'escort',w,to:1};this.h.speak(w,o.name,pages(o.say));return}
   if(type==='carry'){this.on={type:'carry',end:t+o.secs,secs:o.secs,chase:t+4};this.h.torch(1);this.h.chime('gather');e.mute=1;return}
   if(type==='choice')this.h.speak(e,o.name,pages(o.ask),o.picks)
@@ -229,7 +238,7 @@ export class Tale{
  }
  gone(e){this.h.drop(e);this.props=this.props.filter(a=>a!==e)}
  lit(){let n=0;for(const e of this.props)if(e.j<9&&e.j===n&&e.turn===0)n++;return n}
- retry(line){this.h.chime('deny');this.h.say(this.h.name(this.i),line);this.place(this.i)}
+ retry(line){this.h.chime('deny');this.h.say(this.title,line);this.place(this.i)}
  fell(w){
   if(w.ally!=='Ward'||!this.on)return
   this.retry(this.step[2].fail||w.name+' is overrun. Catch your breath and try again.')
@@ -274,6 +283,8 @@ export class Tale{
   if(type==='align'){const n=this.lit();for(const e of this.props)if(e.j<9){e.lit=e.j<=n;h.face(e,e.face,e.lit)}else h.face(e,0,n>=o.at.length)}
   if(on?.type==='race'&&t>on.end)return this.retry(o.fail)
   for(const f of this.foes)if(f.enemy&&!f.rival)this.unstick(f)
+  // A foe that yields is never killed. It stops at a share of its health.
+  if(type==='duel'&&o.yields){const f=this.foes.find(f=>f.rival&&!f.dead);if(f&&!f.wait&&f.hp<=f.max*o.yields){this.h.drop(f);this.foes=this.foes.filter(a=>a!==f);return this.next(o.done)}}
   if(on?.type==='defend'){
    if(h.dist(p,on.w)>34)return this.retry('You left '+on.w.name.toLowerCase()+' behind. Try again.')
    const left=this.foes.some(f=>f.enemy&&!f.dead&&!f.wait)
@@ -299,7 +310,8 @@ export class Tale{
  }
  // Objective line and where the marker points. Searches and trails are left to the player for a while.
  task(i){
-  const q=chapterState(this.h.p,i),step=tales[i].steps[q.s];if(!step)return null
+  const book=this.bookAt(i);if(book<0)return null
+  const q=chapterState(this.h.p,book),step=tales[book].steps[q.s];if(!step)return null
   const [type,text,o={}]=step,h=this.h,p=h.p,on=this.i===i?this.on:null,near=list=>list.sort((a,b)=>h.dist(p,a)-h.dist(p,b))[0]
   let line=text,to=null
   if(type==='kill'){line+=' · '+q.n+'/'+o.goal;to='beast'}

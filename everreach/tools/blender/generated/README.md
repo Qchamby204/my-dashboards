@@ -16,5 +16,7 @@ Bodies and creatures that start as one picture turned into a dense 3D shape, the
 11. Buildings: `hs.sh NAME` slims and paints one (`house.py`), `fit.py` gives it metres (walls inside the town's solid circle, up to a sixth taller), `hp.sh` adds lighter copies, packs it and drops the shine picture.
 12. `relall.sh NAME MID FAR` gives a model that is already packed new lighter copies. Every head, outfit, set and creature with one material has been through it.
 13. Trees: `tree.py RAW NAME TRIS [gain] [glow]` slims one, stands it on its trunk and leaves out bumps; `tp.sh NAME FILE` adds lighter copies and packs it. `painted` in `groves.js` says how tall each grows and where. Trunks block the way in `world.js` (`tree`), except where `kept` leaves a story spot or a line of sight open.
+14. `backs.py NAME [far]` paints the back of a suit that carries something large there (organ pipes), from parts of its own front. Run it after `body.py` and before `bindh.py`. In `bodies.json`, `plate` and `stiff` keep shoulder and back pieces from bending.
+15. `forge.py NAME` builds a weapon from parts of the sculpted ones in new colours (`FORGE` lists parts, heights and finish) and draws it. `arm.py NAME` then makes the weapon file and `pk.sh arms-NAME arms-NAME 3800 1024` packs it. `icon.py NAMES` draws the bag pictures.
 
 The scripts expect their working folder at /tmp/hf with an `out` folder, and Blender's Python module (`pip install bpy`). Look at the `-rest` and `-bend` pictures before packing.

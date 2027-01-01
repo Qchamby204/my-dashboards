@@ -22,7 +22,7 @@ const plate=[0,1,8]
 const below=[[['rumble',2,.4,1]],[['ember',7,.7,1],['anvil',2,.22,.6],['beamCrack',1.2,.3,.8]],[['iceCreak',4,.6,.8],['bell',.7,.12,.7]],[['crystal',9,.9,.8],['windchime',2,.8,.7]],[['dustfall',4,.6,.8],['coin',1,.2,.6]],[['doorCreak',2,.4,.7],['leavesStir',6,.7,1],['owl',1.2,.7,.7]],[['ember',10,1,.8],['rumble',3,.6,.8],['anvil',2.4,.24,.5]],[['windchime',3,.9,1],['bell',1,.14,1.2],['flutter',1.5,.5,.8]]]
 const voiceOf=name=>{const k=keepers.indexOf(name);return k>0?'keep'+k:'roar'}
 // What a keeper's blow sounds like when it lands.
-const blows=[['stone',1],['stone',.8],['frost',.7],['arcane',.6],['fire',.8],['nature',.75],['fire',.62],['stone',.62]]
+const blows=[['stone',1],['stone',.8],['frost',.7],['arcane',.6],['fire',.8],['nature',.75],['fire',.62],['stone',.62],['arcane',.45]]
 export class Soundscape{
  constructor(){
   this.timers=new Map();this.voiced=new WeakSet();this.hour=null;this.pulse=0;this.view=null

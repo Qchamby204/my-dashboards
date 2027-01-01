@@ -35,6 +35,18 @@ vec3 sunShade(){
 // selfLit is a GLSL value from 0 to 1 that keeps windows bright after dark.
 // How deep the painted stone and wood look, 0 to 1. Off at the lowest quality.
 export const relief={value:1}
+// A light edge for the hero alone. Red ground swallows red armour, so each region says what stands out on it.
+export const heroEdge=new Vector3()
+const edges=['#9fb4b8','#93aec4','#8c8f9c','#a8b2c8','#8fb0c8','#a9b79a','#a6e4ff','#93a4b4'],edgeWas=new Color()
+export function edgeHero(region,inside,night=0){edgeWas.set(edges[inside?3:region]||edges[0]);heroEdge.set(edgeWas.r,edgeWas.g,edgeWas.b).multiplyScalar(!inside&&region===6?.9:.5+.25*night)}
+// The same material with that edge. Only the hero wears it.
+const outlined=new Map()
+export function outline(m){
+ if(outlined.has(m))return outlined.get(m)
+ const c=m.clone(),base=m.onBeforeCompile,name=m.customProgramCacheKey;c.userData=m.userData
+ c.onBeforeCompile=(s,r)=>{base.call(m,s,r);s.uniforms.heroEdge={value:heroEdge};s.fragmentShader='#define HERO\nuniform vec3 heroEdge;\n'+s.fragmentShader}
+ c.customProgramCacheKey=()=>name.call(m)+'-hero';outlined.set(m,c);return c
+}
 // figure: a narrow warm edge from the sun behind, so heroes stand clear of what is behind them.
 export function lightShader(shader,selfLit='0.',level=false,figure=false){
  shader.uniforms.dayTint={value:dayTint};shader.uniforms.nightGlow=nightGlow;shader.uniforms.lampSpots={value:lampSpots}
@@ -64,6 +76,10 @@ export function lightShader(shader,selfLit='0.',level=false,figure=false){
  #endif
  outgoingLight*=mix(dayTint,vec3(1.18),clamp(${selfLit},0.,1.)*nightGlow);
  #ifdef FIGURE
+ #ifdef HERO
+ // The smooth normal keeps this a clean line, where the painted one would make it sparkle.
+ {float turn=1.-clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.);outgoingLight+=heroEdge*smoothstep(.52,.96,turn)*(.5+.5*clamp(dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz)+.6,0.,1.));}
+ #endif
  // Lamplight and moonlight come from above and fall off round the body, so nobody turns flat after dark.
  float mould=mix(1.,.10+.86*pow(clamp(dot(normal,(viewMatrix*vec4(.30,.86,.41,0.)).xyz)*.5+.5,0.,1.),1.9),nightGlow);
  #else

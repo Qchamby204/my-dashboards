@@ -94,11 +94,20 @@ const stoneCode=`
  float roofL=dot(shingle,vec3(.28,.56,.16))-.323;
  float light=paintType<.125?rockL*1.84:paintType<.375?woodL*2.3:paintType<.625?roofL*2.55:paintType<.875?leafL*2.09:woodL*.48;
  diffuseColor.rgb*=mix(1.,clamp(1.+light,.38,1.65),hazeFade);
+ // Bare rock is brushed: broad wet strokes, warm in the light and cool in the shade, cracks, and worn bright tops.
+ if(paintType<.125){
+  vec3 way=normalize(cross(dFdx(posArt),dFdy(posArt))+vec3(0.,1e-6,0.));float turnOf=fract(dot(floor(way*5.+.5),vec3(.37,.61,.83)));
+  float a=texture2D(strokes,plane*.11+turnOf).g,b=texture2D(strokes,plane*vec2(.55,.34)+a*.25).g,rift=texture2D(strokes,plane*.15+b*.07+turnOf).r;
+  float tone=.70+.56*smoothstep(.28,.72,a)+.34*(smoothstep(.34,.66,b)-.5)+.26*max(0.,way.y);
+  vec3 wet=diffuseColor.rgb*tone*mix(vec3(.98,.98,1.06),vec3(1.34,1.12,.80),smoothstep(.55,1.05,tone));
+  wet*=1.-.55*(1.-smoothstep(.0,.06,rift))*smoothstep(.47,.58,a);
+  diffuseColor.rgb=mix(diffuseColor.rgb,wet,hazeFade);
+ }
 `
 function woven(source,kind,ready,clock,detail){
  const m=source.clone(), hook=source.onBeforeCompile
  const field=kind==='terrain',tag=field?'road':'surfaceType'
- m.customProgramCacheKey=()=>kind+':painted-v5:'+source.id
+ m.customProgramCacheKey=()=>kind+':painted-v6:'+source.id
  m.onBeforeCompile=function(shader,renderer){
   hook.call(this,shader,renderer)
   // Windows, lanterns and coals share a hot yellow no other surface uses.
@@ -112,10 +121,10 @@ function woven(source,kind,ready,clock,detail){
    paintPos=(modelMatrix*wPaint).xyz;
    paintType=${kind==='arena'?'0.0':tag};
    #include <project_vertex>`)
-  shader.fragmentShader=v+'uniform sampler2D turf,trail,masonry,boards,canopy,shingles,snowpack,obsidian;uniform float paintReady,airTime,worldDetail;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(paintReady>.5){'+(field?groundCode:stoneCode)+'}\n')
+  shader.fragmentShader=v+'uniform sampler2D turf,trail,masonry,boards,canopy,shingles,snowpack,obsidian,strokes;uniform float paintReady,airTime,worldDetail;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(paintReady>.5){'+(field?groundCode:stoneCode)+'}\n')
   ;['turf','trail','masonry','boards'].forEach((name,i)=>shader.uniforms[name]={value:palette[i]})
   ;['canopy','shingles','snowpack','obsidian'].forEach((name,i)=>shader.uniforms[name]={value:palette[i+5]})
-  shader.uniforms.paintReady=ready;shader.uniforms.airTime=clock;shader.uniforms.worldDetail=detail
+  shader.uniforms.strokes={value:paintTile()};shader.uniforms.paintReady=ready;shader.uniforms.airTime=clock;shader.uniforms.worldDetail=detail
  }
  return m
 }

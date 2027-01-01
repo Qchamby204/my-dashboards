@@ -21,7 +21,8 @@ vec3 dyed(vec3 p){
  return mix(c,rampTo(pow(cloth,vec3(1.6)),l,.86,.25),pale);
 }
 `
-// Uncommon pieces are starting gear in new cloth. Only dyed cloth changes: steel, gold, leather and skin stay.
+// Uncommon pieces are starting gear in new cloth, and a dye does the same to any sculpted set.
+// Sets have more gold (`gilded`) and Firstlight's cloth is nearly white (`pale`). Only dyed cloth changes: steel, gold, leather and skin stay.
 const tone=`
 vec3 rampTo(vec3 c,float l,float mid,float shine){
  float t=l/mid;vec3 deep=c*vec3(.20,.14,.24),top=c+(1.-c)*shine;
@@ -30,22 +31,22 @@ vec3 rampTo(vec3 c,float l,float mid,float shine){
 vec3 dyed(vec3 p){
  float hi=max(p.r,max(p.g,p.b)),lo=min(p.r,min(p.g,p.b)),s=hi-lo,l=(hi+lo)*.5,sat=s/(hi+.001),h=0.;
  if(s>.004)h=60.*(hi==p.r?mod((p.g-p.b)/s+6.,6.):hi==p.g?(p.b-p.r)/s+2.:(p.r-p.g)/s+4.);
- float tan_=1.-smoothstep(17.,25.,abs(h-34.));
- return mix(p,rampTo(cloth,l,.3,.55),smoothstep(.24,.46,sat)*(1.-tan_)*.92);
+ float tan_=1.-smoothstep(17.,25.,h>34.?(h-34.)*gilded:34.-h);
+ return mix(p,rampTo(cloth,l,pale,.55),smoothstep(faint,faint+.22,sat)*(1.-tan_)*.92);
 }
 `
-export const redyed=item=>!!item&&item.rarity===1&&!item.tier
-function coat(base,colours,plate,simple){
- const key=base.uuid+colours+plate+simple;if(coats.has(key))return coats.get(key)
+export const redyed=item=>!!item&&(item.dye!=null||item.rarity===1&&!item.tier)
+function coat(base,colours,plate,simple,tier=0){
+ const key=base.uuid+colours+plate+simple+tier;if(coats.has(key))return coats.get(key)
  const m=base.clone(),before=base.onBeforeCompile,name=base.customProgramCacheKey();m.userData={...base.userData,shared:true}
  const [main,weave,trim]=colours.map(c=>({value:new T.Color(c).convertLinearToSRGB()})),metal=main,cloth=plate||simple?weave:main
- if(m.emissiveMap)m.emissive=new T.Color(colours[3])
+ if(m.emissiveMap&&!tier)m.emissive=new T.Color(colours[3])
  m.onBeforeCompile=(shader,renderer)=>{
   before.call(base,shader,renderer);Object.assign(shader.uniforms,{metal,cloth,trim})
-  shader.fragmentShader='uniform vec3 metal,cloth,trim;\nconst float steely='+(plate?'.45':'0.')+';\n'+(simple?tone:dye)+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  shader.fragmentShader='uniform vec3 metal,cloth,trim;\nconst float steely='+(plate?'.45':'0.')+';\n'+(simple?'const float gilded='+(tier?'.55':'1.')+',faint='+(tier===8?'.1':'.24')+',pale='+(tier===8?'.62':'.3')+';\n'+tone:dye)+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    diffuseColor.rgb=pow(dyed(pow(max(diffuseColor.rgb,0.),vec3(.4545))),vec3(2.2));`)
  }
- m.customProgramCacheKey=()=>name+'-regalia'+(plate?'-plate':'')+(simple?'-tone':'')
+ m.customProgramCacheKey=()=>name+'-regalia'+(plate?'-plate':'')+(simple?'-tone'+(tier===8?8:tier?1:''):'')
  coats.set(key,m);return m
 }
 // Coats of paint for the suits that every trade shares.
@@ -57,7 +58,7 @@ export function regalia(model,suit,{cls=0,gear={}}={}){
   const item=m.userData.suit?m.userData.item:chest,name=m.userData.suit||suit
   if(m.userData.face||!item)continue
   if(suits.has(name))m.material=coat(m.material,finery(cls,item),name==='warrior-plate')
-  else if(redyed(item))m.material=coat(m.material,finery(cls,item),false,true)
+  else if(redyed(item))m.material=coat(m.material,finery(cls,item),false,true,item.tier||0)
  }
  if(!suits.has(suit)||!chest)return
  const colours=finery(cls,chest),f=model.userData.rig

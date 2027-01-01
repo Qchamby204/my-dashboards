@@ -1,4 +1,5 @@
 // The six rooms of the Tower, from the chains that hold it to the ground up to the open Crown.
+// back is how far out the camera may stand, where it differs from the wall.
 // spire.js decides what happens in them. posts are the pillars a hero can shelter behind.
 import * as T from './three.js'
 import {Hall,metal,wood,cloth} from './halls.js'
@@ -10,10 +11,10 @@ const circle=R=>(x,z)=>hypot(x,z)<R,box=(a,b)=>(x,z)=>abs(x)<a&&abs(z)<b
 const around=(n,r,off=0)=>Array.from({length:n},(_,k)=>{const a=(k+off)*TAU/n;return [sin(a)*r,cos(a)*r,a]})
 
 export const rooms=[
- {name:'The Anchor Hall',walk:box(12.4,12.4),wall:box(13,13),posts:[[-6.4,-6.4,1.25],[6.4,-6.4,1.25],[-6.4,6.4,1.25],[6.4,6.4,1.25]],lee:12.4},
- {name:'The Bell Loft',walk:circle(13.6),wall:circle(14.4),posts:around(4,6.6,.5).map(([x,z])=>[x,z,.95]),lee:13},
- {name:'The Long Library',walk:box(9.4,14.6),wall:box(10.6,15.8),posts:[[-5,-7,.85],[5,-7,.85],[-5,1,.85],[5,1,.85],[-5,8,.85],[5,8,.85]],lee:9.4},
- {name:'The Hanging Garden',walk:circle(13.8),wall:circle(15.4),posts:around(5,7.2,.5).map(([x,z])=>[x,z,.8]),lee:13},
+ {name:'The Anchor Hall',walk:box(12.4,12.4),wall:box(13,13),back:box(21,21),posts:[[-6.4,-6.4,1.25],[6.4,-6.4,1.25],[-6.4,6.4,1.25],[6.4,6.4,1.25]],lee:12.4},
+ {name:'The Bell Loft',walk:circle(13.6),wall:circle(14.4),back:circle(22),posts:around(4,6.6,.5).map(([x,z])=>[x,z,.95]),lee:13},
+ {name:'The Long Library',walk:box(9.4,14.6),wall:box(10.6,15.8),back:box(18,23),posts:[[-5,-7,.85],[5,-7,.85],[-5,1,.85],[5,1,.85],[-5,8,.85],[5,8,.85]],lee:9.4},
+ {name:'The Hanging Garden',walk:circle(13.8),wall:circle(15.4),back:circle(22),posts:around(5,7.2,.5).map(([x,z])=>[x,z,.8]),lee:13},
  {name:'The Windward Walk',walk:box(9.4,14.2),wall:()=>true,posts:[-9,-3,3,9].flatMap(z=>[[-6.2,z,.9],[6.2,z,.9]]),lee:9.4},
  {name:'The Crown',walk:circle(15.4),wall:()=>true,posts:around(4,8,.5).map(([x,z])=>[x,z,1.05]),lee:15}
 ]
@@ -25,9 +26,9 @@ const bookHues=['#7a3f9c','#c08434','#3a68ac','#a8465c','#2f8a80','#d8c090','#5c
 // Four chains as thick as a cottage hold the whole tower down.
 async function anchor(R,hue,tier,plain){
  const stone=['#71809a','#7e8ca6','#64728c','#8894ac','#6b7892'],trim='#a8b2c4'
- const h=new Hall({box:[-15,15,-15,15],hold:R.wall,seed:311,gloss:.75,alt:'#8894ac',dim:[.33,.37,.48],moss:'#3f7a70',grown:-.07,
+ const h=new Hall({box:[-15,15,-15,15],hold:R.wall,open:{x:12.5,z:12.5},seed:311,gloss:.75,alt:'#8894ac',dim:[.33,.37,.48],moss:'#3f7a70',grown:-.07,
   lamps:[...[[-11,-11],[11,-11],[-11,11],[11,11]].map(([x,z])=>[x,2.4,z,'#ffb45a',1.5,11]),[0,5,0,hue,1.2,14],[0,3,-12,hue,1,9]]},plain),{q}=h
- h.paving({rects:[[-13,13,-13,13]]},{tones:['#75839a','#8492a8','#69778f','#8d9ab0'],trim});await h.pour()
+ q.slab([0,-.09,0],[1,0,0],[0,0,-1],Y,46,46,'#2a3140',{bevel:.01,sink:0});h.paving({rects:[[-13,13,-13,13]]},{tones:['#75839a','#8492a8','#69778f','#8d9ab0'],trim});await h.pour()
  for(const [a,b] of [[[13,-13],[-13,-13]],[[13,13],[13,-13]],[[-13,13],[13,13]],[[-13,-13],[-13,13]]]){
   // Low arched niches with a barred light in each.
   const w=h.wall(b,a,9,{tones:stone,trim,course:[.9,1.3],long:[1.4,2.5],bevel:.1})
@@ -53,9 +54,9 @@ async function anchor(R,hue,tier,plain){
 // A bell the size of a barn, hung in a cage of oak above a floor of planks.
 async function loft(R,hue,tier,plain){
  const oak=['#94603a','#a36c42','#865632','#ad774a'],stone=['#a88a78','#b69884','#98796a','#c0a48e'],trim='#d8b890'
- const h=new Hall({box:[-16,16,-16,16],hold:R.wall,seed:523,gloss:.35,alt:'#b69884',dim:[.62,.52,.50],
+ const h=new Hall({box:[-16,16,-16,16],hold:R.wall,open:{r:13.1},seed:523,gloss:.35,alt:'#b69884',dim:[.62,.52,.50],
   lamps:[...around(6,11.8,0).map(([x,z])=>[x,2.8,z,'#ffb050',1.25,9]),[0,5,0,'#ffd08a',1.2,13],[0,2,-12,hue,.9,9]]},plain),{q}=h
- for(let x=-15;x<15;x+=1.05){const l=2*Math.sqrt(max(0,14.8**2-(x+.5)**2));let z=-l/2;while(z<l/2-.2){const n=min(h.r(3,5.5),l/2-z);q.slab([x+.5,h.r(-.012,.012),z+n/2],[0,0,1],[1,0,0],Y,n,1.03,h.pick(oak),{kind:TIMBER,bevel:.03,sink:.06,rough:.004,joint:.3});z+=n}}
+ q.slab([0,-.09,0],[1,0,0],[0,0,-1],Y,48,48,'#4a3226',{kind:TIMBER,bevel:.01,sink:0});for(let x=-15;x<15;x+=1.05){const l=2*Math.sqrt(max(0,14.8**2-(x+.5)**2));let z=-l/2;while(z<l/2-.2){const n=min(h.r(3,5.5),l/2-z);q.slab([x+.5,h.r(-.012,.012),z+n/2],[0,0,1],[1,0,0],Y,n,1.03,h.pick(oak),{kind:TIMBER,bevel:.03,sink:.06,rough:.004,joint:.3});z+=n}}
  await h.pour()
  h.round(14.6,11.5,{tones:stone,trim,facets:16,course:[.7,1],long:[1.1,2],hole:(u,y,k)=>k%2===0&&y>1.2&&y<8.2&&abs(u-2.85)<1.95});await h.pour()
  for(let k=0;k<16;k+=2){
@@ -81,8 +82,10 @@ async function loft(R,hue,tier,plain){
 // Two storeys of books, ladders on rails, and planets turning under the roof.
 async function library(R,hue,tier,plain){
  const oak=['#7d4c30','#8b5838','#6e4229'],stone=['#57548c','#65629c','#4b487c','#706cab'],trim=gold
- const h=new Hall({box:[-12,12,-17,17],hold:R.wall,seed:907,gloss:.8,alt:'#706cab',dim:[.46,.40,.58],
+ const h=new Hall({box:[-12,12,-17,17],hold:R.wall,open:{x:9.6,z:14.9},seed:907,gloss:.8,alt:'#706cab',dim:[.46,.40,.58],
   lamps:[...[-10,-2,6].flatMap(z=>[[-8,2.4,z,'#ffc070',1.4,8],[8,2.4,z,'#ffc070',1.4,8]]),[0,4,-13.5,hue,2,12],[0,6,2,'#ffd890',.9,14]]},plain),{q}=h
+  // The camera may stand outside, since walls are open from behind. The floor runs on under it.
+ q.slab([0,-.09,0],[1,0,0],[0,0,-1],Y,40,50,'#211d38',{bevel:.01,sink:0})
  h.paving({rects:[[-10.6,10.6,-15.8,15.8]]},{tones:['#4c4a80','#5a588f','#434172','#64619c'],trim})
  // A carpet with a gold edge runs to the window.
  q.slab([0,.02,0],[0,0,1],[1,0,0],Y,29,3.6,'#7c2f52',{...cloth,sink:0});for(const s of [-1,1])q.slab([s*1.65,.03,0],[0,0,1],[1,0,0],Y,29,.16,gold,{...metal,sink:0});await h.pour()
@@ -118,8 +121,9 @@ async function library(R,hue,tier,plain){
 // A glasshouse with its panes long gone. Everything planted here kept growing.
 async function garden(R,hue,tier,plain){
  const stone=['#b8b49a','#c6c2a8','#a8a48a','#d0ccb2'],leaf=['#4f9a3c','#66b048','#3f8636','#7cc052'],bloom=[hue,'#ff8ac0','#ffd86a']
- const h=new Hall({box:[-18,18,-18,18],hold:circle(16.4),seed:1201,gloss:.3,moss:'#5e8a3c',grown:-.06,alt:'#c6c2a8',dim:[.46,.50,.47],lamps:[...around(5,11,0).map(([x,z])=>[x,2.4,z,'#fff0b0',.7,8]),[0,4,0,'#fff6d0',.5,14]]},plain),{q}=h
+ const h=new Hall({box:[-18,18,-18,18],hold:circle(16.4),open:{r:13.2,low:.14},seed:1201,gloss:.3,moss:'#5e8a3c',grown:-.06,alt:'#c6c2a8',dim:[.46,.50,.47],lamps:[...around(5,11,0).map(([x,z])=>[x,2.4,z,'#fff0b0',.7,8]),[0,4,0,'#fff6d0',.5,14]]},plain),{q}=h
  h.paving({R:12.4},{tones:['#b4b096','#c4c0a6','#a4a086','#cfcbb0'],trim:'#8fae6a',ring:'#7fa858',inlay:[4.6]});await h.pour()
+ q.turn(0,0,0,[[.1,12.6,'#4f8438',LEAF],[.101,21]],{sides:32})
  // Beds all round, thick with ferns and flowers.
  q.turn(0,-.02,0,[[0,12.3,'#4a7a34',LEAF],[.12,12.9,'#5c8e3c',LEAF],[.32,15,'#4f8438',LEAF],[.5,17,'#3f7030',LEAF],[-.6,17.4]],{sides:40})
  for(let k=0;k<150;k++){const a=k*2.4,r=h.r(12.9,16.4),x=sin(a)*r,z=cos(a)*r,s=h.r(.4,1.05);q.add(pebble,[x,.35+s*.25,z],h.pick(leaf),{kind:LEAF,s:[s,s*.7,s],ry:k,fine:k%3===2});if(k%2)for(let j=0;j<2;j++)q.gem(x+h.r(-.4,.4),.65+s*.4,z+h.r(-.4,.4),.17,.34,h.pick(bloom),{kind:LEAF,rx:h.r(-.5,.5),root:.8})}

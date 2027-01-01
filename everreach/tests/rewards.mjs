@@ -1,6 +1,7 @@
 // Relics, set powers, marks, bounties and the saved-hero changes that came with them.
+import {wrought,pictured} from '../wrought.js'
 import assert from 'node:assert/strict'
-import {relics,keeperTable,trophy,relicDrop,gearPowers,piecePrice} from '../rewards.js'
+import {relics,keeperTable,trophy,relicDrop,gearPowers,piecePrice,crownPowers,orderPowers,seekSun,sunChance,sunMissed,sunText,sunWins} from '../rewards.js'
 import {bounties,bountyEvent,bountyText,bountyShare} from '../bounties.js'
 import {need,keepProgress,skillNames} from '../lore.js'
 import {initGear,give,gearPanel,stats,slots,look} from '../gear.js'
@@ -42,7 +43,18 @@ const press=gearAction=>root.onclick({target:{closest:()=>({dataset:{gearAction}
 }
 {// Set powers follow the four and eight piece thresholds.
  const p=hero({level:60});const wear=n=>{for(const s of slots.slice(0,n))p.gear[s]=give(p,{tier:3,slot:s})}
- wear(3);const three=gearPowers(p).length;wear(4);assert.equal(gearPowers(p).length,three+1);wear(8);assert.equal(gearPowers(p).length,three+2);assert(stats(p).score>800)
+ wear(3);const three=gearPowers(p).length;wear(4);assert.equal(gearPowers(p).length,three+1);wear(8);assert.equal(gearPowers(p).length,three+3);assert(stats(p).score>800)
+}
+{// Eight pieces of every order finish with a power of their own.
+ const seen=new Set();for(let t=1;t<=8;t++){const p=hero({level:60});for(const s of slots.slice(0,8))p.gear[s]=give(p,{tier:t,slot:s});const a=gearPowers(p);assert(a.includes(orderPowers[t-1])&&a.includes(crownPowers[t-1]));seen.add(JSON.stringify(a.at(-1)))}
+ assert.equal(seen.size,8)
+}
+{// The legendary: the chance climbs with every win, and the 25th is certain.
+ for(let n=1;n<sunWins;n++)assert(sunChance(n)>sunChance(n-1))
+ const p={wins:{}};let n=1;while(!seekSun(p,()=>.999))n++;assert.equal(n,sunWins);assert.equal(p.sun,undefined)
+ let total=0,half=0;for(let k=0;k<4000;k++){const q={sun:0};let w=1;while(!seekSun(q,rnd))w++;total+=w;if(w<=11)half++}
+ assert(total/4000>8&&total/4000<14,'average '+total/4000);assert(half>1600&&half<2600)
+ assert.equal(sunMissed({wins:{Raid:6,Tower:3}}),9);assert.equal(sunMissed({wins:{Raid:90}}),24);assert.match(sunText(24),/certain/);assert.match(sunText(0),/2%.*25 wins/)
 }
 {// Bounties: three at a time, never two alike, replaced on completion, a cache every third.
  const w={beasts:[...Array(8)].map(()=>'Wolf'),plural:()=>'Wolves',land:Array(8).fill('Land'),courier:Array(8).fill('Sera'),ruins:Array(8).fill('Vault')}
@@ -81,7 +93,7 @@ console.log('Relics, tempering, marks, set powers, bounties and saved heroes pas
   assert.equal(name,drawn[body]||'items-'+body,`class ${cls} in set ${tier} wears ${body} and is drawn from ${name}`)
   assert.ok(existsSync(new URL('../'+name+'.webp',import.meta.url)),name+' is missing')
  }
- for(let cls=0;cls<9;cls++){assert.match(sheetFor(cls,8+cls%8,0,1),/^items-recruit-/);assert.equal(sheetFor(cls,8,5,3),'items');assert.equal(sheetFor(cls,8,0,4),'items')}
+ for(let cls=0;cls<9;cls++){assert.match(sheetFor(cls,8+cls%8,0,1),/^items-recruit-/);assert.equal(sheetFor(cls,8,5,3),'items');for(let r=2;r<5;r++){assert.equal(sheetFor(cls,8,0,r),'arms-wrought');assert(pictured.includes(wrought(cls,r)))}}
  console.log('Item pictures match the armour of all nine classes')
 }
 
@@ -94,3 +106,14 @@ console.log('Relics, tempering, marks, set powers, bounties and saved heroes pas
  p.gear.chest={...was,lean:[['d1',.05]]};assert.deepEqual(leanPowers(p),[{m:{d1:.05}}]);assert.equal(leanSwap(p,p.gear.chest,was).length,1)
  p.gear.chest={...was,lean:'x'};assert.equal(stats(p).power,base.power)
  console.log('Leans on ordinary gear passed')}
+
+// A set that is not a tier: every piece arrives once before any comes twice, and its powers switch on in turn.
+{const {troves,nextPiece,wornOf,gradeOf}=await import('../troves.js'),{sheetFor}=await import('../itemart.js')
+ const p=initGear({cls:4,race:0,level:60,spec:0,talents:[]}),id='hollowchoir',bare=gearPowers(p).length,won=[]
+ for(let k=0;k<8;k++){const slot=nextPiece(p,id,85),item=give(p,{suit:id,slot,ilvl:85});won.push(slot);p.gear[slot]=item;p.inventory=p.inventory.filter(i=>i!==item)
+  assert.equal(gearPowers(p).length-bare,(k>6)+(k>2));assert.equal(wornOf(p,id),k+1);assert.equal(item.tier,0)}
+ assert.equal(won[0],'shoulders');assert.equal(new Set(won).size,8);assert.equal(nextPiece(p,id,85),null);assert(nextPiece(p,id,95))
+ const low=stats(p);for(const s of troves[id].slots)p.gear[s]={...p.gear[s],ilvl:155};assert.equal(gradeOf(p,id),8);assert(stats(p).power>low.power)
+ const tiered=initGear({cls:4,race:0,level:60,spec:0,talents:[]});tiered.gear.weapon=p.gear.weapon;for(const s of troves[id].slots)tiered.gear[s]=give(tiered,{slot:s,tier:8})
+ assert.equal(stats(p).power,stats(tiered).power,'as strong as the matching tier, not stronger')
+ for(const s of troves[id].slots)assert.equal(sheetFor(4,0,0,3,id),'items-hollowchoir');console.log('Hollow Choir passed')}

@@ -34,8 +34,14 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Sculpted `.glb` models: loading, copies, detail levels | `sculpt.js` (the interface), `gltf.js` (parser, fetched on first use), `tools/pack.mjs` (makes the small file), `models/` |
 | Sculpted heroes and set weapons: which body a hero wears, fitting it to the joints in `models.js` | `figures.js`; made with `tools/blender/` (read its README), checked by `tests/figures.mjs` |
 | Armour shown piece by piece: which part of a suit belongs to which slot | `pieces.js`. `usual` holds the cuts in metres, `own` the exceptions for one suit. `outfit()` in `figures.js` picks the suits a hero mixes and `match` fits them to one body. A new suit needs a look from behind with each piece worn alone |
+| Armour sets that are not tiers (Hollow Choir) | `troves.js` holds each set's name, colours, drop place and powers. Items carry `suit`. The model is `set-<suit>`, the bag pictures `items-<suit>.webp`, and `stirring.js` uses mood 9 for how it reacts in fights. |
+| Rare, epic and legendary weapons | `wrought.js` names the model for a class and rank; the pictures are on `arms-wrought.webp` in the order of `pictured`. Shapes come from `tools/blender/generated/forge.py`. |
 | Sets that answer to a fight; the ring of light on the Firstlight helm | `stirring.js`: `ways` says how a set's corners move, `stir()` how bright and how open each set is. It reads fight, health and attacks once a frame and touches the hero only |
+| Footsteps of a complete set | `treads.js`: one shape for each tier in the shader and its seconds in `last`. `complete()` says which set counts; sets without a tier are in `named` |
+| Light edge round the hero | `outline()` and `edgeHero()` in `light.js`, one colour for each region. Only the hero's own materials carry it |
 | Levelling gear in the colours of its region | `road` in `models.js`, one colour for each stretch of levels, dyed by `tone` in `regalia.js` and by `retone()` in `dyes.js` for bag pictures |
+| Dyes for armour | `tints.js` holds the colours, who owns them and what is dyed (`p.dyed`, `p.tints`). `look()` in `gear.js` puts `dye` on the worn piece, `dye` and `tone` in `regalia.js` colour the cloth and leave metal and skin, `retone()` in `dyes.js` does the bag pictures. Colours 16 to 19 are rewards: `grantTint(p,weeklyTint(p))` |
+| Mounts | `mounts.js`: one creature from the roads for each keeper, at riding size. The blanket is laid over the outline of the creature's own back, so a new mount needs only a size and how far along the back to sit. `sit()` bends the rider after the usual pose. `stable.js` is the screen, `ride()` and `unseat()` in `main.js` start and end it. Any fight, skill, door or talk ends the ride |
 | Full-screen reveal of a set piece or legendary | `reveal.js`, opened by `reveal()` in `main.js` before the results and after a world boss |
 | Hero proportions; hands that grip | `frame` in `figures.js` draws each bone out to heroic length for every body, so new armour needs no change. `hands.js` tucks a body's own hands into the cuffs and fits shared ones from `handshapes.js` (sculpted by `tools/blender/generated/hands.py`), turns the wrists to the haft and moves the string with the fingers. Give a new body its hand colour in `covers` |
 | How weapons are held and swung | `cuts` in `motion.js`: each swing turns in one plane, so the edge always leads; name where the fist starts, lands and ends. `carries` holds weapons on guard and on the run, `stands` at rest. `settle` in `hands.js` keeps the angle a wrist allows between forearm and haft. A bow hangs on the back away from a fight and is fetched over the shoulder: `f.slung` in `motion.js`, `sling` in `hands.js`, and `userData.inHand` keeps it out. An axe carved with its blade towards +X needs `keen` set in `figures.js` |
@@ -58,6 +64,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Sea, plunge pools and falls; the shared brush tile | `water.js` |
 | Mountains | `peaks.js` |
 | `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. Starfall, Goldsteppe, Thornwild and Dawnspire swap in two painted trees each (`painted`) once the hero is near. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
+| `boulders.js` | Every loose stone in the wild: shapes cut from planes with bevelled edges, and one paint table per region (`beds`: tone, moss or snow, bands, glowing cracks). Used by `groves.js` and `hamlet.js`. Rock that is part of the plain world is painted in `stoneCode` in `paint.js` |
 | Smooth modelled bodies from blended masses | `flesh.js` |
 | Trades, recipes and gathering spots; the six short games; gathered plants and ore | `trades.js` (`plots` holds open ground checked beside every town), `tradegames.js`, `forage.js` |
 | Local requests; fishing and its line game; collections and titles; town standing | `requests.js`, `fishing.js` and `angling.js`, `collections.js` and `inscriptions.js`, `standing.js` |
@@ -67,12 +74,14 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `landmarks.js`, `contracts.js` |
 | Level 60 places: Tower rooms and climb; Battleground valley and flags; Vaults, short Raid court and Sunvale Heroic | `spires.js`, `spire.js`; `field.js`, `strife.js`; `courts.js`. All are drawn with `halls.js` and checked by `tests/spire.mjs`, `tests/strife.mjs` and `tests/visuals.mjs`. Keep solid pieces in `courts.js` outside 17 metres |
+| The short Raid's four fights: a pack, a named champion in that tier's armour, a guard, the keeper | `raid.js`, with the fights themselves in `keeperfights.js` (`duel` on a unit). Checked by `tests/raid.mjs` |
+| Camera room indoors | `back` in `spires.js` says how far the camera may stand outside a room; `look.open` in `halls.js` hides what stands between it and the hero |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
 | Shrines, road camps, lookouts and stranded travellers | `landmarks.js` holds the tools and Sunvale's set; `sites.js` holds the regional ones |
 | Dungeon entrances and keepers' lairs past Sunvale | `gates.js`: one of each per region, checked by `tests/towns.mjs` |
 | Eight walk-in landmarks off the roads | `wonders.js`: shape, story and placement, checked by `tests/wonders.mjs` |
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
-| Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
+| Fights with the seven keepers beyond Sunvale, and the last fight of the story | `keeperfights.js`, checked by `tests/keepers.mjs` |
 | How ordinary beasts fight: one move each, the second creature of each land (`seconds` in `lore.js`), shields and healing | `beastmoves.js`, checked by `tests/beastmoves.mjs`. Pack sizes and strengths are `packs` and `ranks` in `main.js` |
 | Leans, the bonuses on ordinary gear | `leans` and `leaning()` in `gear.js`, checked by `tests/rewards.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
@@ -90,6 +99,10 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Rolling bounties, champions and caches | `bounties.js` |
 | Story chapters two to eight and their objects | `story.js`, `storyprops.js` |
 | The level 60 omen ladder and its weekly traits | `omens.js` |
+| Weekly goals at level 60: a keeper with a twist, a Tower floor with two rules, one place. Marks, a cache and a dye for all three | `weekly.js`, paid by `weekGoal()` and `weekPrize()` in `main.js`, checked by `tests/weekly.mjs` (`WEEK=3` tries another week) |
+| Chapter nine, The Long Shadow: its steps, the answer that changes the ending, the dark over Sunvale | `ninth.js`; `story.js` plays it through `bookAt(8)`; its fight is `fights[8]` in `keeperfights.js`; `shade.js` turns any model into a shadow. `ONLY=9 node tests/story.mjs` plays it alone |
+| The rising legendary chance and the eight-piece power of each tier | `sunChance()` and `crownPowers` in `rewards.js`, checked by `tests/rewards.mjs` |
+| Keeping enemies out of towns | `townGap()` in `towns.js` and `beyondTown()` in `main.js`, checked by `tests/weekly.mjs` |
 | What each relic looks like on the hero | `relicwear.js` |
 | Companion health, threat, taunts and healing | `party.js` |
 | Sun shadows, haze towards the sun, sky reflections, colour grade | `sun.js`, read by every surface through `lightShader()` in `light.js`. Mark a new solid mesh with `casts()` |
@@ -114,6 +127,7 @@ node tests/rewards.mjs
 node tests/story.mjs
 node tests/company.mjs
 node tests/omens.mjs
+node tests/weekly.mjs
 node tests/pacing.mjs
 node tests/sound.mjs
 node tests/weather.mjs

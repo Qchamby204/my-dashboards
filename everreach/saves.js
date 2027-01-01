@@ -37,12 +37,19 @@ export function mend(raw){
  h.progress=Array.from({length:Math.max(8,progress.length)},(_,i)=>whole(progress[i],0,8))
  const talents=Array.isArray(h.talents)?h.talents:[]
  h.talents=Array.from({length:Math.max(8,talents.length)},(_,i)=>Math.max(0,num(talents[i])))
+ for(const k in h.dyed=obj(h.dyed)?h.dyed:{})if(!Number.isInteger(h.dyed[k])||h.dyed[k]<0||h.dyed[k]>19)delete h.dyed[k]
+ if(h.steeds!=null&&!Array.isArray(h.steeds))h.steeds=[]
+ if(h.steed!=null&&!(Number.isInteger(h.steed)&&h.steed>=0&&h.steed<8))delete h.steed
+ if(h.tints!=null&&!Array.isArray(h.tints))h.tints=[]
  for(const k of ['wins','timers','transmog','collection','gear'])if(!obj(h[k]))h[k]={}
  for(const k of ['wins','timers'])for(const n in h[k])h[k][n]=num(h[k][n])
  if(h.relics!=null&&!Array.isArray(h.relics))h.relics=[]
  if(h.talents.reduce((a,b)=>a+b,0)>Math.floor(h.level/2))h.talents.fill(0)
  for(const k of ['marks','caches','bountyDone'])if(h[k]!=null)h[k]=whole(h[k],0,1e6)
  h.maxTier=whole(h.maxTier,1,8)
+ if(h.weeks!=null)h.weeks=whole(h.weeks,0,1e4)
+ if(h.week!=null&&!obj(h.week))delete h.week
+ if(h.sun!=null)h.sun=whole(h.sun,0,24)
  if(h.spire!=null)h.spire=whole(h.spire,0,40)
  if(h.omens!=null){const o=obj(h.omens)?h.omens:{};h.omens={};for(const k of ['Tower','Heroic','Raid'])if(o[k])h.omens[k]=whole(o[k],0,20)}
  for(const s of Object.keys(h.gear)){const i=item(h.gear[s],s);if(i)h.gear[s]=i;else delete h.gear[s]}

@@ -2,7 +2,7 @@
 // Which two traits the enemies carry changes every Monday, so the best way to climb changes too.
 import {affixes} from './bounties.js'
 export const ladders=['Tower','Heroic','Raid'],topOmen=20
-const week=(now=Date.now())=>Math.floor((now/864e5+3)/7)
+export const week=(now=Date.now())=>Math.floor((now/864e5+3)/7)
 export function omenTraits(now){
  const w=week(now),guard=w%4;return {guard,keeper:(guard+1+Math.floor(w/4)%3)%4}
 }

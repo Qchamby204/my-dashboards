@@ -1,6 +1,8 @@
 // Everreach characters. Each joint carries an indexed mesh with shaped profiles,
 // warm edge catches, cooler occlusion and continuous curved normals.
 // All profiles are points along Y, with radius X, radius Z and optional offsets.
+import {tints} from './tints.js';
+import {troves} from './troves.js';
 import {levels} from './lore.js'
 import {armed,forge} from './arms.js';
 import * as T from './three.js';
@@ -66,7 +68,7 @@ function lightKnot(parent,rank,x,y,z){
 }
 const PI=Math.PI, tau=2*PI, signs=[-1,1];
 // Cloth of the eight regions, from Sunvale to Dawnspire.
-const road=['#3f7d3a','#b8541f','#3d86c9','#6b3cb4','#cf9a26','#1c7468','#8c1a20','#efe5cf'];
+const road=['#3f7d3a','#b8541f','#3d86c9','#6b3cb4','#cf9a26','#1c7468','#9fb3c4','#efe5cf'];
 const glowDye=['#f5c579','#8fff74','#50baff','#e282ff','#ffba19'];
 function part(parent,name,x=0,y=0,z=0){
   const node=new T.Group();node.position.set(x,y,z);node.name=name;parent.add(node);
@@ -255,10 +257,10 @@ function part(parent,name,x=0,y=0,z=0){
 const cut=[METAL,METAL,HIDE,HIDE,CLOTH,CLOTH,CLOTH,HIDE,[.5,0,.1]];
 function style(cls,item){
   const [base,fabric,edging,light]=classes[cls],t=item?.tier||0,r=item?.rarity||0;
-  const body=cut[cls];
-  if(t&&orders[t]){
-    const [m,c,e,g]=orders[t];
-    return [dye(m,body),dye(c,CLOTH),dye(e,METAL),dye(g,GLOW),t,r,false];
+  const body=cut[cls],own=troves[item?.suit]?.colours||t&&orders[t];
+  if(own){
+    const [m,c,e,g]=own;
+    return [dye(m,body),dye(item.dye!=null?tints[item.dye].hex:c,CLOTH),dye(e,METAL),dye(g,GLOW),t,r,false];
   }
   const rank=Math.min(1,(item?.level||0)/62),plain=r===0;
   // Common kit is iron, hide and undyed wool. Colour and gilding are earned.
@@ -270,6 +272,7 @@ function style(cls,item){
     const from=shade(road[Math.max(0,levels.findLastIndex(l=>l<=Math.min(60,item?.level||1)))]);
     main.lerp(from,.78);weave.lerp(from,.88);
   }
+  if(item?.dye!=null){main.set(tints[item.dye].hex);weave.copy(main)}
   main.finish=body;weave.finish=CLOTH;trim.finish=plain?SATIN:METAL;
   const inset=plain?shade(trim,.62):dye(glowDye[r],GLOW);
   if(plain)inset.finish=SATIN;
@@ -1610,7 +1613,7 @@ function flow(f,model,time,dt,moving){
       s.surgeV+=((surge-s.surge)*150-s.surgeV*15)*h;s.surge+=s.surgeV*h;
     }
     const boss=f.beast&&f.rig.scale.y>1.9;
-    let rate=f.beast?(boss?3.2+s.speed*.95:4.6+s.speed*2.05):4.4+s.speed*1.06;
+    let rate=f.ridden?3.8+s.speed*.84:f.beast?(boss?3.2+s.speed*.95:4.6+s.speed*2.05):4.4+s.speed*1.06;
     // A run turns over faster than a walk, so that no stride is longer than the leg.
     if(!f.beast&&model.userData.figure)rate+=(7+s.speed*.92-rate)*running(s.speed);
     // How far the ground passes under the hips, in leg lengths' own units, for each radian of the gait.

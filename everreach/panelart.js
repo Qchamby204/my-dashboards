@@ -14,5 +14,5 @@ export const meter=(n,of,label)=>'<span class="meter" role="img" aria-label="'+l
 export const activities=[
  ['Notes','Field notes','Collections and titles','book'],['Trades','Trades','Gather, brew and forge','smithing'],
  ['Requests','Local requests','Small favours in each town','letter'],['Fishing','Fishing','Four fish in every pool','rod'],
- ['Bonds','Companions','Follow their stories','hands'],['Standing','Reputation','Your name in each town','key']]
+ ['Bonds','Companions','Follow their stories','hands'],['Standing','Reputation','Your name in each town','key'],['Stable','Stable','Choose who you ride','hides']]
 export const activityGrid=()=>'<div class="activities">'+activities.map(([a,n,s,k])=>'<button class="tile" data-act="'+a+'">'+pic(k)+'<span><b>'+n+'</b><small>'+s+'</small></span></button>').join('')+'</div>'

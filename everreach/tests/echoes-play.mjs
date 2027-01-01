@@ -41,6 +41,7 @@ function exercise(){
    assert.equal(p.wins.Raid,wins+1)
    assert(p.marks>marks&&p.inventory.length>items)
    assert(p.inventory.includes(run.result.item))
+   assert.equal(run.result.item.suit,'hollowchoir')
   }
   return name
  }
@@ -55,7 +56,7 @@ function exercise(){
   assert.deepEqual([p.x,p.z],origin)
  }
  launch('Raid',false)
- assert(!run.echo&&run.total===3,'the short raid remains available')
+ assert(!run.echo&&run.total===4,'the short raid remains available')
  leave()
  launch('Raid',false,'normal')
  const names=[clear(0)],second=boss(1).name
