@@ -40,12 +40,14 @@ export const relief={value:1}
 export const heroEdge=new Vector3()
 const edges=['#9fb4b8','#93aec4','#8c8f9c','#a8b2c8','#8fb0c8','#a9b79a','#a6e4ff','#93a4b4'],edgeWas=new Color()
 export function edgeHero(region,inside,night=0){edgeWas.set(edges[inside?3:region]||edges[0]);heroEdge.set(edgeWas.r,edgeWas.g,edgeWas.b).multiplyScalar(!inside&&region===6?.9:.5+.25*night)}
-// The same material with that edge. Only the hero wears it.
+// The same material with that edge. The hero wears it, and the Long Shadow in its own violet.
+export const shadowEdge=new Vector3(.62,.34,1.25)
 const outlined=remember(new Map())
-export function outline(m){
- if(outlined.has(m))return outlined.get(m)
- const c=m.clone(),base=m.onBeforeCompile,name=m.customProgramCacheKey;c.userData=m.userData
- c.onBeforeCompile=(s,r)=>{base.call(m,s,r);s.uniforms.heroEdge={value:heroEdge};s.fragmentShader='#define HERO\nuniform vec3 heroEdge;\n'+s.fragmentShader}
+export function outline(m,edge=heroEdge){
+ if(m.userData.edged)return m
+ const kept=outlined.get(m);if(kept)return kept
+ const c=m.clone(),base=m.onBeforeCompile,name=m.customProgramCacheKey;c.userData=edge===heroEdge?m.userData:{...m.userData,edged:true}
+ c.onBeforeCompile=(s,r)=>{base.call(m,s,r);s.uniforms.heroEdge={value:edge};s.fragmentShader='#define HERO\nuniform vec3 heroEdge;\n'+s.fragmentShader}
  c.customProgramCacheKey=()=>name.call(m)+'-hero';outlined.set(m,c);return c
 }
 // figure: a narrow warm edge from the sun behind, so heroes stand clear of what is behind them.

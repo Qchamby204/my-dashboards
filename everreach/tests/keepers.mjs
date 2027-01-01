@@ -57,5 +57,13 @@ for(let i=1;i<8;i++){
  for(let k=0;k<1500;k++){g.t+=.03;run(e,.03);if(e.warn)said.add(e.warn.split(' · ')[0])}
  assert.deepEqual([...said],[fights[i].moves[0].n])
 }
+// The Long Shadow takes its true form once, at half health, and starts nothing new while it does.
+{
+ const e={name:'The Long Shadow',enemy:true,grand:true,active:true,x:0,z:0,hp:100,max:100,dmg:1,next:0};let shown=0,at=0
+ const g={p:{x:0,z:6},t:0,scene:new T.Scene(),random:rnd,free:()=>true,ground:()=>0,evading:()=>true,over:()=>false,remove(m){m?.removeFromParent()},move(){},announce(){},float(){},heal(){},shake(){},windup(){},burst(){},strike(){},damage(){},unveil(){shown++;at=g.t}}
+ const run=keeperFight(e,g,0)
+ for(let k=0;k<1000;k++){g.t+=.03;if(k===300)e.hp=49;run(e,.03);if(shown&&g.t<at+2.9)assert(!e.zone,'it attacked while changing')}
+ assert.equal(shown,1)
+}
 assert(fair,'a move could not be walked out of')
 console.log('25 keeper moves and 12 champion moves can all be walked out of')

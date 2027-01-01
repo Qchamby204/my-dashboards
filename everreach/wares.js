@@ -32,7 +32,7 @@ function dress(m,kind,i,frame){
  c.customProgramCacheKey=()=>'wares';dressed.set(key,c);return c
 }
 // One copy with its lighter versions, each a single draw.
-function stand(asset,paint,steps){
+export function stand(asset,paint,steps){
  const lod=new T.LOD();asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{
   if(!o.isMesh)return;o.geometry.userData.shared=true
@@ -51,7 +51,7 @@ export async function refine(root,kind,i){
 // Each town's great landmark. Fire, stars and hearts burn low by day and bright after dark.
 const mood={sunvale:[1.12,1.15],copperwood:[1.35,1.4],frostmere:[1.05,1.1],starfall:[1.35,1.25],goldsteppe:[1.1,1.15],thornwild:[1.3,1.3],ashenrift:[1.45,1.2],dawnspire:[1.05,1.1]}
 const painted=new Map()
-function paint(o,name,[light,rich]){
+export function paint(o,name,[light,rich]){
  if(painted.has(name))return painted.get(name)
  const c=o.clone();c.userData={shared:true};c.metalness=0;c.roughness=.8;c.envMapIntensity=.6;c.side=T.FrontSide
  clearView(c,1.5);const cut=c.onBeforeCompile
@@ -64,7 +64,7 @@ function paint(o,name,[light,rich]){
  c.customProgramCacheKey=()=>'monument';painted.set(name,c);return c
 }
 // Rests a piece on the lowest ground under its base, so no corner hangs in the air.
-function rest(m,h,x,z,r,sink,turn,size){
+export function rest(m,h,x,z,r,sink,turn,size){
  let y=9e9;for(let k=0;k<8;k++)y=Math.min(y,h(x+Math.sin(k*.785)*r,z+Math.cos(k*.785)*r))
  m.position.set(x,Math.max(y,h(x,z)-sink),z);m.rotation.y=turn;m.scale.setScalar(size);return m
 }
