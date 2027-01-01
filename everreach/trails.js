@@ -59,12 +59,10 @@ export function begin(p,i,rnd=Math.random){
  const known=(p.zones||[i]).filter(k=>levels[k]<=p.level||k===i),steps=[],count=length(p.level)
  let at=i,last=''
  for(let j=0;j<count;j++){
-  const final=j===count-1,pool=(final?['riddle','map','warm']:['riddle','mirror','map','warm','dusk','who','who']).filter(k=>k!==last)
-  const kind=pool[any(pool.length,rnd)];let n
-  if(kind==='who'){const mine=folk.map((f,k)=>k).filter(k=>+folk[k][0][0]===at);n=mine[any(mine.length,rnd)]}
-  else n=any(kind==='riddle'||kind==='mirror'?3:kind==='dusk'?1:6,rnd)
-  // Never the same hole twice.
-  while(steps.some(({0:k,1:z,2:m})=>z===at&&m===n&&(k===kind||spotKind(k)===spotKind(kind))))n=kind==='who'?folk.findIndex((f,k)=>+f[0][0]===at&&!steps.some(({0:a,2:m})=>a==='who'&&m===k)):(n+1)%(spotKind(kind)==='riddle'?3:6)
+  // Never the same hole twice, and never a kind of step this land has run out of.
+  const left=kind=>{const used=steps.filter(({0:k,1:z})=>z===at&&spotKind(k)===spotKind(kind)).map(q=>q[2]),all=kind==='who'?folk.map((f,k)=>k).filter(k=>+folk[k][0][0]===at):kind==='dusk'?[0]:spotKind(kind)==='riddle'?[0,1,2]:[0,1,2,3,4,5];return all.filter(n=>!used.includes(n))}
+  const final=j===count-1,pool=(final?['riddle','map','warm']:['riddle','mirror','map','warm','dusk','who','who']).filter(k=>k!==last&&left(k).length)
+  const kind=pool[any(pool.length,rnd)],free=left(kind),n=free[any(free.length,rnd)]
   steps.push([kind,at,n]);last=kind
   const next=known.filter(k=>k!==at);if(next.length&&rnd()<.55)at=next[any(next.length,rnd)]
  }

@@ -13,8 +13,10 @@ export const tints=[
  // All three hidden places of a land.
  ['Straw gold','#d9b24a'],['Old bark','#6b4426'],['Fjord','#2d5f73'],['Starlight','#c9c3f5'],['Desert rose','#cf8d78'],['Mushroom cap','#b8a48c'],['Lava glass','#7a1420'],['Morning mist','#bcd3dc'],
  // The end of a treasure trail.
- ['Treasure gold','#ffc21f'],['Lagoon','#14b89a'],['Ink','#1b1e4b'],['Bubblegum','#ff9ccb'],['Old parchment','#e3cf9d'],['Blackcurrant','#54194f']
-].map(([name,hex],id)=>({id,name,hex,from:id<8?'Finish the '+land[id]+' chapter':id<16?'Defeat '+keepers[id-8]:id<20?'A special reward':id<28?'Find every secret place in '+land[id-20]:'At the end of a treasure trail'}))
+ ['Treasure gold','#ffc21f'],['Lagoon','#14b89a'],['Ink','#1b1e4b'],['Bubblegum','#ff9ccb'],['Old parchment','#e3cf9d'],['Blackcurrant','#54194f'],
+ // Ranks of the Arena.
+ ['Arena sand','#c49a5e'],['First blood','#b3101c']
+].map(([name,hex],id)=>({id,name,hex,from:id<8?'Finish the '+land[id]+' chapter':id<16?'Defeat '+keepers[id-8]:id<20?'A special reward':id<28?'Find every secret place in '+land[id-20]:id<34?'At the end of a treasure trail':'Rise through the ranks of the Arena'}))
 export const wearable=['head','shoulders','chest','hands','waist','legs','feet','back']
 export function owns(p,id){
  if(!tints[id])return false

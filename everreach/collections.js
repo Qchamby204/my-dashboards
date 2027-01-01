@@ -1,5 +1,8 @@
 import {hunters} from './stalkers.js'
 import {readings} from './inscriptions.js'
+import {bearer} from './deeds.js'
+import {allParts} from './words.js'
+import {champion,rankName} from './ladder.js'
 import {land,beasts,rare,keepers} from './lore.js'
 import {orders,slots,classes} from './gear.js'
 import {troves} from './troves.js'
@@ -61,11 +64,16 @@ export function catalog(p){
   row('The Grim',isGrim(p),'Beat '+grimNeed+' different keepers with the world set to Grim'),
   row('Word of Honour',(p.boasted?.won||0)>=10,'Keep ten boasts'),
   row('Hunts the Hunters',hunters.every(h=>p.stalked?.[h.id]?.won),'Beat all eight hunters for hire'),
-  row('Saw the Morning',!!p.night?.wins,'Last the Long Night')
+  row('Saw the Morning',!!p.night?.wins,'Last the Long Night'),
+  row(bearer(p)||'Bearer of a Named Weapon',!!bearer(p),'Finish all three deeds of a named weapon'),
+  row('Speaker of the Dawn',allParts(p)===24,'Learn all three parts of all eight Words of Dawn'),
+  row(champion(p)?rankName(p):'Grand Champion',champion(p),'Win all nine ranks of the Arena')
  ]
  return {Creatures,Landmarks,Secrets,Fish,Recipes,Armour,Feats,Lore:readings(p)}
 }
-const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl','Violet','Treasure gold','Blood red','Tavern brass','Dusk','Ember']
+const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl','Violet','Treasure gold','Blood red','Tavern brass','Dusk','Ember','Gold leaf','Black stone','Arena red']
+// The title the hero wears, for anybody who has to say it out loud.
+export function titleOf(p){const n=p.book?.award;if(!Number.isInteger(n)||n<0)return '';const f=catalog(p).Feats[n];return f?.done?f.name:''}
 export function equipAward(p,n){
  if(!Number.isInteger(n)||n!==-1&&!catalog(p).Feats[n]?.done)return false
  book(p).award=n
@@ -73,7 +81,7 @@ export function equipAward(p,n){
 }
 const picture=(page,k,done)=>page==='Fish'?fishPic(Math.floor(k/4),k%4,done):page==='Recipes'?recipePic(k,done?'':'unknown'):
  page==='Creatures'&&k%5<3?beastPic(k%5===2?[3,1,5,3,4,2,3,4][Math.floor(k/5)]:[0,1,2,3,0,2,1,4][Math.floor(k/5)],done):
- page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod','key','purse','smithing','purse','lantern','lantern'][k],done?'':'unknown'):''
+ page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod','key','purse','smithing','purse','lantern','lantern','smithing','book','purse'][k],done?'':'unknown'):''
 export function collectionPanel({p,pane,i,save}){
  let page='Notes'
  const button=(key,text,on=false)=>`<button class="edge" data-book="${key}" aria-pressed="${on}">${text}</button>`

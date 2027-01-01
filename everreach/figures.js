@@ -1,6 +1,7 @@
 // Sculpted bodies on the joints the game already moves. A model file carries its own
 // skeleton with the same names. Its rest pose is lined up with our joints, so every
 // attack, spell, stance and idle in motion.js drives it without new clips.
+import {kindle} from './kindle.js'
 import * as T from './three.js'
 import {request,ready} from './sculpt.js'
 import {lighten} from './thrift.js'
@@ -389,7 +390,7 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
   Promise.all(files.map(request)).then(put).finally(()=>{clearTimeout(late);show()})
  }
  if(bodies[arms]){
-  const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset)}
+  const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset,who?.gear?.weapon?.lit)}
   const got=ready(bodies[arms]);if(got)give(got);else request(bodies[arms]).then(give)
  }
  return model
@@ -539,7 +540,7 @@ function tide(m){
 const tick=()=>{clock.value=performance.now()/1000%600}
 
 // A set's weapons share one file: the sword on the right-hand joint, the shield on the left.
-function arm(model,asset){
+function arm(model,asset,lit){
  const l=model.userData.rig.limbs,hold={handr:l[0].weapon,handl:l[1].weapon}
  if(!hold.handr)return
  // A bow keeps its string, which each archer draws for themselves.
@@ -560,6 +561,7 @@ function arm(model,asset){
  model.userData.rig.keen=/wayfarer-axe/.test(asset.url)?1:-1
  // Weapons step down with the body that carries them.
  const steps=Math.max(...held.map(g=>g.userData.lod))
- model.userData.wield=k=>{for(const g of held)g.visible=g.userData.lod===Math.min(k,steps)}
+ const glow=lit?kindle(model,held,lit):null
+ model.userData.wield=k=>{for(const g of held)g.visible=g.userData.lod===Math.min(k,steps);glow?.()}
  if(model.userData.figure?.step)model.userData.wield(model.userData.figure.step)
 }
