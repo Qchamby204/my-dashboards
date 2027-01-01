@@ -273,6 +273,20 @@ function stretch(skeleton,S,key,tuck){
  const list=skeleton.boneInverses.map((m,i)=>new T.Matrix4().makeScale(...(tuck&&/^hand[rl]$/i.test(skeleton.bones[i].name)?[.001,.001,.001]:S(skeleton.bones[i].name))).multiply(m));drawn.set(k,list);return list
 }
 
+// How far the back of an outfit stands out behind the spine, so that a bow lies on it and not in it.
+const backs=new Map()
+function depth(asset,meshes){
+ if(backs.has(asset))return backs.get(asset)
+ const far=[]
+ for(const m of meshes){
+  if(m.userData.face||m.userData.lod)continue
+  const P=m.geometry.attributes.position,B=m.geometry.attributes.skinIndex,W=m.geometry.attributes.skinWeight,names=m.skeleton.bones.map(b=>b.name.toLowerCase()),v=new T.Vector3(),near=m.skeleton.boneInverses[names.indexOf('torso')]
+  if(near)for(let i=0;i<P.count;i+=3){let k=0;for(let j=1;j<4;j++)if(W.getComponent(i,j)>W.getComponent(i,k))k=j
+   const n=names[B.getComponent(i,k)];if(n!=='torso'&&n!=='cape')continue
+   v.fromBufferAttribute(P,i).applyMatrix4(near);if(Math.abs(v.x)<.2&&v.y>-.05&&v.y<.8&&v.z<0)far.push(-v.z)}
+ }
+ far.sort((a,b)=>a-b);const d=Math.min(.5,Math.max(.19,(far[Math.floor(far.length*.96)]||.2)*.96-.01));backs.set(asset,d);return d
+}
 
 // Suits differ a little in the length of a forearm or a shin. A borrowed piece takes the length of
 // the limb it goes on.
@@ -332,6 +346,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
   g.bind(new T.Skeleton(bones,shape?stretch(m.skeleton,own?n=>shape.S(n).multiply(match(limb(n),at,own)):shape.S,(stout[race]??1)+(own?name:''),!wear):m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.onBeforeRender=tick
   g.visible=!g.userData.lod;worn.push(g)
  }
+ if(f.cls===2&&!wear){const q=suit?.find(q=>q.worn>>7&1);f.spine=depth(q?.asset||asset,meshes.filter(m=>m.q===q).map(m=>m.mesh))}
  const helm=suit?.find(q=>q.worn&1)
  if(helm&&hollow.has(helm.name)&&!(helm.worn>>7&1)){const cap=new T.Mesh(skull,helm.name.startsWith('set-wayfarer')?leather:hood);cap.position.set(0,.13,-.05);if(cap.material===leather){cap.scale.set(1.16,1.3,1.1);cap.position.set(0,.125,-.04)}cap.userData.sculpted=true;f.head.add(cap)}
  const palms=wear?[]:fitHands(f,suit?.find(q=>q.worn>>3&1).name||name,flesh[race],{size:she?.92:1.04})

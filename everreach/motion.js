@@ -624,7 +624,7 @@ function between(model,f,time,busy){
   let waiting=asked&&asked!==s.asked
   if(waiting&&!s.kind){waiting=false;s.asked=asked;s.kind=asked.kind;s.start=max(asked.start,time);s.length=asked.length;s.since=time;s.w=0}
   else if(data.idles&&!s.kind&&time-s.since>6&&time>s.next){
-    s.kind=habits[s.turn++%habits.length];s.start=time;s.length=3.4;s.next=time+12
+    s.kind=habits[s.turn++%habits.length];if(f.slung>0&&s.kind==='heft')s.kind='gaze';s.start=time;s.length=3.4;s.next=time+12
   }
   if(!s.kind)return 0
   const q=(time-s.start)/s.length,cheer=s.kind==='triumph'
@@ -685,8 +685,8 @@ const stands=[
   {body:[.26,.02,.02],feet:[.14,.06,.004,1],hands:[{at:[-.41,.03,.12],to:[-.30,-.66,.68],lead:[-.55,-.6,-.4],open:.6},[.47,.17,.15,.06,.62,-.16,.7]]},
   // paladin: upright, hammer on the shoulder
   {body:[.14,-.05,.0],feet:[.10,.06,.002,1],hands:[[-.33,.30,.27,-.62,.10,.34,.8],[.46,.14,.17,.04,.42,-.10,.7]]},
-  // hunter: weight on one leg, bow across the thigh, a hand on the belt
-  {body:[.34,-.02,.05],feet:[.15,.045,.006,1],hands:[[-.38,.12,.24,.20,1.25,.30,.6],[.27,.05,.07,0,0,0,1.5]]},
+  // hunter: weight on one leg, bow on the back, a hand on the belt
+  {body:[.34,-.02,.05],feet:[.15,.045,.006,1],hands:[[-.37,.02,.07,0,0,0,.9],[.27,.05,.07,0,0,0,1.5]]},
   // rogue: low and coiled, one knife forward, one turned back
   {body:[.42,.26,.03],feet:[.26,.09,.055,1],hands:[{at:[-.36,.13,.24],to:[-.10,-.34,.93],lead:[-.4,-.9,0],open:.9},{at:[.27,.26,.38],to:[-.42,.34,.84],lead:[-.3,-.8,.3],open:.8}]},
   // mage: staff planted wide, the other palm lifted
@@ -701,7 +701,10 @@ const stands=[
   {body:[.22,.08,-.02],feet:[.16,.09,.018,1],hands:[{at:[-.43,.02,.14],to:[-.34,-.60,.70],lead:[-.3,-.8,-.4],open:.7},[.47,.15,.17,.05,.50,-.14,.7]]}
 ]
 function hold(f,i,w,h,x,y,z,to=h.to){
-  pointing.set(...to);leading.set(...h.lead)
+  pointing.set(...to)
+  // A bow is turned by where its back faces; the string is on the other side.
+  if(h.face)leading.set(...h.face).cross(pointing)
+  else leading.set(...h.lead)
   reach(f,i,w,h.at[0]+x,h.at[1]+y,h.at[2]+z,edged(f,pointing,leading),0,0,h.open)
 }
 // On guard and on the run a blade is carried, not swung about by the arm.
@@ -709,17 +712,18 @@ const sword={
   guard:{at:[-.40,.33,.30],to:[-.24,.80,.55],lead:[.35,-.3,.85],open:.8},
   run:{at:[-.42,.24,.14],to:[-.60,.44,.64],lead:[.2,-.8,.5],open:.8}
 }
-const bowed={at:[-.40,.17,.16],to:[-.15,.45,.88],lead:[-.8,.4,-.34],open:.7}
-const carries={0:[sword],1:[sword],8:[sword],2:[{run:bowed}],3:[
+// In a fight the bow stands upright beside the archer, string inwards, ready to be drawn.
+const bowed={at:[-.40,.26,.36],to:[-.16,.97,.16],face:[-.45,-.1,.88],open:.8}
+const carries={0:[sword],1:[sword],8:[sword],3:[
   {guard:{at:[-.36,.36,.36],to:[-.05,.50,.86],lead:[.3,-.8,.2],open:.9},run:{at:[-.40,.24,.12],to:[-.42,.10,.90],lead:[0,-1,0],open:.8}},
   {guard:{at:[.30,.28,.30],to:[-.30,.55,.78],lead:[-.3,-.8,.2],open:.9},run:{at:[.40,.24,.12],to:[.42,.10,.90],lead:[0,-1,0],open:.8}}]}
 const way=[0,0,0]
 function carryArms(f,time){
-  const list=carries[f.cls],g=f.gait||0,q=list[0].guard?f.flow?.ready||0:0,w=1-(1-g)*(1-q);if(w<.004)return
+  const list=carries[f.cls],g=f.gait||0,q=f.flow?.ready||0,w=1-(1-g)*(1-q);if(w<.004)return
   grip(f);chest.copy(f.body.quaternion)
   const fast=min(1,(f.flow?.speed||0)/5),swing=sin(f.flow?.phase||0)*g*(.09+.07*fast),breath=sin(time*1.9)*(1-g)
   list.forEach((c,i)=>{
-    const b=c.run,a=c.guard||b,s=i?1:-1
+    const b=c.run,a=c.guard,s=i?1:-1
     for(let k=0;k<3;k++)way[k]=mix(a.to[k],b.to[k],g)
     way[1]+=s*swing*.5
     held_.at=a.at.map((v,k)=>mix(v,b.at[k],g));held_.lead=a.lead.map((v,k)=>mix(v,b.lead[k],g));held_.open=mix(a.open,b.open,g)
@@ -727,6 +731,21 @@ function carryArms(f,time){
   })
 }
 const held_={}
+// Away from a fight the bow hangs on the back. The hand goes up over the shoulder to
+// fetch it or put it away. `f.slung` runs from 0, in the hand, to 1, on the back.
+const fetch={at:[-.38,.90,.07],to:[-.45,.88,-.1],face:[-.8,-.5,-.2],open:1.1}
+function shoulder(f,model,time,busy,hurry){
+  const data=model.userData,to=busy||data.ready||data.inHand?0:1,dt=clamp(time-(f.slungAt??time),0,.1)
+  f.slungAt=time;f.slung??=to
+  f.slung=to>f.slung?min(to,f.slung+dt/.55):max(to,f.slung-dt/(hurry?.16:.4))
+}
+function bowArm(f,time){
+  const k=f.slung,g=f.gait||0;if(k>=1)return
+  const swing=sin(f.flow?.phase||0)*g*.07,up=sin(PI*k)**2
+  grip(f);chest.copy(f.body.quaternion)
+  hold(f,0,1-ease(.3,1,k),bowed,0,.010*sin(time*1.9)*(1-g)+abs(swing)*.15,-swing)
+  if(up>.004)hold(f,0,up,fetch,0,0,0)
+}
 function atEase(f,w,time){
   const s=stands[f.cls];if(!s)return
   const {rig,body,head,cape}=f,[yaw,lean,tilt]=s.body,[step,width,sink,lead]=s.feet,breath=sin(time*1.9)
@@ -809,11 +828,14 @@ function act(model,f,time,move,phase=0,action=-1,hit=0,death=0,variant=0,extra={
   const rested=quiet&&model.userData.figure&&!f.trade&&!f.beast&&stands[f.cls]?(1-f.gait)*(1-(f.flow?.ready||0)):0,dt=clamp(time-(f.stoodAt??time-1),0,1);f.stoodAt=time
   f.stood=(f.stood||0)+(rested-(f.stood||0))*(1-Math.exp(-dt*(quiet?9:18)))
   const standing=f.stood>.004&&!(death>0)&&!(extra.roll>0)
-  const carrying=model.userData.figure&&!f.trade&&!f.beast&&carries[f.cls]&&!(death>0)&&!(extra.roll>0)&&(f.gait>.004||f.flow?.ready>.004)
+  const archer=f.cls===2&&model.userData.figure&&f.limbs[0].palm&&!f.trade
+  if(archer&&!(death>0)&&!(extra.roll>0))shoulder(f,model,time,attacking||model.userData.gesture&&f.rest?.kind==='triumph',attacking)
+  const carrying=model.userData.figure&&!f.trade&&!f.beast&&!(death>0)&&!(extra.roll>0)&&(archer?f.slung<1:carries[f.cls]&&(f.gait>.004||f.flow?.ready>.004))
   if(quiet&&!standing&&!carrying&&!(easing>.002)){layered.delete(f);return}
   layered.add(f)
-  if(carrying)carryArms(f,own)
+  if(carrying&&!archer)carryArms(f,own)
   if(standing)atEase(f,f.stood,own)
+  if(carrying&&archer)bowArm(f,own)
   if(easing>.002&&!(death>0)&&!(extra.roll>0))gesture(f,easing,time)
   if(quiet)return
   if(death>0)fall(f,clamp(death),variant)
