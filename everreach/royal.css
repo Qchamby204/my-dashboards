@@ -340,3 +340,12 @@ body{-webkit-touch-callout:none}
 @keyframes pip{0%{transform:rotate(45deg) scale(3);opacity:0}}
 @media (orientation:landscape){.unveil .words{left:auto;top:0;width:min(44%,380px);align-content:center;padding-bottom:var(--B);background:linear-gradient(90deg,#040a1400,#040a14c9 45%)}.unveil canvas{width:76%}.unveil .burst{right:24%}}
 
+
+/* The mount button takes the empty back row between fights. */
+#play #ride{--x:3.5;--y:1.68;position:absolute;right:calc(var(--R) + var(--ab)*var(--x));bottom:calc(var(--B) + 20px + var(--ab)*var(--y));width:var(--ab);height:var(--ab);padding:0;border-radius:50%;border:2px solid #b98f48;background:radial-gradient(circle at 50% 32%,#2b5069,#0b1b2b 72%);box-shadow:0 0 0 1px #05101a,0 2px 7px #0009;color:#ffe3a3;display:grid;place-items:center}
+#play #ride[hidden]{display:none}
+#play #ride svg{width:62%;height:62%}
+#play #ride.on{background:radial-gradient(circle at 50% 32%,#c8862c,#4a2608 76%);color:#fff3cf}
+#play #ride:active{filter:brightness(1.35)}
+.lefty #play #ride{right:auto;left:calc(var(--L) + var(--ab)*var(--x))}
+@media(max-height:540px) and (orientation:landscape){#play #ride{bottom:calc(var(--B) + 15px + var(--ab)*var(--y))}}

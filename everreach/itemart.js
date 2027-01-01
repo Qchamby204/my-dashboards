@@ -15,12 +15,12 @@ export function sheetFor(cls,tile,tier,rarity=3){
  const cut=plated.has(cls)?0:robed.has(cls)?1:2,own=sets[tier]||tailored[tier]?.[cut]
  return own?'items-'+own:rarity<2?'items-recruit-'+recruits[cls]:['items-plate','items-robe','items-leather'][cut]
 }
-function dyeTile(name,tile,colours,rarity){
+function dyeTile(name,tile,colours,rarity,dye,tier){
  const c=document.createElement('canvas');c.width=c.height=size
  const ctx=c.getContext('2d',{willReadFrequently:true}),img=art[name],k=img.naturalWidth/4,cell=tile>7?8:tile
  if(name==='items')repaint(ctx,img,tile,0,colours,false,size)
  else if(dyed.has(name))redye(ctx,img,tile,name.slice(6),colours,size)
- else if(rarity===1&&tile<8&&name.startsWith('items-recruit'))retone(ctx,img,cell,colours,size)
+ else if(tile<8&&(dye||rarity===1&&name.startsWith('items-recruit')))retone(ctx,img,cell,colours,size,tier)
  else{ctx.imageSmoothingQuality='high';ctx.drawImage(img,cell%4*k,Math.floor(cell/4)*k,k,k,0,0,size,size)}
  return c.toDataURL('image/webp',.92)
 }
@@ -31,12 +31,12 @@ export function picture(cls,item,rim){
  return '<span class="find r'+(item.rarity||0)+'"><i'+(item.slot==='weapon'&&item.rarity===4?' style="background-position:'+tileOf(cls,'weapon')%4*100/3+'% '+Math.floor(tileOf(cls,'weapon')/4)*100/3+'%"':artMark(cls,item,tileOf(cls,item.slot)))+'></i></span>'
 }
 // Marks an icon for dyeing. hydrate() paints it once it is on the page.
-export const artMark=(cls,item,tile)=>' data-dye="'+[cls,tile,item.tier||0,item.rarity||0,Math.round((item.level||60)/12)*12].join()+'"'
+export const artMark=(cls,item,tile)=>' data-dye="'+[cls,tile,item.tier||0,item.rarity||0,Math.round((item.level||60)/12)*12,item.dye??''].join()+'"'
 export function hydrate(root){
  if(typeof Image==='undefined')return
  let short=false
  root.querySelectorAll?.('i[data-dye]').forEach(e=>{
-  const key=e.dataset.dye,[cls,tile,tier,rarity,level]=key.split(',').map(Number);let url=done.get(key)
+  const key=e.dataset.dye,[cls,tile,tier,rarity,level]=key.split(',').map(Number),dye=key.split(',')[5]||null;let url=done.get(key)
   if(!url){
    const name=sheetFor(cls,tile,tier,rarity)
    if(!art[name]){
@@ -44,7 +44,7 @@ export function hydrate(root){
     if(!asked.has(name)){asked.add(name);sheet(name+'.webp').then(img=>{art[name]=img;const now=waiting;waiting=[];for(const r of new Set(now))hydrate(r)})}
     return
    }
-   url=dyeTile(name,tile,finery(cls,{tier,rarity,level}),rarity);if(done.size>160)done.clear();done.set(key,url)
+   url=dyeTile(name,tile,finery(cls,{tier,rarity,level,dye}),rarity,dye,tier);if(done.size>160)done.clear();done.set(key,url)
   }
   e.style.background='url('+url+') center/100% 100%';delete e.dataset.dye
  })
