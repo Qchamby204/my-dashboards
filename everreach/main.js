@@ -254,6 +254,8 @@ function showPreview(){
  if(waiting)remove(model);else{remove(leaving);leaving=model}
  previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{slot:s,tier:q.tier,rarity:3,level:60}])):initGear({...q}).gear
  model=dressed({...q,gear:previewGear})
+ // On the dais a hunter shows the bow in hand, not slung.
+ model.userData.inHand=true
  // Tall helms, wings and halos arrive with the sculpted body, so measure again then.
  const own=model,measure=()=>{if(preview===q&&model===own){own.updateMatrixWorld(true);const at=own.position.y;q.height=cl(new T.Box3().setFromObject(own,true).max.y-at,2.25,3.85);own.userData.tall=q.height}}
  measure();if(!model.userData.figure)model.userData.dressed=measure
