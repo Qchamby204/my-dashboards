@@ -1,5 +1,6 @@
 // Relics can be recognised on the hero. Each adds a small trophy to the armour piece it replaces.
 import {build} from './storyprops.js'
+import {wearCape} from './skillcape.js'
 const both=f=>[f(-1),f(1)].flat()
 const spikes=(n,f)=>Array.from({length:n},(_,i)=>f(i-(n-1)/2,i))
 // Where a slot hangs. A pair is drawn once for each limb, with s for its side.
@@ -47,6 +48,7 @@ const trophies={
 export const worn=gear=>Object.entries(gear).filter(([slot,i])=>i?.relic&&trophies[i.relic]&&place[slot]).map(([slot,i])=>[slot,i.relic])
 export function wearRelics(model,gear){
  const rig=model.userData.rig;if(!rig)return
+ wearCape(model,gear.back?.skillcape)
  for(const [slot,id] of worn(gear))for(const [node,side] of place[slot](rig)){
   if(!node)continue
   const s=side?1:-1,[out,up,on,size]=sit[slot],m=build(trophies[id](s));m.name='relic';m.position.set(out*s,up,on);m.scale.setScalar(size);m.castShadow=true;node.add(m)

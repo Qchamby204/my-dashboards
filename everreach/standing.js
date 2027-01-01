@@ -1,6 +1,6 @@
 import {jobs} from './townjobs.js'
 import {land} from './lore.js'
-import {stock} from './trades.js'
+import {spend} from './skills.js'
 import {banner,meter,pic} from './panelart.js'
 
 export const ranks=['Visitor','Neighbour','Resident','Steward','Lantern keeper']
@@ -54,9 +54,7 @@ export function townAction(ctx,key){
   rest();return 'Resting until the next change of light.'
  }
  if(key==='job'&&rank>=4&&!r.job&&near(p,place(a,i,j.site))){
-  const bag=stock(p)
-  if(bag[j.stock]<j.cost)return 'Bring '+j.cost+' '+j.stock+' to finish.'
-  bag[j.stock]-=j.cost
+  if(!spend(p,j.stock,j.cost))return 'Bring '+j.cost+' '+j.stock+' to finish.'
   r.job=true;s.task='';p.gold+=45
   return j.result+' · +45 gold'
  }

@@ -52,7 +52,7 @@ export function fishingGoal(p){
  const i=p.fishing?.track
  if(Number.isInteger(i)&&waters[i])return [land[i]+' pool','Follow the marker to fish',bank(i)]
 }
-export function fishingPanel({p,pane,i,climate:c,run,save,close}){
+export function fishingPanel({p,pane,i,climate:c,run,save,close,caught}){
  const book=catches(p),s=p.fishing
  let cancel
  const button=(id,label,look='edge')=>`<button class="${look}" data-fishing="${id}">${label}</button>`
@@ -82,7 +82,7 @@ export function fishingPanel({p,pane,i,climate:c,run,save,close}){
    const fish=bite(i,c)
    pane.scrollTop=0
    cancel=angle(pane,fish,result=>{
-    const msg=result==='caught'?record(p,fish):result==='lost'?'It slipped free. Try a shorter pull.':'Line retrieved.'
+    const msg=result==='caught'?record(p,fish)+(caught?.(fish)||''):result==='lost'?'It slipped free. Try a shorter pull.':'Line retrieved.'
     save();draw(msg)
    })
   }

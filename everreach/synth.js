@@ -324,6 +324,13 @@ export const effects={
  loot0:r=>chord([72,76,79],.06,.7,chime,r),loot1:r=>chord([72,76,79,84],.06,.8,chime,r),
  loot2:r=>chord([69,74,78,81,86],.062,1,chime,r),loot3:r=>chord([65,69,72,77,81,84,89],.064,1.3,chime,r),
  gather:r=>chord([79,86],.075,.6,chime,r),
+ // Work in the open, and the chimes for a level in a skill
+ pick:r=>add(add(metal(1180+160*r(),.34,r,.8),thud(.16,190,r,.7),.6),crackle(.28,60,r,1200,4200,.004),.4,.01),
+ snip:r=>add(shape(band(white(.16,r),t=>2600+3000*t,.9),t=>hump(t,.14,1.6)),crackle(.2,60,r,1800,5200,.003),.5,.03),
+ plop:r=>{let ph=0;return add(draw(.24,t=>{ph+=TAU*(260+620*t*4)/RATE;return sin(ph)*hump(t,.2,1.5)}),shape(band(white(.3,r),1500,.8),t=>exp(-t/.06)),.3,.03)},
+ timber:r=>add(crackle(1.1,46,r,300,1500,.012),shape(band(pink(1.2,r),t=>500-180*t,.9),t=>hump(t,1.2,2)),.7),
+ skillup:r=>add(chord([67,71,74,79,83,86],.085,1.5,chime,r),modal(1.6,98,[[1,.5,.9],[2,.3,.6],[3,.14,.4]]),.5),
+ mastery:r=>add(add(chord([55,62,67,71,74,79,83,86,91],.13,3,[[1,.7,1.5],[2,.22,.8],[2.76,.18,.5],[5.4,.06,.14]],r),modal(3.6,98,[[1,.6,2],[1.5,.3,1.4],[2,.34,1.2]]),.7),whoosh(1.2,500,4200,r,.6,0),.14),
  discover:r=>chord([62,69,74,78,81],.13,1.9,[[1,.7,1.1],[2.76,.2,.4],[5.4,.07,.12]],r),
  bell:r=>modal(4.2,196,[[.5,.35,2.6],[1,.7,1.9],[1.19,.36,1.3],[1.5,.24,.9],[2,.45,.9],[2.52,.2,.5],[3.01,.16,.36],[4.17,.1,.2]],.002),
  potion:r=>{

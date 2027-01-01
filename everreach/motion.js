@@ -99,6 +99,8 @@ const cuts={
   fore:{hands:[[-.60,.74,-.10],[-.06,.46,.50],[.46,.36,.16]],at:[.05,.12,1],way:[.92,-.34,0],back:2.2,on:1.75},
   // and back again, rising out to the right
   back:{hands:[[.26,.46,.34],[-.12,.46,.52],[-.62,.66,.06]],at:[-.05,.12,1],way:[-.90,.40,0],back:1.75,on:1.75},
+  // into a trunk, a little downwards
+  fell:{hands:[[-.60,.66,-.06],[-.06,.40,.50],[.40,.30,.24]],at:[.02,.06,1],way:[.97,-.24,0],back:1.95,on:1.4},
   // level and wide, for the turning finish
   wide:{hands:[[-.62,.52,-.06],[-.08,.42,.54],[.42,.36,.24]],at:[0,.06,1],way:[1,-.10,0],back:2.1,on:1.6},
   // straight down from overhead
@@ -614,6 +616,39 @@ function fall(f,d,variant){
 // while, and `userData.gesture={kind:'triumph',start,length}` asks for a cheer.
 // The weight eases, so walking off or striking never cuts one short with a jump.
 const habits=['heft','stretch','gaze']
+// Work with a tool, asked for by `userData.toil={kind,start,pace,turn}` and repeated until it is taken
+// away. harvest.js puts the tool where the weapon would be. The edge lands at .46 of every `pace`.
+function toil(f,w,time,o){
+  const {rig,body,head,cape}=f,age=max(0,time-o.start),q=(age/o.pace)%1,sy=rig.scale.y
+  grip(f)
+  if(o.kind==='fish'){
+    // Side on to the water, rod low, with a slow sway and a sharp lift when something bites.
+    const sway=.03*sin(age*1.3),bite=pulse(.9,.95,1,(age/1.8)%1)
+    plant(f,w,.2,0,.05,1,0,0,.04)
+    turn(body,w,.07-.12*bite,-.16+sway,0);turn(head,w,.14,.1,0);chest.copy(body.quaternion)
+    reach(f,0,w,-.2,.3+.1*bite,.42,.98-.3*bite+sway,.1,0,.7);reach(f,1,w,.1,.2+.1*bite,.36,0,0,0,.9)
+    return
+  }
+  const go=lash(.2,.46,q),bite=ease(.46,.56,q),off=ease(.6,1,q)
+  if(o.kind==='forage'){
+    const dip=.5+.5*sin(q*2*PI-1.4)
+    plant(f,w,.3,0,.07,1,0,.05,.3);rig.position.y-=sy*.3*w
+    turn(body,w,.78+.08*dip,-.1,0);turn(head,w,-.12,.08,0);chest.copy(body.quaternion)
+    reach(f,0,w,mix(-.42,.02,go)*(1-off)-.42*off,-.02-.12*go*(1-off),.56,.9,mix(.9,-.5,go)*(1-off)+.9*off,-1.1,.8)
+    reach(f,1,w,.2,-.1+.16*off,.58,0,0,0,.9)
+    if(cape)cape.rotation.x+=.5*w
+    return
+  }
+  // Drawn back, driven in, held for a moment, then pulled free.
+  const u=(go+.1*bite)*(1-off),deep=o.kind==='mine',wind=1-u
+  plant(f,w,.26,0,.08,1,0,.04*u,deep?.1:.07);rig.position.y-=sy*(deep?.1:.07)*w
+  turn(body,w,deep?mix(-.16,.36,u):mix(.02,.2,u),deep?mix(-.2,.06,u):mix(-.74,.34,u),0,'YXZ');turn(head,w,deep?mix(.1,-.2,u):-.1,deep?0:mix(.6,-.3,u),0);chest.copy(body.quaternion)
+  const keen=f.keen;f.keen=-1;cut(f,0,w,u,deep?cuts.down:cuts.fell);f.keen=keen
+  // The other hand slides along the haft, as it does on any long tool.
+  if(deep)reach(f,1,w,mix(.02,.06,u),mix(.98,.34,u),mix(.06,.5,u),0,0,0,.8)
+  else reach(f,1,w,mix(-.2,.12,u),mix(.56,.34,u),mix(.24,.46,u),0,0,0,.8)
+  if(cape)cape.rotation.x+=(.12+.16*wind)*w
+}
 function between(model,f,time,busy){
   const data=model.userData,s=f.rest??={since:time,next:0,turn:0,w:0,time,kind:'',start:0,length:1}
   const dt=time-s.time;s.time=time
@@ -828,15 +863,20 @@ function act(model,f,time,move,phase=0,action=-1,hit=0,death=0,variant=0,extra={
   const rested=quiet&&model.userData.figure&&!f.trade&&!f.beast&&stands[f.cls]?(1-f.gait)*(1-(f.flow?.ready||0)):0,dt=clamp(time-(f.stoodAt??time-1),0,1);f.stoodAt=time
   f.stood=(f.stood||0)+(rested-(f.stood||0))*(1-Math.exp(-dt*(quiet?9:18)))
   const standing=f.stood>.004&&!(death>0)&&!(extra.roll>0)
+  const job=model.userData.toil,step_=clamp(time-(f.toiledAt??time),0,.1);f.toiledAt=time
+  if(job)f.job=job
+  f.toiling=job&&!attacking&&!(death>0)?min(1,(f.toiling||0)+step_/.22):max(0,(f.toiling||0)-step_/.16)
+  const working=f.toiling>.002&&f.job&&!(death>0)&&!(extra.roll>0)
   const archer=f.cls===2&&model.userData.figure&&f.limbs[0].palm&&!f.trade
   if(archer&&!(death>0)&&!(extra.roll>0))shoulder(f,model,time,attacking||model.userData.gesture&&f.rest?.kind==='triumph',attacking)
   const carrying=model.userData.figure&&!f.trade&&!f.beast&&!(death>0)&&!(extra.roll>0)&&(archer?f.slung<1:carries[f.cls]&&(f.gait>.004||f.flow?.ready>.004))
-  if(quiet&&!standing&&!carrying&&!(easing>.002)){layered.delete(f);return}
+  if(quiet&&!standing&&!carrying&&!working&&!(easing>.002)){layered.delete(f);return}
   layered.add(f)
   if(carrying&&!archer)carryArms(f,own)
   if(standing)atEase(f,f.stood,own)
   if(carrying&&archer)bowArm(f,own)
   if(easing>.002&&!(death>0)&&!(extra.roll>0))gesture(f,easing,time)
+  if(working)toil(f,ease(0,1,f.toiling)*(1-f.gait),time,f.job)
   if(quiet)return
   if(death>0)fall(f,clamp(death),variant)
   else{
