@@ -4,6 +4,9 @@ import * as T from '../three.js'
 import * as S from '../skills.js'
 import {groves,raiseNodes,Harvest} from '../harvest.js'
 import {place} from '../choose.js'
+import {makeHero} from '../models.js'
+import {pose} from '../motion.js'
+import {fitHands} from '../hands.js'
 import {plots,stock} from '../trades.js'
 import {buildWorld,allowed,centres,poolAt} from '../world.js'
 import {mend} from '../saves.js'
@@ -54,10 +57,35 @@ for(let i=0;i<8;i++){
  const model=new T.Group(),h=new Harvest({p,get t(){return t},scene:new T.Scene(),model,ground:()=>0,remove(){},near:()=>near,shore:()=>true,busy:()=>false,say:m=>said.push(m),sound(){},on:(r,j)=>found.push(j.skill),show:e=>{e.m=new T.Group()},walk:(e,dt,stop)=>{p.x=e.x;p.z=e.z+stop;return false}})
  const run=s=>{for(let k=0;k<s*10&&h.job;k++){t+=.1;h.step(.1,false)}},tree=n.find(e=>e.skill==='wood'),fish=n.find(e=>e.poi==='shoal')
  assert.deepEqual(h.choices(tree).map(c=>c[0]),['Chop down','Keep chopping']);assert.equal(h.choices(fish).length,3)
+ // The same luck every time: a lucky run can fell every tree nearby before the five minutes are up.
+ const luck=Math.random;Math.random=seeded(11)
  h.begin(tree);run(900);assert.ok(!h.job&&tree.spent&&found.length>0,'one tree, then a stop');assert.match(h.examine(tree),/stump/);assert.match(h.refuse(tree),/stump/)
  found.length=0;h.begin(h.next(tree),{keep:true});run(200);assert.ok(h.job&&h.job.keep,'still going after 200 s');run(200);assert.ok(!h.job,'rests after five minutes');assert.ok(found.length>60)
  h.begin(fish,{method:'bait'});assert.ok(!h.job);assert.match(said.at(-1),/^Bait needs Fishing 6/)
- set(p,'fish',6);const was=fish.school;h.begin(fish,{method:'bait'});run(3000);assert.ok(!h.job&&fish.school!==was&&!fish.spent&&poolAt(fish.x,fish.z)<1.2)
+ set(p,'fish',6);const was=fish.school;h.begin(fish,{method:'bait'});run(3000);assert.ok(!h.job&&fish.school!==was&&!fish.spent&&poolAt(fish.x,fish.z)<1.2);Math.random=luck
+}
+// Every class, large and small, holds the tool all the way through each stroke, with both hands where the work
+// needs two, and the edge lands on the work. An archer's bow stays on the back.
+for(let cls=0;cls<9;cls++)for(const tall of [.82,1,1.1])for(const k of ['wood','mine','herb','fish'])for(const grade of [0,7]){
+ const p=hero({x:0,z:3,cls});set(p,k,S.gates[grade]);const model=makeHero({cls,race:0,name:'A',gear:{}}),f=model.userData.rig,e={x:0,z:0,i:0,skill:k,poi:'supply',name:k},name=[cls,tall,k,grade].join(' ')
+ model.userData.figure={};f.rig.scale.set(1.2,1.2*tall,1.2)
+ f.body.position.y=1.16   // the build of a sculpted hero
+ f.limbs.forEach((l,i)=>{l.arm.position.set(i?.25:-.25,.53,-.01);l.elbow.position.set(0,-.3,0);const hand=new T.Group();hand.name=i?'handL':'handR';hand.position.set(0,-.27,0);l.elbow.add(hand)});fitHands(f,'recruit-warrior','#c98')
+ let t=1;const h=new Harvest({p,get t(){return t},scene:new T.Scene(),model,ground:()=>0,remove(){},near:()=>[],shore:()=>true,busy:()=>false,say(){},sound(){},on(){},show(){},walk:(q,dt,stop)=>{if(p.z<=stop)return false;p.z=Math.max(stop,p.z-.1);return true}})
+ h.begin(e);let seen=0,hit=9
+ for(let n=0;n<260;n++){
+  if(h.job)h.job.next=1e9;h.step(1/60,false);model.position.set(p.x,0,p.z);model.rotation.y=p.angle;pose(model,t,false);h.carry();t+=1/60
+  const o=model.userData.toil,tool=h.held?.tool;if(!tool||t-o.start<1.3)continue
+  seen++;model.updateMatrixWorld(true);const q=((t-1/60-o.start)/o.pace)%1
+  for(const l of f.limbs){
+   if(l.palm.left&&k==='herb')continue
+   const at=tool.worldToLocal(l.palm.hand.localToWorld(new T.Vector3(l.palm.left?-.034:.034,-.092,0)));assert.ok(Math.hypot(at.x,at.z)<.14&&at.y>-.34&&at.y<.4,name+' hand off the haft '+at.toArray().map(v=>v.toFixed(2)))
+  }
+  if(cls===2)assert.ok(f.slung===1&&f.limbs[0].weapon.scale.x>.1,'the bow is on the back')
+  if((k==='wood'||k==='mine')&&q>.47&&q<.57){const E=h.job.edge,at=tool.localToWorld(new T.Vector3(-E[0],E[1],0));hit=Math.min(hit,Math.abs(Math.hypot(at.x,at.z)-h.job.face))}
+ }
+ assert.ok(seen>100,name+' has a tool');if(k==='wood'||k==='mine')assert.ok(hit<.12,name+' misses by '+hit)
+ h.stop();pose(model,t,false);assert.equal(h.held,null)
 }
 // Bait: fewer fish, and about the same experience for the time.
 for(const l of [6,40,99]){const p=hero();set(p,'fish',l);const g=S.grade(p,'fish'),r=S.chance(p,'fish',g,'bait')*S.worthOf(g,'bait')/S.chance(p,'fish',g)/S.worthOf(g);assert.ok(r>1&&r<1.1,'bait '+r)}

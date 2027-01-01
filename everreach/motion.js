@@ -4,7 +4,7 @@ import {Euler,Matrix4,Quaternion,Vector3} from './three.js'
 import {animateModel} from './models.js'
 import {feel} from './feel.js'
 import {express} from './expression.js'
-import {grasp,fingers,fletch} from './hands.js'
+import {grasp,fingers,fletch,palmAt} from './hands.js'
 
 const {abs,sin,cos,acos,atan2,hypot,min,max,PI}=Math
 const clamp=(x,lo=0,hi=1)=>min(hi,max(lo,x))
@@ -31,6 +31,7 @@ function turn(bone,weight,pitch,yaw,roll,order='XYZ'){
 // The upper arm and forearm have built-in offsets at rest. Construct the
 // shoulder frame from the requested hand location and an outward elbow pole,
 // then subtract those rest angles. Far NPCs have a single rigid arm instead.
+let bare=false   // arms that work with a tool leave the weapon alone
 function reach(f,index,w,hx,hy,hz,pitch=0,yaw=0,bank=0,open=.56){
   const {arm,elbow,weapon}=f.limbs[index],side=index?1:-1
   const parent=chest
@@ -60,7 +61,7 @@ function reach(f,index,w,hx,hy,hz,pitch=0,yaw=0,bank=0,open=.56){
   rot.setFromRotationMatrix(basis).premultiply(inv)
   rot.multiply(tool.setFromAxisAngle(axisX,rest))
   arm.quaternion.slerp(rot,w)
-  if(weapon){
+  if(weapon&&!bare){
     // The blade arc is independent of elbow flexion. Keep the edge on its
     // intended line and the face of a shield towards the opposing weapon.
     inv.copy(f.body.quaternion).multiply(arm.quaternion)
@@ -99,8 +100,6 @@ const cuts={
   fore:{hands:[[-.60,.74,-.10],[-.06,.46,.50],[.46,.36,.16]],at:[.05,.12,1],way:[.92,-.34,0],back:2.2,on:1.75},
   // and back again, rising out to the right
   back:{hands:[[.26,.46,.34],[-.12,.46,.52],[-.62,.66,.06]],at:[-.05,.12,1],way:[-.90,.40,0],back:1.75,on:1.75},
-  // into a trunk, a little downwards
-  fell:{hands:[[-.60,.66,-.06],[-.06,.40,.50],[.40,.30,.24]],at:[.02,.06,1],way:[.97,-.24,0],back:1.95,on:1.4},
   // level and wide, for the turning finish
   wide:{hands:[[-.62,.52,-.06],[-.08,.42,.54],[.42,.36,.24]],at:[0,.06,1],way:[1,-.10,0],back:2.1,on:1.6},
   // straight down from overhead
@@ -616,37 +615,85 @@ function fall(f,d,variant){
 // while, and `userData.gesture={kind:'triumph',start,length}` asks for a cheer.
 // The weight eases, so walking off or striking never cuts one short with a jump.
 const habits=['heft','stretch','gaze']
-// Work with a tool, asked for by `userData.toil={kind,start,pace,turn}` and repeated until it is taken
-// away. harvest.js puts the tool where the weapon would be. The edge lands at .46 of every `pace`.
+// Work with a tool, asked for by `userData.toil={kind,start,pace,...}` and repeated until it is taken away.
+// harvest.js says how far off the work is (`gap`, from the hero to its face) and how the tool is made (`edge`:
+// how far it cuts beside the haft, and how high up). The path of the tool is drawn first, so that the edge lands
+// on the work at .46 of every `pace`. Both arms then follow the haft.
+const S=.92   // the size of a tool in the hand
+const armWas=new Quaternion(),elbowWas=new Quaternion(),want=new Vector3(),place=new Vector3(),miss=new Vector3(),lies=new Vector3()
+// Brings a hand to a place on the haft, `along` pointing up it. The closed fingers sit off to one side of the
+// wrist, and by how much depends on the arm, so it is found by trying, starting from where it was last time.
+function take(f,i,w,to,axis,open){
+  const l=f.limbs[i],p=l.palm,by=p.by||=new Vector3();armWas.copy(l.arm.quaternion);elbowWas.copy(l.elbow.quaternion);bare=true
+  if(!p.busy)by.set(0,0,0)
+  for(let n=p.busy?4:14;n>=0;n--){want.copy(to).add(by);reach(f,i,1,want.x,want.y,want.z,0,0,0,open);miss.copy(to).sub(palmAt(f,l,axis,lies));if(n)by.addScaledVector(miss,.6).clampLength(0,.2)}
+  bare=false
+  // As the haft swings past the line of the arm the wrist rolls over quickly, but never in one jump.
+  if(p.turned&&p.busy)p.turned.rotateTowards(p.hand.quaternion,.38);else(p.turned??=new Quaternion()).copy(p.hand.quaternion)
+  if(w<1){l.arm.quaternion.copy(armWas.slerp(l.arm.quaternion,w));l.elbow.quaternion.copy(elbowWas.slerp(l.elbow.quaternion,w))}
+}
+// `grip` is where the origin of the tool is, `right` and `left` how far up the haft each hand sits.
+const gripAt=new Vector3(),up_=new Vector3(),lead_=new Vector3()
+function wield(f,w,right,left,open=.9,open2=.8){
+  const keen=f.keen;f.keen=-1;const q=edged(f,up_,lead_);f.keen=keen;up_.normalize()
+  f.using=w;const t=f.tool??={turn:new Quaternion(),at:0};t.turn.copy(q);t.at=right*S
+  take(f,0,w,place.copy(gripAt).addScaledVector(up_,right*S),up_,open)
+  if(left!=null){f.limbs[1].palm.loose=false;take(f,1,w,place.copy(gripAt).addScaledVector(up_,left*S),up_,open2)}
+}
+// A curve through where the hands are drawn back, a point on the way, and where the blow lands.
+const bend=(a,b,c,u)=>a*(1-u)*(1-u)+2*b*u*(1-u)+c*u*u
+const strokes={
+  // Felling: from over the right shoulder round into the trunk, a little downwards.
+  chop:{at:[-.84,.02,.52],way:[.52,-.26,.84],back:1.75,lift:.6,from:[-.28,.52,.2],by:[-.30,.44,.42],slide:[.30,.02],low:-.21,z:[.2,.62],high:1.1},
+  // A pick goes up over the head and comes straight down.
+  mine:{at:[-.38,-.1,.95],way:[.02,-1,-.1],back:2.1,lift:0,from:[-.2,.84,.2],by:[-.16,.96,.58],slide:[.24,.04],low:-.19,z:[.24,.66],high:.72}
+}
+const at_=new Vector3(),way_=new Vector3()
 function toil(f,w,time,o){
-  const {rig,body,head,cape}=f,age=max(0,time-o.start),q=(age/o.pace)%1,sy=rig.scale.y
-  grip(f)
+  const {rig,body,head,cape}=f,age=max(0,time-o.start),q=(age/o.pace)%1,sy=rig.scale.y,sz=rig.scale.z
+  const level=y=>(y-rig.position.y)/sy-body.position.y
+  if(!f.limbs[0].palm)return
   if(o.kind==='fish'){
-    // Side on to the water, rod low, with a slow sway and a sharp lift when something bites.
-    const sway=.03*sin(age*1.3),bite=pulse(.9,.95,1,(age/o.pace)%1)
-    plant(f,w,.2,0,.05,1,0,0,.04)
-    turn(body,w,.07-.12*bite,-.16+sway,0);turn(head,w,.14,.1,0);chest.copy(body.quaternion)
-    reach(f,0,w,-.2,.3+.1*bite,.42,.98-.3*bite+sway,.1,0,.7);reach(f,1,w,.1,.2+.1*bite,.36,0,0,0,.9)
+    // The cast: the rod goes back over the shoulder, whips forward and settles low over the water.
+    const back=pulse(.02,.42,.66,age),whip=pulse(.5,.68,1.15,age),tug=pulse(0,.16,.8,time-(o.tug??-9)),sway=.025*sin(age*1.3)
+    plant(f,w,.22,0,.05,1,0,-.03*tug,.04+.03*tug);rig.position.y-=sy*(.04+.03*tug)*w;rig.position.z=-.03*tug*sz*w
+    turn(body,w,.05-.1*back+.1*whip-.16*tug,-.2-.25*back+.16*whip+sway,0,'YXZ');turn(head,w,.1+.08*tug,.14+.2*back,0);chest.copy(body.quaternion)
+    const tilt=.98-1.25*back+.34*whip-.5*tug+sway          // from upright towards the water
+    up_.set(.06-.1*back,cos(tilt),sin(tilt));lead_.set(-1,0,0)
+    gripAt.set(-.15-.12*back,.1+.3*back+.1*tug,.3-.06*back+.03*whip-.03*tug)
+    wield(f,w,-.03,.27,.8,.7)
     return
   }
-  const go=lash(.2,.46,q),bite=ease(.46,.56,q),off=ease(.6,1,q)
+  const go=lash(.2,.46,q),off=ease(.6,1,q)
   if(o.kind==='forage'){
-    const dip=.5+.5*sin(q*2*PI-1.4)
-    plant(f,w,.3,0,.07,1,0,.05,.3);rig.position.y-=sy*.3*w
-    turn(body,w,.78+.08*dip,-.1,0);turn(head,w,-.12,.08,0);chest.copy(body.quaternion)
-    reach(f,0,w,mix(-.42,.02,go)*(1-off)-.42*off,-.02-.12*go*(1-off),.56,.9,mix(.9,-.5,go)*(1-off)+.9*off,-1.1,.8)
-    reach(f,1,w,.2,-.1+.16*off,.58,0,0,0,.9)
-    if(cape)cape.rotation.x+=.5*w
+    // Down on one knee. The left hand gathers the stems, the sickle hooks round them and is drawn home.
+    const sink=.44,z=clamp(o.gap/sz,.66,.9),aside=-sin(o.aside||0)*z,hook=go*(1-off),draw=ease(.42,.56,q)*(1-off),lift=pulse(.56,.72,.98,q)
+    plant(f,w,.34,0,.07,1,0,0,sink);rig.position.y-=sy*sink*w
+    turn(body,w,.62+.05*hook,-.12+.14*hook,0,'YXZ');turn(head,w,-.16,.06,0);chest.copy(body.quaternion)
+    const y=level(.42)
+    up_.set(mix(-.55,.12,hook),mix(.25,-.05,hook),1);lead_.set(1,-.1,-.2*hook)
+    gripAt.set(aside+mix(-.44,-.1,hook)-.06*draw,y+mix(.16,0,hook),mix(z-.42,z-.36,hook)-.12*draw)
+    wield(f,w,0,null,.9)
+    // The gathering hand opens as it goes back for the next stems.
+    f.limbs[1].palm.loose=q>.68||q<.1
+    take(f,1,w,place.set(aside+.07+.1*lift,y+.2+.12*lift,z-.03-.14*lift),up_.set(0,1,.15).normalize(),.9)
+    if(cape)cape.rotation.x+=.42*w
     return
   }
-  // Drawn back, driven in, held for a moment, then pulled free.
-  const u=(go+.1*bite)*(1-off),deep=o.kind==='mine',wind=1-u
-  plant(f,w,.26,0,.08,1,0,.04*u,deep?.1:.07);rig.position.y-=sy*(deep?.1:.07)*w
-  turn(body,w,deep?mix(-.16,.36,u):mix(.02,.2,u),deep?mix(-.2,.06,u):mix(-.74,.34,u),0,'YXZ');turn(head,w,deep?mix(.1,-.2,u):-.1,deep?0:mix(.6,-.3,u),0);chest.copy(body.quaternion)
-  const keen=f.keen;f.keen=-1;cut(f,0,w,u,deep?cuts.down:cuts.fell);f.keen=keen
-  // The other hand slides along the haft, as it does on any long tool.
-  if(deep)reach(f,1,w,mix(.02,.06,u),mix(.98,.34,u),mix(.06,.5,u),0,0,0,.8)
-  else reach(f,1,w,mix(-.2,.12,u),mix(.56,.34,u),mix(.24,.46,u),0,0,0,.8)
+  // Drawn back, driven in, held for a moment while the edge bites, then pulled free and lifted away.
+  const s=strokes[o.kind],deep=o.kind==='mine',u=go*(1-off),wind=1-u,free=go*off*(1-off)*4,jar=pulse(.455,.475,.56,q),E=(o.edge?.[0]??.27)*S,Y=(o.edge?.[1]??.64)*S
+  const sink=deep?mix(.03,.14,u):mix(.06,.12,u),dz=mix(-.05,.09,u)
+  plant(f,w,.3,.05*pulse(.16,.3,.46,q),.09,1,0,dz,sink);rig.position.y-=sy*sink*w;rig.position.z=dz*sz*w
+  turn(body,w,deep?mix(-.16,.42,u):mix(-.02,.2,u),deep?mix(-.16,.04,u):mix(-.82,.2,u),deep?0:mix(.06,-.05,u),'YXZ');turn(head,w,deep?mix(.12,-.16,u):mix(.04,-.08,u),deep?mix(.1,-.02,u):mix(.6,-.3,u),0);chest.copy(body.quaternion)
+  at_.fromArray(s.at).normalize();way_.fromArray(s.way);way_.addScaledVector(at_,-way_.dot(at_)).normalize()
+  const t=-s.back*wind
+  up_.copy(at_).multiplyScalar(cos(t)).addScaledVector(way_,sin(t));lead_.copy(way_).multiplyScalar(cos(t)).addScaledVector(at_,-sin(t))
+  up_.y+=s.lift*wind*wind
+  // Where the grip has to be for the edge to meet the work.
+  const far=(o.gap+.05)/sz;want.set(-sin(o.aside||0)*far,level(o.high??s.high),cos(o.aside||0)*far-dz).addScaledVector(at_,-Y).addScaledVector(way_,-E);want.z=clamp(want.z,s.z[0],s.z[1])
+  const {from:a,by:b}=s
+  gripAt.set(bend(a[0],b[0],want.x,u),bend(a[1],b[1],want.y,u)+.1*free+.012*jar,bend(a[2],b[2],want.z,u)-.05*free)
+  wield(f,w,mix(s.slide[0],s.slide[1],u),s.low)
   if(cape)cape.rotation.x+=(.12+.16*wind)*w
 }
 function between(model,f,time,busy){
@@ -865,7 +912,9 @@ function act(model,f,time,move,phase=0,action=-1,hit=0,death=0,variant=0,extra={
   const standing=f.stood>.004&&!(death>0)&&!(extra.roll>0)
   const job=model.userData.toil,step_=clamp(time-(f.toiledAt??time),0,.1);f.toiledAt=time
   if(job)f.job=job
-  f.toiling=job&&!attacking&&!(death>0)?min(1,(f.toiling||0)+step_/.22):max(0,(f.toiling||0)-step_/.16)
+  f.using=0
+  // An archer puts the bow away before taking up a tool.
+  f.toiling=job&&!attacking&&!(death>0)&&!(f.cls===2&&f.slung<1)?min(1,(f.toiling||0)+step_/.22):max(0,(f.toiling||0)-step_/.16)
   const working=f.toiling>.002&&f.job&&!(death>0)&&!(extra.roll>0)
   const archer=f.cls===2&&model.userData.figure&&f.limbs[0].palm&&!f.trade
   if(archer&&!(death>0)&&!(extra.roll>0))shoulder(f,model,time,attacking||model.userData.gesture&&f.rest?.kind==='triumph',attacking)

@@ -190,6 +190,13 @@ const make={
 }
 export const shaped=Object.keys(make)
 const shapes=new Map();let coat
+// How far the edge reaches from the haft, and how high up it is.
+const edges=new Map()
+export function edgeOf(skill,g=0){
+ const key=skill+g;if(edges.has(key))return edges.get(key)
+ const best=[0,0];toolModel(skill,g).traverse(o=>{const p=o.geometry?.attributes.position;if(p)for(let i=0;i<p.count;i++)if(-p.getX(i)>best[0]){best[0]=-p.getX(i);best[1]=p.getY(i)}})
+ edges.set(key,best);return best
+}
 // One shape for each tool is kept, and every hero shares it.
 export function toolModel(skill,g=0){
  g=max(0,min(7,g));const key=skill+g

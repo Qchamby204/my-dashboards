@@ -43,7 +43,7 @@ export function fitHands(f,name,skin,{size=1}={}){
  const [style,colour,metal,rough]=covers[name]||['bare',skin,0,.62],list=[]
  f.limbs.forEach((l,i)=>{
   const hand=l.elbow.getObjectByName(i?'handL':'handR'),kind=i===0||l.weapon&&f.cls===3?(slim.has(f.cls)?'fist':'broad'):l.weapon||f.cls===2?'fist':'open'
-  l.palm={hand,left:i,size,hole:holes[kind]}
+  l.palm={hand,left:i,size,hole:holes[kind],coat:[style,colour,metal,rough]}
   // An archer's hands rest open, and close on the bow and the string.
   const shapes_=f.cls===2?[kind,'open']:[kind];l.palm.kinds=shapes_.map(()=>new T.Group())
   shapes_.forEach((kind,n)=>{for(const far of [0,1]){
@@ -116,6 +116,35 @@ export function grasp(f){
    else p.hand.rotation.set(-.12,0,0)
   }else p.hand.rotation.set(-.12,0,0)
  }
+ labour(f)
+}
+// Hands at work with a tool. motion.js settles the arms first, one hand at a time: `palmAt` closes a hand
+// round a haft that runs along `axis` and answers where the haft then lies, both seen from the hips.
+export function palmAt(f,l,axis,to){
+ const p=l.palm;turnTo(p.hand,haft.copy(axis).applyQuaternion(world(f,l,own).invert()),0)
+ const h=holes.fist;to.set(p.left?-h[0]:h[0],h[1],0).multiplyScalar(p.size).applyQuaternion(p.hand.quaternion).add(p.hand.position)
+ return to.applyQuaternion(l.elbow.quaternion).add(l.elbow.position).applyQuaternion(l.arm.quaternion).add(l.arm.position).applyQuaternion(f.body.quaternion)
+}
+function gloved(p,i){
+ if(p.work)return p.work
+ const [style,colour,metal,rough]=p.coat
+ p.work=['fist','open'].map(kind=>{const m=new T.Mesh(made(style,kind,0,i,colour),coat(metal,rough));m.name='palm';m.castShadow=m.receiveShadow=true;m.layers.enable(CASTER);m.scale.setScalar(p.size);p.hand.add(m);return m})
+ return p.work
+}
+// `f.using` is how far the arms have gone over to the work, and `f.tool` how the tool lies. What is usually
+// carried is left as it was; `l.held` is where the tool goes, seen from the right forearm.
+function labour(f){
+ const w=f.using||0,on=w>.5
+ f.limbs.forEach((l,i)=>{
+  const p=l.palm;if(!p||!on&&!p.busy)return
+  if(w&&p.turned)p.hand.quaternion.slerp(p.turned,w)
+  p.busy=on;const q=gloved(p,i);q[0].visible=on&&!p.loose;q[1].visible=on&&!!p.loose
+  if(on)for(const k of p.kinds)k.visible=false;else if(!p.kinds[1])p.kinds[0].visible=true
+ })
+ const l=f.limbs[0],p=l.palm;if(!p||!on||!f.tool){l.held=null;return}
+ const h=l.held||={position:new T.Vector3(),quaternion:new T.Quaternion()}
+ h.quaternion.copy(world(f,l,own)).invert().multiply(f.tool.turn)
+ h.position.set(0,-f.tool.at,0).applyQuaternion(h.quaternion).add(up.set(holes.fist[0],holes.fist[1],0).multiplyScalar(p.size).applyQuaternion(p.hand.quaternion)).add(p.hand.position)
 }
 // One arrow, point forward, with the nock at the origin.
 let quill=null

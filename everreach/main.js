@@ -80,7 +80,7 @@ import {lighten} from './thrift.js'
 // Someone who is not the player: a townsperson if they have a trade, otherwise an adventurer.
 const someone=q=>{const m=makeHero(q);return q.trade?townsperson(m,q):adventurer(m,q)}
 const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),who:q})
-import {beside,astray,turnTo} from './sight.js'
+import {beside,aslant,astray,turnTo} from './sight.js'
 import {fleshed,prime,summon,faceOf} from './beasts.js'
 import {tradeOf} from './villagers.js'
 import {openTier,classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt,leanSwap,leanText,leanPowers} from './gear.js'
@@ -2387,6 +2387,10 @@ function besideMe(dt,reach){
  let want=0
  if(target?.m&&target.enemy&&!target.dead&&veil<.2&&(t<aggro||dist(p,target)<9)){
   ;[want,swingSide]=beside(Math.atan2(target.x-p.x,p.z-target.z)-yaw,dist(p,target),reach,swingSide,target.boss||target.grand)
+ }else if(!run&&harvest.job?.start){
+  // At work, the view comes round to where the hands and the tool can be seen. A finger on it has the last word.
+  const j=harvest.job;if(drag?.len)j.own=true
+  ;[want,swingSide]=j.own?[swing,swingSide]:aslant(Math.atan2(j.e.x-p.x,p.z-j.e.z)-yaw,j.skill==='fish'?.75:1.05,swingSide)
  }else swingSide=0
  if(!drag)swing+=(want-swing)*(1-Math.exp(-dt*3.2))
 }

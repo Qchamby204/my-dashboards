@@ -9,6 +9,13 @@ export function beside(off,d,reach,side=0,boss=false){
  side||=from<0?-1:1
  return [Math.max(-.72,Math.min(.72,from-side*clear)),side]
 }
+// How far to swing the view so that work straight ahead is seen from the side, past the hero's shoulder.
+export function aslant(off,by,side=0){
+ const from=Math.atan2(Math.sin(off),Math.cos(off))
+ if(Math.abs(from)>=by)return [0,0]
+ side||=from>.12?1:-1
+ return [Math.max(-1,Math.min(1,from-side*by)),side]
+}
 // Whether an enemy is out of sight, or not ahead of the hero. `half` is half the width of the view, in radians.
 export function astray(off,d,reach,half){
  off=Math.atan2(Math.sin(off),Math.cos(off))
