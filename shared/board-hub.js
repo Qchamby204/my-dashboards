@@ -168,7 +168,7 @@
     const sky = document.querySelector('.bh-sky'), facts = document.querySelector('.bh-facts');
     if (!sky || !facts) return;
     const bottom = facts.getBoundingClientRect().bottom + window.scrollY;
-    sky.style.setProperty('--bh-sky-h', Math.round(bottom + 58) + 'px');
+    sky.style.setProperty('--bh-sky-h', Math.round(bottom + 76) + 'px');
   }
 
   /* ── Rendering ─────────────────────────────────────────────────────────────────────── */
