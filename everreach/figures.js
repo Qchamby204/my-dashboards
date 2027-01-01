@@ -8,6 +8,7 @@ import {regalia,redyed,suits} from './regalia.js'
 import {finery} from './models.js'
 import {fitHands} from './hands.js'
 import {quicken} from './stirring.js'
+import {outline} from './light.js'
 import {parts,piece,open,hollow} from './pieces.js'
 import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
@@ -338,7 +339,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
  for(const {mesh:m,q,own} of meshes){
   const bones=m.skeleton.bones.map(b=>m.userData.hat&&b.name.toLowerCase()==='head'?stand:joint.get(b.name.toLowerCase())||f.body)
   tide(m.material);if(m.userData.face)m.material.color.setScalar(.84)   // faces sit in full sun
-  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,q.name,q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,q?.name||name,(q?q.item:who?.gear?.chest)?.tier||0);g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,q.name,q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,q?.name||name,(q?q.item:who?.gear?.chest)?.tier||0);if(lively)g.material=outline(g.material);g.castShadow=g.receiveShadow=true
   if(wear&&g.userData.face&&(worn_||!/^crown/i.test(m.name)))g.castShadow=false
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false

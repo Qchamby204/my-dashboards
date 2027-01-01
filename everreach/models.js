@@ -66,7 +66,7 @@ function lightKnot(parent,rank,x,y,z){
 }
 const PI=Math.PI, tau=2*PI, signs=[-1,1];
 // Cloth of the eight regions, from Sunvale to Dawnspire.
-const road=['#3f7d3a','#b8541f','#3d86c9','#6b3cb4','#cf9a26','#1c7468','#8c1a20','#efe5cf'];
+const road=['#3f7d3a','#b8541f','#3d86c9','#6b3cb4','#cf9a26','#1c7468','#9fb3c4','#efe5cf'];
 const glowDye=['#f5c579','#8fff74','#50baff','#e282ff','#ffba19'];
 function part(parent,name,x=0,y=0,z=0){
   const node=new T.Group();node.position.set(x,y,z);node.name=name;parent.add(node);

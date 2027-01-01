@@ -46,7 +46,8 @@ import * as T from './three.js'
 import {tend,warm} from './sculpt.js'
 import {Quiet,partyOpen,needy,tucked} from './quiet.js'
 import {castSun,gradeColour,casts} from './sun.js'
-import {skyMood,relief} from './light.js'
+import {skyMood,relief,edgeHero} from './light.js'
+import {Treads,complete} from './treads.js'
 import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
@@ -115,7 +116,7 @@ let waiting=null,banner=null
 function announce(msg,sub='',ms=2400){
  if(chat){waiting=[msg,sub,ms];return}
  clearTimeout(noticeTime);banner={msg,sub,ms,at:t};html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
-let critters,festival,incidental
+let critters,festival,incidental,treads
 const scape=new Soundscape(),climate=new Climate()
 let showers,motes,grass
 // The bridge between the running game and the people who live in it.
@@ -183,7 +184,7 @@ function init3d(){
  paintGround(!!context);drawArms(!!context)
  if(context)lend(renderer,()=>worldScene?.environment)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();if(context){const add=worldScene.add;worldScene.add=function(...o){for(const k of o)if(k?.traverse)warm(k);return add.apply(this,o)}};stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
+ resize();worldScene=new T.Scene();if(context){const add=worldScene.add;worldScene.add=function(...o){for(const k of o)if(k?.traverse)warm(k);return add.apply(this,o)}};stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);treads=new Treads({hero:()=>model,tier:()=>complete(look(p)),slope:(x,z)=>run?null:[(ground(x+.3,z)-ground(x-.3,z))/.6,(ground(x,z+.3)-ground(x,z-.3))/.6]});critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -2009,6 +2010,7 @@ function loop(now){
   grass?.update(t,camera,model.position,here(),level,climate.report.wind,[p,...near.filter(e=>e.m&&!e.wait&&!e.dead&&(e.enemy||e.ally||e.folk)&&dist(e,p)<16).slice(0,5)],calm())
   if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level,camera})}
  }else{applyLight(null);if(ui==='create')skyMood.fog=.12;grass?.hide();critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false;motes.hide()}
+ edgeHero(run||!p?0:here(),!!run||ui==='create',run?0:climate.night);treads?.update(scene,t,ui==='play'&&renderer.isWebGLRenderer,calm()||!level)
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)
  else spells.reset()
