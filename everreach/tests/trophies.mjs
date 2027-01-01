@@ -18,7 +18,7 @@ p.dyed={chest:5};assert.equal(withTint(p,'chest',p.gear.chest),p.gear.chest,'a d
 for(let i=16;i<20;i++){assert.equal(weeklyTint(p),i);assert.ok(grantTint(p,i));assert.ok(!grantTint(p,i))}
 assert.equal(weeklyTint(p),null);assert.equal(grantTint(p,99),false)
 // A mount from each keeper.
-assert.equal(mounts.length,8);assert.equal(new Set(mounts.map(m=>m.name)).size,8);assert.ok(pace>1&&pace<1.6)
+assert.equal(mounts.length,11);assert.equal(new Set(mounts.map(m=>m.name)).size,11);assert.ok(pace>1&&pace<1.6)
 p=hero();assert.equal(chosen(p),null);p.bosses=[1,4];assert.deepEqual(stable(p).map(m=>m.id),[1,4]);assert.equal(chosen(p),4)
 p.steed=1;assert.equal(chosen(p),1);p.steed=7;assert.equal(chosen(p),4,'a mount that is not owned is never ridden');p.steeds=[7];assert.ok(hasMount(p,7));assert.equal(chosen(p),7)
 // Damaged and older saves still load, and good choices are kept.
@@ -29,4 +29,7 @@ for(const slot of wearable)assert.notEqual(slot,'weapon')
 // Nothing else may end up on horseback: fights, doors and talks all set the hero down.
 const main=readFileSync(new URL('../main.js',import.meta.url),'utf8')
 assert.match(main,/if\(steed&&\(death\|\|held\(\)\|\|busyHands\(\)\)\)unseat\(\)/);assert.match(main,/function stopScene\(\)\{\n clearUnits\(\);unseat\(\)/)
-console.log('Trophies passed: 20 dyes, 8 mounts')
+// Three more for other deeds, read from what the save already remembers.
+{const q={bosses:[0,1,2,3,4,5,6,7],rares:[],spire:19};assert.ok(![8,9,10].some(id=>hasMount(q,id)),'keepers do not win the last three')
+q.spire=20;assert.ok(hasMount(q,9));q.rares=[0,1,2,3,4,5,6,7];assert.ok(hasMount(q,10));assert.ok(!hasMount(q,8));assert.ok(mounts.every(m=>m.from&&!/undefined/.test(m.from)))}
+console.log('Trophies passed: 20 dyes, 11 mounts')

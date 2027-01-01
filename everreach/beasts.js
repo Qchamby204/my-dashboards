@@ -4,7 +4,7 @@
 //   fleshed(model,who)   dresses a creature from makeBeast() when its file is here
 import * as T from './three.js'
 import {request,ready,hot} from './sculpt.js'
-import {seconds,secondKinds} from './lore.js'
+import {seconds,secondKinds,rare} from './lore.js'
 
 const FILES={
  Briarwolf:{url:'models/briarwolf.glb?v=b40289f812ca'},
@@ -37,7 +37,23 @@ const FILES={
  Gildback:{url:'models/gildback.glb?v=026b516f122c'},
  Sporeling:{url:'models/sporeling.glb?v=6e46600c6fa5'},
  Cinderling:{url:'models/cinderling.glb?v=1b639aefb9e9'},
- Halowarden:{url:'models/halowarden.glb?v=3a51b61ba9d7'}
+ Halowarden:{url:'models/halowarden.glb?v=3a51b61ba9d7'},
+ // The rare champion of each land, in the order of `rare` in lore.js.
+ 'Palestride':{url:'models/palestride.glb?v=f9e56d748445',size:1.25},
+ 'Redtusk':{url:'models/redtusk.glb?v=149608b13a09',size:1.7},
+ 'Glacierwing':{url:'models/glacierwing.glb?v=ec5730e3ce82',size:1.4},
+ 'Hollowstar':{url:'models/hollowstar.glb?v=9cdea04fed21',size:1.6},
+ 'Sablesnout':{url:'models/sablesnout.glb?v=23c2a2906a09',size:1.6},
+ 'Bluecrest':{url:'models/bluecrest.glb?v=d72f8629ad6d',size:1.6},
+ 'Cinderjaw':{url:'models/cinderjaw.glb?v=345f2be8ef90',size:1.5},
+ 'The Glass Drake':{url:'models/glassdrake.glb?v=7f303455d04f',size:1.45},
+ // The warlock's servants, on two legs.
+ Wisp:{url:'models/wisp.glb?v=58d546d735ef'},
+ Wraith:{url:'models/wraith.glb?v=48ed95b79646'},
+ // Seen only under a saddle.
+ Gravemane:{url:'models/m-steed.glb?v=cd8901a413e9'},
+ Emberwing:{url:'models/m-drake.glb?v=43a0099581ee'},
+ Marrowfang:{url:'models/m-bonewolf.glb?v=b0fc15d58cf4'}
 }
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
@@ -51,7 +67,7 @@ export function fileFor({name='',kind=0,i=0,boss=false}){
 const faces=Object.values(FILES)
 export function faceOf(e){
  const n=e.kind==null?-1:faces.indexOf(fileFor(e))
- return n<0?'':'background:url(foes.webp) '+n%7*100/6+'% '+Math.floor(n/7)*25+'%/700% 500%'
+ return n<0?'':'background:url(foes.webp) '+n%7*100/6+'% '+Math.floor(n/7)*20+'%/700% 600%'
 }
 // Fetch a land's creatures on arrival, so none changes shape in front of you.
 const lords=['Cairnmaw','The Copper Hart','Skeld the Pale','Vesper','Aurum','Mother Thorn','The Bellows','Asterion']
@@ -61,6 +77,7 @@ export function prime(i){
  const common=[fileFor({kind:kinds[i],i}),fileFor({name:seconds[i],kind:secondKinds[i],i})],lord=FILES[lords[i]]
  for(const def of new Set(common))if(def)request(def.url)
  // The land's keeper stands in its dungeon, so it can follow once the road is walkable.
+ setTimeout(()=>{if(primed===i)request(FILES[rare[i]].url)},6000)?.unref?.()
  if(lord)setTimeout(()=>{if(primed===i)request(lord.url)},20000)?.unref?.()
 }
 // The raid's five are fetched as the party gathers.
