@@ -67,12 +67,13 @@ assert(run.crawl);for(let i=0;i<60&&!death;i++)play()
 assert(run.crawl.objective)
 leaveRun(false);assert.equal(run,null)
 console.log('Opening hunt, trail, both of Talan\u2019s routes, dungeon and return passed')
+// The Tower and the Battleground are played to the end in tests/spire.mjs and tests/strife.mjs. Here: the rooms fought in waves.
 for(const cls of [0,1,2,3,4,5,6,7,8]){
  player(cls)
- launch('Tower',true)
+ launch('Heroic',true)
  for(let i=0;i<1500&&!run.done&&!death;i++)play()
  assert(run.done||death,'encounter hung')
- console.log(classes[cls],'solo tower',run.done?'won':'fell','wave',run.wave,'loot',p.inventory.length)
+ console.log(classes[cls],'solo Heroic',run.done?'won':'fell','wave',run.wave,'loot',p.inventory.length)
  leaveRun(false)
 }
 for(let tier=1;tier<=8;tier++){
@@ -80,12 +81,12 @@ for(let tier=1;tier<=8;tier++){
  p.maxTier=tier;selectedTier=tier
  if(tier>1)for(let slot of slots.slice(0,8))p.gear[slot]=give(p,{slot,tier:tier-1})
  p.talents=[5,5,5,5,5,1,1,0,3,0,0,0,0];restat();p.hp=st.maxHp
- launch('Tower',true)
+ launch('Heroic',true)
  for(let i=0;i<2200&&!run.done&&!death;i++)play()
  console.log('Tier',tier,run.done?'won':'fell',p.hp,st.maxHp)
  leaveRun(false)
 }
-for(const m of ['Heroic','Raid','Battleground','Vault']){
+for(const m of ['Heroic','Raid','Vault']){
  player(4)
  launch(m,m==='Vault')
  for(let i=0;i<2400&&!run.done&&!death;i++)play()
