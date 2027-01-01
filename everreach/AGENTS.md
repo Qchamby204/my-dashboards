@@ -138,6 +138,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Words of Dawn | `words.js` (walls, parts, shouts). Hold the attack button to shout. A new wall must pass `tests/legend.mjs` |
 | Weapons that grow | `deeds.js` (deeds, levels, title), `kindle.js` (the glow and the trail). `witness()` in `main.js` reports what the hero did |
 | Saved outfits | `outfits.js`; the page is in `gear.js`. A new dye raises the limit in `outfits.js` and `saves.js` |
+| Page zoom in Safari | `zoom.js`. Use `touch-action:pan-x pan-y` on buttons, never `manipulation`, which allows a pinch. Checked by `tests/zoom.mjs` |
 
 Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.
 
