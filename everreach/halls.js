@@ -40,6 +40,13 @@ export class Hall{
   const calm=hue=>'#'+new T.Color(hue).lerp(new T.Color('#ffe9cf'),.42).getHexString()
   this.field=plain?null:lightField(look.box,look.hold,look.lamps.map(([x,y,z,c,k,r])=>[x,y,z,calm(c),k,r]),look.dim)
   this.stone=plain?new T.MeshBasicMaterial({vertexColors:true}):stoneMaterial(this.field,{moss:look.moss,grown:look.grown??0,gloss:look.gloss??.4})
+  // Whatever stands outside the floor and behind the hero is left undrawn, so the camera can back
+  // out through a wall. look.open gives the floor's half width, half length or radius, and the
+  // height below which the ground stays.
+  if(!plain&&look.open){const {x=99,z=99,r=99,low=.12}=look.open,m=this.stone,was=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);this.aside={value:new T.Vector4(0,0,0,0)}
+   m.onBeforeCompile=s=>{was.call(m,s);s.uniforms.aside=this.aside;s.uniforms.edge={value:new T.Vector4(x,z,r,low)}
+    s.fragmentShader='uniform vec4 aside,edge;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(vAt.y>edge.w&&(abs(vAt.x)>edge.x||abs(vAt.z)>edge.y||length(vAt.xz)>edge.z)&&dot(vAt.xz-aside.xy,aside.zw)>0.)discard;')}
+   m.customProgramCacheKey=()=>key()+'|open'}
   this.q=new Quarry(look.seed||7,18);this.rnd=()=>this.q.rnd()
  }
  r(a,b){return this.q.range(a,b)}
@@ -86,6 +93,7 @@ export class Hall{
  }
  tick(t,p,camera,level=1){
   if(this.field)this.field.now.value=t
+  if(this.aside&&camera){const u=camera.position.x-p.x,v=camera.position.z-p.z,d=hypot(u,v)||1;this.aside.value.set(p.x,p.z,u/d,v/d)}
   this.air?.tick(t,p.x,p.z);this.sky?.(t,camera)
   if(camera&&!this.plain)settle(this.stone,camera,level)
   for(const [o,v,axis='y'] of this.turning)o.rotation[axis]=t*v

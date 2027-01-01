@@ -54,7 +54,7 @@ for(let n=0;n<names.length;n++){
 }
 {const stage=new T.Scene(),step=openCourt(stage,8,{hue:'#68c5ff',tier:1,region:0,hero:()=>({x:0,z:9}),detail:()=>1});for(let i=0;i<400&&!stage.children.some(o=>o.name==='court 8');i++)await new Promise(r=>setTimeout(r,5))
  dressScene(stage,false);const monster=makeBeast(3,0,true);stage.add(monster);camera.position.set(0,3.3,15);camera.lookAt(0,1.6,7);step(1,camera);check(stage)}
-assert.equal(within({x:0,z:9},0,16),1);assert.ok(within({x:0,z:16},0,24)<.5)
+assert.equal(within({x:0,z:9},0,16),1);assert.ok(within({x:0,z:16},0,40)<.5)
 console.log('10 great rooms passed')
 for(let cls=0;cls<classes.length;cls++)for(let i=1;i<=8;i++){
  const gear=Object.fromEntries(slots.map(s=>[s,{tier:s==='weapon'?0:i,rarity:s==='weapon'?4:3,level:60}]))

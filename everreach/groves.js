@@ -1,6 +1,6 @@
 // Trees, bushes, stones and crystals for the seven regions beyond Sunvale.
 // world.js sows them and shows plain ones until models/wild.glb arrives.
-// Trees and stones are by Quaternius (CC0). Crystals are cut here.
+// Trees are by Quaternius (CC0). Stones come from boulders.js. Crystals are cut here.
 import {cleared} from './lairs.js'
 import * as T from './three.js'
 import {request} from './sculpt.js'
@@ -9,6 +9,7 @@ import {centres} from './world.js'
 import {WILD} from './hamlet.js'
 import {Grove,openKit,dressMaterial} from './joiner.js'
 import {paintTile} from './water.js'
+import {quarry,rockTone} from './boulders.js'
 const {PI,sin,cos,hypot,floor}=Math,TAU=PI*2
 let seed=11
 const rnd2=(x,z)=>{const v=sin(x*12.9898+z*78.233)*43758.5453;return v-floor(v)}
@@ -16,13 +17,13 @@ const rnd=()=>{seed=seed+0x6D2B79F5|0;let v=Math.imul(seed^seed>>>15,1|seed);v=v
 // What grows where. Trees are [model, size, share]. Great trees stand by the roads.
 const N='Tone_CommonTree_',W='Tone_TwistedTree_',P='Tone_Pine_'
 const lands=[null,
- {tree:[[N+1,1.2],[N+3,1.15],[W+3,.46]],great:[W+1,.74],fir:[P+2,1.2],leaf:['#f0761e','#e2521c','#ffa327','#c93a1c','#ffbe3a'],crown:['#ff8a1f','#ffb02e','#e8501c'],pine:['#a85a24','#c2702a'],bush:['#d9591f','#e88a26','#b8431d'],rock:['#b89a88','#a5867a']},
- {tree:[['Snow_Pine_2',1.2],['Snow_Pine_4',1.2]],great:['Snow_Pine_5',1.75],fir:['Snow_Pine_4',1.3],leaf:['#3f8f8c','#357a86','#4a9a86'],crown:['#3f8f8c'],pine:['#357a86','#2f6f80'],bush:['#4a8f8e','#5a9c9c'],rock:['#a9bdd0','#93abc4'],snow:true,gems:.22,gem:['#6fd6ff','#a4ecff','#58b4f4']},
- {tree:[[N+2,1.2],[W+3,.48],[N+5,1.15]],great:[W+1,.76],fir:[P+4,1.25],leaf:['#a04be0','#c65fe0','#7c4ae6','#e07ad8'],crown:['#d76cf0','#b255f2','#f08ae0'],pine:['#5a43c0','#6b4fd0'],bush:['#9a52d8','#c069dc'],rock:['#8f86b8','#7a72a8'],gems:.55,gem:['#b46bff','#ff7ae6','#7b7bff']},
- {tree:[[W+3,.44,1.35],[N+5,1.05,1.3]],great:[W+3,.72,1.3],fir:[W+1,.4,1.3],leaf:['#c9b02c','#a9a832','#dfc038','#b59a28'],crown:['#d8bc34','#c0ac30'],pine:['#a39a30','#b8a634'],bush:['#b8a236','#cbb040'],rock:['#d59a72','#c4845e']},
- {tree:[[N+1,1.3],[W+1,.46],[N+2,1.3]],great:[W+1,.86],fir:[P+5,1.35],leaf:['#1f9c58','#2fb566','#188a5a','#4cc060'],crown:['#28a860','#3cbc66'],pine:['#1c7a56','#23885a'],bush:['#27a45c','#3cb868'],rock:['#8aa596','#78948a'],shrooms:.3},
- {tree:[[W+3,.46],[W+1,.42]],great:[W+1,.7],fir:[P+5,1.2],leaf:['#b01c16','#d8341a','#8e1418','#f05a1c'],crown:['#d42a18','#f2601c'],pine:['#5e1c22','#7a2422'],bush:['#a8261c','#d0461e'],rock:['#6a5a66','#594b58'],gems:.34,gem:['#ff3a14','#ff7a1c','#ff2a2a']},
- {tree:[[N+3,1.2],[N+1,1.2],[W+3,.46]],great:[W+1,.76],fir:[P+2,1.25],leaf:['#3cc4b8','#5cd6c0','#36a8c0','#8ee0c4'],crown:['#ffd45c','#ffe28a','#ffc23c'],pine:['#2c98a4','#36a8ac'],bush:['#46c4b4','#f0c850'],rock:['#c4d4de','#b0c4d2'],gems:.42,gem:['#49dcff','#ffd75a','#8ff0ff']}]
+ {tree:[[N+1,1.2],[N+3,1.15],[W+3,.46]],great:[W+1,.74],fir:[P+2,1.2],leaf:['#f0761e','#e2521c','#ffa327','#c93a1c','#ffbe3a'],crown:['#ff8a1f','#ffb02e','#e8501c'],pine:['#a85a24','#c2702a'],bush:['#d9591f','#e88a26','#b8431d']},
+ {tree:[['Snow_Pine_2',1.2],['Snow_Pine_4',1.2]],great:['Snow_Pine_5',1.75],fir:['Snow_Pine_4',1.3],leaf:['#3f8f8c','#357a86','#4a9a86'],crown:['#3f8f8c'],pine:['#357a86','#2f6f80'],bush:['#4a8f8e','#5a9c9c'],snow:true,gems:.22,gem:['#6fd6ff','#a4ecff','#58b4f4']},
+ {tree:[[N+2,1.2],[W+3,.48],[N+5,1.15]],great:[W+1,.76],fir:[P+4,1.25],leaf:['#a04be0','#c65fe0','#7c4ae6','#e07ad8'],crown:['#d76cf0','#b255f2','#f08ae0'],pine:['#5a43c0','#6b4fd0'],bush:['#9a52d8','#c069dc'],gems:.55,gem:['#b46bff','#ff7ae6','#7b7bff']},
+ {tree:[[W+3,.44,1.35],[N+5,1.05,1.3]],great:[W+3,.72,1.3],fir:[W+1,.4,1.3],leaf:['#c9b02c','#a9a832','#dfc038','#b59a28'],crown:['#d8bc34','#c0ac30'],pine:['#a39a30','#b8a634'],bush:['#b8a236','#cbb040']},
+ {tree:[[N+1,1.3],[W+1,.46],[N+2,1.3]],great:[W+1,.86],fir:[P+5,1.35],leaf:['#1f9c58','#2fb566','#188a5a','#4cc060'],crown:['#28a860','#3cbc66'],pine:['#1c7a56','#23885a'],bush:['#27a45c','#3cb868'],shrooms:.3},
+ {tree:[[W+3,.46],[W+1,.42]],great:[W+1,.7],fir:[P+5,1.2],leaf:['#b01c16','#d8341a','#8e1418','#f05a1c'],crown:['#d42a18','#f2601c'],pine:['#5e1c22','#7a2422'],bush:['#a8261c','#d0461e'],gems:.34,gem:['#ff3a14','#ff7a1c','#ff2a2a']},
+ {tree:[[N+3,1.2],[N+1,1.2],[W+3,.46]],great:[W+1,.76],fir:[P+2,1.25],leaf:['#3cc4b8','#5cd6c0','#36a8c0','#8ee0c4'],crown:['#ffd45c','#ffe28a','#ffc23c'],pine:['#2c98a4','#36a8ac'],bush:['#46c4b4','#f0c850'],gems:.42,gem:['#49dcff','#ffd75a','#8ff0ff']}]
 
 // A crystal is a six-sided shaft, wider at the shoulder, with a tip off centre.
 function cluster(count,s){
@@ -56,13 +57,12 @@ function outfit(kit){
  copy('Leaves_NormalTree','Leaf_A',grey,'grey');copy('Leaves_TwistedTree','Leaf_B',grey,'grey');const needle=s=>{grey(s);s.uniforms.strokes=strokes;s.fragmentShader='uniform sampler2D strokes;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n {float a=texture2D(strokes,vMapUv*vec2(1.1,3.4)).g,b=texture2D(strokes,vMapUv*vec2(4.5,1.6)).g;diffuseColor.rgb*=.42+.62*smoothstep(.3,.68,a)+.5*smoothstep(.35,.7,b);}')}
  copy('Leaves_Pine','Leaf_C',needle,'needle');copy('Leaves_TwistedTree','Leaf_Frost',s=>{grey(s);snow(s,'.38,.95')},'frost')
  copy('Leaves_Pine','Leaf_Snow',s=>{needle(s);snow(s,'.52,.86')},'snow')
- copy('Rocks','Flower_Rock',grey,'grey');copy('Rocks','Flower_RockSnow',s=>{grey(s);snow(s,'.42,.66')},'snowrock')
- const swap={Leaves_NormalTree:'Leaf_A',Leaves_TwistedTree:'Leaf_B',Leaves_Pine:'Leaf_C',Rocks:'Flower_Rock'}
+ const swap={Leaves_NormalTree:'Leaf_A',Leaves_TwistedTree:'Leaf_B',Leaves_Pine:'Leaf_C'}
  copy('Leaves','Leaf_D',grey,'grey');if(parts.has('Fern_1')){const f=parts.get('Fern_1').map(o=>({...o,m:'Leaf_D'}));parts.set('Tone_Fern_1',f);parts.set('Tone_Fern_1_far',f.map(o=>({...o,i:alternate(o)})))}
  for(const [name,list] of [...parts]){
-  if(/Tree_|Pine_|Bush_Common(_far)?$|^Rock_/.test(name))parts.set('Tone_'+name,list.map(o=>({...o,m:swap[o.m]||o.m})))
+  if(/Tree_|Pine_|Bush_Common(_far)?$/.test(name))parts.set('Tone_'+name,list.map(o=>({...o,m:swap[o.m]||o.m})))
   if(/^Bush_Common(_far)?$/.test(name))parts.set('Snow_'+name,list.map(o=>({...o,m:'Leaf_Frost'})))
-  if(/^Pine_|^Rock_/.test(name))parts.set('Snow_'+name,list.map(o=>({...o,m:o.m==='Rocks'?'Flower_RockSnow':o.m==='Leaves_Pine'?'Leaf_Snow':o.m})))
+  if(/^Pine_/.test(name))parts.set('Snow_'+name,list.map(o=>({...o,m:o.m==='Leaves_Pine'?'Leaf_Snow':o.m})))
  }
  const gem=new T.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.05,envMapIntensity:.9});gem.name='Flower_Gem'
  gem.onBeforeCompile=s=>lightShader(s,'0.');gem.customProgramCacheKey=()=>'gem';dressMaterial(gem,{leaf:0});gem.roughness=.24;gem.envMapIntensity=.9
@@ -121,7 +121,7 @@ function boughs(assets,k){
 export async function raiseGroves(scene,{height,planted}){
  const asset=await request(WILD);if(!asset)return null
  const kit=openKit(asset);for(const m of kit.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
- outfit(kit)
+ outfit(kit);for(const k in lands)quarry(kit,+k)
  const spots=[],wild={}
  for(const [kind,x,z,s,k] of planted){
   const L=lands[k];if(!L)continue
@@ -134,7 +134,7 @@ export async function raiseGroves(scene,{height,planted}){
   else if(kind==='bush'){if(L.shrooms&&rnd()<L.shrooms)Object.assign(q,{kind:'Mushroom_Common',size:s*range(1.6,3.4),reach:70});else Object.assign(q,{kind:(L.snow?'Snow':'Tone')+'_Bush_Common',size:s*range(.85,1.1),tone:tone(L.bush),reach:95})}
   else if(kind==='fern')Object.assign(q,{kind:'Tone_Fern_1',tone:tone(L.bush).multiplyScalar(1.4),size:s*.75,reach:45,y:q.y+.08})
   else if(rnd()<(L.gems||0))Object.assign(q,{kind:'Gem_'+floor(rnd()*3),size:s*range(.5,.95),tone:tone(L.gem),y:q.y-.1})
-  else{const g=s*range(.55,.85);Object.assign(q,{kind:(L.snow?'Snow':'Tone')+'_Rock_Medium_'+(1+floor(rnd()*3)),size:[g*range(.9,1.25),g*range(.8,1.3),g],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12),tone:tone(L.rock)})}
+  else{const g=s*range(.55,.85);Object.assign(q,{kind:'Boulder_'+k+'_'+(1+floor(rnd()*3)),size:[g*range(.9,1.25),g*range(.8,1.3),g],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12),tone:tone(rockTone(k))})}
   if(painted[k]&&(kind==='great'||kind==='tree'||kind==='fir'))(wild[k]??=[]).push(q),q.grown=[kind,s,rnd2(x,z)]
   else spots.push(q)
  }

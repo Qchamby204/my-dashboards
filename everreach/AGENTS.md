@@ -62,6 +62,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Sea, plunge pools and falls; the shared brush tile | `water.js` |
 | Mountains | `peaks.js` |
 | `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. Starfall, Goldsteppe, Thornwild and Dawnspire swap in two painted trees each (`painted`) once the hero is near. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
+| `boulders.js` | Every loose stone in the wild: shapes cut from planes with bevelled edges, and one paint table per region (`beds`: tone, moss or snow, bands, glowing cracks). Used by `groves.js` and `hamlet.js`. Rock that is part of the plain world is painted in `stoneCode` in `paint.js` |
 | Smooth modelled bodies from blended masses | `flesh.js` |
 | Trades, recipes and gathering spots; the six short games; gathered plants and ore | `trades.js` (`plots` holds open ground checked beside every town), `tradegames.js`, `forage.js` |
 | Local requests; fishing and its line game; collections and titles; town standing | `requests.js`, `fishing.js` and `angling.js`, `collections.js` and `inscriptions.js`, `standing.js` |
@@ -71,6 +72,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `landmarks.js`, `contracts.js` |
 | Level 60 places: Tower rooms and climb; Battleground valley and flags; Vaults, short Raid court and Sunvale Heroic | `spires.js`, `spire.js`; `field.js`, `strife.js`; `courts.js`. All are drawn with `halls.js` and checked by `tests/spire.mjs`, `tests/strife.mjs` and `tests/visuals.mjs`. Keep solid pieces in `courts.js` outside 17 metres |
+| The short Raid's four fights: a pack, a named champion in that tier's armour, a guard, the keeper | `raid.js`, with the fights themselves in `keeperfights.js` (`duel` on a unit). Checked by `tests/raid.mjs` |
+| Camera room indoors | `back` in `spires.js` says how far the camera may stand outside a room; `look.open` in `halls.js` hides what stands between it and the hero |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
 | Shrines, road camps, lookouts and stranded travellers | `landmarks.js` holds the tools and Sunvale's set; `sites.js` holds the regional ones |
 | Dungeon entrances and keepers' lairs past Sunvale | `gates.js`: one of each per region, checked by `tests/towns.mjs` |

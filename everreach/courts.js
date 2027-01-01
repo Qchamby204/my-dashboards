@@ -25,17 +25,18 @@ export function openCourt(scene,n,{hue,tier,region,plain,hero,detail}){
  raiseCourt(n,{hue,tier,region,plain}).then(h=>{hall=h;scene.add(h.group)}).catch(e=>console.error(e))
  return (t,camera)=>hall?.tick(t,hero(),camera,detail())
 }
-export function within(p,x,z,R=18.6){let f=1;while(f>.42&&hypot(p.x+(x-p.x)*f,p.z+(z-p.z)*f)>R)f-=.04;return f}
+export function within(p,x,z,R=27){let f=1;while(f>.42&&hypot(p.x+(x-p.x)*f,p.z+(z-p.z)*f)>R)f-=.04;return f}
 export async function raiseCourt(n,{hue,tier=1,region=0,plain=false}){
  const h=await [forge,hours,snow,lens,salt,nest,ember,mirror,court,press][n]({hue,tier,region,plain});h.group.name='court '+n;return h
 }
 // The shell most rooms share: a paved round floor, a kerb and a wall with bays.
 async function shell(o){
  const R=o.R??21,{stone,trim,lamps=[],open=0}=o
- const h=new Hall({box:[-27,27,-27,27],hold:(x,z)=>hypot(x,z)<R+3,seed:o.seed,gloss:o.gloss??.5,moss:o.moss,grown:o.grown,alt:stone[1],dim:o.dim,lamps:[...spread(8,.5).map(a=>{const [x,,z]=at(a,17.6);return [x,2.6,z,o.fire,1.25*(o.glare||1),10]}),[0,5,0,o.heart||o.hue,o.glare||1,15],...lamps]},o.plain),{q}=h
+ const h=new Hall({box:[-27,27,-27,27],hold:(x,z)=>hypot(x,z)<R+3,open:{r:17.3,low:.8},seed:o.seed,gloss:o.gloss??.5,moss:o.moss,grown:o.grown,alt:stone[1],dim:o.dim,lamps:[...spread(8,.5).map(a=>{const [x,,z]=at(a,17.6);return [x,2.6,z,o.fire,1.25*(o.glare||1),10]}),[0,5,0,o.heart||o.hue,o.glare||1,15],...lamps]},o.plain),{q}=h
  h.paving({R:17.6},{tones:o.paving,trim,ring:o.ring||trim,ringKind:o.ringKind,inlay:o.inlay||[4.6,12.8]});await h.pour()
  // A step up to the walk beyond the fight.
  q.turn(0,-.4,0,[[.4,17.9,trim,o.ringKind??ROCK],[.72,18,trim,o.ringKind??ROCK],[.74,R+.6]],{sides:48});q.turn(0,0,0,[[.33,18,o.paving[1]],[.331,R+.6]],{sides:48})
+ if(o.high>3)q.turn(0,0,0,[[.3,R,o.stone[2]],[.301,32]],{sides:32})
  if(o.high){const N=o.facets||24;h.round(R,o.high,{tones:stone,trim,facets:N,course:o.course||[.8,1.2],long:o.long||[1.3,2.3],bevel:o.bevel,rough:o.rough,hole:o.hole});await h.pour()}
  return h
 }
