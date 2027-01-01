@@ -24,7 +24,7 @@ html[data-atlas-app="workout-forge"] .fh-spin{--w:min(250px,100cqw,22.7vh);--d:c
 html[data-atlas-app="workout-forge"] .fh-spin.is-turning{cursor:grabbing}
 html[data-atlas-app="workout-forge"] .fh-spin:focus-visible{outline:2px solid var(--fh-ember);outline-offset:8px;border-radius:24px}
 html[data-atlas-app="workout-forge"] .fh-rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--a,0deg));will-change:transform}
-html[data-atlas-app="workout-forge"] .fh-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+html[data-atlas-app="workout-forge"] .fh-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;opacity:var(--ff,1)}
 html[data-atlas-app="workout-forge"] .fh-face-front{transform:translateZ(var(--d))}
 html[data-atlas-app="workout-forge"] .fh-face-back{transform:rotateY(180deg) translateZ(var(--d))}
 html[data-atlas-app="workout-forge"] .fh-spin[data-face="front"] .fh-face-back,html[data-atlas-app="workout-forge"] .fh-spin[data-face="back"] .fh-face-front{pointer-events:none}

@@ -617,6 +617,7 @@
     spin.style.setProperty('--sb', (Math.min(1, 1 + cos) * 0.62).toFixed(3));
     spin.style.setProperty('--sp', ((1 - Math.abs(Math.sin(r))) * 0.7).toFixed(3));
     spin.style.setProperty('--sl', Math.min(1, Math.abs(cos) * 3).toFixed(3));
+    spin.style.setProperty('--ff', Math.min(1, Math.abs(cos) * 4).toFixed(3));
     const side = sideAt(a);
     if (spin.dataset.face !== side) spin.dataset.face = side;
     spin.setAttribute('aria-valuenow', String(norm(a)));
