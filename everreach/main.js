@@ -52,12 +52,12 @@ import * as T from './three.js'
 import {tend,warm} from './sculpt.js'
 import {Quiet,partyOpen,needy,tucked} from './quiet.js'
 import {castSun,gradeColour,casts} from './sun.js'
-import {skyMood,relief,edgeHero} from './light.js'
+import {skyMood,relief,edgeHero,outline,shadowEdge} from './light.js'
 import {Treads,complete} from './treads.js'
 import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
-import {sculpted,townsperson,adventurer,bodyFor,armsFor} from './figures.js'
+import {sculpted,townsperson,adventurer,bodyFor,armsFor,longShadow,callShadow} from './figures.js'
 import {lighten} from './thrift.js'
 // Someone who is not the player: a townsperson if they have a trade, otherwise an adventurer.
 const someone=q=>{const m=makeHero(q);return q.trade?townsperson(m,q):adventurer(m,q)}
@@ -670,6 +670,10 @@ const arena={
  boom:(o,keeper,dash)=>feel.emit('blast',{x:o.x,z:o.z,keeper,dash}),
  shake:(o,k)=>{if(dist(p,o)<14)tremor.add(t,k,p.x-o.x,p.z-o.z)},
  foes:()=>near.filter(e=>e.enemy&&!e.wait&&!e.dead&&e.m),friends:()=>friends,hurtAlly,
+ unveil(e){
+  const from=t;for(const k of [.2,.6,1])arena.burst(e.x+Math.sin(k*9)*.8,e.z+Math.cos(k*9)*.8,1.5,9)
+  arena.shake(e,.7);sound('roar');callShadow().then(a=>{if(a&&e.hp<e.max*.5)e.turning=Math.max(t,from+.9)})
+ },
  circle(e,r,color){const m=ring(color,r,.5,true);m.position.set(e.x,ground(e.x,e.z)+.13,e.z);layFlat(m);scene.add(m);return m},glow:(o,color)=>flash(o,color,2.2),
  windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,name:e.name,beast:true,boss:!!e.boss||!e.minor,pattern,length}),
  burst:(x,z,scale,hue)=>{const o=new T.Vector3(x,ground(x,z)+.33,z);spells.event({origin:o,target:o,hue,height:.46,action:2,start:t,land:t,end:t+.74,scale,enemy:true})}
@@ -779,9 +783,20 @@ function objectModel(e){
   let r=ring(0xffe897,.38);r.position.y=1;r.rotation.x=.4;m.add(r)
  }return m
 }
+// At half health the Long Shadow lets go of the hero's shape. It waits for its true form to be downloaded,
+// keeps it while the fight lasts, and wears the hero again if it wins or the hero walks away.
+function takeForm(e){
+ const back=e.unveiled&&!e.active&&!e.dead&&!e.wait&&e.hp>=e.max
+ if(!back&&!(e.turning&&t>e.turning&&e.m))return
+ const stance=e.m?.userData.stance,v=e.m?.rotation.y,chosen=target===e
+ e.turning=0;e.unveiled=!back;removeUnit(e);showUnit(e);e.m.userData.stance=stance;if(v!=null)e.m.rotation.y=v
+ if(chosen)target=e
+}
 function showUnit(e){
  if(e.m)return
- if(e.self){e.m=someone({cls:p.cls,race:p.race,she:p.she,name:p.name,gear:look(p)});if(e.grand)e.m.scale.set(1.5,2.4,1.5);darken(e.m,e.shade)}
+ if(e.unveiled&&e.hp>=e.max)e.unveiled=false
+ if(e.unveiled){e.m=longShadow(makeHero({cls:4,race:0,gear:{}}));e.m.scale.setScalar(2.2)}
+ else if(e.self){if(e.grand)callShadow();e.m=someone({cls:p.cls,race:p.race,she:p.she,name:p.name,gear:look(p)});if(e.grand)e.m.scale.set(1.5,2.4,1.5);darken(e.m,e.shade)}
  else  e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?fleshed(makeBeast(e.kind,e.i,!!e.boss,e.name),e):someone({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),town:e.i,chief:e.poi==='guide',gear:{chest:e.enemy?{tier:7,rarity:3}:{tier:e.wander?1+(e.i+e.cls)%4:2,rarity:3},shoulders:{tier:e.enemy?7:1+(e.i+e.cls)%4,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.tow){const cart=storyProp({look:e.tow});cart.position.z=-2.7;e.m.add(cart)}
@@ -2114,7 +2129,7 @@ function loop(now){
  const outside=!run&&p&&ui!=='create'
  if(outside){
   climate.update(dt,here(),frame>2);{const g=gloomAt(p,here());climate.gloom=frame>2?(climate.gloom||0)+(g-(climate.gloom||0))*(1-Math.exp(-dt*.7)):g}
-  for(const e of near)if(e.shade)darken(e.m,e.shade)
+  for(const e of near){if(e.grand)takeForm(e);if(e.unveiled)e.m?.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial&&!o.material.transparent)o.material=outline(o.material,shadowEdge)});else if(e.shade)darken(e.m,e.shade)}
   if(frame%15===0&&t>aggro&&!screen&&!chat&&!death)openNinth()||endNinth()
   p.clock=climate.hour
   applyLight(climate,camera,model.position,stepWorld.lamps,calm())

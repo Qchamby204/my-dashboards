@@ -102,7 +102,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Story chapters two to eight and their objects | `story.js`, `storyprops.js` |
 | The level 60 omen ladder and its weekly traits | `omens.js` |
 | Weekly goals at level 60: a keeper with a twist, a Tower floor with two rules, one place. Marks, a cache and a dye for all three | `weekly.js`, paid by `weekGoal()` and `weekPrize()` in `main.js`, checked by `tests/weekly.mjs` (`WEEK=3` tries another week) |
-| Chapter nine, The Long Shadow: its steps, the answer that changes the ending, the dark over Sunvale | `ninth.js`; `story.js` plays it through `bookAt(8)`; its fight is `fights[8]` in `keeperfights.js`; `shade.js` turns any model into a shadow. `ONLY=9 node tests/story.mjs` plays it alone |
+| Chapter nine, The Long Shadow: its steps, the answer that changes the ending, the dark over Sunvale | `ninth.js`; `story.js` plays it through `bookAt(8)`; its fight is `fights[8]` in `keeperfights.js`; `shade.js` turns any model into a shadow. At half health `takeForm()` in `main.js` swaps it for its true form, `longShadow()` in `figures.js`. `ONLY=9 node tests/story.mjs` plays it alone |
 | The rising legendary chance and the eight-piece power of each tier | `sunChance()` and `crownPowers` in `rewards.js`, checked by `tests/rewards.mjs` |
 | Keeping enemies out of towns | `townGap()` in `towns.js` and `beyondTown()` in `main.js`, checked by `tests/weekly.mjs` |
 | What each relic looks like on the hero | `relicwear.js` |
