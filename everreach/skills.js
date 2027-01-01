@@ -61,7 +61,7 @@ export function craft(p){
  }
  for(const k of Object.keys(c.xp))if(!skills[k])delete c.xp[k]
  for(const k of ids)c.xp[k]=Number.isFinite(c.xp[k])?min(maxXp,max(0,c.xp[k])):0
- for(const k of Object.keys(c.bag)){const [,kind,g]=k.match(/^([a-z]+)(\d)$/)||[];if(goods[kind]?.[g])c.bag[k]=count(c.bag[k]);else delete c.bag[k]}
+ for(const k of Object.keys(c.bag)){const {1:kind,2:g}=k.match(/^([a-z]+)(\d)$/)||[];if(goods[kind]?.[g])c.bag[k]=count(c.bag[k]);else delete c.bag[k]}
  for(const k of Object.keys(c.tools))if(!skills[k]?.tool||!(c.tools[k]>=0))delete c.tools[k];else c.tools[k]=count(c.tools[k],7)
  if(!skills[c.cape]&&c.cape!=='all')delete c.cape
  c.fed=dict(c.fed);c.fed.until=Number.isFinite(c.fed.until)?min((p.played||0)+600,c.fed.until):0;c.fed.g=count(c.fed.g,7)
@@ -139,7 +139,7 @@ const mix=(cls,slot,g,n)=>{
  return [4,5,6].includes(cls)?[['herbs',g,n*2],['hides',g,half]]:[['hides',g,n*2],['herbs',g,half]]
 }
 const worth={bar:2.4,wood:1.1,ore:1,herbs:1.1,hides:1.6,fish:1.1}
-const labour=(cost,g)=>round(base[g]*cost.reduce((n,[k,,m])=>n+worth[k]*m,0))
+const labour=(cost,g)=>round(base[g]*cost.reduce((n,{0:k,2:m})=>n+worth[k]*m,0))
 export function recipes(p,k){
  const list=[],put=r=>list.push({...r,skill:k,id:k+list.length})
  gates.forEach((at,g)=>{

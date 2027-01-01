@@ -113,9 +113,9 @@
 .sk-bar{display:block;height:6px;border-radius:3px;background:#050b14;overflow:hidden;box-shadow:0 0 0 1px #ffffff14}
 .sk-bar i{display:block;height:100%;background:var(--tone);box-shadow:0 0 8px var(--tone)}
 .sk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.work button.sk-tile{display:flex;align-items:center;gap:9px;padding:9px 10px;min-height:60px;color:#eef4fb;border-color:color-mix(in srgb,var(--tone) 38%,#2a3a50);background:linear-gradient(120deg,color-mix(in srgb,var(--tone) 15%,#0b1624),#0b1624 70%)}
+.work button.sk-tile{display:flex;align-items:center;gap:7px;padding:9px 8px;min-height:60px;color:#eef4fb;border-color:color-mix(in srgb,var(--tone) 38%,#2a3a50);background:linear-gradient(120deg,color-mix(in srgb,var(--tone) 15%,#0b1624),#0b1624 70%)}
 .sk-tile .mark{color:var(--tone);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tone) 70%,#0000))}
-.sk-tile span:not(.sk-bar){flex:1;min-width:0;display:grid;gap:6px;text-align:left}.sk-tile b{font-size:13px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-tile span:not(.sk-bar){flex:1;min-width:0;display:grid;gap:6px;text-align:left}.sk-tile b{font-size:12.500px;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sk-tile strong{font:700 21px/1 Cinzel,serif;color:#fff3d2}
 .sk-tile.mastered{border-color:#f2c35c;box-shadow:0 0 14px #f2c35c55,inset 0 0 18px color-mix(in srgb,var(--tone) 35%,#0000)}
 .sk-doors,.sk-list{display:grid;gap:7px}

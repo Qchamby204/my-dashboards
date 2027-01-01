@@ -32,7 +32,7 @@ const bar=(p,k)=>'<span class="sk-bar" style="--tone:'+skills[k].tint+'"><i styl
 // host: p, pane, open, run, save, refresh, close, levelUp(k,n), sound, forge(spec,name), wear(item), cape()
 export function workshopPanel(host){
  const {p,pane}=host;stock(p);S.craft(p)
- let [page='',picked=null]=String(host.open||'').split(':'),g=null,cancel=null,job=null,say='',fresh=null
+ let {0:page='',1:picked=null}=String(host.open||'').split(':'),g=null,cancel=null,job=null,say='',fresh=null
  const stop=()=>{clearTimeout(job?.timer);job=null}
  const costs=list=>'<span class="costs">'+list.map(([k,gr,n])=>'<span class="'+(S.have(p,k,gr)<n?'short':'')+'">'+lump(k,gr,16)+S.have(p,k,gr)+'/'+n+' '+(k==='heart'?'Heartstone':S.goods[k][gr])+'</span>').join('')+'</span>'
  const head=(k,title,sub)=>'<header class="sk-head" style="--tone:'+(k?skills[k].tint:'#ffd98a')+'">'+b('home','<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>','edge sk-back',false,'All skills')+(k?ring(k,share(p,k),54):'')+'<div><h2>'+title+'</h2><small>'+sub+'</small>'+(k?bar(p,k):'')+'</div>'+(k?'<b class="sk-level">'+S.level(p,k)+'</b>':'')+'</header>'
@@ -127,7 +127,7 @@ export function workshopPanel(host){
  }
  function click(e){
   const act=e.target.closest('[data-craft]')?.dataset.craft;if(!act)return
-  const [a,x,n]=act.split(':')
+  const {0:a,1:x,2:n}=act.split(':')
   if(a==='stop'){stop();return draw()}
   if(a==='make'){stop();say='';work(x,+n);return draw()}
   stop()
