@@ -303,7 +303,7 @@
       }
       case 'rest': S().adjustRest(Number(el.dataset.d)); paintRest(); break;
       case 'rest-skip': stopTimer(); paintRest(); break;
-      case 'hold-go': case 'hold-next': case 'hold-reset': holdAction(a, effId(s.it)); break;
+      case 'hold-go': case 'hold-next': case 'hold-quick': case 'hold-reset': case 'hold-undo': holdAction(a, effId(s.it)); break;
       case 'pause': S().pauseLive(); break;
       case 'hide': state.live.hidden = true; saveLive(); render(); break;
       case 'later': {
@@ -333,8 +333,9 @@
 
   /* ── Hold timer for timed checks (side plank, forearm plank, high knees) ─────
      Counts up through each hold, chimes at the low end of the target and again at
-     the top, and moves to the next hold or side. It lives in memory only: nothing
-     here writes the draft. "Mark done" stays the one way to record the exercise. */
+     the top, and moves to the next hold or side. Each finished hold is logged to the
+     draft as seconds (draft.holds), the same way a logged set is; the running clock
+     itself lives in memory only. Finishing the last hold marks the exercise done. */
   const holds = {};   // eid -> {k, startedAt, banked, lo, hi, total, side, chimed}
   function holdPlan(it) {
     const m = String(it.s || '').match(/^(\d+)\u00d7(\d+)(?:\u2013(\d+))?s(\/side)?$/);
@@ -342,10 +343,23 @@
     const sets = +m[1], lo = +m[2], hi = +(m[3] || m[2]), side = !!m[4];
     return {sets, lo, hi, side, total: sets * (side ? 2 : 1)};
   }
-  const holdState = (eid, p) => holds[eid] || (holds[eid] = {k: 0, startedAt: null, banked: 0, chimed: 0, ...p});
+  const loggedHolds = eid => (state.draft[eid]?.holds || []).filter(v => Number.isFinite(v) && v > 0);
+  function holdState(eid, p) {
+    const h = holds[eid] || (holds[eid] = {k: 0, startedAt: null, banked: 0, chimed: 0, ...p});
+    // The next hold is the first one not in the draft, so a reload picks up where you were.
+    const n = Math.min(p.total, loggedHolds(eid).length);
+    if (h.k !== n && !h.startedAt) { h.k = n; h.banked = 0; h.chimed = 0; }
+    return h;
+  }
+  function logHold(eid, p, secs) {
+    const dr = state.draft[eid] || (state.draft[eid] = {sets: []});
+    dr.holds = loggedHolds(eid).concat(Math.max(1, Math.round(secs))).slice(0, p.total);
+    if (dr.holds.length >= p.total) dr.done = true;
+    saveDraft();
+  }
   const holdSecs = h => (h.banked + (h.startedAt ? Date.now() - h.startedAt : 0)) / 1000;
   function holdLabel(h) {
-    if (h.k >= h.total) return 'All ' + h.total + ' holds done';
+    if (h.k >= h.total) return 'All holds logged';
     const set = h.side ? Math.floor(h.k / 2) + 1 : h.k + 1, of = h.sets;
     return 'Hold ' + set + ' of ' + of + (h.side ? (h.k % 2 ? ' · right side' : ' · left side') : '');
   }
@@ -357,12 +371,17 @@
     let x = '<section class="ff-hold' + (h.startedAt ? ' is-running' : '') + (secs >= h.lo ? ' is-met' : '') + '" data-hold="' + esc(eid) + '" aria-label="Hold timer">';
     x += '<div class="ff-countdown"><svg class="ff-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ff-ring-bg"/><circle cx="60" cy="60" r="52" class="ff-ring-fg" data-hold-ring style="stroke-dashoffset:' + (326.73 * (1 - frac)).toFixed(2) + '"/></svg>';
     x += '<div class="ff-ring-text"><small data-hold-label>' + esc(holdLabel(h)) + '</small><b class="mono" data-hold-time role="timer">' + clk(Math.floor(secs)) + '</b><small>Goal ' + goal + '</small></div></div>';
+    const done = loggedHolds(eid);
+    if (done.length) x += '<ol class="ff-sets ff-hold-log" aria-label="Logged holds">' + done.map((v, k) => '<li><span class="is-logged">' + (h.side ? (k % 2 ? 'R ' : 'L ') : '') + v + ' s</span></li>').join('') + '</ol>';
     x += '<div class="ff-hold-actions">';
     if (!over) {
       x += '<button type="button" class="ff-primary" data-ff="hold-go">' + (h.startedAt ? 'Pause' : secs > 0 ? 'Resume' : 'Start hold') + '</button>';
-      if (secs > 0) x += '<button type="button" data-ff="hold-next">' + (h.k === h.total - 1 ? 'Finish last hold' : h.side && h.k % 2 === 0 ? 'Switch sides' : 'Next hold') + '</button>';
+      const verb = h.k === h.total - 1 ? 'Log last hold' : h.side && h.k % 2 === 0 ? 'Log · switch sides' : 'Log · next hold';
+      if (secs > 0) x += '<button type="button" data-ff="hold-next">' + verb + '</button>';
+      else x += '<button type="button" data-ff="hold-quick">Log ' + h.lo + ' s without the timer</button>';
     }
-    if (h.k > 0 || secs > 0) x += '<button type="button" data-ff="hold-reset">Start over</button>';
+    if (secs > 0 && !over) x += '<button type="button" data-ff="hold-reset">Reset timer</button>';
+    if (done.length) x += '<button type="button" data-ff="hold-undo">Remove last hold</button>';
     x += '</div></section>';
     return x;
   }
@@ -398,11 +417,16 @@
     if (a === 'hold-go') {
       if (h.startedAt) { h.banked += Date.now() - h.startedAt; h.startedAt = null; }
       else { holdAudioReady(); h.startedAt = Date.now(); }
-    } else if (a === 'hold-next') {
+    } else if (a === 'hold-next' || a === 'hold-quick') {
+      logHold(eid, p, a === 'hold-quick' ? h.lo : holdSecs(h));
       h.k = Math.min(h.total, h.k + 1); h.startedAt = null; h.banked = 0; h.chimed = 0;
-      if (h.k < h.total) { holdAudioReady(); h.startedAt = Date.now(); }   // the next hold starts right away
+      if (a === 'hold-next' && h.k < h.total) { holdAudioReady(); h.startedAt = Date.now(); }   // the next hold starts right away
     } else if (a === 'hold-reset') {
-      holds[eid] = {...p, k: 0, startedAt: null, banked: 0, chimed: 0};
+      h.startedAt = null; h.banked = 0; h.chimed = 0;
+    } else if (a === 'hold-undo') {
+      const dr = state.draft[eid];
+      if (dr?.holds?.length) { dr.holds = loggedHolds(eid).slice(0, -1); dr.done = false; saveDraft(); }
+      h.startedAt = null; h.banked = 0; h.chimed = 0; h.k = loggedHolds(eid).length;
     }
     render();
   }

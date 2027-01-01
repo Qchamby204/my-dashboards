@@ -64,6 +64,14 @@
       const common = {name,done:entry.done === true,skipped:entry.skipped === true};
       if (it.track === 'load') return {...common,unit:'reps',target:firstRep(it.reps),actual:Array.from({length:it.sets}, (_,i) => reps(entry.sets?.[i], name))};
       if (it.track === 'cardio') return {...common,tracksMinutes:true,unit:'min',target:it.defMin || 1,actual:[Number(entry.min)>0 ? Number(entry.min) : entry.done ? 0 : null]};
+      // Timed holds score by the time held: each hold counts toward the low end of its goal.
+      const hp = String(it.s || '').match(/^(\d+)\u00d7(\d+)(?:\u2013\d+)?s(\/side)?$/);
+      const held = Array.isArray(entry.holds) ? entry.holds.filter(v => Number.isFinite(v) && v > 0) : [];
+      if (hp && held.length) {
+        const total = +hp[1] * (hp[3] ? 2 : 1), lo = +hp[2];
+        const got = held.slice(0, total).reduce((a, v) => a + Math.min(1, v / lo), 0) / total;
+        return {...common,tracksMinutes:true,target:1,actual:[Math.round(got * 1000) / 1000]};
+      }
       return {...common,target:1,actual:[entry.done ? 1 : null]};
     });
     return evaluate(plan,final);

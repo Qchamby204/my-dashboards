@@ -289,7 +289,7 @@
       if(it.track==='load'){o.prescription={name:effName(it),sets:it.sets,reps:it.reps};if(ForgeProgression.feedbacks.includes(dr.feedback))o.feedback=dr.feedback;}
       if(it.track==='load'){o.sets=(dr.sets||[]).filter(s=>String(s.w??'')!==''||String(s.r??'')!=='').map(s=>{if(dr.skipped&&(!numeric(s.w)||!Number.isInteger(Number(s.r))||Number(s.r)<=0))return null;if(!numeric(s.w)||!numeric(s.r)||!Number.isInteger(Number(s.r))||Number(s.r)<=0)throw Object.assign(Error('Complete or clear the partial set for '+effName(it)+'.'),{exerciseId:eid,setIndex:(dr.sets||[]).indexOf(s),field:numeric(s.w)?'setr':'setw'});return {w:s.w??'',r:s.r??''};}).filter(Boolean);if(o.sets.length||o.done||o.note||o.feedback==='pain')items[eid]=o;}
       else if(it.track==='cardio'){o.min=dr.min===''||dr.min==null?0:Number(dr.min);if(!Number.isFinite(o.min)||o.min<0)throw Object.assign(Error('Enter valid minutes for '+effName(it)+'.'),{exerciseId:eid,field:'forgemin'});o.mode=dr.mode||(it.home&&!it.recordId?'Treadmill':'');if(o.min>0||o.done||o.note)items[eid]=o;}
-      else if(o.done||o.note)items[eid]=o;
+      else{const held=(dr.holds||[]).filter(v=>Number.isFinite(v)&&v>0).map(v=>Math.round(v));if(held.length)o.holds=held;if(o.done||o.note||held.length)items[eid]=o;}
     });return items;}
     function showEntryError(error,key){
       if(state.live&&error.exerciseId){const items=orderedItems(dayBy(state.live.key)),index=items.findIndex(it=>effId(it)===error.exerciseId);if(index>=0){state.live.exIdx=index;state.live.hidden=false;render();}}
@@ -451,7 +451,7 @@
     if(!blocked){try{restoreRest(boot.raw[RESTKEY]?JSON.parse(boot.raw[RESTKEY]):null);}catch{restoreRest(null);}}
     window.ForgeSession=Object.freeze({seasonPanel,seasonActions,changeSeason,confirmAction,toggleSkip,cancelLive,pauseLive,retryWake,pauseRest,adjustRest,goExercise,elapsedMs,sessionItems,parseBackup,restoreRest,get blocked(){return blocked;},get failed(){return failed.size;},get busy(){return busy;},get pendingLog(){return !!pendingLog;},get rest(){return timer?{left:restRemaining(),total:timer.total,paused:timer.pausedRemaining!==undefined}:null;}});
     // The live workout's focus screen (one exercise, one set at a time) builds on this session layer.
-    if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=30a35efdb847',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=5bd6353bd553',base).href;document.head.append(focus);}
+    if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=30a35efdb847',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=a1fac6316610',base).href;document.head.append(focus);}
     render();if(pendingLog&&!blocked)commitPending();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
