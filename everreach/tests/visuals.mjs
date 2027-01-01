@@ -5,7 +5,7 @@ import * as T from '../three.js'
 import {makeHero,animateModel,makeBeast} from '../models.js'
 import {slots,classes,races} from '../gear.js'
 import {buildWorld,height,centres} from '../world.js'
-import {buildArena} from '../arena.js'
+import {raiseCourt,openCourt,within,names} from '../courts.js'
 import {attachShadow} from '../shadows.js'
 import {dressScene,artSamples} from '../paint.js'
 import {SoftwareRenderer} from '../software.js'
@@ -45,14 +45,17 @@ for(let i=0;i<8;i++){
  tick(1+i,camera);check(scene)
 }
 console.log('8 field views and their cached frames passed')
-for(const mode of ['Dungeon','Heroic','Tower','Raid','Battleground']){
- const stage=new T.Scene(),step=buildArena(stage,0,mode,1)
- dressScene(stage,false)
- const monster=makeBeast(3,0,true)
- stage.add(monster);camera.position.set(0,3.3,15);camera.lookAt(0,1.6,7)
- step(1,camera);check(stage)
+for(let n=0;n<names.length;n++){
+ // Nothing a hero could walk into stands inside the fight, and no room costs more than it may.
+ const h=await raiseCourt(n,{hue:'#68c5ff',tier:4,region:n%8});let triangles=0,draws=0;h.group.updateMatrixWorld(true)
+ h.group.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.name==='heaven')return;draws++;const g=o.geometry,r=g.drawRange,P=g.attributes.position,v=new T.Vector3();triangles+=Math.min(r.count,g.index?.count??P.count)/3
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);assert.ok([v.x,v.y,v.z].every(Number.isFinite));assert.ok(v.y<.35||v.y>4.5||Math.hypot(v.x,v.z)>16.3,names[n]+' blocks the floor at '+v.toArray().map(e=>e.toFixed(1)))}})
+ assert.ok(draws<=120&&triangles<=150000,names[n]+' costs '+draws+' draws, '+triangles+' triangles');h.clear()
 }
-console.log('5 arena environments and their cached frames passed')
+{const stage=new T.Scene(),step=openCourt(stage,8,{hue:'#68c5ff',tier:1,region:0,hero:()=>({x:0,z:9}),detail:()=>1});for(let i=0;i<400&&!stage.children.some(o=>o.name==='court 8');i++)await new Promise(r=>setTimeout(r,5))
+ dressScene(stage,false);const monster=makeBeast(3,0,true);stage.add(monster);camera.position.set(0,3.3,15);camera.lookAt(0,1.6,7);step(1,camera);check(stage)}
+assert.equal(within({x:0,z:9},0,16),1);assert.ok(within({x:0,z:16},0,24)<.5)
+console.log('10 great rooms passed')
 for(let cls=0;cls<classes.length;cls++)for(let i=1;i<=8;i++){
  const gear=Object.fromEntries(slots.map(s=>[s,{tier:s==='weapon'?0:i,rarity:s==='weapon'?4:3,level:60}]))
  const unit=makeHero({cls,race:(i+cls)%races.length,gear})

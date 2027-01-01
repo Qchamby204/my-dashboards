@@ -1,6 +1,7 @@
 // Everreach characters. Each joint carries an indexed mesh with shaped profiles,
 // warm edge catches, cooler occlusion and continuous curved normals.
 // All profiles are points along Y, with radius X, radius Z and optional offsets.
+import {levels} from './lore.js'
 import {armed,forge} from './arms.js';
 import * as T from './three.js';
 import {faceOf} from './expression.js';
@@ -64,6 +65,8 @@ function lightKnot(parent,rank,x,y,z){
   return halo;
 }
 const PI=Math.PI, tau=2*PI, signs=[-1,1];
+// Cloth of the eight regions, from Sunvale to Dawnspire.
+const road=['#3f7d3a','#b8541f','#3d86c9','#6b3cb4','#cf9a26','#1c7468','#8c1a20','#efe5cf'];
 const glowDye=['#f5c579','#8fff74','#50baff','#e282ff','#ffba19'];
 function part(parent,name,x=0,y=0,z=0){
   const node=new T.Group();node.position.set(x,y,z);node.name=name;parent.add(node);
@@ -262,6 +265,11 @@ function style(cls,item){
   const main=shade(base).lerp(shade(['#6c6258','#367c69','#3974cf','#ad42c9','#ffb94a'][r]),plain?.56-rank*.3:.16+rank*.23);
   const weave=shade(fabric).lerp(shade(plain?'#75604c':glowDye[r]),plain?.38-rank*.2:.12);
   const trim=plain?shade('#83796d').lerp(shade(edging),rank*.4):r===1?shade('#b58a5c'):shade(r>=3?gold:'#cce6f8');
+  if(r>0&&r<4){
+    // Better kit wears the colours of the region it comes from, so the look changes along the road.
+    const from=shade(road[Math.max(0,levels.findLastIndex(l=>l<=Math.min(60,item?.level||1)))]);
+    main.lerp(from,.78);weave.lerp(from,.88);
+  }
   main.finish=body;weave.finish=CLOTH;trim.finish=plain?SATIN:METAL;
   const inset=plain?shade(trim,.62):dye(glowDye[r],GLOW);
   if(plain)inset.finish=SATIN;

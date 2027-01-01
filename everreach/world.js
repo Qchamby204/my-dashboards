@@ -12,7 +12,7 @@ import {raiseGoldsteppe,mosaic} from './goldsteppe.js';
 import {raiseThornwild,mossway} from './thornwild.js';
 import {court,cleared} from './lairs.js';
 import {raiseDawnspire,dawnway} from './dawnspire.js';
-import {raiseGroves} from './groves.js';
+import {raiseGroves,uprooted} from './groves.js';
 import {breeze,rush} from './joiner.js';
 import {dayTint,nightGlow} from './light.js';
 import {makeSea,makeFalls} from './water.js';
@@ -857,6 +857,8 @@ export function buildWorld(scene){
     if(plain)planted.push([major?'great':fir?'fir':'tree',x,z,s,sowing()]);
     select(x,z);dim(x+s*.5,z+s*.4,2.71*s,2.64*s,.63);
     dim(x,z,1.56*s,1.5*s,.71);
+    // Painted trees have trunks too thick to walk through. Goldsteppe's firs are baobabs.
+    if(!major&&plain>9&&(k===3||k===4||k===5||k===7)&&!uprooted(k,x-centres[k][0],z-centres[k][1]))stop(x,z,(k===4&&fir?1.15:.4)*s);
     if(major){
       stop(x,z,.52*s);
       for(let j=0;j<18;j++)dim(x+s*range(-.76,4.72),z+s*range(.68,5.31),range(.6,1.62)*s,range(.62,1.93)*s,range(.22,.5));

@@ -236,14 +236,14 @@ export class Grove{
   this.near=near;this.far=far;this.kinds=new Map();this.group=new T.Group();scene.add(this.group);this.last=null
   const e=new T.Euler(),q=new T.Quaternion()
   for(const s of spots){
-   if(!this.kinds.has(s.kind))this.kinds.set(s.kind,{list:[],full:null,light:null})
+   if(!this.kinds.has(s.kind))this.kinds.set(s.kind,{list:[],full:null,light:null,bare:null})
    s.matrix=new T.Matrix4().compose(new T.Vector3(s.x,s.y,s.z),q.setFromEuler(e.set(s.rx||0,s.turn||0,s.rz||0)),new T.Vector3(...(Array.isArray(s.size)?s.size:[s.size,s.size,s.size])))
    this.kinds.get(s.kind).list.push(s)
   }
-  for(const [name,k] of this.kinds)for(const [slot,part] of [['full',name],['light',name+'_far']]){
+  for(const [name,k] of this.kinds)for(const [slot,part] of [['full',name],['light',name+'_far'],['bare',name+'_bare']]){
    const pieces=kit.parts.get(part);if(!pieces)continue
    k[slot]=pieces.map(o=>{
-    const g=new T.BufferGeometry(),leafy=/^Lea[fv]|^Flower/.test(o.m)
+    const g=new T.BufferGeometry(),leafy=/^Lea[fv]|^Flower|^Bough/.test(o.m)
     g.setAttribute('position',new T.BufferAttribute(o.p,3));g.setAttribute('normal',new T.BufferAttribute(o.n,3));g.setAttribute('uv',new T.BufferAttribute(o.u,2));g.setIndex(new T.BufferAttribute(o.i,1))
     g.setAttribute('color',new T.BufferAttribute(crown(o),3));g.computeBoundingSphere()
     const m=new T.InstancedMesh(g,kit.materials.get(o.m),k.list.length);m.count=0;m.frustumCulled=false;m.name=part
@@ -264,16 +264,16 @@ export class Grove{
   const near=this.near*[.4,1,1.35][level],white=new T.Color(1,1,1)
   for(const [name,k] of this.kinds){
    // A struggling phone gets every other fern, flower and mushroom, and far copies of the great trees sooner.
-   const small=!level&&/Fern|Flower|Mushroom|Clover|Grass/.test(name),all=[...k.full||[],...k.light||[]];let turn=0;for(const m of all)m.count=0
+   const small=!level&&/Fern|Flower|Mushroom|Clover|Grass/.test(name),all=[...k.full||[],...k.light||[],...k.bare||[]];let turn=0;for(const m of all)m.count=0
    for(const s of k.list){
     if(small&&turn++%2)continue
     const dx=s.x-at.x,dz=s.z-at.z,d=hypot(dx,dz);if(!s.vast&&d>(s.reach||this.far)*(level?1:.6))continue
     // Behind the camera only what can throw a shadow into view is kept.
     if(d>(s.vast?45:14)&&dx*dir.x+dz*dir.z<d*.25)continue
     if(d>12&&dx*dir.x+dz*dir.z<d*side-5)continue
-    const full=s.vast||d<(s.reach?near*.35:near)||!k.light
+    const full=s.vast||d<(s.reach?near*.35:near*(s.big||1))||!k.light
     // On the lowest setting the great trees keep their own trunk under a lighter crown.
-    const set=!full?k.light:s.vast&&!level&&k.light?[...k.full.filter(m=>!m.userData.leafy),...k.light.filter(m=>m.userData.leafy)]:k.full
+    const set=!full?(k.bare&&d>[26,52,70][level]?k.bare:k.light):s.vast&&!level&&k.light?[...k.full.filter(m=>!m.userData.leafy),...k.light.filter(m=>m.userData.leafy)]:k.full
     for(const m of set){const n=m.count++;m.setMatrixAt(n,s.matrix);m.setColorAt(n,m.userData.leafy&&s.tone||white)}
    }
    for(const m of all){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
@@ -283,6 +283,8 @@ export class Grove{
 // Light gathers at the top and outside of a crown. The middle stays cool and dark.
 function crown(o){
  const n=o.p.length/3,c=new Float32Array(n*3).fill(1),leaf=/^Lea[fv]es_|^Leaf/.test(o.m)
+ // Painted trees carry their own light and dark: only the foot and the top are pushed a little.
+ if(/^Bough/.test(o.m)){let top=0;for(let i=0;i<n;i++)top=max(top,o.p[i*3+1]);for(let i=0;i<n;i++){const f=.8+.26*smooth(o.p[i*3+1]/top),up=o.n[i*3+1];c[i*3]=f*(1+.3*up);c[i*3+1]=f*(1+.16*up);c[i*3+2]=f*(1-.12*up)}return c}
  if(!leaf){if(/Bark/.test(o.m))for(let i=0;i<n;i++)c.fill(.72+.28*smooth(o.p[i*3+1]/2.2),i*3,i*3+3);return c}
  const lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9]
  for(let i=0;i<n;i++)for(let j=0;j<3;j++){lo[j]=min(lo[j],o.p[i*3+j]);hi[j]=max(hi[j],o.p[i*3+j])}

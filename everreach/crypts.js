@@ -349,3 +349,5 @@ export function dressDelve(scene,i,plan,art){
   for(const [o,v,k,way] of spin){if(way==='wheel')o.rotation.z=t*v;else o.rotation.y=t*v+k;if(way==='breathe')o.scale.setScalar(1+.025*sin(t*.8));if(way==='float')o.position.y=7.6+.25*sin(t*.7)}
  }}
 }
+// Pieces the level 60 places in halls.js, spires.js and courts.js also set out.
+export {brazier,lantern,root,mushroom,flow,ball,pebble,ring as hoop,tube,stud,link}

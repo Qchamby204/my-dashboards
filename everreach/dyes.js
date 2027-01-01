@@ -69,3 +69,19 @@ export function redye(ctx,img,tile,kind,colours,size){
  }
  ctx.putImageData(im,0,0)
 }
+// Uncommon pieces are the starting clothes in new cloth. The same rule as `tone` in regalia.js.
+export function retone(ctx,img,cell,colours,size){
+ const cloth=parts(colours[1]),k=img.naturalWidth/4
+ ctx.imageSmoothingQuality='high';ctx.drawImage(img,cell%4*k,Math.floor(cell/4)*k,k,k,0,0,size,size)
+ const im=ctx.getImageData(0,0,size,size),d=im.data,out=[0,0,0]
+ for(let i=0;i<d.length;i+=4){
+  const p=[d[i]/255,d[i+1]/255,d[i+2]/255],[r,g,b]=p,hi=Math.max(r,g,b),lo=Math.min(r,g,b),l=(hi+lo)/2,s=hi-lo
+  if(s<.004)continue
+  const h=(hi===r?((g-b)/s+6)%6:hi===g?(b-r)/s+2:(r-g)/s+4)*60,w=smooth(.24,.46,s/(hi+.001))*smooth(17,25,Math.abs(h-34))*.92
+  if(w<.01)continue
+  for(let j=0;j<3;j++)out[j]=p[j]*(1-w)
+  ramp(cloth,l,.3,.55,out,w)
+  for(let j=0;j<3;j++)d[i+j]=Math.max(0,Math.min(255,out[j]*255))
+ }
+ ctx.putImageData(im,0,0)
+}

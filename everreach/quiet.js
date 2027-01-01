@@ -18,3 +18,9 @@ export class Quiet{
 // until called back, and the badge glows if one of them needs help.
 export const partyOpen=(list,{fight=false,run=false,away=false,always=false,asked=false}={})=>!!list.length&&!away&&(always||asked||fight||run||needy(list,.7))
 export const needy=(list,below=.35)=>list.some(f=>f.down||f.hp/f.max<below)
+// The potion, the interrupt and the long cooldown wait out of sight until they would do some good.
+// Every button keeps its own place, so a thumb never has to look for one.
+export function tucked(k,{all=false,health=1,breakable=false,fight=false,ready=true,chosen=false}={}){
+ if(all||chosen||k<4||k===5)return false
+ return k===4?health>=.7:k===6?!breakable:!(fight&&ready)
+}

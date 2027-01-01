@@ -19,7 +19,7 @@ function scrub(v,depth=0){
 const slotNames=['head','shoulders','chest','hands','waist','legs','feet','back','weapon']
 function item(i,slot){
  if(!obj(i)||!slotNames.includes(slot??i.slot))return null
- return {...i,slot:slot??i.slot,name:i.name||'Worn gear',tier:whole(i.tier,0,8),rarity:whole(i.rarity,0,4),level:whole(i.level,1,60),ilvl:Math.max(1,num(i.ilvl,1))}
+ return {...i,slot:slot??i.slot,name:i.name||'Worn gear',tier:whole(i.tier,0,8),rarity:whole(i.rarity,0,4),level:whole(i.level,1,60),ilvl:Math.max(1,num(i.ilvl,1)),...i.lean==null?null:{lean:(Array.isArray(i.lean)?i.lean:[]).filter(a=>Array.isArray(a)&&typeof a[0]==='string').slice(0,2).map(a=>[a[0],Math.max(-.25,Math.min(.25,num(a[1])))])}}
 }
 const goodItem=i=>obj(i)&&item(i)
 // Return a playable hero, or null when nothing recognisable is left. Fields
@@ -43,6 +43,7 @@ export function mend(raw){
  if(h.talents.reduce((a,b)=>a+b,0)>Math.floor(h.level/2))h.talents.fill(0)
  for(const k of ['marks','caches','bountyDone'])if(h[k]!=null)h[k]=whole(h[k],0,1e6)
  h.maxTier=whole(h.maxTier,1,8)
+ if(h.spire!=null)h.spire=whole(h.spire,0,40)
  if(h.omens!=null){const o=obj(h.omens)?h.omens:{};h.omens={};for(const k of ['Tower','Heroic','Raid'])if(o[k])h.omens[k]=whole(o[k],0,20)}
  for(const s of Object.keys(h.gear)){const i=item(h.gear[s],s);if(i)h.gear[s]=i;else delete h.gear[s]}
  h.inventory=(Array.isArray(h.inventory)?h.inventory:[]).filter(goodItem).map(i=>item(i))
