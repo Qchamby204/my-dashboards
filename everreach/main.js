@@ -62,7 +62,7 @@ import {lighten} from './thrift.js'
 // Someone who is not the player: a townsperson if they have a trade, otherwise an adventurer.
 const someone=q=>{const m=makeHero(q);return q.trade?townsperson(m,q):adventurer(m,q)}
 const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),who:q})
-import {beside} from './sight.js'
+import {beside,astray,turnTo} from './sight.js'
 import {fleshed,prime,summon,faceOf} from './beasts.js'
 import {tradeOf} from './villagers.js'
 import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt,leanSwap,leanText,leanPowers} from './gear.js'
@@ -109,7 +109,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
  if(heroes.some(h=>h.kills>2))skipLessons()
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
-let herdAt=0,herd=-1,herdKnown=new Set(),steed=null,perch=0,gifts=[],rail=null,queued=0,autoTurn=0,closingIn=0,swing=0,swingSide=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let herdAt=0,herd=-1,herdKnown=new Set(),steed=null,perch=0,gifts=[],rail=null,queued=0,autoTurn=0,spin=0,pressed=false,carried=0,thumb=0,closingIn=0,swing=0,swingSide=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,seenTier=1,omenPicks={},selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
@@ -390,7 +390,7 @@ function dodge(){
  if(ui!=='play'||screen||death||held()||!rollReady())return
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  // Standing still, roll straight back from the enemy.
- rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw-swing:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
+ rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw-swing+carried:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
  rollAt=t;approach=false;queued=rollCast=0;hitTime=0;p.angle=rollDir
  model.rotation.y=rollDir;model.userData.dance=null
  // A swing that has not landed is given up, and its skill is ready again.
@@ -1498,7 +1498,7 @@ const playSound=(name,o)=>{if(!muted)audio.play(name==='shardBreak'?'star':name,
 function select(e,walk=true){
  if(target?.halo){remove(target.halo);target.halo=null}
  if(e)learn('attack')
- target=e;queued=0;autoTurn=e?t+.65:0;approach=!!e&&walk;targetFrame='';display('target',!!e)
+ target=e;queued=0;autoTurn=e?t+.65:0;spin=0;pressed=false;approach=!!e&&walk;targetFrame='';display('target',!!e)
  if(e){
   e.halo=ring(0xffc544,e.boss?2.2:1.14);e.halo.position.y=.12;e.m?.add(e.halo)
   if(e.locked)notify('Unlock tier '+(e.i+1)+' before fighting this keeper.')
@@ -1520,6 +1520,14 @@ function rouse(e){
 function heal(value,show=true){
  let n=Math.min(st.maxHp-p.hp,Math.round(value));p.hp+=n
  if(show&&n>0){floatAt(p,'+'+n,'#83ff9e');flash(p,0x43eba5,2)}
+}
+// A press on any attack or skill turns the hero to the enemy, and the view too when the enemy is out of sight.
+function press(k){
+ cast(k)
+ if(k===4||ui!=='play'||screen||death||held()||!target?.m||target.wait||target.locked)return
+ const to=Math.atan2(target.x-p.x,target.z-p.z)
+ if(t-rollAt>=rollTime)p.angle=to
+ if(!drag?.len&&astray(Math.PI-to-yaw-swing,dist(p,target),cameraDist,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect))){if(autoTurn<=t)spin=0;autoTurn=t+1.3;pressed=true}
 }
 function cast(k){
  if(ui!=='play'||screen||death||held()||cooldown[k]>t||p.level<unlock[k]||(k!==3&&k!==4&&k>0&&castLock>t))return
@@ -1973,7 +1981,7 @@ function stepPlay(dt){
   const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
   glide(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
  }
- striding=moving
+ striding=moving;if(!moving&&!rolling)carried=0
  if(dash&&!rolling){
   if(dash.foe.wait||!dash.foe.m||t>dash.end||!chase(p,dash.foe,34,dt,dash.foe.boss?3.6:2.4))dash=null
   else{moving=true;p.angle=Math.atan2(dash.foe.x-p.x,dash.foe.z-p.z)}
@@ -1986,8 +1994,13 @@ function stepPlay(dt){
    const e=unit({...a,i,level:cl(p.level,levels[i],levels[i+1]-1),enemy:true,kind:(kinds[i]+1)%4,name:'Shardsworn prowler',ambush:true,factor:1.8,force:1.15})
    e.active=true;updateNear();announce('Ambush','A prowler blocks the road. Defeat it for bonus loot.')
   }
-  approach=false;queued=0;autoTurn=0
-  let a=Math.atan2(dx,dz)-yaw-swing,s=Math.min(len,1)*dt*7.6*(steed?pace:1)
+  approach=false;queued=0;if(!pressed)autoTurn=0
+  // While a press turns the view, a thumb that stays put keeps the hero running the same way over the ground.
+  const way=Math.atan2(dx,dz)
+  if(Math.cos(way-thumb)<.85)carried=0
+  if(!carried)thumb=way
+  if(autoTurn<=t&&Math.abs(carried)<1.6)carried*=Math.exp(-dt*5)
+  let a=way-yaw-swing+carried,s=Math.min(len,1)*dt*7.6*(steed?pace:1)
   glide(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
   if(walked<4&&(walked+=s)>=4)learn('move')
  }
@@ -1996,7 +2009,9 @@ function stepPlay(dt){
  if(target&&!target.locked&&!rolling){
   if(autoTurn>t&&!drag){
    const diff=Math.atan2(target.x-p.x,p.z-target.z)-yaw
-   yaw+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(dt*8,1)
+   const left=Math.atan2(Math.sin(diff),Math.cos(diff));let step;[step,spin]=turnTo(left,spin,dt);yaw+=step
+   if(moving)carried+=step
+   if(Math.abs(left-step)<.03)autoTurn=0
   }
   const reach=range()+(target.boss?1.2:0)
   if(dist(p,target)>reach||!sees(p,target)){
@@ -2373,7 +2388,7 @@ doc.addEventListener('click',e=>{
   case 'cls':case 'race':case 'she':case 'spec':preview[a]=+n;createUI();break
   case 'close':closePanel();break
   case 'clear':select(null);break
-  case 'skill':cast(+n);break
+  case 'skill':press(+n);break
   case 'answer':answer(n);break
   case 'spread':askedSkills=t+8;uiTick();break
   case 'ride':ride();break
@@ -2520,9 +2535,9 @@ doc.addEventListener('keydown',e=>{
  if(held()){if([' ','f','enter'].includes(k)){e.preventDefault();talking()?advance():run?.crawl?.skip()}return}
  if(k==='q'||k==='e')learn('look')
  keys[k]=true
- if(k===' '||k==='tab'){e.preventDefault();cast(0)}
+ if(k===' '||k==='tab'){e.preventDefault();press(0)}
  if(k==='shift'||k==='c')dodge()
- if(k>='1'&&k<='7'&&k.length===1)cast(+k)
+ if(k>='1'&&k<='7'&&k.length===1)press(+k)
  if(k==='f')interact()
  if(k==='r')ride()
  if(k==='g'&&offer)wearOffer()

@@ -23,7 +23,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Hero storage, backups and repair of damaged saves | `saves.js` |
 | Device settings, first lessons, objective marker | `settings.js`, `coach.js` |
 | On-screen cards that fold into badges, and what a tap does | `quiet.js`, `fold()` in `main.js`, end of `royal.css` |
-| Side view in a fight, and which side the enemy takes | `sight.js`, used by `besideMe()` in `main.js`. The stick follows `yaw+swing`, never `yaw` alone |
+| Side view in a fight, and which side the enemy takes | `sight.js`, used by `besideMe()` in `main.js`. A press on an attack or skill turns the view through `press()`, `astray()` and `turnTo()`. The stick follows `yaw+swing`, never `yaw` alone |
 | Enemy portraits | `foes-2.webp`, placed by `faceOf()` in `beasts.js`. Taken from the sculpts with `likeness()` in `studio.js`; a new entry in `FILES` needs a new tile. Changing the grid needs a new file name, because phones keep the old picture |
 | Offline copy and release consistency | `sw.js` |
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
