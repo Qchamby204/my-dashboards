@@ -244,8 +244,11 @@ function ride(){
 }
 // Anything the hero does with their hands ends the ride.
 const busyHands=()=>run||t<aggro||approach||queued||rollCast||dash||t-rollAt<rollTime||t<hitTime||!!model.userData.dance&&t<model.userData.dance.start+model.userData.dance.length
+// Making a figure is tried twice, so that one slip never leaves anyone invisible.
+const steady=make=>{try{return make()}catch(e){console.warn('Made again after a slip',e);return make()}}
 function makePlayer(){
- remove(model);model=dressed({cls:p.cls,race:p.race,she:p.she,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ const made=steady(()=>{const m=dressed({cls:p.cls,race:p.race,she:p.she,gear:look(p)});wearRelics(m,look(p));return m})
+ remove(model);model=made;model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return
@@ -781,8 +784,13 @@ function objectModel(e){
   let r=ring(0xffe897,.38);r.position.y=1;r.rotation.x=.4;m.add(r)
  }return m
 }
+// Answers whether they are standing there. One that cannot be made is left out and tried again shortly.
 function showUnit(e){
- if(e.m)return
+ if(e.m)return true
+ if(e.slip>t)return false
+ try{steady(()=>{if(e.m)removeUnit(e);raise(e)});return true}catch(err){console.warn('Could not show '+e.name,err);removeUnit(e);e.slip=t+4;return false}
+}
+function raise(e){
  if(e.self){e.m=someone({cls:p.cls,race:p.race,she:p.she,name:p.name,gear:look(p)});if(e.grand)e.m.scale.set(1.5,2.4,1.5);darken(e.m,e.shade)}
  else  e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?fleshed(makeBeast(e.kind,e.i,!!e.boss,e.name),e):someone({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),town:e.i,chief:e.poi==='guide',gear:{chest:e.enemy?{tier:7,rarity:3}:{tier:e.wander?1+(e.i+e.cls)%4:2,rarity:3},shoulders:{tier:e.enemy?7:1+(e.i+e.cls)%4,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
@@ -806,7 +814,7 @@ function welcome(){
  let k=0;for(let i=1;i<arriving.length;i++)if(dist(p,arriving[i])<dist(p,arriving[k]))k=i
  const e=arriving.splice(k,1)[0]
  if(e.m||e.dead||e.wait||e.away||!entities.includes(e))return
- showUnit(e);near.push(e)
+ if(showUnit(e))near.push(e)
 }
 function updateNear(calmly=false){
  if(!run)prime(here())
@@ -815,7 +823,7 @@ function updateNear(calmly=false){
   if(e.roadside&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.roadside=false}
   let d=dist(p,e)
   if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion||e.event||e.tale){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
-  if(!e.dead&&!e.wait&&!e.away&&(d<(e.far?e.far*(quality?1:.65):e.boss||e.poi?65:34)||e.ally||run)){if(calmly&&!e.m&&!e.ally&&d>14)arriving.push(e);else{showUnit(e);near.push(e)}}
+  if(!e.dead&&!e.wait&&!e.away&&(d<(e.far?e.far*(quality?1:.65):e.boss||e.poi?65:34)||e.ally||run)){if(calmly&&!e.m&&!e.ally&&d>14)arriving.push(e);else if(showUnit(e))near.push(e)}
   else if(e.m)removeUnit(e)
  }
 }
@@ -913,7 +921,7 @@ function cheer(delay=.35){
  for(const e of near)if(e.ally&&e.m&&!e.down&&dist(e,p)<14)e.m.userData.gesture={kind:'triumph',start:t+delay+.1+Math.random()*.35,length:1.7}
 }
 function earn(xp,gold=0){
- p.gold+=gold;if(p.level===60)return
+ p.gold+=Math.round(gold);if(p.level===60)return
  p.xp+=Math.round(xp*(p.fast?4:1));let old=p.level
  while(p.level<60&&p.xp>=need(p.level)){p.xp-=need(p.level);p.level++}
  if(old!==p.level){
@@ -2259,12 +2267,13 @@ function openPanel(tab,node){
 const setting=(a,label,value)=>'<button class="setting" data-act="'+a+'"><span>'+label+'</span><b>'+value+'</b></button>'
 let retiring=''
 async function backup(){
- save();reloadHeroes()
- const name='everreach-heroes-'+new Date().toISOString().slice(0,10)+'.json',file=new File([backupText(heroes)],name,{type:'application/json'})
+ // The hero being played stays the one that is saved from here on. Only the file gets a copy.
+ save();const kept=persist?loadHeroes(store).heroes:[],list=kept.length?kept:heroes
+ const name='everreach-heroes-'+new Date().toISOString().slice(0,10)+'.json',file=new File([backupText(list)],name,{type:'application/json'})
  try{
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]})
   else{const a=doc.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
-  notify('Backup ready · '+heroes.length+(heroes.length===1?' hero':' heroes'))
+  notify('Backup ready · '+list.length+(list.length===1?' hero':' heroes'))
  }catch(e){if(e.name!=='AbortError')notify('The backup could not be shared from this browser.')}
 }
 function restore(){
@@ -2272,7 +2281,8 @@ function restore(){
  pick.onchange=async()=>{
   const file=pick.files[0];if(!file)return
   if(file.size>2e7)return notify('That file is too large to be a backup.')
-  const r=restoreText(store,await file.text())
+  const text=await file.text();save()
+  const r=restoreText(store,text)
   if(r.error)return notify(r.error,4000)
   reloadHeroes();home();if(heroes.length)roster()
   notify(r.added?r.added+(r.added===1?' hero restored':' heroes restored')+(r.kept?' · '+r.kept+' already up to date':''):'Your heroes here already have more time played.',4500)
