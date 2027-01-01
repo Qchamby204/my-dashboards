@@ -292,7 +292,7 @@ function cinematic(i,end){
  movieEnd=()=>{setUI('play');yaw=0;uiTick();if(i===0&&!end)announce('Wolves at the gate','Attack targets a wolf and moves you closer.',1750)}
 }
 // Chapter nine opens with the sky going out, the first time the hero is in Sunvale with every shard home.
-function openNinth(){if(run||here()!==0||!ninthOpen(p)||p.darkened||ui!=='play')return false;p.darkened=true;save();cinematic(ninth,false);return true}
+function openNinth(){if(run||here()!==0||!ninthOpen(p)||ninthDone(p)||p.darkened||ui!=='play')return false;p.darkened=true;save();cinematic(ninth,false);return true}
 // The ending waits until nothing else is on the screen. It is owed until it has been shown, even after a reload.
 function endNinth(){
  if(run||ui!=='play'||!ninthDone(p)||p.shadowed)return false
@@ -301,7 +301,7 @@ function endNinth(){
 }
 // What the last chapter leaves in the hero's hands. The Eclipse set belongs here once it exists.
 function lastShadowPrize(){
- const item=give(p,{slot:'back',rarity:3,level:p.level});Object.assign(item,{name:'The Long Shadow’s Cloak',fable:1,lean:[['pow',.06],['haste',.03]]})
+ const item=give(p,{relic:'longshadow',level:p.level});item.fable=1
  p.gold+=2500;if(p.level===60)addMarks(10);return item
 }
 // If the hero said it could stay, it did.
@@ -1770,7 +1770,7 @@ function uiTick(){
   let s=target.name+' · '+target.level
   if(s!==targetFrame){
    targetFrame=s;const k=target.kind??5,rival=target.kind==null&&target.cls!=null
-   html('#target','<span class="portrait'+(rival?'':' monster')+'" style="'+(rival?'background:url(faces.webp) '+portrait(target.cls).slice(20)+'/300% 300%':faceOf(target)||'background-position:'+k%3*50+'% '+Math.floor(k/3)*100+'%')+'"></span><span class="unitInfo"><b>'+s+'</b><span class="bar"><i></i><small></small></span></span>')
+   html('#target','<span class="portrait'+(rival?'':' monster')+'" style="'+(rival?'background:url(faces.webp) '+portrait(target.cls).slice(20)+'/300% 300%'+(target.shade?';filter:brightness(.4) saturate(.5) hue-rotate(215deg)':''):faceOf(target)||'background-position:'+k%3*50+'% '+Math.floor(k/3)*100+'%')+'"></span><span class="unitInfo"><b>'+s+'</b><span class="bar"><i></i><small></small></span></span>')
   }
   $('#target i').style.width=target.hp/target.max*100+'%';text('#target small',Math.ceil(target.hp)+' HP · '+Math.round(dist(p,target))+' m')
  }
@@ -1960,7 +1960,7 @@ function stepPlay(dt){
  const veiling=near.find(shrouds)
  veil+=(Number(!!veiling)-veil)*(1-Math.exp(-dt*7))
  if(veiling&&!drag){const diff=Math.atan2(veiling.x-p.x,p.z-veiling.z)-yaw;yaw+=Math.sign(Math.atan2(Math.sin(diff),Math.cos(diff)))*dt*3.4}
- const crawl=run?.crawl,loom=(target?.boss?closingIn:0)*(1-veil),reach=cameraDist+(closingIn*.95+loom*1.5)*(1-veil)
+ const crawl=run?.crawl,loom=(target?.boss||target?.grand?closingIn:0)*(1-veil),reach=cameraDist+(closingIn*.95+loom*1.5)*(1-veil)
  const steep=cl(tilt+closingIn*.2-loom*.3,-.05,1.18),a=steep+Math.max(0,.7-steep)*veil
  // Step to one side in a close fight, so the hero never hides the enemy.
  besideMe(dt,reach)
@@ -1981,7 +1981,7 @@ function stepPlay(dt){
 function besideMe(dt,reach){
  let want=0
  if(target?.m&&target.enemy&&!target.dead&&veil<.2&&(t<aggro||dist(p,target)<9)){
-  ;[want,swingSide]=beside(Math.atan2(target.x-p.x,p.z-target.z)-yaw,dist(p,target),reach,swingSide,target.boss)
+  ;[want,swingSide]=beside(Math.atan2(target.x-p.x,p.z-target.z)-yaw,dist(p,target),reach,swingSide,target.boss||target.grand)
  }else swingSide=0
  if(!drag)swing+=(want-swing)*(1-Math.exp(-dt*3.2))
 }
@@ -2051,7 +2051,7 @@ function loop(now){
  if(outside){
   climate.update(dt,here(),frame>2);{const g=gloomAt(p,here());climate.gloom=frame>2?(climate.gloom||0)+(g-(climate.gloom||0))*(1-Math.exp(-dt*.7)):g}
   for(const e of near)if(e.shade)darken(e.m,e.shade)
-  if(frame%40===0&&t>aggro&&!screen&&!chat&&!death)openNinth()||endNinth()
+  if(frame%15===0&&t>aggro&&!screen&&!chat&&!death)openNinth()||endNinth()
   p.clock=climate.hour
   applyLight(climate,camera,model.position,stepWorld.lamps,calm())
   showers.update(dt,t,climate,camera,p,level);motes.update(dt,t,climate,camera,model.position,here(),level)

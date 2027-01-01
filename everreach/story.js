@@ -95,7 +95,7 @@ export function chapterState(p,i){
  if(!q||typeof q!=='object'||!Number.isInteger(q.s)||q.s<0||q.s>steps.length){
   // A hero from before these chapters resumes at the matching point.
   let s=0;while(s<steps.length&&markAt(i,s+1)<=was)s++
-  q=p.story[i]={s:was>=8?steps.length:Math.min(s,steps.length-1),n:0}
+  q=p.story[i]={s:i===ninth?0:was>=8?steps.length:Math.min(s,steps.length-1),n:0}
  }
  if(was>=8)q.s=steps.length
  if(i===ninth)settle(p,q)

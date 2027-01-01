@@ -98,7 +98,7 @@ for(const [cls,pick] of [[0,0],[4,1],[6,0],[3,1]]){
   const q=nextTask(i);assert.equal(q[0],ninthName);assert(q[1].length<72,q[1]);assert(journal().includes(ninthName));seen.push(i)
   const at0=t;doStep(i,ninth);if(process.env.ONLY)console.log(land[i],tales[ninth].steps[p.story[8].s-1]?.[0],Math.round(t-at0)+' s',Math.round(p.hp/st.maxHp*100)+'%');p.hp=st.maxHp;select(null);for(const e of near)e.active=false
  }
- assert(ninthDone(p));assert.equal(new Set(seen).size,8);assert.equal(gloomAt(p,0),0);assert(p.progress.length===8&&p.completed.length<=8)
+ assert(ninthDone(p));assert.equal(new Set(seen).size,8);assert.equal(seen[0],0);assert.equal(seen[1],0);assert.equal(gloomAt(p,0),0);assert(p.progress.length===8&&p.completed.length<=8)
  const had=p.inventory.length;assert(endNinth()&&!endNinth());movieEnd();const prize=p.inventory[had];assert(prize.fable&&prize.slot==='back');teleport(0);if(ui==='movie')movieEnd();assert.equal(entities.filter(e=>e.small).length,pick?0:1);assert(ninthEnd(p).includes(pick?'door':'evening'))
  assert.notEqual(nextTask(0)[0],ninthName);assert.deepEqual(JSON.parse(JSON.stringify(p.story[8])),p.story[8])
  console.log('The long shadow',classes[cls],pick?'let it go':'let it stay','in',Math.round(t-began),'s of walking and fighting')

@@ -38,7 +38,7 @@ export function weekEvent(p,e,now){
 export function weekText(g,{land,ruins,keepers}){
  if(g.type==='boss')return ['Defeat '+keepers[g.i],affixes[g.affix].n+' this week in '+land[g.i]+'. '+affixes[g.affix].t]
  if(g.type==='floor')return ['Clear Tower floor '+floorNumber(g.tier,g.f),'Two rules at once: '+rules[planOf(g.tier,g.f).rule].name.toLowerCase()+', and '+rules[g.rule].name.toLowerCase()+'.']
- if(g.type==='heroic')return ['Win the Heroic in '+ruins[g.i],'Any armour tier, alone or with your party.']
+ if(g.type==='heroic')return ['Win the Heroic in '+ruins[g.i].replace(/^The /,'the '),'Any armour tier, alone or with your party.']
  if(g.type==='field')return ['Win the Battleground','Keep your rivals under '+g.under+' points.']
  return ['Win two Raids','Any Raid counts. '+Math.min(g.count,g.goal)+' of '+g.goal+' so far.']
 }

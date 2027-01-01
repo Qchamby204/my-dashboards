@@ -28,6 +28,8 @@ export const relics={
  crest:{rare:5,slot:'shoulders',n:'Bluecrest Plumes',t:'Healing from your skills is 20% stronger.',m:{heal:.2}},
  jaw:{rare:6,slot:'chest',n:'Cinderjaw Scale',t:'Foes below 35% health take 12% more damage from you.',m:{exec:.12}},
  glass:{rare:7,slot:'feet',n:'Drakeglass Treads',t:'Your level 20 skill gives 20% more damage for 6 seconds.',on:[{on:'cast',k:6,do:{buff:['pow',.2,6]}}]},
+ // The end of chapter nine, whichever way it ends.
+ longshadow:{story:9,slot:'back',n:'The Long Shadow’s Cloak',t:'Falling below half health wraps you in shadow: a 20% shield, and 20% haste for 6 seconds. Once every 20 seconds.',on:[{on:'low',icd:20,do:{shield:.2,buff:['haste',.2,6]}}]},
  // Omens. Each is certain the first time its rank is beaten. They reward looking after others.
  choir:{omen:2,slot:'chest',n:'Choirwarden’s Vestment',t:'Raising your guard mends every companion for 20% of their health.',on:[{on:'guard',do:{mend:.2}}]},
  oath:{omen:4,slot:'hands',n:'Oathbearer’s Grip',t:'A perfect block grants a 12% shield. As a tank you can step in for a companion 5 seconds sooner, and doing so grants the same shield.',m:{rescue:-5},on:[{on:'block',do:{shield:.12}},{on:'rescue',do:{shield:.12}}]},
