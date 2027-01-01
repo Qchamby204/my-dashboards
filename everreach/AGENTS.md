@@ -42,6 +42,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Levelling gear in the colours of its region | `road` in `models.js`, one colour for each stretch of levels, dyed by `tone` in `regalia.js` and by `retone()` in `dyes.js` for bag pictures |
 | Dyes for armour | `tints.js` holds the colours, who owns them and what is dyed (`p.dyed`, `p.tints`). `look()` in `gear.js` puts `dye` on the worn piece, `dye` and `tone` in `regalia.js` colour the cloth and leave metal and skin, `retone()` in `dyes.js` does the bag pictures. Colours 16 to 19 are rewards: `grantTint(p,weeklyTint(p))` |
 | Mounts | `mounts.js`: one creature from the roads for each keeper, at riding size. The blanket is laid over the outline of the creature's own back, so a new mount needs only a size and how far along the back to sit. `sit()` bends the rider after the usual pose. `stable.js` is the screen, `ride()` and `unseat()` in `main.js` start and end it. Any fight, skill, door or talk ends the ride |
+| Mounts won by other deeds | `won` in `mounts.js` reads the save: Gravemane for finishing chapter nine, Emberwing for floor 20 of the Tower, Marrowfang for all eight rare champions. Keep new ids at the end |
+| The Long Shadow's true form | `longShadow(hero)` in `figures.js` dresses a hero's joints in it; `callShadow()` fetches the file early |
 | Full-screen reveal of a set piece or legendary | `reveal.js`, opened by `reveal()` in `main.js` before the results and after a world boss |
 | Hero proportions; hands that grip | `frame` in `figures.js` draws each bone out to heroic length for every body, so new armour needs no change. `hands.js` tucks a body's own hands into the cuffs and fits shared ones from `handshapes.js` (sculpted by `tools/blender/generated/hands.py`), turns the wrists to the haft and moves the string with the fingers. Give a new body its hand colour in `covers` |
 | How weapons are held and swung | `cuts` in `motion.js`: each swing turns in one plane, so the edge always leads; name where the fist starts, lands and ends. `carries` holds weapons on guard and on the run, `stands` at rest. `settle` in `hands.js` keeps the angle a wrist allows between forearm and haft. A bow hangs on the back away from a fight and is fetched over the shoulder: `f.slung` in `motion.js`, `sling` in `hands.js`, and `userData.inHand` keeps it out. An axe carved with its blade towards +X needs `keen` set in `figures.js` |
@@ -78,7 +80,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Camera room indoors | `back` in `spires.js` says how far the camera may stand outside a room; `look.open` in `halls.js` hides what stands between it and the hero |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
 | Shrines, road camps, lookouts and stranded travellers | `landmarks.js` holds the tools and Sunvale's set; `sites.js` holds the regional ones |
-| Dungeon entrances and keepers' lairs past Sunvale | `gates.js`: one of each per region, checked by `tests/towns.mjs` |
+| Dungeon entrances, keepers' lairs and the treasure chest | Sculpted: `haunts.js` loads `models/delve-N`, `lair-N` and `prop-chest` and tints them per region. `gates.js` says where each stands, how large it is and which circles are solid (measured by `rings.py`), for all eight regions. Checked by `tests/towns.mjs` |
 | Eight walk-in landmarks off the roads | `wonders.js`: shape, story and placement, checked by `tests/wonders.mjs` |
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
 | Fights with the seven keepers beyond Sunvale, and the last fight of the story | `keeperfights.js`, checked by `tests/keepers.mjs` |
@@ -182,6 +184,7 @@ Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creat
 
 ## Keepers' lairs
 
+- The sculpted entrances and lairs in `haunts.js` are what players see. The carved ones below only stand in when a file fails to load.
 - `doors.js` holds the seven dungeon entrances past Sunvale the same way; `raiseLair` raises both.
 - `lairs.js` holds the seven lairs past Sunvale, one entry per region: carved parts, where they stand, and the painted court floor. Each town file calls `raiseLair` before `raise`, so a lair shares the town's draws. `gates.js` keeps the collision shapes, lamps and the plain version shown until the town has loaded.
 - Nothing wild stands in a court or between a dungeon door and the town: `cleared()` in `lairs.js` says where. `groves.js` leaves the plants out and `world.js` drops their collision and shade. Keep the two together, and never skip a random call there or the whole world moves.
