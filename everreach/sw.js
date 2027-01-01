@@ -4,7 +4,7 @@
 // of an older release among new ones: it fails, and the page tries again. Artwork comes from the cache first and refreshes behind the scenes.
 const cacheName='everreach:shelf-1',home=new URL('./',self.registration.scope).href
 const model=url=>/\.glb$/.test(new URL(url).pathname)
-const stamped=url=>{const u=new URL(url);return model(url)||/\.(js|css)$/.test(u.pathname)&&u.searchParams.has('v')}
+const stamped=url=>{const u=new URL(url);return model(url)||/\.(js|css|webp)$/.test(u.pathname)&&u.searchParams.has('v')}
 const plain=url=>{const u=new URL(url);if(!stamped(url))u.search='';u.hash='';return u.href.replace(/index\.html$/,'')}
 self.addEventListener('install',()=>self.skipWaiting())
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -29,7 +29,7 @@ self.addEventListener('fetch',e=>{
   const c=await caches.open(cacheName),kept=()=>c.match(plain(r.url))
   if(art){
    const old=await kept()
-   if(old){if(!model(r.url))e.waitUntil(fresh(r.url).catch(()=>{}));return old}
+   if(old){if(!stamped(r.url))e.waitUntil(fresh(r.url).catch(()=>{}));return old}
    return fresh(r.url)
   }
   try{return await fresh(r.url)}catch(err){const old=await kept();if(old)return old;throw err}

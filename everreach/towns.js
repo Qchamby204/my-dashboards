@@ -29,7 +29,7 @@ const lodging=new Set(['log','hull','dome','tent','stump','basalt','villa']);
 // Doorsteps for townsfolk, replacing the shared list in townsfolk.js.
 export function townPlaces(k,[cx,cz]){
   const out=[];
-  for(const [kind,u,v,s,tu=0,tv=0] of layouts[k])if(lodging.has(kind)){
+  for(const {0:kind,1:u,2:v,3:s,4:tu=0,5:tv=0} of layouts[k])if(lodging.has(kind)){
     const a=atan2(tu-u,tv-v);out.push([u===inns[k][0]&&v===inns[k][1]?'inn':'home',u+sin(a)*5.6*s,v+cos(a)*5.6*s]);
   }
   out.push(['forge',-9.5,5],['stall',8.4,12.6],['well',8,-5.5],['bench',-8,-5.4],['square',3.4,5],['square',-4,-3.2],['square',5,-2.6],['post',3.9,17],['post',-24,3],['post',24,2.6]);
@@ -58,7 +58,7 @@ export function buildTown(kit,k,p,[CX,CZ]){
     const b=(m,h,n,w,t,l,color,kind=0,rz=0,rx=0,light=1,turnBy=0)=>box(...at(m,h,n),w*s,t*s,l*s,color,a+turnBy,rz,rx,light,kind);
     const rod=(A,B,w,color,kind=64)=>line(at(...A),at(...B),w*s,color,kind);
     const gem=(m,h,n,w,t,l,color,light=1.5)=>part(oct,...at(m,h,n),w*s,t*s,l*s,color,a,0,0,light);
-    const spin=(m,n,rows,count=12,phase=0)=>{const [X,,Z]=at(m,0,n);turn(X,y,Z,rows.map(([h,r,...q])=>[h*s,r*s,...q]),count,phase)};
+    const spin=(m,n,rows,count=12,phase=0)=>{const {0:X,2:Z}=at(m,0,n);turn(X,y,Z,rows.map(([h,r,...q])=>[h*s,r*s,...q]),count,phase)};
     const quad=(A,B,C,D,color,kind,lo,hi)=>face(at(...A),at(...B),at(...C),at(...D),color,kind,lo,hi);
     const both=(A,B,C,D,color,kind,lo,hi)=>{quad(A,B,C,D,color,kind,lo,hi);quad(B,A,D,C,color,kind,lo*.8,hi*.8)};
     return {x,y,z,a,s,at,b,rod,gem,spin,quad,both};
@@ -165,7 +165,7 @@ export function buildTown(kit,k,p,[CX,CZ]){
         const n=-11+i*4.6,h=8.2+1.2*sin(i*1.4),w=5.6;
         for(const e of [-1,1]){
           let A=null;for(let j=0;j<=7;j++){const t=j/7,a=t*1.62,B=[e*w*cos(a*.97)*(1+.16*sin(a*2)),-.5+h*sin(a*.97),n+.8*sin(t*PI)];if(A)S.rod(A,B,.62-.38*t,j%2?0xf3ead6:0xe2dccb,0);A=B}
-          const [X,,Z]=S.at(e*w,0,n);block(X,Z,.75);shadow(X,Z,1.6,1.5,.6);part(rock,X,height(X,Z)+.1,Z,1,.6,.9,0xeaf7ff);
+          const {0:X,2:Z}=S.at(e*w,0,n);block(X,Z,.75);shadow(X,Z,1.6,1.5,.6);part(rock,X,height(X,Z)+.1,Z,1,.6,.9,0xeaf7ff);
         }
         if(i%2===0){S.rod([0,h-.6,n+.4],[0,h-2,n+.4],.05,slate,255);S.gem(0,h-2.3,n+.4,.26,.4,.26,glass,1.9);glow(S,0,h-2.3,n+.4,1)}
       }
@@ -233,10 +233,10 @@ export function buildTown(kit,k,p,[CX,CZ]){
       const W=(m,n,w,l)=>{S.b(m,1.3,n,w,3.4,l,wall);S.b(m,3.05,n,w+.3,.3,l+.3,p[6],128)};
       W(-7,1,.9,13);W(0,7.4,14,.9);W(6.6,3.6,.9,7);
       for(let i=0;i<8;i++)S.b(-6.4+i*1.8,3.5,7.4,.8,.7,.9,wall);
-      for(const [m,n] of [[-7,7.4],[6.6,7.4],[-7,-5.4],[6.6,0]]){S.spin(m,n,[[-1,1.35],[4.4,1.2,wall,0,1.1],[4.6,1.45,gold],[5,1.4,p[6],128],[6.3,.7,p[6],128],[6.9,.08,gold]],9);const [X,,Z]=S.at(m,0,n);block(X,Z,1.4)}
+      for(const [m,n] of [[-7,7.4],[6.6,7.4],[-7,-5.4],[6.6,0]]){S.spin(m,n,[[-1,1.35],[4.4,1.2,wall,0,1.1],[4.6,1.45,gold],[5,1.4,p[6],128],[6.3,.7,p[6],128],[6.9,.08,gold]],9);const {0:X,2:Z}=S.at(m,0,n);block(X,Z,1.4)}
       for(let i=0;i<7;i++)block(S.x-7,S.z-5+i*2,.9);for(let i=0;i<8;i++)block(S.x-6+i*1.8,S.z+7.4,.9);for(let i=0;i<4;i++)block(S.x+6.6,S.z+1+i*2,.9);
       for(const [m,n,t] of [[-3.4,3.8,.3],[2.4,4.4,-.4]]){
-        const [X,,Z]=S.at(m,0,n),o=site(X-CX,Z-CZ,t,1,1.9);
+        const {0:X,2:Z}=S.at(m,0,n),o=site(X-CX,Z-CZ,t,1,1.9);
         o.b(0,1.1,0,2.1,.7,3.8,0x9c4f2c,64);for(const e of [-1,1])for(const f of [-1.2,1.2]){part(tube,...o.at(e*1.2,.72,f),.72,.16,.72,oak,o.a,PI/2);o.gem(e*1.32,.72,f,.16,.16,.16,gold)}
         setFabric(true);for(let i=0;i<6;i++){const A=i*PI/6,B=A+PI/6,q=a=>[cos(a)*1.15,1.45+sin(a)*1.6];o.both([...q(B),-1.9],[...q(A),-1.9],[...q(A),1.9],[...q(B),1.9],i%2?flag:cream,255,.85,1.15)}setFabric(false);
       }
@@ -313,7 +313,7 @@ export function buildTown(kit,k,p,[CX,CZ]){
       for(const e of [-1,1]){pane(S,e*4.6,1.6,4.72,1.2,2.4,2,slate);pennant(...S.at(e*4.6,5.2,5),1.4,2.1,p);S.spin(e*3.4,5.4,[[-.6,.9],[1,.8,stone,0],[1.2,1,copper],[1.25,.7,0xff6a1e,255,2,2],[1.2,0,0xffb347,255,2,2]],8);glow(S,e*3.4,1.8,5.4,1.2)}
       for(let i=0;i<5;i++)S.b(0,.02-i*.02,5.6+i*1,2.2+.3*sin(i*4),.16,1.1,i%2?0xff6418:0xff8a2c,255,0,0,1.7);
       glow(S,0,2.6,6.4,2);
-      for(const m of [-4.4,0,4.4])for(const n of [-2,2]){const [X,,Z]=S.at(m,0,n);block(X,Z,3.6)}shadow(S.x,S.z,12,10,.75);
+      for(const m of [-4.4,0,4.4])for(const n of [-2,2]){const {0:X,2:Z}=S.at(m,0,n);block(X,Z,3.6)}shadow(S.x,S.z,12,10,.75);
     },
     anvil(S){
       S.b(0,.1,0,5.6,1.6,4.6,stone);S.b(0,1.1,0,4.6,.7,3.6,slate);
@@ -351,7 +351,7 @@ export function buildTown(kit,k,p,[CX,CZ]){
       block(S.x,S.z,3.5);shadow(S.x,S.z,6,6,.66);
     },
     colonnade(S){
-      for(let i=0;i<5;i++){const n=-8+i*4,[X,,Z]=S.at(0,0,n),g=height(X,Z)-S.y;S.spin(0,n,[[g-.8,.8],[g+.5,.76,stone,0],[g+.65,.62,gold],[g+.8,.42,cream,0],[5.4,.34,cream,0,1.2],[5.7,.66,gold],[6,.6,cream,0]],9);block(X,Z,.75);if(i<4){S.b(0,6.2,n+2,.9,.44,4.2,cream);S.b(0,6.5,n+2,1.05,.16,4.3,gold,255)}if(i%2)pennant(...S.at(0,4,n+.0),1.1,2.3,p)}
+      for(let i=0;i<5;i++){const n=-8+i*4,{0:X,2:Z}=S.at(0,0,n),g=height(X,Z)-S.y;S.spin(0,n,[[g-.8,.8],[g+.5,.76,stone,0],[g+.65,.62,gold],[g+.8,.42,cream,0],[5.4,.34,cream,0,1.2],[5.7,.66,gold],[6,.6,cream,0]],9);block(X,Z,.75);if(i<4){S.b(0,6.2,n+2,.9,.44,4.2,cream);S.b(0,6.5,n+2,1.05,.16,4.3,gold,255)}if(i%2)pennant(...S.at(0,4,n+.0),1.1,2.3,p)}
       for(const n of [-8,8])S.gem(0,7.3,n,.32,.9,.32,glass,1.8);
     }
   };
@@ -379,7 +379,7 @@ export function buildTown(kit,k,p,[CX,CZ]){
     S.gem(0,h+.6+r+.5,0,.3,.7,.3,gold,1.4);
   }
   const girth={log:3.9,hull:4,dome:3.8,tent:3.7,stump:3.7,basalt:3.7,villa:4.1,kiln:3.1,observatory:7.2,heart:6};
-  for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[k]){
+  for(const {0:kind,1:u,2:v,3:s=1,4:tu=0,5:tv=0} of layouts[k]){
     const facing=['kiln','headframe','ore','rack','bell','ribs','court','fire','prisms','cap','keep','bridge','colonnade','crucible'].includes(kind)?0:kind==='observatory'||kind==='heart'||kind==='forge'?-.42:kind==='catcher'||kind==='anvil'||kind==='orrery'||kind==='well'||kind==='rotunda'?0:atan2(tu-u,tv-v);
     if(modelled.has(k)&&kind!=='rack'&&kind!=='bridge')kit.setPlain(k+1);
     const S=site(u,v,facing,s,girth[kind]||0);S.u=u;S.v=v;make[kind](S,tu,tv);

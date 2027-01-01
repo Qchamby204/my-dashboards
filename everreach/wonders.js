@@ -54,7 +54,7 @@ export function carver(kit,x,y,z,a,seed){
   for(let i=0;i<n;i++){
    const A=(i-.5)*TAU/n,B=(i+.5)*TAU/n,mid=i*TAU/n,open=abs(atan2(sin(mid),cos(mid)))<gap
    for(let j=0;j<rows.length-1;j++){
-    const [h0,r0]=rows[j],[h1,r1,color,kind=0]=rows[j+1]
+    const [h0,r0]=rows[j],{0:h1,1:r1,2:color,3:kind=0}=rows[j+1]
     if(open&&h0<door||miss(i,j))continue
     both([sin(A)*r0,h0,cos(A)*r0],[sin(B)*r0,h0,cos(B)*r0],[sin(B)*r1,h1,cos(B)*r1],[sin(A)*r1,h1,cos(A)*r1],tone(color,i,j),kind,.8+.18*sin(mid+.8),1.08+.2*sin(mid+.8))
    }

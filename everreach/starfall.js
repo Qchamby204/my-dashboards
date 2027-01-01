@@ -91,7 +91,7 @@ export async function raiseStarfall(scene,{height:h,road}){
  await breath();forge(kit);await breath();skies(kit);await breath();parts(kit)
  const j=new Joiner(kit,h),turning=[];let n=0
  const spin=(name,x,y,z,s,turn)=>{const g=moving(kit,name);g.position.set(x,y,z);g.scale.setScalar(s);group.add(g);turning.push([g,turn])}
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[3]){await breath()
+ for(const {0:kind,1:u,2:v,3:s=1,4:tu=0,5:tv=0} of layouts[3]){await breath()
   const x=CX+u,z=CZ+v,y=h(x,z)
   if(kind==='dome'){const a=atan2(tu-u,tv-v),e=n++%2?1:-1;home(x,z,a,s);stack(j,h,x,z,a,[['Crate_Wooden',-e*3.3*s,4.6*s,.2],['Vase_4',e*2.8*s,4.8*s,.4,{s:1.2}],['Barrel',-e*4.2*s,3.9*s,1]])}
   else if(kind==='observatory')observatory(j,h,x,z)

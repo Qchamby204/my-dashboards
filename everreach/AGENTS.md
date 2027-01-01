@@ -106,7 +106,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Chapter nine, The Long Shadow: its steps, the answer that changes the ending, the dark over Sunvale | `ninth.js`; `story.js` plays it through `bookAt(8)`; its fight is `fights[8]` in `keeperfights.js`; `shade.js` turns any model into a shadow. At half health `takeForm()` in `main.js` swaps it for its true form, `longShadow()` in `figures.js`. `ONLY=9 node tests/story.mjs` plays it alone |
 | The rising legendary chance and the eight-piece power of each tier | `sunChance()` and `crownPowers` in `rewards.js`, checked by `tests/rewards.mjs` |
 | Keeping enemies out of towns | `townGap()` in `towns.js` and `beyondTown()` in `main.js`, checked by `tests/weekly.mjs` |
-| What each relic looks like on the hero | `relicwear.js` |
+| What each relic looks like on the hero | `relicwear.js`. Only head and back relics show; shapes on arms, legs and shoulders read as faults. |
 | Companion health, threat, taunts and healing | `party.js` |
 | Sun shadows, haze towards the sun, sky reflections, colour grade | `sun.js`, read by every surface through `lightShader()` in `light.js`. Mark a new solid mesh with `casts()` |
 | Grass and flowers around the hero | `grass.js`, WebGL only. Keep it off laid ground with `keepClear(x,z,r)` or `paved(x,z)` |
@@ -172,6 +172,8 @@ The tests use synthetic game state. They check encounter flow, equipment safegua
 
 ## Drawing limits
 
+`tidy.js` frees pictures nobody has seen for 25 seconds and models unused for 70. Keep a texture cache in `remember(new Map())` and list new model files with `lend(urls)`, or they stay in memory until the page closes.
+
 The menu row "Speed reading" shows frames per second, draws and triangles while you play. Counts exclude the sun shadow pass and are taken at 844 by 390.
 
 | View | Draws | Triangles, normal detail | Triangles, lowest detail |
@@ -200,5 +202,7 @@ Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creat
 ## Releases that arrive in pieces
 
 - Run `node tools/stamp.mjs` after every edit or merge. It writes the import map and the preload list in `index.html`, so every script is asked for by the stamp of its contents. Import other scripts as plain `'./name.js'`, never with `?v=`. In a merge conflict in `index.html`, keep either side and run it.
+- Pictures (`.webp`) are stamped too, but only where the code writes the whole file name. Don't build a picture's name from parts.
+- Array patterns with a default or a gap, such as `([a,b,c=1])=>` or `const [x,,z]=`, can fail for good in Safari until the page reloads. Read by place instead: `({0:a,1:b,2:c=1})=>`. `tests/safari.mjs` checks this.
 - `sw.js` keeps scripts under that stamp. When a connection drops it fails rather than hand over an older file. `tests/update.mjs` checks this.
 - The script at the end of `index.html` repairs a start that fails: it drops stored code, never saves, fetches the release whole and starts again, once. `everreach.started` in `main.js` marks the point after which errors are the game's own.

@@ -4,7 +4,8 @@
 import * as T from './three.js'
 import {trappings} from './arms.js'
 import {finery} from './models.js'
-export const suits=new Set(['warrior-plate','robe-fine','leather-fine']),coats=new Map()
+import {remember} from './tidy.js'
+export const suits=new Set(['warrior-plate','robe-fine','leather-fine']),coats=remember(new Map())
 const dye=`
 float nearHue(float h,float mid,float wide){float d=abs(mod(h-mid+540.,360.)-180.);return 1.-smoothstep(wide,wide+12.,d);}
 vec3 rampTo(vec3 c,float l,float mid,float shine){

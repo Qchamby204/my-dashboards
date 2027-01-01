@@ -68,7 +68,7 @@ export class SpellBatch{
   const atlas=new T.Texture(),ready={value:0}
   this.tints=new Map()
   if(typeof Image!=='undefined'){
-   const img=new Image();this.img=img;img.onload=()=>{atlas.image=img;atlas.needsUpdate=true;ready.value=1};img.src='sorcery.webp'
+   const img=new Image();this.img=img;img.onload=()=>{atlas.image=img;atlas.needsUpdate=true;ready.value=1};img.src='sorcery.webp?v=07a21ce49972'
   }
   const mat=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:{atlas:{value:atlas},ready},
    transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,depthWrite:false,side:T.DoubleSide})

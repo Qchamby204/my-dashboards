@@ -11,7 +11,7 @@
 #boons span{font:600 11px/1 Inter;padding:4px 8px;border-radius:9px;color:var(--tone);background:#071320cc;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 45%,transparent);white-space:nowrap}
 .ability{background-image:none}
 .ability[hidden]{display:none}
-.ability>i{position:absolute;inset:0;border-radius:50%;background-image:url(abilities.webp);background-size:400%;z-index:-1;box-shadow:inset 0 0 0 2px #0c1423}
+.ability>i{position:absolute;inset:0;border-radius:50%;background-image:url(abilities.webp?v=9629e866f12f);background-size:400%;z-index:-1;box-shadow:inset 0 0 0 2px #0c1423}
 .ability em{z-index:1}
 .ability.poor em{background:#050a12b8}
 .ability.primed{box-shadow:0 0 14px 4px #7fe8ff,0 0 0 2px #dffaff}
