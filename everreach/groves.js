@@ -132,7 +132,7 @@ export async function raiseGroves(scene,{height,planted}){
  for(const {0:kind,1:x,2:z,3:s,4:k} of planted){
   // hamlet.js keeps Sunvale's own bushes, flowers and stones.
   const L=lands[k];if(!L||!k&&!/^(great|tree|fir)$/.test(kind))continue
-  const [cx,cz]=centres[k];if(k&&cleared(x-cx,z-cz)||haunted(k,x-cx,z-cz)||uprooted(k,x-cx,z-cz))continue
+  const [cx,cz]=centres[k];if(k&&cleared(k,x-cx,z-cz)||haunted(k,x-cx,z-cz)||uprooted(k,x-cx,z-cz))continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12},tone=list=>new T.Color(pick(list)).multiplyScalar(range(.9,1.12))
   const grow=({0:model,1:size,2:wide=1},f)=>{q.kind=model;const g=size*f;q.size=wide===1?g:[g*wide,g*.86,g*wide]}
   if(kind==='great'){grow(L.great,s);q.tone=tone(L.crown)}

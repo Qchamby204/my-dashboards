@@ -3,6 +3,7 @@ import {land} from './lore.js'
 import {track} from './trail.js'
 import {spend} from './skills.js'
 import {banner,meter,pic} from './panelart.js'
+import {nickname} from './memory.js'
 
 export const ranks=['Visitor','Neighbour','Resident','Steward','Lantern keeper']
 const gates=[0,3,6,10,15]
@@ -78,20 +79,23 @@ export function standingPanel(ctx){
  const {p,pane,i,home,entities,fest,save,close,run}=ctx,j=jobs[i]
  function draw(msg=''){
   const r=entry(p,i),{score,rank,title,next,price}=standing(p,i)
+  const known=nickname(p,i)
   const local=rank>=3&&near(p,home(i)),inside=local&&r.visit
   const delivery=rank>=4&&near(p,place(entities,i,j.site))
   const festival=fest?.i===i&&!fest.led
   pane.innerHTML=run?'<p>Return to the open world to visit town.</p>':`<section class="work standing">
    ${banner(i,land[i],title,`<span>${pic('key','small')}Rank ${rank} of 5</span>`)}
    ${next?meter(score,next,score+' of '+next+' trust'):''}<p class="say" role="status">${msg||(next?score+' of '+next+' trust to become '+(/^[AEIOU]/.test(ranks[rank])?'an ':'a ')+ranks[rank].toLowerCase()+'.':'You can lead Lantern night.')}</p>
+   ${known?`<p class="tile known">They call you <strong>${known.name}</strong> here, because ${known.why}.</p>`:'<p class="tile known">Help somebody on the roads here and they will find a name for you.</p>'}
    <div class="pair"><div>
    ${part('key',j.room,rank<3,rank<3?'<p>At rank 3 you receive a key.</p>':inside?'<p>'+j.home+'</p>'+button('rest','Rest and recover','btn'):button('home',local?'Step inside':'Find my home',local?'btn':'edge'))}
    ${part(j.stock,j.job,rank<4,rank<4?'<p>Reach rank 4 for this commission.</p>':r.job?'<p>'+j.result+'</p>':'<p>'+j.ask+'</p>'+button('job',delivery?'Deliver '+j.cost+' '+j.stock:'Track commission',delivery?'btn':'edge'))}
    ${part('lantern','Lantern keeper',rank<5,rank===5&&festival?button('lead',near(p,fest.basket)?'Lead the dedication':'Find the lantern basket','btn'):'<p>'+(r.led?j.dedication:(rank===5?'Visit':'Reach rank 5 and visit')+' the square on a dry evening around 19:00.')+'</p>')}
    ${p.standing.task?button('stop','Clear town route'):''}</div>
    <div class="tile"><h3>Trust across the realm</h3>
-   ${land.map((n,k)=>{const v=standing(p,k);return `<div class="townRow"><b>${n}</b><div>${meter(v.score,15,v.score+' of 15 trust')}<small>${v.title} · ${v.score}/15</small></div></div>`}).join('')}
+   ${land.map((n,k)=>{const v=standing(p,k);return `<div class="townRow"><b>${n}</b><div>${meter(v.score,15,v.score+' of 15 trust')}<small>${v.title} · ${v.score}/15${nickname(p,k)?' · “'+nickname(p,k).name+'”':''}${p.statues?.[k]?' · Statue':''}</small></div></div>`}).join('')}
    <p>Earn trust with bounties, contracts, requests, camps, lookouts, travellers, hidden sites, chapters and commissions.</p>
+   <p>Finish a town’s chapter and become its Steward, and it puts up a statue of you.</p>
    <p>Supplies cost ${price} gold each here. Discounts begin at rank 2.</p></div></div></section>`
   pane.scrollTop=0
  }

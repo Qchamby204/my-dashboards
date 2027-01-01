@@ -140,6 +140,8 @@ export function keeperFight(e,g,lesson=0,own=null){
   // Broken, frightened, defeated or led too far from home.
   if(cast&&(!e.zone||!e.active||g.over()||e.afraid>t)){clear();stance(null);next=t+6;e.soak=1}
   if(!e.active||g.over()){if(pools.length)drop();if(!e.active){fury=false;turn=0;next=0;e.winded=0;e.soak=1}return}
+  // A grimmer world leaves shorter rests between moves, a gentler one longer ones.
+  if(!cast&&next>t&&g.pace)next-=dt*(g.pace()-1)
   if(pools.length){
    if(!e.safe)pools=[]
    for(const q of pools)if(t>q.until){q.done=true;e.safe.remove(q.m);g.remove(q.m)}
