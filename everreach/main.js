@@ -2536,7 +2536,7 @@ const fetchArt=(...names)=>Promise.all(names.map(n=>new Promise(done=>{const i=n
 let artAt=0
 async function lateArt(){
  artAt=Infinity
- await fetchArt('items','tools','beasts','foes','map','encounters','chapters')
+ await fetchArt('items','tools','beasts','foes-2','map','encounters','chapters')
  shelve()
 }
 // Everything used so far is kept for playing without a connection.
