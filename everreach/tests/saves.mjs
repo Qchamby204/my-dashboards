@@ -17,6 +17,11 @@ for(const bad of ['{"x":1}','[{"id":1,"na','null','[null]','"hi"','[{"cls":77}]'
 }
 s=shelf();s.setItem(storage,JSON.stringify([hero(1),hero(2)]));keepSpare(s)
 s.setItem(storage,'[{"id":1,');assert.equal(loadHeroes(s).heroes.length,2)
+// A restored hero is written back at once, because the spare is replaced when play starts.
+keepSpare(s);assert.deepEqual(loadHeroes(s).heroes.map(h=>h.id),[1,2]);assert.equal(loadHeroes(s).note,'')
+s=shelf();s.setItem(storage,JSON.stringify([hero(1),hero(2)]));keepSpare(s);s.setItem(storage,JSON.stringify([hero(1),{id:2}]))
+assert.match(loadHeroes(s).note,/restored/);keepSpare(s);assert.deepEqual(loadHeroes(s).heroes.map(h=>h.id),[1,2])
+assert.equal(mend(hero(9,{gold:2718.2999999999993})).gold,2718)
 // A hero with missing pieces can still enter play.
 const thin=mend({id:3,cls:0,level:12,x:null,gear:{head:null,chest:{ilvl:'x'}},inventory:[null,{slot:'hat'}]})
 assert.ok(Object.values(stats(thin)).every(Number.isFinite));assert.equal(thin.inventory.length,0);assert.equal(thin.x,-270)

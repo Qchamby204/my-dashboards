@@ -77,7 +77,7 @@ function part(parent,name,x=0,y=0,z=0){
   const unit=v=>{let len=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/len,v[1]/len,v[2]/len]};
   const cross=(a,b)=>unit([a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]);
   function vert(point,normal,c,f=1){
-    const [nx,ny,nz]=normal;
+    const nx=normal[0],ny=normal[1],nz=normal[2];
     // Directional paint is attached to the silhouette and therefore stable in motion.
     const wash=f*(.88+.21*ny+.06*Math.sin(point[0]*23+point[1]*7+point[2]*10));
     colors.push(c.r*wash*(1+ny*.113),c.g*wash*(1+ny*.04),c.b*wash*(1-ny*.145)+.003);
@@ -96,7 +96,8 @@ function part(parent,name,x=0,y=0,z=0){
     const rings=[],smooth=n>=6;
     const count=profiles.length;
     for(let j=0;j<count;j++){
-      const [h,w,d=w,dx=0,dz=0]=profiles[j], ring=[];
+      // Read by position. Safari on an iPhone once refused to unpack a good row here in the middle of play.
+      const row=profiles[j],h=row[0],w=row[1],d=row[2]??w,dx=row[3]??0,dz=row[4]??0,ring=[];
       for(let i=0;i<n;i++){
         const theta=(i+phase)*tau/n;
         let p=[dx+w*Math.sin(theta),h,dz+d*Math.cos(theta)];
@@ -153,7 +154,7 @@ function part(parent,name,x=0,y=0,z=0){
       rings.push([side.clone(),dz]);
     }
     solid(path.map((q,j)=>[j,q[3],q[4]??q[3]]),col,n,(a,j,b)=>{
-      const [x,y,z]=path[j], [s,t]=rings[j];
+      const at=path[j],x=at[0],y=at[1],z=at[2],s=rings[j][0],t=rings[j][1];
       return [x+s.x*a+t.x*b,y+s.y*a+t.y*b,z+s.z*a+t.z*b];
     },0);
   }

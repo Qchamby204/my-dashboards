@@ -6,7 +6,7 @@ const src=readFileSync('./tests/adventure.mjs','utf8'),base=pathToFileURL(resolv
 const tests=src.split('const tests=`')[1].split('`')[0],setup=src.split('const run=`')[1].split('\nplayer(0,1)\n')[0]
 const code=readFileSync('./main.js','utf8').split("doc.addEventListener('click'")[0].replaceAll("from './","from '"+base)
 const start=code.indexOf('const $=')
-const run=setup+`
+const run='const keepNow=save\n'+setup+`
 const settle=()=>{for(const e of [...entities])if(e.enemy)drop(e);near=near.filter(e=>!e.enemy)}
 const foeAt=(x,z,o={})=>{const e=unit({x:p.x+x,z:p.z+z,i:here(),enemy:true,level:p.level,kind:0,name:'Dummy',factor:20,...o});e.active=true;updateNear();return e}
 // Blows reach a companion however far away the hero stands.
@@ -89,7 +89,15 @@ let cart=tale.props[0];p.x=cart.x+2;p.z=cart.z;updateNear();tale.use(cart);const
 for(let i=0;i<400&&tale.on.to<2;i++){p.x=osric.x+2;p.z=osric.z;step()}
 assert(tale.foes.some(f=>f.enemy));p.x=osric.x-30;for(let i=0;i<30&&tale.on?.w===osric;i++){p.hp=st.maxHp;step()}
 if(tale.on?.w===osric)assert(tale.foes.filter(f=>f.enemy&&!f.wait&&!f.dead).every(f=>f.active))
+// Making a backup in the middle of play leaves the hero being played in the list that is saved.
+globalThis.matchMedia??=()=>({matches:false});p.id??=7;heroes=[p];persist=true;save=keepNow;p.gold=10;await backup();assert(heroes.includes(p),'the live hero left the list');p.gold=777;save();assert.equal(loadHeroes(store).heroes.find(h=>h.id===p.id).gold,777,'progress after a backup was not saved');save=noop
+// Shared kills never pay part of a coin.
+p.gold=10;earn(0,20.55);assert.equal(p.gold,31)
+// A figure that cannot be made is left out and tried again. The game goes on.
+console.warn=noop;settle();let slips=3;const shy=unit({x:p.x+3,z:p.z,i:here(),poi:'folk',name:'Shy',build:()=>{if(slips-->0)throw new TypeError('undefined is not a function');return makeHero({simple:true})}})
+updateNear();assert(!shy.m&&!near.includes(shy));updateNear();assert.equal(slips,1,'it waits before trying again');t+=5;updateNear();assert(shy.m&&near.includes(shy))
 console.log('Threat, healing, summons, rolls, bounties and escorts passed')
 `
+const shelf=new Map();globalThis.localStorage={getItem:k=>shelf.get(k)??null,setItem:(k,v)=>void shelf.set(k,v),removeItem:k=>void shelf.delete(k)}
 const moduleText=code.slice(0,start)+tests+code.slice(start)+run
 try{await import('data:text/javascript;base64,'+Buffer.from(moduleText).toString('base64'))}catch(err){console.error(err.name,err.message,err.stack.replace(/data:text\/javascript;base64,[^:]+:/g,'game:').slice(-900));process.exitCode=1}

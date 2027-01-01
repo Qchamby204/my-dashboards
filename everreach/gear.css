@@ -311,6 +311,9 @@
 }
 @media(max-width:620px) and (min-height:471px){
  .gear,.gear.g-talents,.gear.g-sets{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,41fr) minmax(0,59fr)}
+ /* The hero and every slot are whole. Details take the room they need, up to half. */
+ .gear.g-gear{grid-template-rows:minmax(0,1fr) fit-content(50%)}
+ .gear.g-gear .g-studio{min-height:204px}
  .gear.g-sets{grid-template-rows:minmax(0,32fr) minmax(0,68fr)}
  .gear .g-tools .g-face{display:grid}
 }
