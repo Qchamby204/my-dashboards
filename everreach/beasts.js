@@ -51,7 +51,7 @@ export function fileFor({name='',kind=0,i=0,boss=false}){
 const faces=Object.values(FILES)
 export function faceOf(e){
  const n=e.kind==null?-1:faces.indexOf(fileFor(e))
- return n<0?'':'background:url(foes.webp) '+n%7*100/6+'% '+Math.floor(n/7)*25+'%/700% 500%'
+ return n<0?'':'background:url(foes.webp?v=079953e7d307) '+n%7*100/6+'% '+Math.floor(n/7)*25+'%/700% 500%'
 }
 // Fetch a land's creatures on arrival, so none changes shape in front of you.
 const lords=['Cairnmaw','The Copper Hart','Skeld the Pale','Vesper','Aurum','Mother Thorn','The Bellows','Asterion']

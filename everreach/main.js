@@ -64,7 +64,7 @@ const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),wh
 import {beside} from './sight.js'
 import {fleshed,prime,summon,faceOf} from './beasts.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt,leanSwap,leanText,leanPowers} from './gear.js'
+import {openTier,classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt,leanSwap,leanText,leanPowers} from './gear.js'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
@@ -306,16 +306,16 @@ function begin(){
 }
 function startHero(h,fresh=false){
  if(!init3d())return
- closePanel();stopScene();p=h;preview=null;climate.reset(p.clock??8.5);living.reset();heroes=[h,...heroes.filter(a=>a!==p)];taken=false;offer=null;goal=null;if(!fresh)keepSpare(store)
+ closePanel();stopScene();p=h;preview=null;climate.reset(p.clock??8.5);living.reset();heroes=[h,...heroes.filter(a=>a!==p)];taken=false;offer=null;goal=null;gifts=[];if(!fresh)keepSpare(store)
  if(!allowed(p.x,p.z)){const s=validSpot({x:p.x,z:p.z});if(allowed(s.x,s.z))Object.assign(p,s);else Object.assign(p,pos(here(),0,18))}
- const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
+ openTier(p);const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
  if(rebuilt)setTimeout(()=>notify('Talents have been rebuilt. Your points are ready to spend again.',6000),3200)
  plan='Focus';p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=seenTier=p.maxTier;omenPicks={};selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);rescueAt=0;death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
  if(fresh&&!p.trial)cinematic(0,false)
  else {setUI('play');if(p.trial&&fresh){uiTick();openPanel('Journey')}else announce(land[here()],'Welcome back, '+p.name)}
 }
 function cinematic(i,end){
- setUI('movie');movieTime=0;if(model)model.userData.gesture=null
+ unseat();setUI('movie');movieTime=0;if(model)model.userData.gesture=null
  html('#movie',ico('next','close','Skip scene')+'<div class="eyebrow">'+(i===ninth?end?'The end of the road':'Chapter 9 · '+land[0]:(end?'Shard recovered':'Chapter '+(i+1))+' · '+land[i])+'</div><h2>'+(i===ninth?ninthName:chapter[i])+'</h2><p class="story">'+(i===ninth?end?ninthEnd(p):ninthStory:end?closing[i]+(remembered(p,i)?'<br><br>'+remembered(p,i):''):story[i])+'</p>'+btn('next',end?'Continue':'Set out','btn'))
  movieEnd=()=>{setUI('play');yaw=0;uiTick();if(i===0&&!end)announce('Wolves at the gate','Attack targets a wolf and moves you closer.',1750)}
 }
@@ -931,7 +931,7 @@ function earn(xp,gold=0){
   if(gained.length)changes=true
   restat();p.hp=st.maxHp;refreshUI();sting('level');cheer();ascend(1,1.15,2.3,6)
   announce('Level '+p.level,gained.length?gained.slice(0,2).join(' · '):'Health restored',gained.length>1?4200:3000)
-  if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
+  if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;e.affix=bossTwist(p,e.i);if(e.m)removeUnit(e)}}
  }
 }
 // Painted light climbs around the hero: gold for a level, the item's own colour for a fine find.
@@ -959,14 +959,15 @@ function wearOffer(){
  const [item]=p.inventory.splice(n,1),worn=p.gear[item.slot]
  if(worn)p.inventory.splice(n,0,worn)
  p.gear[item.slot]=item;if(!p.inventory.some(i=>i.ilvl>(p.gear[i.slot]?.ilvl||0)))changes=false
- sound('equip');gearChanged();flash(p,0xffdd7c,1.6);learn('bag');notify(item.name+' equipped',1600)
+ const tier=openTier(p)
+ sound('equip');gearChanged();flash(p,0xffdd7c,1.6);learn('bag');notify(item.name+' equipped'+(tier?'. Tier '+tier+' is open.':''),tier?4000:1600)
 }
 function gearChanged(){
  if(p.maxTier>seenTier){if(selectedTier===seenTier)selectedTier=p.maxTier;seenTier=p.maxTier}
  if(role()!=='Healer')ward=null
  const prev=st,kit=fight.kit;restat();if(fight.kit!==kit)for(const f of friends.filter(f=>f.leaves))dismiss(f)
  p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
- for(const e of entities)if(e.boss&&!run)e.locked=p.level===60&&e.i+1>p.maxTier
+ for(const e of entities)if(e.boss&&!run){e.locked=p.level===60&&e.i+1>p.maxTier;if(p.level===60&&e.hp===e.max)e.affix=bossTwist(p,e.i)}
  const rematch=run?!run.solo&&role()!==run.role:!!p.fieldParty
  for(const e of friends.filter(e=>e.pet&&!e.leaves||rematch&&!e.pet&&!e.guest&&e.ally!=='Ward')){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
  if(rematch){if(run)matchTeam();else fieldParty()}companion();updateNear();refreshUI();save()
@@ -1836,7 +1837,7 @@ function uiTick(){
   let s=target.name+' · '+target.level
   if(s!==targetFrame){
    targetFrame=s;const k=target.kind??5,rival=target.kind==null&&target.cls!=null
-   html('#target','<span class="portrait'+(rival?'':' monster')+'" style="'+(rival?'background:url(faces.webp) '+portrait(target.cls).slice(20)+'/300% 300%'+(target.shade?';filter:brightness(.4) saturate(.5) hue-rotate(215deg)':''):faceOf(target)||'background-position:'+k%3*50+'% '+Math.floor(k/3)*100+'%')+'"></span><span class="unitInfo"><b>'+s+'</b><span class="bar"><i></i><small></small></span></span>')
+   html('#target','<span class="portrait'+(rival?'':' monster')+'" style="'+(rival?'background:url(faces.webp?v=e8174a21371f) '+portrait(target.cls).slice(20)+'/300% 300%'+(target.shade?';filter:brightness(.4) saturate(.5) hue-rotate(215deg)':''):faceOf(target)||'background-position:'+k%3*50+'% '+Math.floor(k/3)*100+'%')+'"></span><span class="unitInfo"><b>'+s+'</b><span class="bar"><i></i><small></small></span></span>')
   }
   $('#target i').style.width=target.hp/target.max*100+'%';text('#target small',Math.ceil(target.hp)+' HP · '+Math.round(dist(p,target))+' m')
  }
@@ -2202,7 +2203,7 @@ function omenPick(mode){
 }
 function mapHTML(){
  const i=run?.i??here(),m=selectedMap
- let svg='<svg class="map" viewBox="0 0 760 412" xmlns="http://www.w3.org/2000/svg"><image href="map.webp" width="760" height="412" preserveAspectRatio="none"/>'
+ let svg='<svg class="map" viewBox="0 0 760 412" xmlns="http://www.w3.org/2000/svg"><image href="map.webp?v=920c56dc03de" width="760" height="412" preserveAspectRatio="none"/>'
  for(let j=0;j<8;j++){
   const [x,z]=centres[j],sel=m===j,shift=!run&&i===j&&Math.abs(p.z-z)<43?(p.z>=z?-39:39):0
   svg+='<g transform="translate('+(x+380)+' '+(z+206+shift)+')" data-place="'+j+'" style="cursor:pointer"><rect x="-90" y="'+(-90-shift)+'" width="180" height="180" fill="transparent"/><path d="M-82 0l9 -28H73L82 0 73 28H-73Z" fill="'+(sel?'#163446':'#081321')+'" fill-opacity=".9" stroke="'+(sel?'#ffe59d':'#c59a58')+'" stroke-width="'+(sel?4:2)+'"/><g text-anchor="middle" font-weight="bold" fill="#fff6da" font-family="Inter"><text font-size="20" y="-3">'+land[j]+'</text><text fill="#ffda91" y="20" font-size="17">'+(p.completed.includes(j)?'✓ ':p.zones.includes(j)?'◇ ':'')+levels[j]+' – '+(levels[j+1]-1)+'</text></g></g>'
@@ -2404,7 +2405,11 @@ doc.addEventListener('click',e=>{
   case 'revive':if(run)leaveRun();p.hp=st.maxHp;death=false;teleport(here());break
   case 'climb':case 'replay':{
    if(run.omen){omenPicks[run.mode]=run.omen+(a==='climb'?1:0);selectedTier=p.maxTier}
-   let r=run,deep=r.crawl?.rejoin?r.crawl.rejoin():!!r.crawl&&!r.done&&r.crawl.phase!=='wait';leaveRun(false);p.hp=st.maxHp;launch(r.mode,r.solo,r.route,deep);break
+   let r=run,deep=r.crawl?.rejoin?r.crawl.rejoin():!!r.crawl&&!r.done&&r.crawl.phase!=='wait';
+   // A chapter that has just closed still gets its scene before the next run.
+   const again=()=>{p.hp=st.maxHp;launch(r.mode,r.solo,r.route,deep)};leaveRun(!!r.done)
+   if(r.done&&r.chapter){const end=movieEnd;movieEnd=()=>{end();again()}}else again()
+   break
   }
  }
 })
@@ -2517,6 +2522,9 @@ doc.addEventListener('visibilitychange',()=>{audio.pause(doc.hidden);if(doc.hidd
 window.addEventListener('blur',resetInput);window.addEventListener('pagehide',save);window.addEventListener('resize',resize)
 world.addEventListener('webglcontextlost',e=>{e.preventDefault();save();notify('Graphics paused. Your hero is saved.',6000)})
 world.addEventListener('webglcontextrestored',()=>location.reload())
+// Safari does not always give the picture back by itself. Nobody is left in front of a black screen.
+const seeAgain=()=>setTimeout(()=>{if(!doc.hidden&&renderer?.getContext?.()?.isContextLost?.()){save();location.reload()}},2500)
+world.addEventListener('webglcontextlost',seeAgain);doc.addEventListener('visibilitychange',seeAgain)
 $('.embers').innerHTML=Array.from({length:38},(_,i)=>'<i style="left:'+((37*i)%100)+'%;bottom:'+((71*i)%70)+'%;animation-delay:-'+(i*.47)+'s;animation-duration:'+(5+i%6)+'s"></i>').join('')
 doc.addEventListener('pointerdown',e=>{keyboard=e.pointerType==='mouse'},true)
 doc.addEventListener('contextmenu',e=>{if(e.target.closest('#play,#create'))e.preventDefault()})
@@ -2528,11 +2536,11 @@ if(globalThis.everreach)globalThis.everreach.started=true
 requestAnimationFrame(loop)
 // The title comes first, then what the first scene needs. Panel art waits until the hero has found their feet,
 // so nobody waits for a map or a dungeon poster before the first step.
-const fetchArt=(...names)=>Promise.all(names.map(n=>new Promise(done=>{const i=new Image();i.fetchPriority='low';i.onload=i.onerror=done;i.src=n+'.webp'})))
+const fetchArt=(...names)=>Promise.all(names.map(n=>new Promise(done=>{const i=new Image();i.fetchPriority='low';i.onload=i.onerror=done;i.src=n})))
 let artAt=0
 async function lateArt(){
  artAt=Infinity
- await fetchArt('items','tools','beasts','foes','map','encounters','chapters')
+ await fetchArt('items.webp?v=0b3b1c1a8ec6','tools.webp?v=b2e198bdd27c','beasts.webp?v=27d58932e41e','foes.webp?v=079953e7d307','map.webp?v=920c56dc03de','encounters.webp?v=6570d4afdaba','chapters.webp?v=b8e5bdc779cb')
  shelve()
 }
 // Everything used so far is kept for playing without a connection.
@@ -2546,7 +2554,7 @@ async function shelve(){
 const settle=async()=>{
  preloadWorld()
  for(const f of ['600 16px Cinzel','700 16px Cinzel','600 16px Inter','700 16px Inter','16px Lora'])doc.fonts.load(f).catch(()=>{})
- await fetchArt('faces','abilities','rim','ancestry','navy')
+ await fetchArt('faces.webp?v=e8174a21371f','abilities.webp?v=9629e866f12f','rim.webp?v=5709abfbdcd5','ancestry.webp?v=41f8b9e27799','navy.webp?v=5821cbcd2be9')
  // A newcomer's next tap is New hero, so the first hero they will see gets dressed behind the title.
  if(!heroes.length&&ui==='title')try{const q={cls:0,race:0,she:0,spec:0,level:1};dressed({...q,gear:initGear(q).gear})}catch{}
  shelve()

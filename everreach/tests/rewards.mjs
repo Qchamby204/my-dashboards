@@ -75,9 +75,9 @@ const press=gearAction=>root.onclick({target:{closest:()=>({dataset:{gearAction}
 }
 for(let l=2;l<60;l++)assert(need(l)>need(l-1))
 {const {shown,wearRelics}=await import('../relicwear.js'),{makeHero}=await import('../models.js'),{relics:all}=await import('../rewards.js')
-// Every relic can be seen on the hero, and an old look hides it.
-assert.deepEqual([...shown].sort(),Object.keys(all).sort())
-for(const r of Object.values(all)){const gear={[r.slot]:{relic:r.id,slot:r.slot,level:60,rarity:3}},m=makeHero({cls:0,race:0,gear});let n=0;wearRelics(m,gear);m.traverse(o=>{if(o.name==='relic')n++});assert.equal(n,['shoulders','hands','legs','feet'].includes(r.slot)?2:1,r.n)}}
+// Crowns and cloaks can be seen on the hero. The other relics leave the armour as it was sculpted.
+assert.deepEqual([...shown].sort(),Object.values(all).filter(r=>['head','back'].includes(r.slot)).map(r=>r.id).sort())
+for(const r of Object.values(all)){const gear={[r.slot]:{relic:r.id,slot:r.slot,level:60,rarity:3}},m=makeHero({cls:0,race:0,gear});let n=0;wearRelics(m,gear);m.traverse(o=>{if(o.name==='relic')n++});assert.equal(n,['head','back'].includes(r.slot)?1:0,r.n)}}
 // Omen relics: one for each rank they name, in order, and a sold one comes back.
 {const {omenRelic,omenTable}=await import('../rewards.js'),q={gear:{},inventory:[]},got=[]
 assert.equal(omenRelic(q,1),null);for(let n=1;n<=12;n++){const r=omenRelic(q,n);if(r){assert.equal(r.omen,n);got.push(r.id);q.inventory.push({relic:r.id})}}

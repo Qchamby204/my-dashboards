@@ -5,7 +5,7 @@ import shapes,{ornaments} from './relief.js'
 import {lightShader} from './light.js'
 import {sheet,repaint} from './dyes.js'
 // Class to shape. The ninth shape is the shield.
-const forms=[0,1,2,3,4,5,6,4,7],SHIELD=8,ORNAMENT=9,art='arms.webp'
+const forms=[0,1,2,3,4,5,6,4,7],SHIELD=8,ORNAMENT=9,art='arms.webp?v=a946d609f0a1'
 let on=false
 // The plain renderer cannot draw pictures on shapes, so it keeps the simpler weapons.
 export const drawArms=v=>{on=v}

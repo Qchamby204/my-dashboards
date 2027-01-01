@@ -451,9 +451,9 @@ export function gainsAt(p,l){
 // The attack button shows the weapon of your trade, lit in the colour of the class.
 const arms=[8,9,10,11,12,13,14,12,15],glow=['#e8432a','#e8a020','#4fae3a','#a24be0','#2f8fe8','#8a3fd8','#e8b84a','#3fb04a','#2a86f0']
 export function skillArt(p,k){
- if(!k){const n=arms[p.cls],g=glow[p.cls];return 'background:url(items.webp) '+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%/400%,radial-gradient(circle at 50% 50%,color-mix(in srgb,'+g+' 88%,#0a0408),color-mix(in srgb,'+g+' 30%,#0a0408) 74%);background-blend-mode:lighten;filter:contrast(1.08)'}
+ if(!k){const n=arms[p.cls],g=glow[p.cls];return 'background:url(items.webp?v=0b3b1c1a8ec6) '+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%/400%,radial-gradient(circle at 50% 50%,color-mix(in srgb,'+g+' 88%,#0a0408),color-mix(in srgb,'+g+' 30%,#0a0408) 74%);background-blend-mode:lighten;filter:contrast(1.08)'}
  const a=k===4?10:art[p.cls][p.spec||0][k<4?k-1:k-2],[i,tone]=Array.isArray(a)?a:[a]
  const at=(n,w)=>n%w*100/(w-1)+'% '+Math.floor(n/w)*100/(w-1)+'%'
  if(i<16)return 'background-position:'+at(i,4)+(tone?';filter:hue-rotate('+tone+'deg)':'')
- return 'background:url(sorcery.webp) '+at(i-16,4)+'/400%,radial-gradient(circle at 50% 42%,color-mix(in srgb,'+tone+' 58%,#100616),color-mix(in srgb,'+tone+' 20%,#04060c) 74%);background-blend-mode:screen;filter:saturate(2.3) contrast(1.2)'
+ return 'background:url(sorcery.webp?v=07a21ce49972) '+at(i-16,4)+'/400%,radial-gradient(circle at 50% 42%,color-mix(in srgb,'+tone+' 58%,#100616),color-mix(in srgb,'+tone+' 20%,#04060c) 74%);background-blend-mode:screen;filter:saturate(2.3) contrast(1.2)'
 }

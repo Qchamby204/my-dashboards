@@ -1,7 +1,7 @@
 /* The Dawn Guard's enamel, burnished brass and stitched blue leather. */
 :root{
  --metal:linear-gradient(138deg,#603619,#c58b42 8%,#fff4ab 16%,#bc8643 22%,#ffd587 33%,#754020 58%,#de9d4b 76%,#fff6cf 86%,#8f5936);
- --leather:url(navy.webp) center/330px repeat;
+ --leather:url(navy.webp?v=5821cbcd2be9) center/330px repeat;
  --bevel:inset 0 1px 0 #ffe2a372,inset 0 -2px 1px #0007, inset 0 0 0 3px #06142196,0 2px 4px #0007;
 }
 #title .art:after,#play:before{position:absolute;inset:0;content:"";pointer-events:none;background:radial-gradient(ellipse at center,transparent 48%,#01132970 105%)}
@@ -57,7 +57,7 @@
 #create .faces .portrait{position:absolute;left:0;top:50%;width:100%;height:auto;aspect-ratio:1;translate:0 -46%;margin:0;border:0;border-radius:0;box-shadow:none;background-size:300% 300%}
 #create .faces b{position:absolute;inset:auto 0 0;padding:9px 0 4px;font:600 11px/1.2 Inter;white-space:nowrap;background:linear-gradient(transparent,#040d1be8 45%)}
 #create .faces .active b{background:linear-gradient(transparent,#155a80f2 45%)}
-#create .faces .lineage{background-image:url(ancestry.webp)}
+#create .faces .lineage{background-image:url(ancestry.webp?v=41f8b9e27799)}
 #create .pick.active{border-color:#ffe1a1;background:linear-gradient(#163d4c,#14587c);color:#fff6ce;box-shadow:0 0 0 1px #ffdc81,inset 0 0 9px #55d5ff80}
 #create .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #create .pair .pick{display:grid;place-content:center}
@@ -94,7 +94,7 @@
 .unit{top:var(--crown);left:calc(var(--L) + 4px);width:clamp(205px,22vw,320px);filter:drop-shadow(0 2px 3px #031122aa)}
 .unit .portrait,#radar,.ability{border:none;position:relative;box-shadow:0 0 0 3px #1d1109,0 3px 7px #000a,inset 0 0 0 2px #0c1423}
 .unit .portrait{width:var(--face)}
-.unit .portrait:before,#radar:before,.ability:before,#stick i:before{content:'';position:absolute;inset:-7%;background:url(rim.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2;filter:saturate(.73)}
+.unit .portrait:before,#radar:before,.ability:before,#stick i:before{content:'';position:absolute;inset:-7%;background:url(rim.webp?v=5709abfbdcd5) center/100% 100% no-repeat;pointer-events:none;z-index:2;filter:saturate(.73)}
 #lv{left:-5px;bottom:-5px;min-width:clamp(24px,3vh,30px);line-height:1.15;aspect-ratio:1;display:grid;place-items:center;box-shadow:0 1px 4px #0009,inset 0 0 0 1px #061523;background:radial-gradient(circle at 50% 25%,#21749a,#0b263c 67%,#041223) padding-box,var(--metal) border-box;border:2px solid transparent;color:#ffeab2}
 .unitInfo,#target .unitInfo{min-width:0;border:2px solid transparent;border-radius:5px 16px 6px 6px;background:linear-gradient(#18334fc9,#08152783 60%,#030a15ae) padding-box,var(--leather) padding-box,var(--metal) border-box;box-shadow:inset 0 0 0 1px #080a0cee,0 0 0 1px #341709;position:relative;margin-left:-19px;padding:4px 7px 6px 23px;text-align:left}
 .unitInfo:after{content:'';position:absolute;top:55%;width:7px;height:7px;right:-6px;background:linear-gradient(140deg,#faf3bf,#57f1ff 20%,#0789af 55%,#073357);border:1px solid #ffeba6;transform:rotate(45deg);box-shadow:0 0 0 1px #472718}
@@ -108,7 +108,7 @@
 .guarded .unitInfo{box-shadow:0 0 9px 3px #5ecbff}
 .wounded .unitInfo{box-shadow:0 0 9px 3px #de3328}
 #target{width:clamp(215px,22vw,314px)}
-#target .portrait{background:url(beasts.webp);background-size:300% 200%;width:calc(var(--face)*.88)}
+#target .portrait{background:url(beasts.webp?v=27d58932e41e);background-size:300% 200%;width:calc(var(--face)*.88)}
 #target .unitInfo{background:linear-gradient(#431d22de,#1c0f18c9) padding-box,var(--leather) padding-box,var(--metal) border-box}
 #target .unitInfo:after{background:linear-gradient(#ffad5a,#d72705)}
 #target .bar i{background:linear-gradient(#ffb580,#fc684c 20%,#d24025 47%,#90241c 54%,#cf3021 88%,#f84b27)}
@@ -120,7 +120,7 @@
 #shortcuts{top:var(--crown);right:calc(var(--R) + var(--rad) + 26px);gap:10px}
 #shortcuts .tool{width:clamp(44px,6.1vh,56px);height:auto;aspect-ratio:1;border:2px solid transparent;border-radius:10px;background:var(--leather) padding-box,var(--metal) border-box;box-shadow:0 0 0 1px #1a0e05,0 3px 6px #0008,inset 0 0 0 1px #0c1117}
 #shortcuts .tool svg{display:none}
-#shortcuts .tool:before,#objective:before{content:'';position:absolute;inset:2%;border-radius:8px;background:url(tools.webp) 0 0/200% 200%}
+#shortcuts .tool:before,#objective:before{content:'';position:absolute;inset:2%;border-radius:8px;background:url(tools.webp?v=b2e198bdd27c) 0 0/200% 200%}
 #shortcuts .tool:nth-child(2):before{background-position:100% 0}
 #shortcuts .tool:nth-child(3):before{background-position:0 100%}
 #shortcuts .tool i{top:-4px;right:-4px;box-shadow:0 0 5px #ffec88}
@@ -190,12 +190,12 @@
 .sheet .tile{border-radius:4px;border-color:#ad946050;background:linear-gradient(100deg,#17324b97,#0c18286e);box-shadow:inset 0 1px #bee7ff0e}
 .sheet .tile.active{background:linear-gradient(100deg,#16445d,#0b2b41);box-shadow:inset 0 0 12px #37b6fe46;border-color:#ffdf8a}
 .encounter,.chapterSeal{min-height:clamp(85px,19vh,180px);border:1px solid #b18e50;border-radius:4px;display:flex;justify-content:end;align-items:start;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;padding:16px;text-shadow:0 2px 3px #000}
-.chapterSeal{background:url(dawn.webp) center 50%/cover}
-.encounter,.encIcon{background-image:url(encounters.webp);background-size:200% 300%}
+.chapterSeal{background:url(dawn.webp?v=bea0bc5562cd) center 50%/cover}
+.encounter,.encIcon{background-image:url(encounters.webp?v=6570d4afdaba);background-size:200% 300%}
 .encounter:before,.chapterSeal:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#020815eb,transparent 78%);box-shadow:inset 0 0 12px #03061070}
 .encIcon,.menuIcon{float:left;width:clamp(40px,6.2vh,56px);aspect-ratio:1;margin-right:12px;border:1px solid #c0a469;border-radius:4px;box-shadow:0 1px 5px #0008}
 .encIcon{width:clamp(64px,7vw,90px);aspect-ratio:1.65}
-.menuIcon{background-image:url(abilities.webp);background-size:400%}
+.menuIcon{background-image:url(abilities.webp?v=9629e866f12f);background-size:400%}
 .atlas{grid-template-columns:1.6fr 1fr}.map{border:2px solid #b69656;box-shadow:inset 0 0 0 2px #050f1c,0 2px 8px #0005}
 @media(orientation:portrait){.atlas{grid-template-columns:1fr}}
 @media(orientation:landscape) and (max-height:540px){
@@ -218,7 +218,7 @@
 #notice{pointer-events:none;top:22%}
 @media(orientation:landscape) and (max-height:540px){#notice{width:34vw;padding:4px 12px;top:18%}#notice small{font-size:11px}#objective{max-width:32vw}}
 @media(orientation:portrait){#objective{max-width:66vw}#notice{top:32%}}
-#pane .chapterSeal{background-image:url(chapters.webp);background-size:200% 400%}
+#pane .chapterSeal{background-image:url(chapters.webp?v=b8e5bdc779cb);background-size:200% 400%}
 #pane .chapterSeal:before{background:linear-gradient(0deg,#020915ed,#0a11287d 57%,transparent)}
 /* Keep reactions anchored to their target on every screen. */
 .hit{font:800 clamp(17px,3.6vh,35px) Cinzel;letter-spacing:.015em;animation:impact .26s ease-out;transform-origin:0 0}

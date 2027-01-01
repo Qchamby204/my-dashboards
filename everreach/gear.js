@@ -119,6 +119,8 @@ export function give(p,opts={}){
   const item=make(p,opts);p.inventory.push(item);return item;
 }
 export function countTier(p,t){return Object.values(p.gear).filter(i=>i.tier===t).length}
+// Four pieces of the highest open tier open the next, wherever they were put on.
+export function openTier(p){let n=0;while(p.maxTier<8&&countTier(p,p.maxTier)>=4){p.maxTier++;n=p.maxTier}return n}
 const effects=['power','health','defence','haste','critical chance'];
 const desc=a=>a.flatMap((v,i)=>v?['+'+ +(v*100).toFixed(1)+'% '+effects[i]]:[]).join(' · ');
 // The last threshold reinforces the class even when the player changes specialization.
@@ -463,7 +465,7 @@ export function gearPanel(el,p,tab,onChange){
         const [item]=p.inventory.splice(sel,1);
         if(p.gear[item.slot])p.inventory.splice(sel,0,p.gear[item.slot]);
         p.gear[item.slot]=item;slot=item.slot;filter='';bag=false;save=true;
-        if(item.tier>0&&item.tier===p.maxTier&&item.tier<8&&countTier(p,item.tier)>=4)p.maxTier++;
+        openTier(p);
         break;
       }
       case 'sell':
