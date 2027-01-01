@@ -39,7 +39,7 @@ export function sheet(at,rows,cols,{both=false,flip=false,wide=3}={}){
 }
 // Adds a carved piece to the kit, as [shape, material, texture size, colour].
 export function carve(kit,name,list){
- kit.parts.set(name,list.map(([g,m,tile=3,colour])=>{
+ kit.parts.set(name,list.map(({0:g,1:m,2:tile=3,3:colour})=>{
   const p=g.attributes.position.array,n=g.attributes.normal.array,c=p.length/3,u=new Float32Array(c*2),s=g.userData.strip,row=strip[m]
   for(let k=0;k<c;k++){
    if(s&&row){u[k*2]=s[k*2];u[k*2+1]=m==='Silk'||m==='Scale'?s[k*2+1]:row[0]+row[1]*max(0,min(1,s[k*2+1]));continue}

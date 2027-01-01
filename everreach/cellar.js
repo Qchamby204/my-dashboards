@@ -220,7 +220,7 @@ function build(scene,done){
       #include <colorspace_fragment>
     }`}),lights.length)
   const mat=new T.Matrix4();halo.frustumCulled=false
-  lights.forEach(([x,y,z,s,cool],i)=>{halo.setMatrixAt(i,mat.makeScale(s,s,s).setPosition(x,y,z));halo.setColorAt(i,new T.Color(cool?0x3fe8d0:0xffa648))});scene.add(halo)
+  lights.forEach(({0:x,1:y,2:z,3:s,4:cool},i)=>{halo.setMatrixAt(i,mat.makeScale(s,s,s).setPosition(x,y,z));halo.setColorAt(i,new T.Color(cool?0x3fe8d0:0xffa648))});scene.add(halo)
   return {plain,halo,lamps,planks,day,rear,pantry,braces,props,hoard,jam,water,glints,material,m}
 }
 // The cistern floor drops beneath the water line. Everything else is level.

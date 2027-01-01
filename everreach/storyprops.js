@@ -6,7 +6,7 @@ const cut={}
 const shape=n=>cut[n]??=(()=>{const g=shapes[n](),flat=g.index?g.toNonIndexed():g;return flat.attributes.position})()
 export function build(list){
  const at=[],col=[],m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),c=new T.Color()
- for(const [n,hue,x,y,z,w,h=w,d=w,rx=0,ry=0,rz=0] of list){
+ for(const {0:n,1:hue,2:x,3:y,4:z,5:w,6:h=w,7:d=w,8:rx=0,9:ry=0,10:rz=0} of list){
   const s=shape(n);c.set(hue);m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz)),new T.Vector3(w,h,d))
   for(let i=0;i<s.count;i++){v.fromBufferAttribute(s,i).applyMatrix4(m);at.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b)}
  }

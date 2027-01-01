@@ -58,10 +58,10 @@ export class Critters{
   const made=flesh(rows,{step,blend:min(.04,step*1.5)}),far=flesh(rows,{step:step*2,blend:min(.05,step*1.6),plain:true}),o=new T.InstancedMesh(made.geometry,made.material,count);o.count=0;o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);this.scene.add(o);this.meshes[name]=o;o.userData={full:made.geometry,far:far.geometry}
  }
  settle(zone,hero){
-  this.clear();this.zone=zone;const [beast,count,,fowl]=this.kind=wildlife[zone]
+  this.clear();this.zone=zone;const {0:beast,1:count,3:fowl}=this.kind=wildlife[zone]
   this.mesh('body',beast.body,count,beast.fine);this.mesh('head',beast.head,count,beast.fine*.8);this.mesh('leg',beast.leg,count*4,beast.fine*.8)
   const pool=new T.InstancedMesh(new T.CircleGeometry(1,12).rotateX(-PI/2),shade,count+FLOCK);pool.frustumCulled=false;pool.count=0;this.scene.add(pool);this.meshes.pool=pool
-  this.mesh('bird',fowl.body,FLOCK,.036);this.mesh('wing',fowl.wing,FLOCK);this.mesh('wing2',fowl.wing.map(([a,c,x,y,z,w,h,d,rx=0,ry=0,rz=0])=>[a,c,-x,y,z,w,h,d,rx,-ry,-rz]),FLOCK)
+  this.mesh('bird',fowl.body,FLOCK,.036);this.mesh('wing',fowl.wing,FLOCK);this.mesh('wing2',fowl.wing.map(({0:a,1:c,2:x,3:y,4:z,5:w,6:h,7:d,8:rx=0,9:ry=0,10:rz=0})=>[a,c,-x,y,z,w,h,d,rx,-ry,-rz]),FLOCK)
   this.herd=Array.from({length:count},(_,k)=>({k,x:0,z:0,yaw:random()*6,mood:'graze',next:0,phase:random()*6,speed:0,head:0,grow:0,size:beast.size*(k?.8+random()*.25:1.08)}))
   this.flock=Array.from({length:FLOCK},(_,k)=>({k,x:0,z:0,y:0,yaw:random()*6,phase:random()*9,fly:0,grow:0}))
   this.graze(hero);this.perch=null;this.up=false;this.next=0
@@ -85,7 +85,7 @@ export class Critters{
  // view: x, z, zone, night, rain, fight, level (0 to 2)
  update(dt,t,view){
   if(view.zone!==this.zone)this.settle(view.zone,view)
-  const [beast,count,,fowl,song]=this.kind,shown=view.level?count:Math.ceil(count/2)
+  const {0:beast,1:count,3:fowl,4:song}=this.kind,shown=view.level?count:Math.ceil(count/2)
   let gone=true;const herd=this.herd.slice(0,shown)
   for(const a of herd){
    const d=hypot(a.x-view.x,a.z-view.z);if(d<58)gone=false

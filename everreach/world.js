@@ -371,7 +371,7 @@ export function buildWorld(scene){
   function turn(x,y,z,rows,count=12,phase=0){
     let last=[];
     for(let j=0;j<rows.length;j++){
-      const [v,w,tone,kind=255,illum=.98,low=.69]=rows[j],ring=[];
+      const {0:v,1:w,2:tone,3:kind=255,4:illum=.98,5:low=.69}=rows[j],ring=[];
       for(let i=0;i<count;i++){
         let a=TAU*i/count+phase;ring.push([x+sin(a)*w,y+v,z+cos(a)*w]);
       }

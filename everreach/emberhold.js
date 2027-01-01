@@ -103,7 +103,7 @@ export async function raiseEmberhold(scene,{height:h,road}){
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  await breath();forge(kit);await breath();smithy(kit)
  const j=new Joiner(kit,h);
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[6]){await breath()
+ for(const {0:kind,1:u,2:v,3:s=1,4:tu=0,5:tv=0} of layouts[6]){await breath()
   const x=CX+u,z=CZ+v,a=atan2(tu-u,tv-v)
   if(kind==='basalt'){home(x,z,a,s)
    stack(j,h,x,z,a,[['Barrel',3.7*s,2.6*s,.4,{s:1.1}],['Crate_Wooden',3.9*s,1.3*s,.2],['Bag',-3.7*s,2.8*s,.6,{s:1.2}]])}

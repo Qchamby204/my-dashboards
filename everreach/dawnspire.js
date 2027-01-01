@@ -128,7 +128,7 @@ export async function raiseDawnspire(scene,{height:h,road}){
  carve(kit,'Arcade',[[sheet((r,c)=>{const t=r*PI,o=c<.5?0:1,R=1.62+(c===1||c===0?0:.42);return [(c<.4||c>.9?-.3:.3)*1,-1+sin(t)*R*1.05,cos(t)*R]},10,1,{both:true}),'Marble'],[horn([[0,-1,-1.75],[0,.35,-1.2],[0,.85,0],[0,.35,1.2],[0,-1,1.75]],.24,.24,{rings:12,sides:6}),'Gold'],[new T.BoxGeometry(.9,.55,4.1).translate(0,1.1,0),'Marble'],[new T.BoxGeometry(1.1,.16,4.2).translate(0,1.42,0),'Gold']])
  const j=new Joiner(kit,h),turning=[];let n=0
  const spin=(name,x,y,z,s,turn)=>{const g=moving(kit,name);g.position.set(x,y,z);g.scale.setScalar(s);group.add(g);turning.push([g,turn])}
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[7]){await breath()
+ for(const {0:kind,1:u,2:v,3:s=1,4:tu=0,5:tv=0} of layouts[7]){await breath()
   const x=CX+u,z=CZ+v
   if(kind==='villa'){const a=atan2(tu-u,tv-v);home(x,z,a,s);stack(j,h,x,z,a,[[n++%2?'Vase_2':'Vase_4',-3.3*s,5.9*s,.4,{s:1.2,tint:'#ffffff'}]])}
   else if(kind==='keep')keep(j,h)

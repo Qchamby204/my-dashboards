@@ -104,7 +104,7 @@ export async function raiseCopperwood(scene,{height:h,road}){
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  await breath();forge(kit);await breath();metals(kit);await breath();foreman(kit);await breath();parts(kit)
  const j=new Joiner(kit,h);let n=0,m=0
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[1]){await breath()
+ for(const {0:kind,1:u,2:v,3:s=1,4:tu=0,5:tv=0} of layouts[1]){await breath()
   const x=CX+u,z=CZ+v
   if(kind==='log'){const a=atan2(tu-u,tv-v);home(x,z,a,s);n++;stack(j,h,x,z,a,[['Barrel',3.9*s,4.6*s,.4,{s:1.1}],['Crate_Wooden',-3.6*s,4.5*s,.2],n%2?['Barrel_Apples',-2.6*s,4.7*s,1]:['Bag',2.9*s,4.7*s,1]])}
   else if(kind==='kiln')still(j,h,x,z,s,m++)

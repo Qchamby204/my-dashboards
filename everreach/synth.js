@@ -294,7 +294,7 @@ function mutter(base,r,{size=1,pace=.17,lilt=.16,rough=.1}={}){
 // A whistled bird phrase from [start, length, from Hz, to Hz, trill] notes.
 function whistle(notes,trail=.05){
  const last=notes[notes.length-1],a=seconds(last[0]+last[1]+trail)
- for(const [at,n,f0,f1,trill=0] of notes){
+ for(const {0:at,1:n,2:f0,3:f1,4:trill=0} of notes){
   let ph=0
   add(a,draw(n,t=>{
    const u=t/n;ph+=TAU*(mix(f0,f1,u*u*(3-2*u))*(1+trill*sin(TAU*31*t)))/RATE
@@ -504,7 +504,7 @@ export const beds={
  }
 }
 export function render(id){
- const [kind,name,n='0']=id.split(':'),r=dice([...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261))
+ const {0:kind,1:name,2:n='0'}=id.split(':'),r=dice([...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261))
  for(let i=0;i<8;i++)r()
  if(kind==='note')return finish(instruments[name].make(+n,r),.72,.05)
  if(kind==='drum')return finish(drums[name](r),.8)
