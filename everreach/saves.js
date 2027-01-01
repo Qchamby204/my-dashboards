@@ -31,6 +31,8 @@ export function mend(raw){
  h.name=String(h.name||'Aren').slice(0,16);h.race=whole(h.race,0,8);h.she=whole(h.she,0,1);h.spec=whole(h.spec,0,1)
  h.level=whole(h.level,1,60);h.id=h.id||Date.now()+Math.floor(Math.random()*1e6)
  for(const k of ['xp','gold','kills','played','legend','floors'])h[k]=Math.max(0,num(h[k]))
+ // Shared kills once paid parts of a coin.
+ h.gold=Math.round(h.gold)
  h.x=num(h.x,-270);h.z=num(h.z,120);h.angle=num(h.angle,Math.PI);h.hp=Math.max(1,num(h.hp,1))
  for(const k of ['found','zones','picked','bosses','completed','rares','scouted','clues','hoards','far'])if(!Array.isArray(h[k]))h[k]=[]
  if(!h.zones.length)h.zones=[0]
@@ -86,6 +88,8 @@ export function loadHeroes(store){
  try{extra=mendAll(parse(store.getItem(spare)))}catch{}
  const added=extra.filter(h=>!heroes.some(a=>a.id===h.id))
  const all=[...heroes,...added]
+ // Put them back in the live list now. The spare is replaced as soon as anyone starts playing.
+ if(added.length)try{store.setItem(storage,JSON.stringify([...(list||[]).filter(obj).filter(h=>!added.some(a=>a.id===h.id)),...added]))}catch{}
  return {heroes:all,ok:true,note:added.length?'A damaged save was restored from its backup.':all.length?'One damaged hero could not be opened. The others are safe.':'The saved heroes could not be read. A copy was kept on this device.'}
 }
 // Write one hero. Heroes made in another tab stay. When another tab has played
