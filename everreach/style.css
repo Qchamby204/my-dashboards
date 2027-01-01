@@ -226,7 +226,8 @@ h1{font-size:13vw}.subtitle{font-size:3.6vw}.insignia img{width:17vw}
 #toast.withArt[hidden]{display:none}
 #toast.withArt .find{grid-row:1/3}#toast.withArt small{color:#c4d3e2;font-weight:400;font-size:12px}
 #gain:has(.find){grid-template-columns:auto 1fr;column-gap:10px}
-#gain .find{grid-row:1/4;align-self:center}
+#gain .swap{display:flex;flex-wrap:wrap;gap:0 9px}#gain .swap i{font-style:normal;color:#9fe9b4}#gain .swap .less{color:#ffab98}
+#gain .find{grid-row:1/5;align-self:center}
 #gain[hidden]{display:none}
 .prize{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
 .prize .find{grid-row:1/3;width:72px;height:72px}.prize p{margin:0}

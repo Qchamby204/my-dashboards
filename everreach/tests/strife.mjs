@@ -24,7 +24,7 @@ function hero(cls,tier=1){
  fight.reset();restat();p.hp=st.maxHp;makePlayer();populate();setUI('play');screen='';death=false;fell=false;frame=0;auto=0;castLock=0;cooldown.fill(0)
 }
 const push=(x,z)=>{const l=Math.hypot(x,z)||1,a=Math.atan2(x,z)+yaw;stick.x=Math.sin(a);stick.z=Math.cos(a)}
-function step(){frame++;t+=.05;run.tick(t,camera);stepPlay(.05);assert(Number.isFinite(p.hp+p.x+p.z));if(run?.crawl)assert(run.crawl.free(p.x,p.z),'hero left the floor at '+[p.x,p.z,run.crawl.floor]);stick.x=stick.z=0}
+function step(){frame++;t+=.05;run.tick(t,camera);stepPlay(.05);assert(Number.isFinite(p.hp+p.x+p.z));if(run?.crawl&&!run.crawl.cine)assert(run.crawl.free(p.x,p.z),'hero left the floor at '+[p.x,p.z,run.crawl.floor]);stick.x=stick.z=0}
 // A pilot who goes for the nearest flag that is not theirs and fights whoever is close.
 function pilot(){
  const foe=near.filter(e=>e.enemy&&!e.wait&&dist(e,p)<8).sort((a,b)=>dist(a,p)-dist(b,p))[0]

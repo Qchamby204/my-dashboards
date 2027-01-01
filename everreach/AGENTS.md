@@ -23,6 +23,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Hero storage, backups and repair of damaged saves | `saves.js` |
 | Device settings, first lessons, objective marker | `settings.js`, `coach.js` |
 | On-screen cards that fold into badges, and what a tap does | `quiet.js`, `fold()` in `main.js`, end of `royal.css` |
+| Side view in a fight, and which side the enemy takes | `sight.js`, used by `besideMe()` in `main.js`. The stick follows `yaw+swing`, never `yaw` alone |
+| Enemy portraits | `foes.webp`, placed by `faceOf()` in `beasts.js`. Taken from the sculpts with `likeness()` in `studio.js`; a new entry in `FILES` needs a new tile |
 | Offline copy and release consistency | `sw.js` |
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
@@ -51,7 +53,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Fireflies, embers and other specks; the rainbow after rain | `motes.js` |
 | Sea, plunge pools and falls; the shared brush tile | `water.js` |
 | Mountains | `peaks.js` |
-| `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
+| `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. Starfall, Goldsteppe, Thornwild and Dawnspire swap in two painted trees each (`painted`) once the hero is near. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
 | Smooth modelled bodies from blended masses | `flesh.js` |
 | Trades, recipes and gathering spots; the six short games; gathered plants and ore | `trades.js` (`plots` holds open ground checked beside every town), `tradegames.js`, `forage.js` |
 | Local requests; fishing and its line game; collections and titles; town standing | `requests.js`, `fishing.js` and `angling.js`, `collections.js` and `inscriptions.js`, `standing.js` |
@@ -60,13 +62,15 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | The Hall of Echoes raid, its four bosses and the Loose Voice | `echoes.js`; bodies in `beasts.js`, made with `tools/blender/echoes.py` |
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `landmarks.js`, `contracts.js` |
-| Level 60 places: Tower rooms and climb; Battleground valley and flags; Vaults, short Raid court and Sunvale Heroic | `spires.js`, `spire.js`; `field.js`, `strife.js`; `courts.js`. All are drawn with `halls.js`. Keep solid pieces in `courts.js` outside 17 metres |
+| Level 60 places: Tower rooms and climb; Battleground valley and flags; Vaults, short Raid court and Sunvale Heroic | `spires.js`, `spire.js`; `field.js`, `strife.js`; `courts.js`. All are drawn with `halls.js` and checked by `tests/spire.mjs`, `tests/strife.mjs` and `tests/visuals.mjs`. Keep solid pieces in `courts.js` outside 17 metres |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
 | Shrines, road camps, lookouts and stranded travellers | `landmarks.js` holds the tools and Sunvale's set; `sites.js` holds the regional ones |
 | Dungeon entrances and keepers' lairs past Sunvale | `gates.js`: one of each per region, checked by `tests/towns.mjs` |
 | Eight walk-in landmarks off the roads | `wonders.js`: shape, story and placement, checked by `tests/wonders.mjs` |
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
+| How ordinary beasts fight: one move each, the second creature of each land (`seconds` in `lore.js`), shields and healing | `beastmoves.js`, checked by `tests/beastmoves.mjs`. Pack sizes and strengths are `packs` and `ranks` in `main.js` |
+| Leans, the bonuses on ordinary gear | `leans` and `leaning()` in `gear.js`, checked by `tests/rewards.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
 | Townspeople's clothes | `townwear.js`: `wearFor()` picks a cut, a hat and two colours from trade, region and name. `figures.js` `townsperson()` puts them on, `adventurer()` dresses travellers and companions as heroes. Clothes are painted pale and dyed by the red of the shine picture (`cloth@a`, `cloth@b` in `tools/blender/folks.py`). Hats share one file, `folk-hats.glb`. Pack with `tools/pack.mjs --tris 7500 --size 512 --lods .4,.14 --loose .05` |
 | Cats, dogs and goats | `pets.js` moves and dyes them, `tools/blender/pets.py` sculpts them. Blue paint is the coat, grey the pale parts, green the collar |
@@ -113,6 +117,7 @@ node tests/living.mjs
 node tests/cellar.mjs
 node tests/towns.mjs
 node tests/keepers.mjs
+node tests/beastmoves.mjs
 node tests/chase.mjs
 node tests/delve.mjs
 node tests/wonders.mjs

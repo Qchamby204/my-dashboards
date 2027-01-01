@@ -1,7 +1,7 @@
 import {west} from './inscriptionswest.js'
 import {east} from './inscriptionseast.js'
 import {dawn} from './inscriptionsdawn.js'
-import {roll} from './gear.js?v=540f35955577'
+import {roll} from './gear.js?v=de2a48c1f617'
 import {land} from './lore.js'
 import {wonders} from './wonders.js'
 
