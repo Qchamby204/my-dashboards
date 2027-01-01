@@ -105,7 +105,8 @@ function build(){
 export function exhibit(canvas,figure,state,{tint='#66caeb',still=false}={}){
  hall??=build()
  const {scene,camera,rims}=hall,ctx=canvas.getContext('2d'),clock=performance.now()/1000,colour=new T.Color(tint)
- const ready=f=>{f.userData.idles=f.userData.inHand=true;attachShadow(f,.74,()=>0)};ready(figure)
+ // `state.guard` has the hero hold the weapon up, ready to fight.
+ const ready=f=>{f.userData.idles=!(f.userData.ready=!!state.guard);f.userData.inHand=true;attachShadow(f,.74,()=>0)};ready(figure)
  let ratio=0,last=0,reach=6,gone=false,height=2,width=2,shape
  // Sculpted bodies and their arms can arrive a moment after the hero does.
  const measure=()=>{

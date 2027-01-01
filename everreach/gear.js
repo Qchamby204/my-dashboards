@@ -9,6 +9,7 @@ import {artMark,hydrate,tileOf} from './itemart.js';
 import {tints,owns,setTint,withTint,wearable} from './tints.js';
 import {bestOmen} from './omens.js';
 import {troves,wornOf,gradeOf,share,roadFirst} from './troves.js';
+import {arsenal,families,armName,hasArm,armPlace,armWhere} from './families.js';
 import {levels} from './lore.js';
 import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
@@ -32,13 +33,13 @@ const choose=a=>a[Math.floor(Math.random()*a.length)];
 const tierName=(p,t)=>orders[t-1]+' '+titles[p.cls];
 const price=i=>Math.max(1,Math.round(i.ilvl*.3*(1+i.rarity)));
 const isArm=s=>s!=='weapon';
-const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier+(i.look?'-'+i.look:'')+(i.relic?'-'+i.relic:'')+(i.suit?'-'+i.suit:'');
+const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier+(i.look?'-'+i.look:'')+(i.relic?'-'+i.relic:'')+(i.suit?'-'+i.suit:'')+(i.arm?'-'+i.arm:'');
 // One of a kind. These items cannot be sold.
 const treasured=i=>i.rarity===4||!!i.look;
 // A relic grows with its owner. At 60 it can match the armour tier the hero has reached.
 const relicLevel=p=>p.level<60?p.level+16:75+p.maxTier*10+bestOmen(p);
 const temperCost=p=>p.level<60?30*p.level:1800+500*p.maxTier;
-function make(p,{level=p.level,tier=0,rarity,slot,relic,suit,ilvl:given}={}){
+function make(p,{level=p.level,tier=0,rarity,slot,relic,suit,arm,ilvl:given}={}){
   if(relic){
     const r=relics[relic],item={tier:0,level:p.level,rarity:3,slot:r.slot,name:r.n,ilvl:p.level<60?Math.min(p.level,level)+16:relicLevel(p),relic};
     p.collection[styleID(item)]??={...item};
@@ -47,6 +48,10 @@ function make(p,{level=p.level,tier=0,rarity,slot,relic,suit,ilvl:given}={}){
   }
   if(suit){
     const item={tier:0,level:troves[suit].region==null?60:level,rarity:3,slot,name:troves[suit].n+' '+titles[p.cls]+' '+pieces[slots.indexOf(slot)],ilvl:given||85,suit};
+    p.collection[styleID(item)]={...item};return item;
+  }
+  if(arm){
+    const item={tier:0,level,rarity:3,slot:'weapon',name:armName(arm,p.cls),ilvl:given||level+16,arm};
     p.collection[styleID(item)]={...item};return item;
   }
   level=Math.max(1,Math.min(60,Math.floor(level)));
@@ -103,7 +108,7 @@ export function look(p){
   if(g.back?.look)g.back={...g.back,shards:shardsLit(p)};
   // Weapons are never part of a set, so four matching pieces lend the weapon their look.
   // A weapon style the player picked stays as picked.
-  if(g.weapon&&!g.weapon.tier&&g.weapon===p.gear.weapon){
+  if(g.weapon&&!g.weapon.tier&&!g.weapon.arm&&g.weapon===p.gear.weapon){
     const worn=Array(9).fill(0);for(const s of slots)if(s!=='weapon'&&g[s]?.tier)worn[g[s].tier]++;
     const tier=worn.findIndex(n=>n>=4);if(tier>0)g.weapon={...g.weapon,tier};
   }
@@ -279,9 +284,21 @@ export function gearPanel(el,p,tab,onChange){
   const root=document.createElement('div');
   root.className='gear g-'+tab.toLowerCase(); el.replaceChildren(root);
   const pose={yaw:-.32};
-  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.level<60&&roadFirst.filter(id=>levels[troves[id].region]<=Math.max(p.level,levels[1])).pop()||p.maxTier,confirm='',filter='',book=false;
+  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.level<60&&roadFirst.filter(id=>levels[troves[id].region]<=Math.max(p.level,levels[1])).pop()||p.maxTier,confirm='',filter='',book=false,armoury=false,family=p.gear.weapon?.arm||families.find(id=>!hasArm(p,id))||families[0];
   const listed=()=>p.inventory.map((i,j)=>({i,j})).filter(({i})=>!filter||i.slot===filter).reverse();
   const spare=i=>i.rarity<2&&i.ilvl<=(p.gear[i.slot]?.ilvl||0);
+  const armed=id=>({slot:'weapon',tier:0,rarity:3,level:60,arm:id,name:armName(id,p.cls)});
+  const ownedArms=()=>families.filter(id=>hasArm(p,id)).length;
+  // Every named weapon of this class, what it does and where it drops.
+  function showArms(){
+    const a=arsenal[family],low=a.region==null?60:Math.max(1,levels[a.region]),held=p.gear.weapon?.arm===family;
+    const left='<div class="g-tools">'+(tab==='Sets'?button('armour','Armour')+button('armoury','Weapons','active'):button('shut','Back'))+'<h4>Armoury</h4><small>'+ownedArms()+' of '+families.length+' found</small></div>'+
+      families.map(id=>{const f=arsenal[id],has=hasArm(p,id),l=f.region==null?60:levels[f.region];
+        return button('family:'+id,glyph(p,armed(id),'weapon')+'<span class="g-txt"><strong style="color:'+f.tint+'">'+armName(id,p.cls)+'</strong><small>'+f.n+' · '+armPlace(id)+'</small></span>'+(p.gear.weapon?.arm===id?'<small>Equipped</small>':has?ico('check'):p.level<l?ico('lock'):''),'g-row '+(id===family?'active':''))}).join('');
+    const right='<div class="g-collection"><h4 style="color:'+a.tint+'">'+armName(family,p.cls)+'</h4>'+studio(armName(family,p.cls),'','','Preview',a.tint)+'</div>'+
+      '<p class="g-power">'+a.power.t+'</p><p>'+armWhere(family)+'</p><p>'+(held?'You are carrying it now.':hasArm(p,family)?'Found. You can wear its look on any weapon.':p.level<low?'Opens at level '+low+'.':'Not found yet.')+'</p>';
+    return pane(left,right);
+  }
   const pageSize=30;
   const spareTier=i=>(i.tier||i.suit)&&[...p.inventory,...Object.values(p.gear)].filter(o=>o.tier===i.tier&&o.suit===i.suit&&o.slot===i.slot).length>1;
   function markProgress(){
@@ -320,7 +337,7 @@ export function gearPanel(el,p,tab,onChange){
       right+=button('look:','Use equipped style',!p.transmog[slot]?'active':'');
       for(const i of Object.values(p.collection).filter(i=>i.slot===slot)){
         const id=styleID(i),active=p.transmog[slot]===id;
-        right+=button('look:'+id,glyph(p,i,i.slot)+(i.tier?tierName(p,i.tier):i.look||i.relic||i.suit?i.name:ranks[i.rarity]+' '+cap(i.slot))+(active?ico('check'):''),'g-row '+(active?'active':''))
+        right+=button('look:'+id,glyph(p,i,i.slot)+(i.tier?tierName(p,i.tier):i.look||i.relic||i.suit||i.arm?i.name:ranks[i.rarity]+' '+cap(i.slot))+(active?ico('check'):''),'g-row '+(active?'active':''))
       }
       return pane(left,right);
     }
@@ -335,6 +352,7 @@ export function gearPanel(el,p,tab,onChange){
     const swap=bag&&pick?leanSwap(p,equipped,pick).filter(s=>s.endsWith(' damage')):[]; // the grid shows the rest
     if(swap.length)right+='<p class="g-swap">'+swap.map(s=>'<span class="'+(s[0]==='+'?'gain':'loss')+'">'+s+'</span>').join('')+'</p>';
     if(pick?.rarity===4)right+='<p class="g-power">'+legendPowers[p.cls].t+' '+desc(legends[p.cls][1])+'.</p>';
+    if(arsenal[pick?.arm])right+='<p class="g-power">'+arsenal[pick.arm].n+'. '+arsenal[pick.arm].power.t+'</p>';
     if(pick?.look)right+='<p class="g-gold">'+shardsLit(p)+' of 8 rays lit · +'+shardsLit(p)+'% power and health. Each recovered shard lights another and tempers the cloak to your level.</p>';
     if(relics[pick?.relic]){
       right+='<p class="g-power">'+relics[pick.relic].t+'</p>';
@@ -352,6 +370,7 @@ export function gearPanel(el,p,tab,onChange){
         right+='<p>Sell '+spares.length+' common or uncommon items no stronger than your worn gear.</p>'+button('clear',(confirm==='clear'?'Confirm sale ':'Sell spares ')+gold(spares.reduce((sum,i)=>sum+price(i),0)));
       }
     }
+    if(slot==='weapon')right+='<div class="g-actions">'+button('armoury','Every weapon · '+ownedArms()+' of '+families.length+' found')+'</div>';
     if(!bag){
       const owned=p.inventory.filter(i=>i.slot===slot).length;
       if(owned)right+='<div class="g-actions">'+button('inspect','Compare bag items · '+owned)+'</div>';
@@ -362,7 +381,7 @@ export function gearPanel(el,p,tab,onChange){
     return pane(left,right)
   }
   function showSets(){
-    let left='<div class="g-tools">'+classGlyph(p)+'<h4>'+classes[p.cls]+' sets</h4></div>';
+    let left='<div class="g-tools">'+button('armour','Armour','active')+button('armoury','Weapons')+'<h4>'+classes[p.cls]+' sets</h4></div>';
     const rows={};
     for(const id of roadFirst){
       const s=troves[id],low=s.region==null?60:levels[s.region],found=s.slots.filter(k=>p.collection[k+'-3-0-'+id]).length,n=wornOf(p,id);
@@ -432,17 +451,17 @@ export function gearPanel(el,p,tab,onChange){
     const scroll=[...root.children].map(e=>e.scrollTop);
     const prior=root.querySelector?.('.g-actor');
     const focused=document.activeElement?.matches?.(':focus-visible')&&document.activeElement.dataset.gearAction;
-    root.innerHTML=tab==='Talents'?showTalents():tab==='Sets'?showSets():showGear();
+    root.innerHTML=tab==='Talents'?showTalents():armoury?showArms():tab==='Sets'?showSets():showGear();
     [...root.children].forEach((e,i)=>{if(scroll[i]&&(!i||keep))e.scrollTop=scroll[i]});
     const canvas=root.querySelector?.('.g-actor');
     if(canvas){
-      const kit=tab==='Sets'?Object.fromEntries(slots.map(s=>[s,troves[tier]?{slot:s,tier:0,suit:tier,rarity:3,level:60}:{slot:s,tier,rarity:3,level:60}])):look(p);
+      const kit=armoury?{...look(p),weapon:armed(family)}:tab==='Sets'?Object.fromEntries(slots.map(s=>[s,troves[tier]?s==='weapon'&&arsenal[tier]?armed(tier):{slot:s,tier:0,suit:tier,rarity:3,level:60}:{slot:s,tier,rarity:3,level:60}])):look(p);
       // Reuse the rendered portrait while browsing slots or opening the wardrobe.
       const key=JSON.stringify(kit);
       if(prior?.dataset?.loadout===key)canvas.replaceWith(prior);
       else{
         if(canvas.dataset)canvas.dataset.loadout=key;
-        requestAnimationFrame(()=>fitHero(canvas,p,kit,pose,tab==='Sets'?troves[tier]?.tint||colours[tier-1]:undefined));
+        requestAnimationFrame(()=>fitHero(canvas,p,kit,Object.assign(pose,{guard:armoury}),armoury?arsenal[family].tint:tab==='Sets'?troves[tier]?.tint||colours[tier-1]:undefined));
       }
     }
     if(focused)root.querySelector('[data-gear-action="'+focused+'"]')?.focus({preventScroll:true});
@@ -500,6 +519,9 @@ export function gearPanel(el,p,tab,onChange){
       case 'look': if(arg)p.transmog[slot]=arg;else delete p.transmog[slot];save=keep=true;break;
       case 'dye': setTint(p,slot,arg===''?null:+arg);save=keep=true;break;
       case 'dyeall':for(const s of wearable)setTint(p,s,p.dyed?.[slot]??null);save=keep=true;break;
+      case 'armoury': armoury=true;break;
+      case 'armour': case 'shut': armoury=false;break;
+      case 'family': family=arg;break;
       case 'tier': tier=troves[arg]?arg:+arg;break;
       case 'spec':
         if(p.spec!==+arg){
@@ -512,7 +534,7 @@ export function gearPanel(el,p,tab,onChange){
       case 'point':if(talentState(p,+arg).open){p.talents[+arg]++;save=keep=true}break;
     }
     confirm=next;draw(save,keep);
-    if(['equip','inspect','bag','worn','page'].includes(cmd)||(['buy','sell','clear'].includes(cmd)&&save))markProgress();
+    if(['equip','inspect','bag','worn','page','armoury','armour','shut'].includes(cmd)||(['buy','sell','clear'].includes(cmd)&&save))markProgress();
   };
   draw();
   if(tab==='Sets')markProgress()

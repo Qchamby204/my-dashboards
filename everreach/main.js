@@ -72,6 +72,7 @@ import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from 
 import {weekly,weekText,weekEvent,bossTwist,floorTwist,daysLeft,weekMarks,weekBonus,weekGold} from './weekly.js'
 import {gearPowers,relicDrop,keeperTable,omenTable,omenRelic,strayRelic,trophy,relics,markGain,seekSun,sunMissed,sunText} from './rewards.js'
 import {troves,nextPiece,roadPiece,luckyPiece,regional,ofMode} from './troves.js'
+import {arsenal,roadArm,luckyArm,landArm,armOfMode,armName,hasArm} from './families.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
 import {land,levels,beasts,kinds,seconds,secondKinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
 import {openCourt,within} from './courts.js'
@@ -965,7 +966,7 @@ function loot(opts={},quiet=false){
 // Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
 function offerGear(item){
  const worn=p.gear[item.slot]
- if(run||item.tier||item.suit||worn?.tier||worn?.suit||worn?.rarity===4||item.ilvl<=(worn?.ilvl||0))return false
+ if(run||item.tier||item.suit||item.arm||worn?.tier||worn?.suit||worn?.arm||worn?.rarity===4||item.ilvl<=(worn?.ilvl||0))return false
  offer=item;offerUntil=t+(p.kills===1?18:10);return true
 }
 function wearOffer(){
@@ -990,7 +991,7 @@ function gearChanged(){
 }
 function finishChapter(i,show=true,how='elite'){
  if(p.progress[i]!==7||!tale.ends(i,how))return false
- p.progress[i]=8;p.completed.push(i);gifts.push(['You earned the '+tints[i].name+' dye','Open your gear and choose Appearance and dyes to wear it.']);earn(need(p.level)*.82,30+levels[i]);loot({level:p.level,rarity:2,slot:'weapon'});temper(p);setDial(p.completed.length);save();if(show)cinematic(i,true)
+ p.progress[i]=8;p.completed.push(i);gifts.push(['You earned the '+tints[i].name+' dye','Open your gear and choose Appearance and dyes to wear it.']);earn(need(p.level)*.82,30+levels[i]);const arm=roadArm(p,i);loot(arm||{level:p.level,rarity:2,slot:'weapon'});temper(p);setDial(p.completed.length);save();if(show)cinematic(i,true)
  return true
 }
 function interact(){
@@ -1161,9 +1162,10 @@ function kill(e){
   if(relic)loot({relic:relic.id,level:e.level})
   if(eligible){addMarks(markGain.World);weekGoal({type:'boss',i,affix:e.affix})}
   if(eligible){if(p.legend===0){p.legend=1;announce('The last shard','Next, finish a tower run.')}const own=p.shadowed&&luckyPiece(p,'eclipse',85+i*10),won=rollSet(i+1,.49);show(own?loot(own):won)}
-  const road=roadPiece(p,i);if(road)show(loot(road))
-  else if(!eligible)loot({level:e.level,rarity:Math.random()<.16?3:2})
- }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);const relic=relicDrop(p,i,'rare',.3);if(relic)loot({relic:relic.id,level:e.level});const road=Math.random()<.45&&roadPiece(p,i);if(road)show(loot(road));else loot({level:e.level,rarity:Math.random()<.085?3:2})}
+  const road=roadPiece(p,i),arm=roadArm(p,i)||p.shadowed&&eligible&&luckyArm(p,'eclipse',85+i*10);if(road)show(loot(road))
+  else if(!eligible&&!arm)loot({level:e.level,rarity:Math.random()<.16?3:2})
+  if(arm)show(loot(arm))
+ }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);const relic=relicDrop(p,i,'rare',.3);if(relic)loot({relic:relic.id,level:e.level});const road=Math.random()<.45&&roadPiece(p,i);if(road)show(loot(road));else loot({level:e.level,rarity:Math.random()<.085?3:2});const arm=roadArm(p,i,.3);if(arm)show(loot(arm))}
  else if(e.elite&&!e.event||Math.random()<(e.tale?.12:.29)||p.kills===1)loot({level:e.level,rarity:p.kills===1?1:undefined,slot:p.kills===1?'shoulders':undefined})
  if(n<3&&!tales[i]&&e.name===beasts[i])p.progress[i]++
  tale.killed(e)
@@ -1180,7 +1182,7 @@ function weekGoal(e){
 }
 // Gale Tyrant answers a feat: an omen broken for the first time, or a whole week of goals.
 function gale(tier){
- const ilvl=75+tier*10,slot=nextPiece(p,'galetyrant',ilvl);return slot?loot({suit:'galetyrant',slot,ilvl}):null
+ const ilvl=75+tier*10,slot=nextPiece(p,'galetyrant',ilvl),arm=hasArm(p,'galetyrant')?luckyArm(p,'galetyrant',ilvl):{arm:'galetyrant',level:60,ilvl};if(arm)loot(arm);return slot?loot({suit:'galetyrant',slot,ilvl}):null
 }
 function weekPrize(){
  const won=gale(p.maxTier)
@@ -1343,6 +1345,7 @@ function victory(){
   earn(.08*need(Math.min(p.level,levels[i+1]-1)),45+i*8)
   const road=roadPiece(p,i);if(road&&p.level===60)more=' You also won '+loot(road).name+'.'
   item=p.level===60?rollSet(Math.min(i+1,p.maxTier),.39):loot(road||{level:Math.min(p.level+2,levels[i+1]),rarity:Math.random()<.23?3:2})
+  const arm=roadArm(p,i,.5);if(arm)more+=' You also won '+loot(arm).name+'.'
   more+=' The hidden keeper has fallen.'
  }else if(mode==='Dungeon'&&!i){
   const v=vale(p),xp=Math.max(65,dungeonShare(p.level)*need(Math.min(p.level,levels[1]-1)))
@@ -1351,6 +1354,7 @@ function victory(){
   earn(xp,27);item=mantle(p)
   if(run.first){item=give(p,{slot:'back',rarity:3});Object.assign(item,{name:'Dawnbroken Mantle',lean:undefined,look:'shardclasp',ilvl:p.level+12});adopt(p,item);changes=true}
   else{temper(p);item=loot({level:Math.min(p.level,levels[1]-1),rarity:Math.random()<.12?3:2});more=' Your mantle was tempered to item level '+mantle(p).ilvl+'.'}
+  const arm=roadArm(p,0);if(arm)more+=' '+keepers[0]+' also dropped '+loot(arm).name+'.'
   if(!run.drank)bounty({type:'delve'},0)
   const relic=!run.first&&relicDrop(p,0,'keeper',.12)
   if(relic){loot({relic:relic.id});more+=' '+keepers[0]+' also dropped '+relic.n+'.'}
@@ -1362,6 +1366,7 @@ function victory(){
   const relic=relicDrop(p,i,'keeper',.12)
   if(relic){loot({relic:relic.id});more+=' '+keepers[i]+' also dropped '+relic.n+'.'}
   item=loot(roadPiece(p,i)||{level:Math.min(p.level,levels[i+1]-1),rarity:Math.random()<.08?3:2})
+  const arm=roadArm(p,i);if(arm){more+=' You also won '+item.name+'.';item=loot(arm)}
  }else{
   p.gold+=130*tier;p.marks=(p.marks||0)+markGain[mode];more+=' '+markGain[mode]+(markGain[mode]===1?' order mark':' order marks')+' earned.'
   if(mode==='Tower'){p.floors++;if(p.floors===1){give(p,{slot:'back',rarity:3}).name='Spirewalker’s Cape';more+=' Your first ascent also earned the Spirewalker’s Cape.'}}
@@ -1387,17 +1392,18 @@ function victory(){
   const won=luckyPiece(p,ofMode(mode),75+tier*10)
   if(won){if(item.rarity===4)more+=' You also won '+loot(won).name+'.';else{more+=' You also won '+item.name+'.';item=loot(won)}}
  }
+ const arm=p.level===60&&(run.echo?'hollowchoir':armOfMode(mode)),drop=arm&&luckyArm(p,arm,75+tier*10);if(drop){if(item.rarity===4)more+=' You also won '+loot(drop).name+'.';else{more+=' You also won '+item.name+'.';item=loot(drop)}}
  if(mode==='Raid'||mode==='Heroic'||mode==='Battleground')more+=weekGoal({type:{Raid:'raid',Heroic:'heroic',Battleground:'field'}[mode],i,them:run.crawl?.score?.[1]})
  save();sting('victory');run.result={item,more};uiTick();results()
 }
 // Set pieces and legendaries get their own moment before the reckoning.
 let shown=null
 function reveal(item,then){
- if(!item||!(item.tier||item.suit||item.rarity===4||item.fable)||shown===item)return false
+ if(!item||!(item.tier||item.suit||item.arm||item.rarity===4||item.fable)||shown===item)return false
  shown=item;display('toast',false);resetInput()
  const was=screen;screen='dialog';holdFocus();display('panel',true)
  const beat=k=>{if(k==='gather')playSound('omen',p);else if(k==='strike'){sound('loot3');sting('level')}}
- if(!unveil($('#panel'),{p,item,look,set:item.tier?orders[item.tier-1]:troves[item.suit]?.n||'',ring:beat,buttons:btn('unveil-1','Wear it','btn')+btn('unveil-0','Keep in bag')})){screen=was;display('panel',false);return false}
+ if(!unveil($('#panel'),{p,item,look,set:item.tier?orders[item.tier-1]:troves[item.suit]?.n||arsenal[item.arm]?.n||'',ring:beat,buttons:btn('unveil-1','Wear it','btn')+btn('unveil-0','Keep in bag')})){screen=was;display('panel',false);return false}
  unveiled=then;return true
 }
 let unveiled=null
@@ -2221,9 +2227,10 @@ function challenge(){
 }
 // The armour set a place gives, and how near the next piece is.
 function setHere(mode){
- const id=mode==='Dungeon'?regional(here()):ofMode(mode),s=troves[id];if(!s)return ''
+ const arm=mode==='Dungeon'?landArm(here()):armOfMode(mode),mine=arm?'<p><b style="color:'+arsenal[arm].tint+'">'+armName(arm,p.cls)+'</b>, '+(hasArm(p,arm)?'found. A stronger one can still drop here.':mode==='Dungeon'?'certain from your next win here.':4-(p.armless?.[arm]||0)===1?'certain from your next win.':'a weapon that drops about one win in four, certain within '+(4-(p.armless?.[arm]||0))+' wins.')+'</p>':''
+ const id=mode==='Dungeon'?regional(here()):ofMode(mode),s=troves[id];if(!s)return mine
  const n=s.slots.filter(k=>p.collection[k+'-3-0-'+id]).length,left=3-(p.missed?.[id]||0)
- return '<p><b style="color:'+s.tint+'">'+s.n+'</b> armour, '+n+' of 8 found. '+(mode==='Dungeon'?'Each win here gives a piece.':left===1?'Your next win is certain to give a piece.':'A win gives a piece about one time in three, and it is certain within '+left+' wins.')+'</p>'
+ return '<p><b style="color:'+s.tint+'">'+s.n+'</b> armour, '+n+' of 8 found. '+(mode==='Dungeon'?'Each win here gives a piece.':left===1?'Your next win is certain to give a piece.':'A win gives a piece about one time in three, and it is certain within '+left+' wins.')+'</p>'+mine
 }
 // Rank zero is the ordinary fight. The next rank opens when the last one is beaten.
 function omenPick(mode){
