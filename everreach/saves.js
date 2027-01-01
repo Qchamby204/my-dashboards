@@ -1,5 +1,6 @@
 // Hero storage. The browser holds one list of heroes for every open tab, so a
 // write merges with what is there. Unreadable data is set aside, never erased.
+import {troves} from './troves.js'
 export const storage='everreach.dawn.v1'
 const spare=storage+'.bak',rescue=storage+'.rescue'
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
@@ -49,6 +50,7 @@ export function mend(raw){
  h.maxTier=whole(h.maxTier,1,8)
  if(h.weeks!=null)h.weeks=whole(h.weeks,0,1e4)
  if(h.week!=null&&!obj(h.week))delete h.week
+ if(h.missed!=null){const o=obj(h.missed)?h.missed:{};h.missed={};for(const k in o)if(Object.hasOwn(troves,k))h.missed[k]=whole(o[k],0,2)}
  if(h.sun!=null)h.sun=whole(h.sun,0,24)
  if(h.spire!=null)h.spire=whole(h.spire,0,40)
  if(h.omens!=null){const o=obj(h.omens)?h.omens:{};h.omens={};for(const k of ['Tower','Heroic','Raid'])if(o[k])h.omens[k]=whole(o[k],0,20)}
