@@ -23,3 +23,4 @@ Bodies and creatures that start as one picture turned into a dense 3D shape, the
 18. `armour.py` writes the entries for the ten later sets into `bodies.json`. `bk.sh NAME FAR TOP [FRONT]` paints a back and binds again. `bindh.py` prints TORN with the places that stretch in the test pose.
 
 The scripts expect their working folder at /tmp/hf with an `out` folder, and Blender's Python module (`pip install bpy`). Look at the `-rest` and `-bend` pictures before packing.
+16. Named weapon families: one picture with six weapons in a row makes one sculpt (`/tmp/arm/glb/<n>.glb`). `famsplit.py` cuts it into six and holds each family's shield, glow and grip. `arm.py FAMILY-KIND fam` makes the weapon file, `pk.sh` packs it, `famicon.py FAMILY` draws the six bag pictures.

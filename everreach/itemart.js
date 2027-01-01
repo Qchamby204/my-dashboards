@@ -2,6 +2,7 @@
 import {finery} from './models.js'
 import {wrought,pictured} from './wrought.js'
 import {troves} from './troves.js'
+import {arsenal,shapes,kindOf} from './families.js'
 import {sheet,repaint,redye,retone} from './dyes.js'
 const size=168,done=new Map(),plated=new Set([0,1,8]),robed=new Set([4,5,6]),dyed=new Set(['items-plate','items-robe','items-leather']),art={},asked=new Set()
 let waiting=[]
@@ -13,6 +14,7 @@ const tailored={3:['winterglass-plate','winterglass','winterglass-leather'],5:['
 // on the same sheet. Better ones have pictures of their own.
 const recruits=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
 export function sheetFor(cls,tile,tier,rarity=3,suit=''){
+ if(tile>7&&arsenal[suit])return 'arms-'+suit
  if(troves[suit]&&tile<8)return 'items-'+suit
  if(tile>7)return tier?'items':wrought(cls,rarity)?'arms-wrought':'items-recruit-'+recruits[cls]
  const cut=plated.has(cls)?0:robed.has(cls)?1:2,own=sets[tier]||tailored[tier]?.[cut]
@@ -20,7 +22,7 @@ export function sheetFor(cls,tile,tier,rarity=3,suit=''){
 }
 function dyeTile(name,tile,colours,rarity,dye,tier,cls){
  const c=document.createElement('canvas');c.width=c.height=size
- const ctx=c.getContext('2d',{willReadFrequently:true}),img=art[name],k=img.naturalWidth/4,cell=name==='arms-wrought'?pictured.indexOf(wrought(cls,rarity)):tile>7?8:tile
+ const ctx=c.getContext('2d',{willReadFrequently:true}),img=art[name],k=img.naturalWidth/4,own=name.startsWith('arms-'),cell=name==='arms-wrought'?pictured.indexOf(wrought(cls,rarity)):own?shapes.indexOf(kindOf(cls)):tile>7?8:tile
  if(name==='items')repaint(ctx,img,tile,0,colours,false,size)
  else if(dyed.has(name))redye(ctx,img,tile,name.slice(6),colours,size)
  else if(tile<8&&(dye||rarity===1&&name.startsWith('items-recruit')))retone(ctx,img,cell,colours,size,tier)
@@ -34,7 +36,7 @@ export function picture(cls,item,rim){
  return '<span class="find r'+(item.rarity||0)+'"><i'+artMark(cls,item,tileOf(cls,item.slot))+'></i></span>'
 }
 // Marks an icon for dyeing. hydrate() paints it once it is on the page.
-export const artMark=(cls,item,tile)=>' data-dye="'+[cls,tile,item.tier||0,item.rarity||0,Math.round((item.level||60)/12)*12,item.dye??'',item.suit||''].join()+'"'
+export const artMark=(cls,item,tile)=>' data-dye="'+[cls,tile,item.tier||0,item.rarity||0,Math.round((item.level||60)/12)*12,item.dye??'',item.suit||item.arm||''].join()+'"'
 export function hydrate(root){
  if(typeof Image==='undefined')return
  let short=false
