@@ -12,6 +12,7 @@ import {supplies,tradeGoal,tradesPanel,pelt,dose,ration,recipes} from './trades.
 import {FrameBudget,frameGap,stickPush} from './performance.js'
 import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
 import {addThreat,coverFor,jobs,chooseFoe,downFor,nextPlan,plans,rescueEvery,heroThreat,mostHurt,outfit,raise as rise,strike as strikeAlly,taunt} from './party.js'
+import {coffer} from './haunts.js'
 import {opts,loadOptions,keepOptions,applyOptions,changeOption,optionButtons,calm,cameraSpeed} from './settings.js'
 import {readSpeed} from './meter.js'
 import {downfall,learn,learned,skipLessons,route,bearing} from './coach.js'
@@ -762,16 +763,13 @@ function objectModel(e){
  if(locationTypes.includes(e.poi))return landmark(e.poi,e.i,e.empty)
  if(e.poi==='supply'||e.poi==='herb')return forage(e.kindTrade,e.i)
  const m=new T.Group(),part=(geo,c,x,y,z,glow=false)=>{let o=new T.Mesh(geo,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.6}));o.position.set(x,y,z);m.add(o);return o}
- if(e.poi==='cave'&&e.i===0){
+ if(e.poi==='cave'){
   part(new T.OctahedronGeometry(.26),0x8cffff,0,2.5,1,true).scale.y=1.7
- }else if(e.poi==='cave'){
-  const r=ring(0x77faff,1.6,.8);r.rotation.x=0;r.position.y=1.75;m.add(r)
-  part(new T.CircleGeometry(1.5,20),0x1a577f,0,1.75,0,true).material.transparent=true;m.children[1].material.opacity=.65
-  part(new T.OctahedronGeometry(.55),0x8cffff,0,1.75,.2,true)
  }else if(e.poi==='chest'){
   part(new T.BoxGeometry(1.65,.83,1),0x682e15,0,.48,0)
   for(const x of [-.64,0,.64])part(new T.BoxGeometry(.15,.95,1.09),0xffb845,x,.48,0)
   part(new T.BoxGeometry(1.69,.12,1.1),0xffda77,0,.61,0)
+  coffer(m)
  }else{
   const g=part(new T.OctahedronGeometry(.24),e.poi==='herb'?0x3fd67a:0xffb52e,0,1,0);g.scale.y=1.8;Object.assign(g.material,{roughness:.2,flatShading:true});g.material.emissive.set(e.poi==='herb'?0x0c6a34:0x8a4a00)
   let r=ring(0xffe897,.38);r.position.y=1;r.rotation.x=.4;m.add(r)
