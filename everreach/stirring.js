@@ -3,6 +3,7 @@
 // Each corner of a suit knows how far it can move, and one mood for each set says how much it does.
 import * as T from './three.js'
 import {label,parts} from './pieces.js'
+import {remember} from './tidy.js'
 const H=parts.indexOf('head'),S=parts.indexOf('shoulders'),B=parts.indexOf('back')
 // x moves the corners, y brightens what already glows, z lights up the parts that move.
 const moods=Array.from({length:12},()=>({value:new T.Vector3()}))
@@ -33,7 +34,7 @@ const ways={
 // Firstlight's sunburst was sculpted as a solid plate behind the head, and from behind it hid the
 // head. Its middle is left undrawn, so that it frames the head as a ring of light.
 const plate=name=>name.endsWith('-w')?-.165:-.115,middle=1.825,hole=.142
-const learnt=new WeakSet(),quick=new Map()
+const learnt=new WeakSet(),quick=remember(new Map())
 function teach(mesh,name,tier,geometry){
  if(learnt.has(geometry))return
  learnt.add(geometry)

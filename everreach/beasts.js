@@ -4,6 +4,7 @@
 //   fleshed(model,who)   dresses a creature from makeBeast() when its file is here
 import * as T from './three.js'
 import {request,ready,hot} from './sculpt.js'
+import {lend} from './tidy.js'
 import {seconds,secondKinds} from './lore.js'
 
 const FILES={
@@ -39,6 +40,7 @@ const FILES={
  Cinderling:{url:'models/cinderling.glb?v=1b639aefb9e9'},
  Halowarden:{url:'models/halowarden.glb?v=3a51b61ba9d7'}
 }
+lend(Object.values(FILES).map(f=>f.url))
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
 export function fileFor({name='',kind=0,i=0,boss=false}){

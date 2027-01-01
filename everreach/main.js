@@ -48,7 +48,7 @@ import {picture,hydrate} from './itemart.js'
 import {paintGround,ringMark} from './decals.js'
 import {drawArms,tickArms} from './arms.js'
 import * as T from './three.js'
-import {tend,warm} from './sculpt.js'
+import {settleDown,tend,warm} from './sculpt.js'
 import {Quiet,partyOpen,needy,tucked} from './quiet.js'
 import {castSun,gradeColour,casts} from './sun.js'
 import {skyMood,relief,edgeHero} from './light.js'
@@ -2137,7 +2137,7 @@ function loop(now){
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)
  else spells.reset()
  scene.userData.paintTick?.(t,run?run.i:ui==='create'?0:here(),level)
- tend(renderer,scene,camera)
+ tend(renderer,scene,camera);if(ui==='play')settleDown([worldScene,scene,model,steed],now/1000)
  relief.value=level?1:0
  // Outdoors the sun throws every shadow. Indoors, and on a struggling phone, each figure draws its own.
  const lit=castSun(renderer,scene,camera,ui==='create'||!model?camera.position:model.position,{level,night:outside?climate.night:0,cover:outside?skyMood.cover:0,on:!run&&!!scene.userData.field||!!run?.crawl,indoors:!!run})

@@ -17,6 +17,7 @@ import * as T from './three.js'
 import {lightShader} from './light.js'
 import {CASTER} from './sun.js'
 import {lighten} from './thrift.js'
+import {tidy,remember} from './tidy.js'
 
 const assets=new Map(),here=new Map(),queue=[]
 let tools=null
@@ -51,6 +52,8 @@ export function request(url){
  return assets.get(url)
 }
 export const ready=url=>here.get(url)||null
+// Called while playing. What has been let go is fetched again from this device when it is next needed.
+export const settleDown=(roots,now)=>tidy(roots,now,here,url=>{here.delete(url);assets.delete(url)})
 
 async function load(url){
  const [loader,res]=await Promise.all([tools??=parser().catch(e=>{tools=null;throw e}),fetch(url,{priority:/models\/(recruit|head|arms)/.test(url)?'high':'low'})])
@@ -108,7 +111,7 @@ export function finish(m){
  m.customProgramCacheKey=()=>'sculpt-2'+lit
  return m
 }
-const heated=new Map()
+const heated=remember(new Map())
 export function hot(m){
  let h=heated.get(m)
  if(!h){

@@ -6,6 +6,7 @@ import * as T from './three.js'
 import {makeBeast} from './models.js'
 import {fleshed} from './beasts.js'
 import {keepers} from './lore.js'
+import {remember} from './tidy.js'
 // size: shoulder height against the file's own. seat: where the rider sits, in the beast's own metres.
 export const mounts=[
  {name:'Briarfang',say:'A road wolf that outgrew its pack',as:'Briarwolf',kind:0,i:0,size:1.62,seat:[0,1.13,-.12],cloth:'#3f6b3a',trim:'#c9a04a'},
@@ -22,7 +23,7 @@ export const hasMount=(p,id)=>!!mounts[id]&&(!!p.bosses?.includes(id)||!!p.steed
 export const stable=p=>mounts.filter(m=>hasMount(p,m.id))
 export const chosen=p=>hasMount(p,p.steed)?p.steed:stable(p).at(-1)?.id??null
 // White coat and golden horns for the last one, from the same painting.
-const washed=new Map()
+const washed=remember(new Map())
 function wash(m){
  if(washed.has(m))return washed.get(m)
  const c=m.clone(),before=m.onBeforeCompile,key=m.customProgramCacheKey();c.userData={...m.userData,shared:true}
