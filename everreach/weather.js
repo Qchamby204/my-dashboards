@@ -71,7 +71,10 @@ export function applyLight(climate,camera,hero,lights,calm=false){
  skyMood.tint.set(...sky.map((v,k)=>v*mix(1,smokey[k]*.68,cover)*mix(1,land[k],night)+flash*.16))
  skyMood.cover=cover*.82;skyMood.stars=ease(clamp(night*1.4-.4))*(1-cover);skyMood.flash=flash;skyMood.fog=fog
  skyMood.aurora=climate.zone===2?skyMood.stars:0;skyMood.meteors=climate.zone===3?skyMood.stars:skyMood.stars*.2
- const glow=clamp(night*1.25+cover*.22);nightGlow.value=glow
+ // Chapter nine puts the sun out. The ground stays readable and the lamps come on.
+ const g=climate.gloom||0
+ if(g>.001){const dark=[.40,.36,.62],sky=[.13,.09,.25];dayTint.set(...['x','y','z'].map((a,k)=>mix(dayTint[a],min(dayTint[a],dark[k]),g)));skyMood.tint.set(...['x','y','z'].map((a,k)=>mix(skyMood.tint[a],min(skyMood.tint[a],sky[k]),g)));skyMood.stars=max(skyMood.stars,g*.8)}
+ const glow=max(clamp(night*1.25+cover*.22),g*.9);nightGlow.value=glow
  lampSpots.forEach(v=>v.w=0)
  if(glow<.02||!camera)return
  camera.updateMatrixWorld()
