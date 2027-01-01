@@ -350,14 +350,16 @@
   const PROFILE = `<svg viewBox="0 0 44 440" preserveAspectRatio="none"><defs><linearGradient id="fhpf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f2126"/><stop offset=".5" stop-color="#15171b"/><stop offset="1" stop-color="#0d0e11"/></linearGradient></defs>` +
     `<ellipse cx="22" cy="35" rx="16" ry="20" fill="url(#fhpf)"/><path d="${PROFILE_D}" fill="url(#fhpf)"/>` +
     `<g style="opacity:var(--sp,0)"><ellipse cx="22" cy="35" rx="16" ry="20"/><path d="${PROFILE_D}"/></g></svg>`;
-  function spinMarkup(kind, angle, front, back, label) {
+  function spinMarkup(kind, angle, front, back, label, meta = {}) {
     let layers = '';
     for (let i = 0; i < LAYERS; i++) {
       const z = (-1 + (2 * i + 1) / LAYERS) * 0.92, rim = i === 0 || i === LAYERS - 1;
       layers += `<i style="--z:${z.toFixed(3)}" class="${rim ? 'is-rim' : ''}"></i>`;
     }
     const side = sideAt(angle);
-    return `<div class="fh-spin" data-fh-spin="${kind}" data-face="${side}" tabindex="0" role="slider" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${norm(angle)}" aria-valuetext="${side === 'front' ? 'Front' : 'Back'}" style="--sil:${SIL_URI.replace(/"/g, '&quot;')}">` +
+    const heat3d = esc(JSON.stringify(Object.fromEntries(Object.entries(meta.heat || {}).map(([k, v]) => [k, Math.round(v * 100) / 100]))));
+    const extra = ` data-heat="${heat3d}"` + (meta.focus ? ` data-focus="${esc([...meta.focus].join(','))}"` : '') + (meta.selected ? ` data-sel="${esc(meta.selected)}"` : '') + ` data-angle="${angle}"`;
+    return `<div class="fh-spin" data-fh-spin="${kind}"${extra} data-face="${side}" tabindex="0" role="slider" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${norm(angle)}" aria-valuetext="${side === 'front' ? 'Front' : 'Back'}" style="--sil:${SIL_URI.replace(/"/g, '&quot;')}">` +
       `<span class="fh-floor" aria-hidden="true"></span>` +
       `<div class="fh-rig" style="--a:${angle}deg">` +
       `<div class="fh-slab" aria-hidden="true">${layers}</div>` +
@@ -444,7 +446,7 @@
     h += '<div class="fh-head"><div class="fh-titles"><p class="fh-eyebrow" id="fh-title">Muscle heat</p>';
     h += '<h2 class="fh-headline">' + esc(st.headline) + '</h2></div>';
     h += '<div class="fh-toggle" role="group" aria-label="Figure side">' + ['front', 'back'].map(v => `<button type="button" data-fh-side="${v}" aria-pressed="${ui.side === v}">${v === 'front' ? 'Front' : 'Back'}</button>`).join('') + '</div></div>';
-    h += `<div class="fh-stage" data-side="${ui.side}">${spinMarkup('hero', ui.angle, figure('front', c.heat, opts('front')), figure('back', c.heat, opts('back')), 'Turn the figure. Drag sideways or use the arrow keys.')}<p class="fh-hint" aria-hidden="true"><span>↻</span> Drag to turn</p></div>`;
+    h += `<div class="fh-stage" data-side="${ui.side}">${spinMarkup('hero', ui.angle, figure('front', c.heat, opts('front')), figure('back', c.heat, opts('back')), 'Turn the figure. Drag sideways or use the arrow keys.', {heat: c.heat, selected: ui.selected})}<p class="fh-hint" aria-hidden="true"><span>↻</span> Drag to turn</p></div>`;
     if (st.callout) h += '<p class="fh-callout">' + esc(st.callout) + '</p>';
     h += '<p class="fh-readout" aria-live="polite">' + readout(c) + '</p>';
     h += legend();
@@ -471,7 +473,7 @@
     if (ui.focus.name !== name) ui.focus = {name, angle: side === 'back' ? 180 : 0};
     const fl = v => flash && new Set([...pulse.muscles].filter(k => onSide(k, v)));
     return '<div class="fh-focus" aria-label="Muscles this exercise works">' +
-      spinMarkup('focus', ui.focus.angle, figure('front', c.heat, {focus: all, dim: true, flash: fl('front'), flashAge: age}), figure('back', c.heat, {focus: all, dim: true, flash: fl('back'), flashAge: age}), 'Turn the figure. Drag sideways, tap or use the arrow keys.') +
+      spinMarkup('focus', ui.focus.angle, figure('front', c.heat, {focus: all, dim: true, flash: fl('front'), flashAge: age}), figure('back', c.heat, {focus: all, dim: true, flash: fl('back'), flashAge: age}), 'Turn the figure. Drag sideways, tap or use the arrow keys.', {heat: c.heat, focus: all}) +
       '<p><span>' + words + '</span><small class="mono">' + esc(sets) + '</small></p></div>';
   }
   function pulseFor(name) {
@@ -564,7 +566,20 @@
   // Keep the hero directly under the opening card when the goal layer re-lays the page.
   new MutationObserver(() => { const hero = document.getElementById('forge-heat'); if (hero && hero.parentElement === app) place(hero); }).observe(app, {childList: true});
 
+  function selectMuscle(m) {
+    ui.selected = ui.selected === m ? null : m;
+    app.querySelectorAll('#forge-heat .fh-m').forEach(g => g.classList.toggle('is-selected', g.dataset.m === ui.selected));
+    const r = app.querySelector('#forge-heat .fh-readout');
+    if (r) r.innerHTML = readout(compute());
+    const spin = app.querySelector('#forge-heat [data-fh-spin]');
+    if (spin) { if (ui.selected) spin.dataset.sel = ui.selected; else delete spin.dataset.sel; window.ForgeBody3D?.refresh(spin); }
+  }
   app.addEventListener('click', ev => {
+    if (ev.target.closest?.('#forge-heat .fh-3d-canvas')) {
+      const m = window.ForgeBody3D?.pick(ev.target.closest('[data-fh-spin]'), ev.clientX, ev.clientY);
+      if (m) selectMuscle(m);
+      return;
+    }
     const t = ev.target.closest('[data-fh-side],[data-m],[data-fh-edit],[data-fh-chip],[data-fh-reset]');
     if (!t) return;
     if (t.dataset.fhSide) {
@@ -573,10 +588,7 @@
       return;
     }
     if (t.dataset.m && t.closest('#forge-heat')) {
-      ui.selected = ui.selected === t.dataset.m ? null : t.dataset.m;
-      app.querySelectorAll('#forge-heat .fh-m').forEach(g => g.classList.toggle('is-selected', g.dataset.m === ui.selected));
-      const r = app.querySelector('#forge-heat .fh-readout');
-      if (r) r.innerHTML = readout(compute());
+      selectMuscle(t.dataset.m);
       return;
     }
     if (t.dataset.fhEdit) { ui.editing = ui.editing === t.dataset.fhEdit ? null : t.dataset.fhEdit; paintMap(); app.querySelector(`[data-fh-edit="${CSS.escape(t.dataset.fhEdit)}"]`)?.focus(); return; }
@@ -612,6 +624,7 @@
     const kind = spin.dataset.fhSpin, rig = spin.querySelector('.fh-rig');
     setA(kind, a);
     if (rig) rig.style.setProperty('--a', a + 'deg');
+    window.ForgeBody3D?.turn(spin, a);
     const r = a * Math.PI / 180, cos = Math.cos(r);
     spin.style.setProperty('--sf', (Math.min(1, 1 - cos) * 0.62).toFixed(3));
     spin.style.setProperty('--sb', (Math.min(1, 1 + cos) * 0.62).toFixed(3));
@@ -706,7 +719,10 @@
     else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); const to = sideAt(a) === 'front' ? 'back' : 'front'; turnTo(spin, nearest(a, to)); }
   });
   // New markup (a repaint or focus mode moving on) keeps its shading in step with its angle.
-  const shadeAll = () => app.querySelectorAll('[data-fh-spin]').forEach(sp => { if (!anims.has(sp) && !(drag && drag.spin === sp)) apply(sp, getA(sp.dataset.fhSpin)); });
+  const shadeAll = () => app.querySelectorAll('[data-fh-spin]').forEach(sp => {
+    if (!anims.has(sp) && !(drag && drag.spin === sp)) apply(sp, getA(sp.dataset.fhSpin));
+    if (window.ForgeBody3D && sp.dataset.fh3d !== 'on' && sp.dataset.fh3d !== 'wait') window.ForgeBody3D.attach(sp);
+  });
   new MutationObserver(shadeAll).observe(app, {childList: true, subtree: true});
 
   window.ForgeHeat = Object.freeze({paint, focusMarkup, pulse: pulseFor, musclesFor, compute, heatRGB, MUSCLES: KEYS.slice(), label, plan: () => [...planMuscles()], range: k => INFO[k]?.range.slice()});

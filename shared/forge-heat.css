@@ -146,3 +146,8 @@ html[data-atlas-app="workout-forge"] .fh-map-more{margin-top:10px}
 html[data-atlas-app="workout-forge"] .fh-map-more>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font-weight:600;font-size:14px}
 html[data-atlas-app="workout-forge"] .fh-map-more>summary small{margin-left:auto;margin-right:6px;font-weight:500;opacity:.7}
 html[data-atlas-app="workout-forge"] #app .fh-chip{box-shadow:none!important}
+
+/* 3D body: the canvas takes the place of the flat drawings in the same turntable. */
+html[data-atlas-app="workout-forge"] .fh-3d-canvas{position:absolute;inset:-6% -14%;width:128%!important;height:112%!important;display:block;touch-action:pan-y}
+html[data-atlas-app="workout-forge"] .fh-spin.is-3d .fh-rig{visibility:hidden}
+html[data-atlas-app="workout-forge"] .fh-spin.is-3d .fh-floor{bottom:-1%}
