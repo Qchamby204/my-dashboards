@@ -230,7 +230,7 @@ for(let k=0;k<6;k++){const a=(k+.5)*TAU/6;lamps.push([hx+sin(a)*14.4,3,hz+cos(a)
  const secret=add([wx,0,wz])
  {const [x,z]=plan.hidden.chest;m.box(x,.42,z,1.5,.74,.95,i===5?0x71543a:0x8a4e30,0,0,0,WOOD);m.box(x,.9,z,1.6,.32,1.05,tone.trim,0,0,0,PLAIN);for(const s of [-.6,0,.6])m.box(x+s,.56,z,.14,1,1.1,gold,0,0,0,PLAIN);m.box(x,.72,z+.55,.3,.34,.12,0xffe28a,0,0,0,PLAIN,1.4);solid(x,z,.8)}
  const chest=add([plan.hidden.chest[0],0,plan.hidden.chest[1]])
- const keys=plan.keys.map(([x,z,extra],n)=>{
+ const keys=plan.keys.map(({0:x,1:z,2:extra},n)=>{
   const o={x,z,extra,n,done:false,until:0,spin:0}
   if(i===1){m.turn(x,0,z,[[0,1.5],[1.1,1.4,tone.wall],[1.25,1.5,0x4fa58c,PLAIN],[2.7,.9,0xb95e3c],[3.9,.5,tone.wall],[4,.62,0xd0673a,PLAIN],[4,0,tone.dark]],10);solid(x,z,1.5)}
   else if(i===4){for(const s of [-1,1])m.line([x+s*1.1,0,z],[x+s*.9,3.4,z],.24,0x8a4e30);m.line([x-1.2,3.4,z],[x+1.2,3.4,z],.3,gold,PLAIN);m.turn(x,1.5,z,[[0,.75],[.15,.7,gold,PLAIN],[.9,.45,0xffd05c,PLAIN],[1.3,.1,gold,PLAIN],[1.9,.05,iron,PLAIN]],10);for(let j=0;j<extra;j++){const u=(j-(extra-1)/2)*.6;m.turn(x+u,0,z+1.15,[[0,.16],[.5,.13,cream,PLAIN],[.5,0,cream,PLAIN]],6);m.part(gem,x+u,.72,z+1.15,.1,.22,.1,0xffd060,0,0,0,PLAIN,1.9)}solid(x,z,.9)}

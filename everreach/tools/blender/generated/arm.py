@@ -2,6 +2,7 @@
 import sys;sys.path.insert(0,'/tmp/hf')
 from gen import *;from tone import *
 from forge import FORGE,build
+import famsplit as F
 V=lambda *a:np.array(a,float);who=sys.argv[1]
 R,L=V(-1,0,0),V(1,0,0)
 # file, hand, turn, height, where along it the hand closes (from -.5 to .5), triangles
@@ -14,7 +15,12 @@ KIT={'warrior':[('sword','handR',-90,1.62,-.37,1500),('shield','handL',-90,1.0,N
 'shaman':[('axe','handR',-90,1.3,-.27,1400),('shield-shaman','handL',-90,.98,None,2000)]}
 # the eight armour sets: arm.py SET-KIND, shapes in s3/
 GRIP={'wayfarer':-.30,'copperthorn':-.30,'winterglass':-.315,'astral':-.33,'sunlion':-.30,'wildroot':-.33,'cinder':-.29,'firstlight':-.32}
-if who in FORGE:
+fam=who.split('-')[0] if who.split('-')[0] in F.FAMILY and who.count('-')==1 and who.split('-')[1] in F.KINDS and len(sys.argv)>2 else None
+if fam:
+    kind=who.split('-')[1];q_=F.FAMILY[fam];g_=q_.get('grip',{}).get(kind,F.GRIPS[kind]);t_=q_.get('tall',{}).get(kind);sh=(('S',),'handL',-90,1.08,None,2000)
+    KIT={'blade':[(('W',),'handR',-90,t_ or 1.7,g_,1900),sh],'hammer':[(('W',),'handR',-90,t_ or 1.4,g_,1900),sh],'axe':[(('W',),'handR',-90,t_ or 1.4,g_,1900),sh],
+    'staff':[(('W',),'handR',-90,t_ or 2.5,g_,3600)],'knives':[(('W',),'handR',-90,t_ or 1.04,g_,1700)]*2,'bow':[(('W',),'handR',q_.get('turn',0),t_ or 1.95,g_,3200)]}[kind]
+elif who in FORGE:
     Fn=FORGE[who];kind=Fn[5];sh=(('S',),'handL',-90,1.06,None,1900)
     G={'legend-warrior':-.28,'rare-blade':-.33,'epic-blade':-.29}.get(who,-.3)
     KIT={'blade':[(('W',),'handR',-90,1.66,G,1700),sh],'hammer':[(('W',),'handR',-90,1.36,-.2,1700),sh],'axe':[(('W',),'handR',-90,1.34,-.22,1700),sh],
@@ -28,13 +34,14 @@ else:KIT=KIT[who]
 clear();highs=[];lows=[];groups=[]
 for k,(f,hand,turn,tall,grip,tris) in enumerate(KIT):
     if k and f==KIT[0][0]:continue
-    h=build(Fn[3] if f==('W',) else Fn[4],Fn[:3]) if isinstance(f,tuple) else load(f'/tmp/hf/raww/w/{f}.glb');c=co(h).astype(float);a=math.radians(turn);c=c@np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]]).T
+    h=(F.piece(fam,kind) if f==('W',) else F.shield(fam)) if fam else build(Fn[3] if f==('W',) else Fn[4],Fn[:3]) if isinstance(f,tuple) else load(f'/tmp/hf/raww/w/{f}.glb');c=co(h).astype(float);a=math.radians(turn);c=c@np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]]).T
     if f=='shield-shaman':
         q=c-c.mean(0);w,E=np.linalg.eigh(np.cov(q[::7].T));n=E[:,0];n*=-np.sign(n[1]);t=math.atan2(n[2],-n[1]);print('lean',math.degrees(t));c=c@np.array([[1,0,0],[0,math.cos(t),-math.sin(t)],[0,math.sin(t),math.cos(t)]]);c-=(c.min(0)+c.max(0))/2
     at=R if hand=='handR' else L
     if grip is None:c=c*tall/(c[:,2].max()-c[:,2].min());c[:,1]-=c[:,1].max()+.05;c[:,2]+=.06
     else:
         s=c[(np.abs(c[:,2]-grip)<.03)];mid=(s.min(0)+s.max(0))/2
+        if fam and kind=='bow':mid[1]=(s[:,1].max() if turn==0 else s[:,1].min())-(.02 if turn==0 else -.02)+F.FAMILY[fam].get('back',0)
         small_={'legend-mage':.7,'legend-priest':.5,'legend-warlock':.76,'legend-druid':.85,'epic-staff':.76,'rare-staff':.9}.get(who)
         if small_:
             if who=='legend-druid':c[:,:2]=mid[:2]+(c[:,:2]-mid[:2])*.72
@@ -85,6 +92,7 @@ if who in FORGE:
     hue={'legend-warrior':24,'legend-paladin':45,'legend-hunter':192,'legend-rogue':357,'legend-mage':23,'legend-warlock':279,'legend-priest':47,'legend-druid':97,'legend-shaman':207}.get(who,214 if who[:4]=='rare' else 278)
     GLOW[who.split('-')[0]]=[(hue,16,.3 if who=='legend-priest' else .55,.62 if who in('legend-paladin','legend-mage') else .45,1)]
     if who=='legend-priest':GLOW['legend']=[(47,14,.12,.9,1)]
+if fam:GLOW[fam]=F.FAMILY[fam]['glow']
 tone(mt,gamma=.8,gain=1.1,rough=(.3,1),metal=.5,glow=glow,strength=1.6)
 c=co(low);right=c[:,0]<0;low.vertex_groups.clear()
 if who=='rogue' or KIT[0][0]==KIT[-1][0] and len(KIT)==2:

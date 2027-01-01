@@ -214,7 +214,7 @@ export function dressDelve(scene,i,plan,art){
   else if(i===6){if(k<.35)kitSpots.push([k<.12?'Anvil_Log':k<.24?'WeaponStand':'Workbench',x,z,a,1.3]);else if(k<.7){q.box(x,.45,z,1.3,.9,1,'#5e5264',a,{bevel:.06});for(let j=0;j<4;j++)q.box(x+R(-.4,.4),.98+j*.05,z+R(-.25,.25),.5,.13,.2,j%2?'#ff8a34':'#c07048',a+R(-.3,.3),j%2?{kind:GLOW,glow:1.1,bevel:.03,sink:.03}:metal)}else for(let j=0;j<4;j++){q.add(ring,[x+R(-.3,.3),.12+j*.18,z+R(-.3,.3)],'#6e6478',{kind:METAL,s:[.5,.5,1.4],rx:PI/2+R(-.12,.12)})}}
   else{q.turn(x,0,z,[[0,.48,L.stone[3]],[.2,.42,gold,METAL],[.3,.36,L.stone[1]],[.7,.6,gold,METAL],[.82,.66,L.stone[3]],[1,.62,'#4a3a30'],[1.0,0]],{sides:14});for(let j=0;j<7;j++)q.add(pebble,[x+sin(j*2.4)*.34,1.2+.1*(j%3),z+cos(j*2.4)*.34],j%3?'#4fae96':'#ffe08a',{kind:LEAF,s:[R(.2,.36),R(.2,.36),R(.2,.34)],ry:j})}
  }
- for(const [kind,x,z,hue] of art.placed)kind==='lamp'?lamp(x,z,hue):kind==='column'?column(x,z):goods(x,z)
+ for(const {0:kind,1:x,2:z,3:hue} of art.placed)kind==='lamp'?lamp(x,z,hue):kind==='column'?column(x,z):goods(x,z)
  // What each place is known for hangs from its vaults.
  for(const r of rects){const [a,b,c,d]=r,wide=b-a<=d-c,w=wide?b-a:d-c,len=wide?d-c:b-a;if(w<5||hypot((a+b)/2-hx,(c+d)/2-hz)<14)continue
   const n=max(1,round(len/4.8));for(let k=0;k<n;k++)for(const e of [-.27,.27]){const v=len*(k+.5)/n,x=wide?(a+b)/2+e*w:a+v,z=wide?c+v:(c+d)/2+e*w,y=shell.over(x,z,null)-.1;if(y<5.6)continue
@@ -343,10 +343,10 @@ export function dressDelve(scene,i,plan,art){
  }
  if(art.prism)reshape(art.prism,stone,q=>{q.turn(0,0,0,[[0,1.4,L.stone[3]],[.35,1.3,gold,METAL],[.55,.85,L.stone[1]],[.8,.5,gold,METAL],[1,.6,gold,METAL],[1.05,0]],{sides:14});q.gem(0,1.1,0,.85,3.9,'#c8a8ff',{glow:1.5,root:.6});for(let j=0;j<5;j++){const a=j*TAU/5;q.gem(sin(a)*.55,1,cos(a)*.55,.22,1.5,'#8ad0ff',{glow:1.4,rx:cos(a)*.45,rz:-sin(a)*.45})}})
  const sky=air(scene,{...out,shafts,dust:L.air})
- let goodsSet=null;furnish(scene,field,j=>{for(const [name,x,z,a,s,y=0] of kitSpots)j.put(name,x,y,z,a,{s})}).then(r=>{goodsSet=r})
+ let goodsSet=null;furnish(scene,field,j=>{for(const {0:name,1:x,2:z,3:a,4:s,5:y=0} of kitSpots)j.put(name,x,y,z,a,{s})}).then(r=>{goodsSet=r})
  return {field,tick(t,p,camera,level=1){
   field.now.value=t;sky.tick(t,p.x,p.z);if(camera)settle(stone,camera,level);if(goodsSet&&camera)thin(goodsSet.group,camera,level)
-  for(const [o,v,k,way] of spin){if(way==='wheel')o.rotation.z=t*v;else o.rotation.y=t*v+k;if(way==='breathe')o.scale.setScalar(1+.025*sin(t*.8));if(way==='float')o.position.y=7.6+.25*sin(t*.7)}
+  for(const {0:o,1:v,2:k,3:way} of spin){if(way==='wheel')o.rotation.z=t*v;else o.rotation.y=t*v+k;if(way==='breathe')o.scale.setScalar(1+.025*sin(t*.8));if(way==='float')o.position.y=7.6+.25*sin(t*.7)}
  }}
 }
 // Pieces the level 60 places in halls.js, spires.js and courts.js also set out.

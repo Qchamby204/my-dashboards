@@ -96,7 +96,7 @@ export class Hall{
   if(this.aside&&camera){const u=camera.position.x-p.x,v=camera.position.z-p.z,d=hypot(u,v)||1;this.aside.value.set(p.x,p.z,u/d,v/d)}
   this.air?.tick(t,p.x,p.z);this.sky?.(t,camera)
   if(camera&&!this.plain)settle(this.stone,camera,level)
-  for(const [o,v,axis='y'] of this.turning)o.rotation[axis]=t*v
+  for(const {0:o,1:v,2:axis='y'} of this.turning)o.rotation[axis]=t*v
   for(const f of this.ticks)f(t)
  }
  clear(){this.group.removeFromParent();this.group.traverse(o=>{o.geometry?.dispose();if(o.material&&o.material!==this.stone)o.material.dispose();if(o.isInstancedMesh)o.dispose()});this.stone.dispose()}

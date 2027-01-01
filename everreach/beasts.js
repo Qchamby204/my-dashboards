@@ -4,6 +4,7 @@
 //   fleshed(model,who)   dresses a creature from makeBeast() when its file is here
 import * as T from './three.js'
 import {request,ready,hot} from './sculpt.js'
+import {lend} from './tidy.js'
 import {seconds,secondKinds,rare} from './lore.js'
 
 const FILES={
@@ -55,6 +56,7 @@ const FILES={
  Emberwing:{url:'models/m-drake.glb?v=43a0099581ee'},
  Marrowfang:{url:'models/m-bonewolf.glb?v=b0fc15d58cf4'}
 }
+lend(Object.values(FILES).map(f=>f.url))
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
 export function fileFor({name='',kind=0,i=0,boss=false}){
@@ -67,7 +69,7 @@ export function fileFor({name='',kind=0,i=0,boss=false}){
 const faces=Object.values(FILES)
 export function faceOf(e){
  const n=e.kind==null?-1:faces.indexOf(fileFor(e))
- return n<0?'':'background:url(foes-2.webp) '+n%7*100/6+'% '+Math.floor(n/7)*20+'%/700% 600%'
+ return n<0?'':'background:url(foes-2.webp?v=99b5796c4b1f) '+n%7*100/6+'% '+Math.floor(n/7)*20+'%/700% 600%'
 }
 // Fetch a land's creatures on arrival, so none changes shape in front of you.
 const lords=['Cairnmaw','The Copper Hart','Skeld the Pale','Vesper','Aurum','Mother Thorn','The Bellows','Asterion']

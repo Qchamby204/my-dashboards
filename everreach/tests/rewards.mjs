@@ -75,9 +75,9 @@ const press=gearAction=>root.onclick({target:{closest:()=>({dataset:{gearAction}
 }
 for(let l=2;l<60;l++)assert(need(l)>need(l-1))
 {const {shown,wearRelics}=await import('../relicwear.js'),{makeHero}=await import('../models.js'),{relics:all}=await import('../rewards.js')
-// Every relic can be seen on the hero, and an old look hides it.
-assert.deepEqual([...shown].sort(),Object.keys(all).sort())
-for(const r of Object.values(all)){const gear={[r.slot]:{relic:r.id,slot:r.slot,level:60,rarity:3}},m=makeHero({cls:0,race:0,gear});let n=0;wearRelics(m,gear);m.traverse(o=>{if(o.name==='relic')n++});assert.equal(n,['shoulders','hands','legs','feet'].includes(r.slot)?2:1,r.n)}}
+// Crowns and cloaks can be seen on the hero. The other relics leave the armour as it was sculpted.
+assert.deepEqual([...shown].sort(),Object.values(all).filter(r=>['head','back'].includes(r.slot)).map(r=>r.id).sort())
+for(const r of Object.values(all)){const gear={[r.slot]:{relic:r.id,slot:r.slot,level:60,rarity:3}},m=makeHero({cls:0,race:0,gear});let n=0;wearRelics(m,gear);m.traverse(o=>{if(o.name==='relic')n++});assert.equal(n,['head','back'].includes(r.slot)?1:0,r.n)}}
 // Omen relics: one for each rank they name, in order, and a sold one comes back.
 {const {omenRelic,omenTable}=await import('../rewards.js'),q={gear:{},inventory:[]},got=[]
 assert.equal(omenRelic(q,1),null);for(let n=1;n<=12;n++){const r=omenRelic(q,n);if(r){assert.equal(r.omen,n);got.push(r.id);q.inventory.push({relic:r.id})}}
@@ -139,3 +139,25 @@ console.log('Relics, tempering, marks, set powers, bounties and saved heroes pas
   assert.equal(luckyPiece(p,id,85,never),null);assert.equal(luckyPiece(p,id,85,never),null);assert(luckyPiece(p,id,85,never).slot);assert.equal(luckyPiece(p,id,85,never),null,'the count starts again')
  }
  assert.equal(roadPiece(initGear({cls:0,race:0,level:5,spec:0,talents:[]}),0),null);console.log('Ten more sets passed')}
+
+// Named weapons: every class has one in every family, each with a model, a picture, a power and a place.
+{const {arsenal,families,landArm,armOfMode,roadArm,luckyArm,armWhere,armPlace,hasArm}=await import('../families.js'),{armsFor,bodies}=await import('../figures.js'),{sheetFor}=await import('../itemart.js'),{levels}=await import('../lore.js'),{existsSync}=await import('node:fs'),{mend}=await import('../saves.js')
+ assert.equal(families.length,15);assert.equal(new Set(families.flatMap(f=>arsenal[f].names)).size,135);const seen=new Set()
+ for(const id of families){
+  assert.match(armWhere(id),/\S{4}/);assert.match(armPlace(id),/level \d/);assert(existsSync(new URL('../arms-'+id+'.webp',import.meta.url)),id)
+  for(let cls=0;cls<9;cls++){
+   const p=initGear({cls,race:0,level:60,spec:0,talents:[]}),bare=gearPowers(p).length,item=give(p,{arm:id,level:60,ilvl:85});assert(hasArm(p,id));assert.equal(item.slot,'weapon');assert.equal(item.rarity,3)
+   p.gear.weapon=item;assert.equal(gearPowers(p).length,bare+1);const model=armsFor({cls,gear:p.gear});seen.add(model)
+   assert(existsSync(new URL('../'+bodies[model].split('?')[0],import.meta.url)),model);assert.equal(sheetFor(cls,8,0,3,id),'arms-'+id)
+   // Four pieces of a tier lend their look to a plain weapon, never to a named one.
+   for(const s of ['head','chest','legs','feet'])p.gear[s]=give(p,{tier:3,slot:s});assert.equal(look(p).weapon.arm,id);assert(!look(p).weapon.tier)
+   const back=mend(JSON.parse(JSON.stringify({...p,name:'Aren',armless:{[id]:9,nope:1}})));assert.equal(back.gear.weapon.arm,id);assert.deepEqual(back.armless,{[id]:3})
+  }
+ }
+ assert.equal(seen.size,90)
+ for(let i=0;i<8;i++){
+  const level=levels[i]+2,p=initGear({cls:2,race:0,level,spec:0,talents:[]}),never=()=>.99,o=roadArm(p,i,1,never);assert.equal(o.arm,landArm(i));assert.equal(o.ilvl,level+16)
+  p.gear.weapon=give(p,o);assert.equal(roadArm(p,i,1,()=>0),null,'no weaker or equal copy');p.level++;assert.equal(roadArm(p,i,1,never),null);assert(roadArm(p,i,1,()=>0));if(i<7)assert.equal(roadArm({...p,level:1},i+1),null)
+ }
+ for(const m of ['Tower','Battleground','Raid','Heroic']){const p=initGear({cls:0,race:0,level:60,spec:0,talents:[]}),id=armOfMode(m),never=()=>.99;for(let k=0;k<3;k++)assert.equal(luckyArm(p,id,85,never),null);assert(luckyArm(p,id,85,never).arm)}
+ console.log('Named weapons passed')}

@@ -99,7 +99,7 @@ export async function raiseGoldsteppe(scene,{height:h,road}){
  await breath();forge(kit);await breath();cloths(kit);await breath();parts(kit)
  const pool=new T.MeshStandardMaterial({color:0x1fb8c4,name:'Pool',emissive:0x0a6a78,roughness:.06,envMapIntensity:1.6});pool.onBeforeCompile=s=>lightShader(s,'0.');pool.customProgramCacheKey=()=>'steppePool';dressMaterial(pool);kit.materials.set('Pool',pool)
  const j=new Joiner(kit,h),turning=[];let n=0
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[4]){await breath()
+ for(const {0:kind,1:u,2:v,3:s=1,4:tu=0,5:tv=0} of layouts[4]){await breath()
   const x=CX+u,z=CZ+v
   if(kind==='tent'){const a=atan2(tu-u,tv-v);home(x,z,a,s);stack(j,h,x,z,a,[['Vase_2',2.9*s,5.1*s,.4,{s:1.3}],['Vase_4',3.6*s,4.8*s,.8,{s:1.2}],['Bag',-2.9*s,5.1*s,1,{s:1.2}],n++%2?['FarmCrate_Apple',-3.8*s,4.9*s,.3]:['FarmCrate_Carrot',-3.8*s,4.9*s,.3]])}
   else if(kind==='court')court(j,h,x,z)

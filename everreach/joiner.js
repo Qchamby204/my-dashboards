@@ -164,7 +164,7 @@ export class Joiner{
   const pile=this.pile(material),dye=gain[material]||plainGain,tone=new T.Color(tint||'#ffffff').multiply(new T.Color(...dye)),at=this.v,run=[0]
   for(let j=1;j<rows.length;j++)run.push(run[j-1]+hypot(rows[j][0]-rows[j-1][0],rows[j][1]-rows[j-1][1]))
   for(let j=0;j<rows.length-1;j++){
-   const base=pile.p.length/3,[h0,r0,s0=1]=rows[j],[h1,r1,s1=1]=rows[j+1],nl=hypot(h1-h0,r1-r0)||1,ny=(r0-r1)/nl,nr=(h1-h0)/nl,flat=nr<.3,wide=Math.max(1,Math.round(max(r0,r1)*arc/tile))
+   const base=pile.p.length/3,{0:h0,1:r0,2:s0=1}=rows[j],{0:h1,1:r1,2:s1=1}=rows[j+1],nl=hypot(h1-h0,r1-r0)||1,ny=(r0-r1)/nl,nr=(h1-h0)/nl,flat=nr<.3,wide=Math.max(1,Math.round(max(r0,r1)*arc/tile))
    for(let i=0;i<=sides;i++){
     const a=from+i*arc/sides,sn=Math.sin(a),cs=Math.cos(a)
     for(const [h,r,s,d] of [[h0,r0,s0,run[j]],[h1,r1,s1,run[j+1]]]){

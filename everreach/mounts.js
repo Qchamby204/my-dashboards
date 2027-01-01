@@ -7,6 +7,7 @@ import {makeBeast} from './models.js'
 import {fleshed,fileFor} from './beasts.js'
 import {request} from './sculpt.js'
 import {keepers} from './lore.js'
+import {remember} from './tidy.js'
 import {ninthDone} from './ninth.js'
 // size: shoulder height against the file's own. seat: where the rider sits, in the beast's own metres.
 export const mounts=[
@@ -29,7 +30,7 @@ export const hasMount=(p,id)=>!!mounts[id]&&(earned(p,mounts[id])||!!p.steeds?.i
 export const stable=p=>mounts.filter(m=>hasMount(p,m.id))
 export const chosen=p=>hasMount(p,p.steed)?p.steed:stable(p).at(-1)?.id??null
 // White coat and golden horns for the last one, from the same painting.
-const washed=new Map()
+const washed=remember(new Map())
 function wash(m){
  if(washed.has(m))return washed.get(m)
  const c=m.clone(),before=m.onBeforeCompile,key=m.customProgramCacheKey();c.userData={...m.userData,shared:true}

@@ -5,7 +5,7 @@
  --g-ui:Inter,system-ui,sans-serif;--g-display:Cinzel,Georgia,serif;
  --g-metal:linear-gradient(135deg,#8f6938 0%,#ffedb8 16%,#a6753e 29%,#e3b878 43%,#5f4527 66%,#dea65f 82%,#fff3c8);
  --g-trim:linear-gradient(0deg,#544121,#be9353 16%,#83663f 35%,#433120 60%,#b99c64 98%);
- --g-grain:url('navy.webp') center/320px repeat;
+ --g-grain:url('navy.webp?v=5821cbcd2be9') center/320px repeat;
  width:100%;height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);
  grid-template-rows:minmax(0,1fr);gap:var(--g-gap);text-align:left;color:var(--g-ink);
  font:400 14px/1.42 var(--g-ui);letter-spacing:normal;font-variant-numeric:tabular-nums;
@@ -96,13 +96,13 @@
  box-shadow:inset 0 0 1px 1px #080b13,inset 0 0 7px #04091190;
  background:linear-gradient(135deg,#ffffff28 5%,transparent 30%,transparent 85%,#fff2ba12);
 }
-.gear .g-icon i{display:block;background:#10223a url('items.webp') no-repeat;background-size:400% 400%;width:100%;height:100%;border-radius:4px;filter:hue-rotate(var(--turn,0deg))}
+.gear .g-icon i{display:block;background:#10223a url('items.webp?v=0b3b1c1a8ec6') no-repeat;background-size:400% 400%;width:100%;height:100%;border-radius:4px;filter:hue-rotate(var(--turn,0deg))}
 .gear .g-icon.g-empty{background:radial-gradient(ellipse at 50% 90%,#22374b,#060f1b 75%);box-shadow:inset 0 0 0 1px #9480619e,inset 0 0 0 2px #071120,0 1px #b6d2de26}
 .gear .g-icon.g-empty svg{color:#7d94a5;width:57%;height:57%;filter:drop-shadow(0 1px 2px #010711)}
 .gear .g-icon.g-skill,.gear .g-icon.g-face,.gear .g-icon.g-skill i,.gear .g-icon.g-face i,.gear .g-icon.g-face:after,.gear .g-icon.g-skill:after{border-radius:50%}
-.gear .g-icon.g-skill i{background-image:url('abilities.webp')}
+.gear .g-icon.g-skill i{background-image:url('abilities.webp?v=9629e866f12f')}
 .gear .g-icon.g-face{width:36px;height:36px}
-.gear .g-icon.g-face i{background-image:url('faces.webp');background-size:300% 300%}
+.gear .g-icon.g-face i{background-image:url('faces.webp?v=e8174a21371f');background-size:300% 300%}
 .gear .g-detail .g-icon{width:74px;height:74px;border-radius:8px}
 .gear .g-detail .g-icon:after{box-shadow:inset 0 0 0 1px #070a0f,inset 0 0 10px #08121d}
 .gear .g-stats{
@@ -268,7 +268,8 @@
  .gear .g-tools .g-face{width:32px;height:32px}
  .gear .g-studio{height:calc(100% - 44px)}
  .gear .g-collection .g-studio{min-height:178px;height:clamp(181px,47vh,222px)}
- .gear .g-rack{gap:4px}
+ .gear .g-rack{gap:3px}
+ .gear .g-studio .g-slot .g-icon{width:clamp(28px,min(13.5cqh,17cqw),68px)}
  .gear .g-item{width:94px;font-size:12px;gap:6px}
  .gear .g-item .g-icon{width:32px}
  .gear .g-crest{width:35px;font-size:15px}

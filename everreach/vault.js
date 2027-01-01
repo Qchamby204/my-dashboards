@@ -19,7 +19,7 @@ export function lightField(box,open,lamps,ambient){
  for(let j=0;j<H;j++)for(let i=0;i<W;i++)floored[i+j*W]=+open(x0+(i+.5)*CELL,z0+(j+.5)*CELL)
  const see=(i,j,u,v)=>{const d=max(abs(u-i),abs(v-j));for(let s=2;s<d;s+=2){const f=s/d;if(!floored[round(i+(u-i)*f)+round(j+(v-j)*f)*W])return false}return true}
  const c=new T.Color()
- for(const [x,,z,hue,k,reach] of lamps){
+ for(const {0:x,2:z,3:hue,4:k,5:reach} of lamps){
   c.set(hue);const u=clamp(floor((x-x0)/CELL),0,W-1),v=clamp(floor((z-z0)/CELL),0,H-1),R=ceil(reach/CELL)
   for(let j=max(0,v-R);j<min(H,v+R);j++)for(let i=max(0,u-R);i<min(W,u+R);i++){
    const q=i+j*W;if(!floored[q])continue
@@ -181,7 +181,7 @@ export class Quarry{
  turn(x,y,z,rows,{sides=14,lean=0}={}){
   const g=this.pile(x,z)
   for(let j=0;j<rows.length-1;j++){
-   const [h0,r0,tone,kind=ROCK,glow=1]=rows[j],[h1,r1]=rows[j+1];if(tone==null)continue
+   const {0:h0,1:r0,2:tone,3:kind=ROCK,4:glow=1}=rows[j],[h1,r1]=rows[j+1];if(tone==null)continue
    const l=hypot(h1-h0,r1-r0)||1,ny=(r0-r1)/l,nr=(h1-h0)/l,B=g.p.length/3,c=this.col.set(tone),foot=kind===GLOW?1:.78
    for(let i=0;i<=sides;i++){const a=i*TAU/sides,s=sin(a),k=cos(a);g.p.push(x+s*r0+lean*h0,y+h0,z+k*r0,x+s*r1+lean*h1,y+h1,z+k*r1);g.n.push(s*nr,ny,k*nr,s*nr,ny,k*nr);g.c.push(c.r*foot,c.g*foot,c.b*foot,c.r*1.08,c.g*1.08,c.b*1.08);g.k.push(kind,glow,kind,glow)
     if(i){const q=B+i*2;(sides%2?g.r:g.i).push(q-2,q,q-1,q,q+1,q-1);if(sides%2===0&&i%2===0)g.f.push(q-4,q,q-3,q,q+1,q-3)}}
@@ -344,7 +344,7 @@ const billboard=`varying vec2 spot;varying vec3 hue;varying float seed;void main
 // Flames, their glow, falling dust and shafts of light. One draw each.
 export function air(scene,{lights=[],flames=[],shafts=[],mist=null,dust=0xffe2b0,span=12}){
  const now={value:0},mat=new T.Matrix4(),c=new T.Color(),out=[]
- const sprites=(list,m,name)=>{const o=new T.InstancedMesh(new T.PlaneGeometry(1,1),m,max(1,list.length));o.count=list.length;o.frustumCulled=false;o.name=name;list.forEach(([x,y,z,hue,s=1],i)=>{o.setMatrixAt(i,mat.makeScale(s,s,s).setPosition(x,y,z));o.setColorAt(i,c.set(hue))});scene.add(o);out.push(o);return o}
+ const sprites=(list,m,name)=>{const o=new T.InstancedMesh(new T.PlaneGeometry(1,1),m,max(1,list.length));o.count=list.length;o.frustumCulled=false;o.name=name;list.forEach(({0:x,1:y,2:z,3:hue,4:s=1},i)=>{o.setMatrixAt(i,mat.makeScale(s,s,s).setPosition(x,y,z));o.setColorAt(i,c.set(hue))});scene.add(o);out.push(o);return o}
  const shader=(o)=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{now,strokes:{value:paintTile()}},...o})
  sprites(lights,shader({vertexShader:billboard+'c.xy+=position.xy*4.6*s;c.z+=.35;gl_Position=projectionMatrix*c;}',fragmentShader:`uniform float now;varying vec2 spot;varying vec3 hue;varying float seed;void main(){float r=max(0.,1.-length(spot)*2.),f=1.+.10*sin(now*7.3+seed)+.06*sin(now*13.7+seed*2.);gl_FragColor=vec4(hue,(r*r*.34+pow(r,7.)*.30)*f);
   #include <colorspace_fragment>
@@ -358,7 +358,7 @@ export function air(scene,{lights=[],flames=[],shafts=[],mist=null,dust=0xffe2b0
    #include <colorspace_fragment>
   }`}),'flames')
  // A shaft falls from one ring to a wider one, with dust turning in it. [x,y,z,r top,X,Z,r foot,hue,strength,y foot]
- const beams=shafts.map(([x,y,z,r,X,Z,R,hue,k=.3,foot=.04])=>{
+ const beams=shafts.map(({0:x,1:y,2:z,3:r,4:X,5:Z,6:R,7:hue,8:k=.3,9:foot=.04})=>{
   const n=20,p=[],u=[],i=[];for(let j=0;j<=n;j++){const a=j*TAU/n;p.push(x+sin(a)*r,y,z+cos(a)*r,X+sin(a)*R,foot,Z+cos(a)*R);u.push(j/n,1,j/n,0);if(j)i.push(j*2-2,j*2-1,j*2,j*2,j*2-1,j*2+1)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(i)
   // Worked out from the angle, so no seam shows where the ring closes.

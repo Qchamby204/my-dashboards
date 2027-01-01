@@ -64,7 +64,7 @@ export function house(j,h,x,z,a,o={}){
 // Goods stacked beside a wall: barrels, crates, sacks. Kept inside the house collider.
 export function stack(j,h,x,z,a,list){
  j.eave=null
- for(const [name,u,v,r=0,o] of list){const X=x+u*cos(a)+v*sin(a),Z=z+v*cos(a)-u*sin(a);j.frame(X,h(X,Z)-.02,Z,a);j.put(name,0,o?.y||0,0,r,o)}
+ for(const {0:name,1:u,2:v,3:r=0,4:o} of list){const X=x+u*cos(a)+v*sin(a),Z=z+v*cos(a)-u*sin(a);j.frame(X,h(X,Z)-.02,Z,a);j.put(name,0,o?.y||0,0,r,o)}
 }
 // Street lamps: a carved post on a stone foot, with a gold sun on top and a big lit lantern on each arm.
 function lantern(j,h,x,z,a,lamps,s=1.2){

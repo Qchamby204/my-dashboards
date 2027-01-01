@@ -124,7 +124,7 @@ export class Tale{
   const book=this.bookAt(i);if(book<0||this.h.p.trial)return
   this.i=i;this.book=book;chapterState(this.h.p,book)
   const step=this.step;if(!step)return
-  const [type,,o={}]=step,q=this.q;this.since=this.h.t
+  const {0:type,2:o={}}=step,q=this.q;this.since=this.h.t
   const prop=(at,j,more={})=>{const e=this.h.unit({...this.h.spot(i,...at),i,poi:'tale',j,look:o.look,name:o.name,verb:o.verb||'Use',...more});this.props.push(e);return e}
   if(type==='gather')o.at.forEach((a,j)=>{if(!(q.n>>j&1))prop(a,j)})
   if(type==='trail'&&o.at[q.n])prop(o.at[q.n],q.n)
@@ -176,7 +176,7 @@ export class Tale{
  }
  talk(i,e){
   if(i!==this.i||!this.step)return false
-  const [type,,o={}]=this.step
+  const {0:type,2:o={}}=this.step
   if(type==='talk'){
    const told=o.recall?[3,4,5].map(j=>deed(this.h.p,j)).filter(Boolean):[]
    this.next();this.h.speak(e,this.h.guide(i),[...pages(o.say),...told]);return true
@@ -185,12 +185,12 @@ export class Tale{
   return false
  }
  pick(k){
-  const [type,,o]=this.step||[];if(type!=='choice'||!o.picks[k])return
+  const {0:type,2:o}=this.step||[];if(type!=='choice'||!o.picks[k])return
   const c=o.picks[k];this.q.c=k
   this.h.reward(c.xp||0,{gold:c.gold,gear:c.gear});this.next(c.end)
  }
  use(e){
-  const [type,,o={}]=this.step||[],t=this.h.t;if(!type||e.mute||!this.props.includes(e))return
+  const {0:type,2:o={}}=this.step||[],t=this.h.t;if(!type||e.mute||!this.props.includes(e))return
   if(type==='gather'){
    const q=this.q,line=o.lines[bits(q.n)];q.n|=1<<e.j;this.h.chime('gather');this.h.pulse(e,'#bfe9ff',2);this.gone(e)
    if(bits(q.n)>=o.at.length)return this.next(line)
@@ -245,7 +245,7 @@ export class Tale{
  }
  killed(e){
   if(this.i<0||e.i!==this.i||!this.step)return
-  const [type,,o={}]=this.step
+  const {0:type,2:o={}}=this.step
   if(type==='kill'&&e.name===this.h.beast(this.i)){const q=this.q;if(++q.n>=o.goal)this.next();return}
   if(type==='duel'&&e.rival&&e.tale)this.next(o.done)
  }
@@ -267,7 +267,7 @@ export class Tale{
  tick(dt){
   if(this.loose?.length)this.loose=this.loose.filter(e=>{if(e.dead||e.wait)return false;if(this.h.dist(this.h.p,e)<27)return true;this.h.drop(e);return false})
   if(this.i<0||!this.step)return
-  const [type,,o={}]=this.step,h=this.h,p=h.p,t=h.t,q=this.q,on=this.on
+  const {0:type,2:o={}}=this.step,h=this.h,p=h.p,t=h.t,q=this.q,on=this.on
   if(type==='listen'){
    const a=o.at[q.n],s=h.spot(this.i,...a),d=h.dist(p,s),k=d<3.4?4:d<9?3:d<17?2:d<30?1:0
    this.mood=warmth[k]
@@ -312,7 +312,7 @@ export class Tale{
  task(i){
   const book=this.bookAt(i);if(book<0)return null
   const q=chapterState(this.h.p,book),step=tales[book].steps[q.s];if(!step)return null
-  const [type,text,o={}]=step,h=this.h,p=h.p,on=this.i===i?this.on:null,near=list=>list.sort((a,b)=>h.dist(p,a)-h.dist(p,b))[0]
+  const {0:type,1:text,2:o={}}=step,h=this.h,p=h.p,on=this.i===i?this.on:null,near=list=>list.sort((a,b)=>h.dist(p,a)-h.dist(p,b))[0]
   let line=text,to=null
   if(type==='kill'){line+=' · '+q.n+'/'+o.goal;to='beast'}
   else if(type==='talk'||type==='choice'&&o.guide)to='guide'

@@ -11,7 +11,7 @@ const matrix=new T.Matrix4(),quat=new T.Quaternion(),turn=new T.Euler(),v=new T.
 // Rows: [shape, colour, x, y, z, width, height, depth, rx, ry, rz]
 export function build(rows){
  const at=[],up=[],paint=[]
- for(const [shape,hue,x,y,z,w,h,d,rx=0,ry=0,rz=0] of rows){
+ for(const {0:shape,1:hue,2:x,3:y,4:z,5:w,6:h,7:d,8:rx=0,9:ry=0,10:rz=0} of rows){
   const g=shapes[shape],p=g.attributes.position,n=g.attributes.normal,index=g.index,count=index?index.count:p.count
   matrix.compose(new T.Vector3(x,y,z),quat.setFromEuler(turn.set(rx,ry,rz)),v.set(w,h,d).clone());normal.getNormalMatrix(matrix);colour.set(hue)
   for(let i=0;i<count;i++){

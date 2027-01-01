@@ -100,7 +100,7 @@ export async function raiseThornwild(scene,{height:h,road}){
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  await breath();forge(kit);await breath();growth(kit);await breath();parts(kit)
  const j=new Joiner(kit,h);let n=0,m=0
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[5]){await breath()
+ for(const {0:kind,1:u,2:v,3:s=1,4:tu=0,5:tv=0} of layouts[5]){await breath()
   const x=CX+u,z=CZ+v
   if(kind==='stump'){const a=atan2(tu-u,tv-v);home(x,z,a,s);stack(j,h,x,z,a,[['Bucket_Wooden_1',-2.6*s,5.6*s,.3,{s:1.3}],['Barrel_Apples',2.8*s,5.7*s,1]])}
   else if(kind==='heart')elder(j,h,x,z)

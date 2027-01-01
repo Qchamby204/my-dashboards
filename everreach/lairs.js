@@ -59,7 +59,7 @@ const make={
    for(const [k,[x,y,z]] of [[12.8,11.4,-3.9],[12.2,17,-4.2],[8.6,21.3,-4.8],[4.7,10.5,-3.4],[9.8,6.5,-5.6],[3.4,21.6,-4.6],[5.2,12.9,-2.6]].entries())for(const e of [-1,1]){const l=1+.9*seeded(k+e);g.push([horn([[e*x,y,z],[e*x,y-l,z]],.035,.035,{rings:1,sides:3}),'Trim_Metal',3,'#6b5a58'],[new T.ConeGeometry(.34,.7,7).translate(e*x,y-l-.2,z),C,3,'#ffb878'])}
    carve(kit,'HartCrown',g)
    // One shed antler, lying where it fell.
-   carve(kit,'Shed',[[horn([[0,.2,0],[1.3,.5,.3],[2.7,.75,.2],[3.9,1.5,-.2],[4.5,2.6,-.5]],.3,.04,{rings:12,sides:6}),C,3,'#e0a078'],...[[.9,[[.9,.35,.2],[1.1,1.3,.8],[1.2,2.1,.9]]],[1.8,[[1.9,.6,.3],[2.2,1.8,.1],[2.1,2.8,-.1]]],[2.8,[[2.8,.75,.2],[3.4,1.5,1],[3.7,2.3,1.2]]]].map(([,p])=>[horn(p,.2,.03,{rings:6,sides:5}),C,3,hot])])
+   carve(kit,'Shed',[[horn([[0,.2,0],[1.3,.5,.3],[2.7,.75,.2],[3.9,1.5,-.2],[4.5,2.6,-.5]],.3,.04,{rings:12,sides:6}),C,3,'#e0a078'],...[[.9,[[.9,.35,.2],[1.1,1.3,.8],[1.2,2.1,.9]]],[1.8,[[1.9,.6,.3],[2.2,1.8,.1],[2.1,2.8,-.1]]],[2.8,[[2.8,.75,.2],[3.4,1.5,1],[3.7,2.3,1.2]]]].map(({1:p})=>[horn(p,.2,.03,{rings:6,sides:5}),C,3,hot])])
    // A trunk rubbed bare, bound in copper so it would last another autumn.
    const p=[[new T.LatheGeometry([[1.3,-.6],[1,.2],[.8,1.2],[.66,2.6],[.72,3.8],[.5,4.5],[0,4.3]].map(([r,y])=>new T.Vector2(r,y)),11),'WoodTrim',3,'#a06a48']]
    for(let k=0;k<5;k++)p.push([horn([[sin(k*TAU/5)*.7,.7,cos(k*TAU/5)*.7],[sin(k*TAU/5+.3)*1.3,.1,cos(k*TAU/5+.3)*1.3],[sin(k*TAU/5+.4)*2.1,-.6,cos(k*TAU/5+.4)*2.1]],.36,.1,{rings:5,sides:5}),'WoodTrim',3,'#8c5a3c'])

@@ -4,10 +4,12 @@
 import * as T from './three.js'
 import {request,ready} from './sculpt.js'
 import {lighten} from './thrift.js'
+import {lend,remember} from './tidy.js'
 import {regalia,redyed,suits} from './regalia.js'
 import {finery} from './models.js'
 import {wrought} from './wrought.js'
 import {troves} from './troves.js'
+import {arsenal} from './families.js'
 import {fitHands} from './hands.js'
 import {quicken,moodOf} from './stirring.js'
 import {outline} from './light.js'
@@ -120,6 +122,97 @@ export const bodies={
  'set-gravebloom-w':'models/set-gravebloom-w.glb?v=e683d8eff8dd',
  'set-galetyrant':'models/set-galetyrant.glb?v=30397ba10065',
  'set-galetyrant-w':'models/set-galetyrant-w.glb?v=b7508214234f',
+ // Fifteen families of named weapons, six shapes each: see families.js.
+ 'arms-cairnfang-blade':'models/arms-cairnfang-blade.glb?v=70ee73d9ef2c',
+ 'arms-cairnfang-hammer':'models/arms-cairnfang-hammer.glb?v=0bc2850c44b3',
+ 'arms-cairnfang-bow':'models/arms-cairnfang-bow.glb?v=5dc44683c992',
+ 'arms-cairnfang-knives':'models/arms-cairnfang-knives.glb?v=d5ca636f4580',
+ 'arms-cairnfang-staff':'models/arms-cairnfang-staff.glb?v=1b0dc33f01c0',
+ 'arms-cairnfang-axe':'models/arms-cairnfang-axe.glb?v=f86b290c965f',
+ 'arms-gravetoll-blade':'models/arms-gravetoll-blade.glb?v=61f16262e6be',
+ 'arms-gravetoll-hammer':'models/arms-gravetoll-hammer.glb?v=3d9414dd02b2',
+ 'arms-gravetoll-bow':'models/arms-gravetoll-bow.glb?v=0c71e1f4d962',
+ 'arms-gravetoll-knives':'models/arms-gravetoll-knives.glb?v=c580d57d024b',
+ 'arms-gravetoll-staff':'models/arms-gravetoll-staff.glb?v=5dd4d69dde6d',
+ 'arms-gravetoll-axe':'models/arms-gravetoll-axe.glb?v=550e9ae54495',
+ 'arms-drownedking-blade':'models/arms-drownedking-blade.glb?v=599898e787cf',
+ 'arms-drownedking-hammer':'models/arms-drownedking-hammer.glb?v=97b17dd04a77',
+ 'arms-drownedking-bow':'models/arms-drownedking-bow.glb?v=d0759ffe6198',
+ 'arms-drownedking-knives':'models/arms-drownedking-knives.glb?v=3d23dc92aaf8',
+ 'arms-drownedking-staff':'models/arms-drownedking-staff.glb?v=afb34c211424',
+ 'arms-drownedking-axe':'models/arms-drownedking-axe.glb?v=2d255f5634b0',
+ 'arms-deadstar-blade':'models/arms-deadstar-blade.glb?v=6531ce37ee6c',
+ 'arms-deadstar-hammer':'models/arms-deadstar-hammer.glb?v=174326942a33',
+ 'arms-deadstar-bow':'models/arms-deadstar-bow.glb?v=f546e14ea598',
+ 'arms-deadstar-knives':'models/arms-deadstar-knives.glb?v=a406f476125d',
+ 'arms-deadstar-staff':'models/arms-deadstar-staff.glb?v=12e19276a729',
+ 'arms-deadstar-axe':'models/arms-deadstar-axe.glb?v=0413242d0b76',
+ 'arms-stormshard-blade':'models/arms-stormshard-blade.glb?v=d101060d5025',
+ 'arms-stormshard-hammer':'models/arms-stormshard-hammer.glb?v=6a27d26a4051',
+ 'arms-stormshard-bow':'models/arms-stormshard-bow.glb?v=98e6162e95ab',
+ 'arms-stormshard-knives':'models/arms-stormshard-knives.glb?v=a76edc43116d',
+ 'arms-stormshard-staff':'models/arms-stormshard-staff.glb?v=6aa6e9fe6547',
+ 'arms-stormshard-axe':'models/arms-stormshard-axe.glb?v=d417fef53fef',
+ 'arms-duskwing-blade':'models/arms-duskwing-blade.glb?v=d5ece75f744c',
+ 'arms-duskwing-hammer':'models/arms-duskwing-hammer.glb?v=3bad12fc7e0d',
+ 'arms-duskwing-bow':'models/arms-duskwing-bow.glb?v=e7bf5206d254',
+ 'arms-duskwing-knives':'models/arms-duskwing-knives.glb?v=1ab26a7edc21',
+ 'arms-duskwing-staff':'models/arms-duskwing-staff.glb?v=de92d81db3fe',
+ 'arms-duskwing-axe':'models/arms-duskwing-axe.glb?v=a4d757e1b9b3',
+ 'arms-furnace-blade':'models/arms-furnace-blade.glb?v=94e1aad9fc80',
+ 'arms-furnace-hammer':'models/arms-furnace-hammer.glb?v=83f704f070fc',
+ 'arms-furnace-bow':'models/arms-furnace-bow.glb?v=b3e047364276',
+ 'arms-furnace-knives':'models/arms-furnace-knives.glb?v=533ada19feea',
+ 'arms-furnace-staff':'models/arms-furnace-staff.glb?v=4248f29e921e',
+ 'arms-furnace-axe':'models/arms-furnace-axe.glb?v=33712ff34f33',
+ 'arms-seraph-blade':'models/arms-seraph-blade.glb?v=a7c80fd9d4bc',
+ 'arms-seraph-hammer':'models/arms-seraph-hammer.glb?v=6b85de0a9e85',
+ 'arms-seraph-bow':'models/arms-seraph-bow.glb?v=3fe9e20960f5',
+ 'arms-seraph-knives':'models/arms-seraph-knives.glb?v=4e8d13edaa45',
+ 'arms-seraph-staff':'models/arms-seraph-staff.glb?v=61b29f12b19b',
+ 'arms-seraph-axe':'models/arms-seraph-axe.glb?v=b5fc4ef7185a',
+ 'arms-lasthour-blade':'models/arms-lasthour-blade.glb?v=68c7f3de9041',
+ 'arms-lasthour-hammer':'models/arms-lasthour-hammer.glb?v=f452ea7c4d35',
+ 'arms-lasthour-bow':'models/arms-lasthour-bow.glb?v=b8b9f0a92331',
+ 'arms-lasthour-knives':'models/arms-lasthour-knives.glb?v=3f6b0d994679',
+ 'arms-lasthour-staff':'models/arms-lasthour-staff.glb?v=f0112b6f5f3d',
+ 'arms-lasthour-axe':'models/arms-lasthour-axe.glb?v=62746d62dcca',
+ 'arms-warhorn-blade':'models/arms-warhorn-blade.glb?v=dd04bcc45b07',
+ 'arms-warhorn-hammer':'models/arms-warhorn-hammer.glb?v=75d1c89aec1b',
+ 'arms-warhorn-bow':'models/arms-warhorn-bow.glb?v=94ffa3c5cf0f',
+ 'arms-warhorn-knives':'models/arms-warhorn-knives.glb?v=f8ea9a2ba84b',
+ 'arms-warhorn-staff':'models/arms-warhorn-staff.glb?v=0a6ef6162d6a',
+ 'arms-warhorn-axe':'models/arms-warhorn-axe.glb?v=30a88d9bbc7c',
+ 'arms-ashenmaw-blade':'models/arms-ashenmaw-blade.glb?v=d376b65aa618',
+ 'arms-ashenmaw-hammer':'models/arms-ashenmaw-hammer.glb?v=7f5b027a8600',
+ 'arms-ashenmaw-bow':'models/arms-ashenmaw-bow.glb?v=8766838b88ca',
+ 'arms-ashenmaw-knives':'models/arms-ashenmaw-knives.glb?v=b3c12b8b3509',
+ 'arms-ashenmaw-staff':'models/arms-ashenmaw-staff.glb?v=20caf58052e2',
+ 'arms-ashenmaw-axe':'models/arms-ashenmaw-axe.glb?v=70bd39e9b176',
+ 'arms-gravebloom-blade':'models/arms-gravebloom-blade.glb?v=dd77fcf3c66c',
+ 'arms-gravebloom-hammer':'models/arms-gravebloom-hammer.glb?v=78fe3710903b',
+ 'arms-gravebloom-bow':'models/arms-gravebloom-bow.glb?v=4411b75b7678',
+ 'arms-gravebloom-knives':'models/arms-gravebloom-knives.glb?v=4269ec2b27b9',
+ 'arms-gravebloom-staff':'models/arms-gravebloom-staff.glb?v=f87e4c93ff78',
+ 'arms-gravebloom-axe':'models/arms-gravebloom-axe.glb?v=8f495e6a1a2b',
+ 'arms-galetyrant-blade':'models/arms-galetyrant-blade.glb?v=c3680e91141c',
+ 'arms-galetyrant-hammer':'models/arms-galetyrant-hammer.glb?v=5b58d9678b9c',
+ 'arms-galetyrant-bow':'models/arms-galetyrant-bow.glb?v=39089f2c596d',
+ 'arms-galetyrant-knives':'models/arms-galetyrant-knives.glb?v=d0823c6b9d16',
+ 'arms-galetyrant-staff':'models/arms-galetyrant-staff.glb?v=6e65454ddd44',
+ 'arms-galetyrant-axe':'models/arms-galetyrant-axe.glb?v=c2d4790af75f',
+ 'arms-eclipse-blade':'models/arms-eclipse-blade.glb?v=e9afef35081a',
+ 'arms-eclipse-hammer':'models/arms-eclipse-hammer.glb?v=4517eb9e6446',
+ 'arms-eclipse-bow':'models/arms-eclipse-bow.glb?v=f9c5cd5e9aa8',
+ 'arms-eclipse-knives':'models/arms-eclipse-knives.glb?v=dd97a1dbccdf',
+ 'arms-eclipse-staff':'models/arms-eclipse-staff.glb?v=ccaab199567d',
+ 'arms-eclipse-axe':'models/arms-eclipse-axe.glb?v=5497bf9e78e2',
+ 'arms-hollowchoir-blade':'models/arms-hollowchoir-blade.glb?v=a5b4ff933e57',
+ 'arms-hollowchoir-hammer':'models/arms-hollowchoir-hammer.glb?v=82ac56df21fe',
+ 'arms-hollowchoir-bow':'models/arms-hollowchoir-bow.glb?v=9ed212fba428',
+ 'arms-hollowchoir-knives':'models/arms-hollowchoir-knives.glb?v=f49b1f3d1718',
+ 'arms-hollowchoir-staff':'models/arms-hollowchoir-staff.glb?v=985d5947f587',
+ 'arms-hollowchoir-axe':'models/arms-hollowchoir-axe.glb?v=1401f33367db',
  // Each class sets out with arms of its own.
  'arms-recruit-warrior':'models/arms-recruit-warrior.glb?v=b31e75e43952',
  'arms-recruit-paladin':'models/arms-recruit-paladin.glb?v=9746da48bb04',
@@ -204,6 +297,8 @@ export const bodies={
  'long-shadow':'models/longshadow.glb?v=0b22a10b0da6'
 }
 
+lend(Object.values(bodies))
+
 // Ancestry: its face, its build, and the skin that shows on bare hands and chest.
 const folk=[['human',1,1,1,'#d49173'],['highelf',.93,1.03,.96,'#f0c39c'],['darkelf',.93,1.03,.96,'#7a68a8'],['dwarf',1.13,.82,1.1,'#df9068'],['orc',1.12,1.05,1.1,'#6f9444'],['undead',.95,1,.92,'#93a392'],['dragonkin',1.12,1.06,1.1,'#a8402e'],['fellborn',1.03,1.02,1.02,'#b4483e'],['auralin',.93,1.03,.96,'#8fb4e6']]
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
@@ -254,7 +349,8 @@ export function outfit({cls=0,gear={}}){
 const kinds=['blade','hammer','bow','knives','staff','staff','staff','staff','axe'],armoury=['','wayfarer','copperthorn','winterglass','astral','sunlion','wildroot','cinder','firstlight']
 const callings=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
 export const armsFor=({cls=0,gear={}})=>{
- const tier=gear.weapon?.tier
+ const {tier,arm}=gear.weapon||{}
+ if(arsenal[arm]&&callings[cls])return 'arms-'+arm+'-'+kinds[cls]
  return cls===0&&tier===5?'arms-sunlion':armoury[tier]?'arms-'+armoury[tier]+'-'+kinds[cls]:gear.weapon&&callings[cls]?'arms-'+(wrought(cls,gear.weapon.rarity)||'recruit-'+callings[cls]):''
 }
 
@@ -300,7 +396,7 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
 }
 
 // Skin is marked in the shine picture, so one body serves every ancestry.
-const skins=new Map()
+const skins=remember(new Map())
 // What each ancestry's own face is painted with, a touch brighter, so arms and hands match it.
 const flesh=['#d08a70','#b98660','#5a5170','#a3512f','#8f8145','#85827a','#a1483a','#9c302c','#6f88a8']
 function skinned(m,race){
@@ -333,7 +429,7 @@ function stretch(skeleton,S,key,tuck){
 }
 
 // How far the back of an outfit stands out behind the spine, so that a bow lies on it and not in it.
-const backs=new Map()
+const backs=remember(new Map())
 function depth(asset,meshes){
  if(backs.has(asset))return backs.get(asset)
  const far=[]
@@ -369,7 +465,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
  // Yesterday's shapes step aside; what the hero carries stays.
  const held=new Set();for(const l of f.limbs)l.weapon?.traverse(o=>held.add(o))
  rig.traverse(o=>{if((o.isMesh||o.isSprite)&&!held.has(o)&&o.name!=='relic'&&!o.userData.sculpted){o.visible=false;o.userData.replaced=true}})
- {const [,x,y,z]=folk[race]||folk[0];const w=she?[.92,.985,.95]:[1,1,1];rig.scale.set(size*x*w[0],size*y*w[1],size*z*w[2])}
+ {const {1:x,2:y,3:z}=folk[race]||folk[0];const w=she?[.92,.985,.95]:[1,1,1];rig.scale.set(size*x*w[0],size*y*w[1],size*z*w[2])}
  const hips=new T.Group();hips.name='hips';hips.position.copy(P('hips'));rig.add(hips);f.hips=hips
  f.body.position.copy(P('torso'))
  const from=(node,n,base)=>node.position.copy(P(n)).sub(P(base))

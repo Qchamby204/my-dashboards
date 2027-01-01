@@ -7,7 +7,7 @@
 const modes={major:[0,2,4,5,7,9,11],lydian:[0,2,4,6,7,9,11],dorian:[0,2,3,5,7,9,10],minor:[0,2,3,5,7,8,10],phrygian:[0,1,3,5,7,8,10],hijaz:[0,1,4,5,7,8,10]}
 const roman={i:0,ii:2,iii:4,iv:5,v:7,vi:9,vii:11}
 function chordOf(name){
- const [,flat,num,plus]=name.match(/^(b?)([ivIV]+)(sus|7)?$/),minor=num===num.toLowerCase(),root=roman[num.toLowerCase()]-(flat?1:0)
+ const {1:flat,2:num,3:plus}=name.match(/^(b?)([ivIV]+)(sus|7)?$/),minor=num===num.toLowerCase(),root=roman[num.toLowerCase()]-(flat?1:0)
  const tones=plus==='sus'?[0,5,7]:[0,minor?3:4,7]
  if(plus==='7')tones.push(10)
  return tones.map(n=>root+n)
@@ -17,7 +17,7 @@ function melody(text,mode){
  for(const token of text.replace(/\|/g,' ').trim().split(/\s+/)){
   const [name,beats]=token.split(':'),length=+beats
   if(name!=='_'){
-   const [,degree,octave]=name.match(/^(\d)([+-]*)$/)
+   const {1:degree,2:octave}=name.match(/^(\d)([+-]*)$/)
    notes.push({at,length,semi:scale[degree-1]+12*[...octave].reduce((n,c)=>n+(c==='+'?1:-1),0)})
   }
   at+=length
