@@ -40,7 +40,7 @@ import {darken} from './shade.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
 import {lend,plinth,likeness} from './studio.js'
-import {makeMount,sit as astride,dismount,pace,chosen as myMount,mounts} from './mounts.js'
+import {makeMount,sit as astride,dismount,pace,chosen as myMount,mounts,stable} from './mounts.js'
 import {grantTint,tints,weeklyTint} from './tints.js'
 import {stablePanel} from './stable.js'
 import {stir} from './stirring.js'
@@ -109,7 +109,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
  if(heroes.some(h=>h.kills>2))skipLessons()
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
-let steed=null,perch=0,gifts=[],rail=null,queued=0,autoTurn=0,closingIn=0,swing=0,swingSide=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let herdAt=0,herd=-1,herdKnown=new Set(),steed=null,perch=0,gifts=[],rail=null,queued=0,autoTurn=0,closingIn=0,swing=0,swingSide=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,seenTier=1,omenPicks={},selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
@@ -439,7 +439,7 @@ const fight=new Fight({
  },
  summon(name,count,seconds){
   for(const f of friends.filter(f=>f.leaves))dismiss(f)
-  for(let j=0;j<count;j++)unit({x:p.x+(j-1)*1.6,z:p.z+1.4,i:run?.i??here(),kind:p.cls===5?2:0,ally:'Pet',name,pet:true,leaves:t+seconds})
+  for(let j=0;j<count;j++)unit({x:p.x+(j-1)*1.6,z:p.z+1.4,i:run?.i??here(),kind:p.cls===5?3:0,ally:'Pet',name,pet:true,leaves:t+seconds})
   updateNear()
  },
  friends:()=>allies(),
@@ -757,7 +757,7 @@ function fieldParty(){
  others.forEach((job,k)=>unit({...validSpot({x:p.x+(k?2:-2),z:p.z+1}),i:here(),ally:job,field:true,name:k?'Eira':'Caspian',cls:job==='Tank'?0:job==='Healer'?6:2,race:k?1:3}))
 }
 function companion(){
- if(p.cls===2&&p.spec===0||p.cls===5&&p.spec===0)unit({x:p.x-1.5,z:p.z+1,i:run?.i??here(),kind:p.cls===2?0:2,ally:'Pet',name:p.cls===2?'Bramble':'Wisp',pet:true})
+ if(p.cls===2&&p.spec===0||p.cls===5&&p.spec===0)unit({x:p.x-1.5,z:p.z+1,i:run?.i??here(),kind:p.cls===2?0:3,ally:'Pet',name:p.cls===2?'Bramble':'Wisp',pet:true})
 }
 function objectModel(e){
  if(locationTypes.includes(e.poi))return landmark(e.poi,e.i,e.empty)
@@ -1892,6 +1892,7 @@ function wayfind(){
 }
 function stepPlay(dt){
  if(steed&&(death||held()||busyHands()))unseat()
+ if(!run&&t>herdAt){herdAt=t+3;const now=stable(p).length;if(now>herd&&herd>=0)for(const m of stable(p))if(m.won&&!herdKnown.has(m.id))gifts.push([m.name+' is yours to ride','Tap the horseshoe to ride. Choose a mount in the Stable.']);herd=now;herdKnown=new Set(stable(p).map(m=>m.id))}
  if(gifts.length&&!run&&!screen&&!death&&!held()&&t>aggro){announce(...gifts.shift(),5200);sound('open')}
  if(death){
   const q=cl((t-fallTime)/.91,0,1)
