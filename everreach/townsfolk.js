@@ -11,6 +11,9 @@ import {diversions} from './diversions.js'
 import {Fireside} from './firesides.js'
 import {Bond,bondOf,bonds,hail} from './bonds.js'
 import {places as sunvale} from './sunvale.js'
+import {placed,way} from './places.js'
+import {recall,welcome} from './memory.js'
+import {slip} from './secrets.js'
 import {people,remarks,rovers,pedlar,bright,strings,caravans,after,banter,callings,lanterns} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
 const between=(h,a,b)=>a<b?h>=a&&h<b:h>=a||h<b
@@ -85,7 +88,7 @@ export class LivingWorld{
   people[i].forEach(([name,trade,cls,race,lines],k)=>{
    const home=settle((homes[k%homes.length]||list[k%list.length]).x,(homes[k%homes.length]||list[k%list.length]).z)
    const e=g.unit({x:home.x,z:home.z,i,name,cls,race,folk:trade,far:30})
-   e.home=home;e.lines=lines;e.turn=floor(random()*2);e.key=i+'/'+k;e.poi='folk';e.verb=this.trades(e)?'Trade with ':'Talk to ';e.use=()=>{const line=this.talk(e);if(this.trades(e))g.market?.(e,line)};e.v=k*1.7;e.pause=0
+   e.home=home;e.lines=lines.map(l=>placed(i,l));e.turn=floor(random()*2);e.key=i+'/'+k;e.poi='folk';e.verb=this.trades(e)?'Trade with ':'Talk to ';e.use=()=>{const line=this.talk(e);if(this.trades(e))g.market?.(e,line)};e.v=k*1.7;e.pause=0
    e.build=()=>this.dress(e)
    // Start where the hour says they should be.
    const goal=this.goalFor(e);if(goal){const s=settle(goal.x,goal.z);e.x=s.x;e.z=s.z;e.arrived=goal}
@@ -172,6 +175,8 @@ export class LivingWorld{
  remark(e){
   const {g}=this,{kind,rain}=g.sky(),h=g.hour(),p=g.p,pool=[]
   if(p.hp<g.health()*.4)return any(remarks.hurt)
+  // People who live here talk about what the hero did here.
+  if(!e.road&&e.key&&random()<.45){const own=recall(p,e.i,e);if(own.length)return any(own)}
   if(this.praise>g.time())pool.push(...remarks.saved,...remarks.saved)
   if(kind==='storm')pool.push(...remarks.storm);else if(rain>.3)pool.push(...remarks.rain)
   if(kind==='snow'||kind==='blizzard')pool.push(...remarks.snow)
@@ -207,8 +212,8 @@ export class LivingWorld{
   const {g}=this,{p}=g
   if(this.exchange?.pair.includes(e))this.exchange=null
   this.face(e,p);e.pause=g.time()+5
-  let line=random()<.42?this.remark(e):null
-  if(p.completed?.includes(e.i)&&random()<.55)line=any(after[e.i])
+  let line=welcome(p,e.key)||(random()<.42?this.remark(e):null)
+  if(!line&&p.completed?.includes(e.i)&&random()<.4)line=any(after[e.i])
   if(!line&&random()<.3)line=this.rumour(e.i)
   line??=e.lines[e.turn++%e.lines.length]
   this.say(e,line,5.4);g.sound('page')
@@ -223,9 +228,10 @@ export class LivingWorld{
  rumour(i){
   const {p}=this.g,m=this.travellers.find(e=>e.folk==='pedlar'),list=[]
   if(this.event)list.push('Did you hear? '+eventNames[this.event.kind]+', not far from here.')
-  if(!p.found.includes(i))list.push('A coffer went missing southeast of town. Finders keepers, I say.')
-  if(!p.rares.includes(i))list.push('Something rare hunts southwest of here. It carries a key.')
+  if(!p.found.includes(i))list.push('A coffer went missing '+way(i,'chest')+' of town. Finders keepers, I say.')
+  if(!p.rares.includes(i))list.push('Something rare hunts '+way(i,'rare')+' of here. It carries a key.')
   if(m&&!m.m)list.push('Marlo the Pedlar? Last I heard, on the road near '+this.g.land(this.g.zone(m.x,m.z))+'.')
+  const hint=slip(p,i);if(hint)list.push(hint,hint)
   return list.length?any(list):null
  }
  face(e,o){if(e.m)e.turnTo=atan2(o.x-e.x,o.z-e.z)}
@@ -550,7 +556,7 @@ export class LivingWorld{
   const {p}=this.g,i=this.g.zone(p.x,p.z),[a,b]=centres[i];let best=null
   for(let k=0;k<70;k++){
    const t=random()*6.283,r=30+random()*26,x=p.x+sin(t)*r,z=p.z+cos(t)*r
-   if(this.g.zone(x,z)!==i||hypot(x-a,z-b)<31||hypot(x-(a+46),z-(b-40))<17||hypot(x-(a-46),z-(b-40))<15||abs(x)<24)continue
+   if(this.g.zone(x,z)!==i||hypot(x-a,z-b)<31||hypot(x-(a+46),z-(b-40))<17||hypot(x-(a-46),z-(b-40))<17||abs(x)<24)continue
    let clear=true;for(let q=0;q<6.2&&clear;q+=.9)clear=allowed(x+3*sin(q),z+3*cos(q))
    if(!clear)continue
    const cost=max(0,road(x,z)-4)+random()*4;if(!best||cost<best.cost)best={x,z,cost}
@@ -563,7 +569,7 @@ export class LivingWorld{
   ev.done=true;ev.until=g.time()+9;this.kind=ev.kind
   const cap=min(g.p.level,g.levelOf(ev.i+1)-1);g.earn(g.needAt(cap)*.045,8+g.levelOf(ev.i)*2)
   g.loot({level:min(g.p.level+1,g.levelOf(ev.i+1)),rarity:random()<.2?2:1})
-  g.p.deeds=(g.p.deeds||0)+1;this.praise=g.time()+420
+  g.p.deeds=(g.p.deeds||0)+1;this.praise=g.time()+420;g.helped?.(ev.i,ev.kind)
   g.sting('chapter');g.announce(eventNames[ev.kind]+' · Complete',line,3800)
   if(ev.saved){ev.saved.pause=1e9;ev.until+=4;const thanks=ev.kind==='strays'?'Look at that. They never listen to me.':ev.kind==='stand'?'Four! I told you it was four. Next drink is mine.':'I owe you more than I can carry. Take what I can.'
    // The thanks wait for the banner to clear.

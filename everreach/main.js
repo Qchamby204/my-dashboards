@@ -17,7 +17,7 @@ import {stories} from './bondtext.js'
 import {moves as bondMoves} from './bondmoves.js'
 import {tradeGoal,dose,ration,recipes,plots} from './trades.js'
 import {showCape} from './wardrobe.js'
-import {owned,skin,eat,train,upgrade,base as worthOf,goods as grown,craft,mastered,capeName,capePerk,ids as skillIds} from './skills.js'
+import {add as addGoods,owned,skin,eat,train,upgrade,base as worthOf,goods as grown,craft,mastered,capeName,capePerk,ids as skillIds} from './skills.js'
 import {raiseNodes,nodeModel,Harvest,groves} from './harvest.js'
 import {workshopPanel} from './workshop.js'
 import {capeClock} from './skillcape.js'
@@ -98,9 +98,15 @@ import {Soundscape} from './soundscape.js'
 import {Critters} from './critters.js'
 import {Festival} from './festival.js'
 import {Motes} from './motes.js'
+import {veil as fallVeil} from './water.js'
 import {sights,sightID,closePage,noticed,everything} from './fieldnotes.js'
 import {Incidental} from './incidental.js'
+import {spots,cave,throne,warden,way,heading} from './places.js'
 import {placesOf,setPlaces,LivingWorld} from './townsfolk.js'
+import {Byways} from './byways.js'
+import {pedestal,secretHeight} from './secretprops.js'
+import {fell as fellHere} from './memory.js'
+import {perilOf,peril,perilCard,grimWin,grimNeed} from './peril.js'
 import {townGap,townPlaces} from './towns.js'
 import {Climate,Showers,applyLight,weatherName} from './weather.js'
 // Townsfolk live where each region's houses stand.
@@ -146,11 +152,21 @@ let showers,motes,grass
 const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zoneAt,hour:()=>climate.hour,night:()=>climate.night,sky:()=>climate.report,calm:()=>t>aggro&&!death,health:()=>st.maxHp,
  unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,perform:(n,i,x,z,band)=>{if(!muted)audio.perform(n,i,x,z,climate.night>.6,band)},festival:()=>festival,cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
  dialog:(a,b)=>dialog(a,b,true),button:(a,n,off)=>btn(a,n,'edge',off?'disabled':''),close:()=>closePanel(),loot:o=>loot(o),later:(fn,ms)=>{const h=p;setTimeout(()=>{if(p===h&&ui==='play')fn()},ms)},
- fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend,speak:(...a)=>speak(...a),market:(e,line)=>openPanel('Market',{who:e.name,line})})
+ fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend,speak:(...a)=>speak(...a),market:(e,line)=>openPanel('Market',{who:e.name,line}),helped:(i,kind)=>byways.helped(i,kind)})
+const byways=new Byways({get p(){return p},hour:()=>climate.hour,here:()=>here(),pos:(i,...a)=>pos(i,...a),valid:o=>validSpot(o),unit:a=>unit(a),entities:()=>entities,near:()=>near,calm:()=>t>aggro&&!target?.enemy&&!death&&!run&&!talking()&&!screen&&!living.event,
+ remove:e=>{removeUnit(e);for(const a of [entities,near,markers]){const j=a.indexOf(e);if(j>=0)a.splice(j,1)}},arrive:()=>updateNear(),
+ speak:(...a)=>speak(...a),announce,notify,remark,sound,sting,save,dialog:(a,b)=>dialog(a,b,true),button:(a,n,c='edge')=>btn(a,n,c),close:()=>{closePanel();uiTick()},
+ later:(fn,ms)=>{const h=p;setTimeout(()=>{if(p===h&&ui==='play'&&!run&&!death)fn()},ms)},
+ stock:(k,i,n)=>{addGoods(p,k,i,n);const h=p;setTimeout(()=>{if(p===h)stocked=true},13000)},rest:()=>heal(st.maxHp),pass:n=>climate.passUntil((climate.hour+n)%24),marks:addMarks,
+ rouse:o=>{const e=unit({...o,enemy:true,level:cl(p.level,levels[o.i],levels[o.i+1]-1),ambush:true});e.active=true;updateNear();return e},
+ swing:()=>cue(model,3,.7),shine:()=>{flash(p,0xffd36c,3);ascend(3,.9,1.8,6)},dressed:()=>look(p),
+ sculpture:s=>{
+  // Posed once, then left still: nothing here carries a rig, so the game never animates it.
+  const o=new T.Group(),m=someone({...s,name:'Statue'}),base=pedestal();base.traverse(k=>{k.userData.plinth=true});pose(m,1.3,false,0,-1,0,0,0,{});m.position.y=.9;m.scale.multiplyScalar(1.25);o.add(m,base);Object.defineProperty(o.userData,'sculpt',{get:()=>m.userData.sculpt});return o}})
 // Trees, seams, beds and pools, and what the screen says about them. Every find passes through `on`.
 const harvest=new Harvest({get p(){return p},get t(){return t},get scene(){return scene},get model(){return model},ground,remove,
  shore:q=>poolAt(q.x,q.z)<2.3,busy:()=>t<aggro||!!death||!!held()||!!run,say:msg=>notify(msg,2600),
- sound:(name,at)=>playSound(name,at||p),on:(r,j)=>{toil.gain(j.skill,r,{g:j.g});stocked=true;if(r.up||r.heart)save()},
+ sound:(name,at)=>playSound(name,at||p),on:(r,j)=>{toil.gain(j.skill,r,{g:j.g});stocked=true;byways.chance(j.skill==='fish'?'fish':'tool');if(r.up||r.heart)save()},
  show:e=>{removeUnit(e);if(near.includes(e)&&!showUnit(e))near=near.filter(o=>o!==e)},
  walk:(e,dt,stop)=>{const moved=chase(p,e,6.6,dt,stop);p.angle=Math.atan2(e.x-p.x,e.z-p.z);return moved}})
 const toil=new Toil({get p(){return p},get t(){return t},get el(){return $('#craft')},float:(...a)=>floatAt(p,...a),announce,sound,
@@ -697,7 +713,7 @@ function removeUnit(e){remove(e.m);e.m=null;e.label?.remove();e.label=null;remov
 // Lend a keeper's own fight the game's combat, ground and sound.
 const arena={
  get p(){return p},get t(){return t},get scene(){return scene},ground,free,sees,evading,damage,move,remove,announce,
- random:()=>Math.random(),over:()=>death||ui!=='play'||!!run?.done,heal:n=>heal(st.maxHp*n),float:(s,c,o=p)=>floatAt(o,s,c),
+ pace:()=>peril(p).pace,random:()=>Math.random(),over:()=>death||ui!=='play'||!!run?.done,heal:n=>heal(st.maxHp*n),float:(s,c,o=p)=>floatAt(o,s,c),
  strike:(e,n)=>{wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,n,true)},
  boom:(o,keeper,dash)=>feel.emit('blast',{x:o.x,z:o.z,keeper,dash}),
  shake:(o,k)=>{if(dist(p,o)<14)tremor.add(t,k,p.x-o.x,p.z-o.z)},
@@ -745,11 +761,11 @@ const packs=[3,3,4,4,4,5]
 const ranks=(i,k,size)=>k?{factor:.7,force:.6,share:.75,...k===size-1?{kind:secondKinds[i],name:seconds[i]}:null}:{leader:true,factor:1.35,force:1,share:1.5}
 function population(i){
  const lvl=levels[i],end=levels[i+1]-1,home=i===0,v=home?vale(p):null,saved=home&&p.progress[0]>=8
- ;[[53,11],[-32,-62],[8,58],[-57,-9]].forEach(([x,z],j)=>unit({...validSpot(pos(i,x,z)),i,poi:locationTypes[j],name:['Road camp','Lookout','Lost traveller',shrineNames[i]][j]}))
+ ;locationTypes.forEach((poi,j)=>unit({...validSpot(pos(i,...spots[i][poi])),i,poi,name:['Road camp','Lookout','Lost traveller',shrineNames[i]][j]}))
  if(!p.far?.includes(i))unit({...wonderSpot(i,centres[i]),i,poi:'wonder',name:wonders[i].name,verb:wonders[i].verb.split(' ')[0]+' ',prompt:wonders[i].verb,use:()=>findWonder(i)})
  unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:home?1:(i+2)%9})
- unit({...pos(i,home?-46:-44,home?-40:-40.4),i,poi:'cave',name:ruins[i]})
- if(!p.found.includes(i))unit({...validSpot(pos(i,38,35)),i,poi:'chest',name:'Lost coffer'})
+ unit({...pos(i,...cave(i)),i,poi:'cave',name:ruins[i]})
+ if(!p.found.includes(i))unit({...validSpot(pos(i,...spots[i].chest)),i,poi:'chest',name:'Lost coffer'})
  ;(home?clueSpots:[[-9,12],[10,8],[-22,-20]]).forEach(([x,z],j)=>{if(!tales[i]&&!p.picked.includes(i*3+j))unit({...validSpot(pos(i,x,z)),i,j,poi:'find',name:home?clues[j][0]:finds[i],verb:home?'Examine ':undefined})})
  if(home)valePeople()
  // Three stand alone in the fields. The rest hunt in packs: a leader, its kin and one of the land's second creature.
@@ -767,10 +783,10 @@ function population(i){
    unit({...at,...foe,...ranks(i,k,size),mates:i+'/'+j})
   }
  }
- unit({...validSpot(pos(i,-48,42)),i,enemy:true,kind:4,level:lvl+3,name:rare[i],rare:true,factor:2.3,force:1.35})
- unit({...validSpot(pos(i,home?-66:-43,home?-26:-36)),i,enemy:true,kind:3,level:lvl+3,name:'Shard Warden',elite:true,factor:3,force:1.5})
+ unit({...validSpot(pos(i,...spots[i].rare)),i,enemy:true,kind:4,level:lvl+3,name:rare[i],rare:true,factor:2.3,force:1.35})
+ unit({...validSpot(pos(i,...warden(i))),i,enemy:true,kind:3,level:lvl+3,name:'Shard Warden',elite:true,factor:3,force:1.5})
  // Cairnmaw is still under the oak until the first cellar run drives it out.
- if(!home||saved||p.trial||p.level===60)unit({...pos(i,46,-40),i,enemy:true,kind:home?0:4,level:p.level===60?60:end,name:keepers[i],boss:true,factor:p.level===60?11+i*1.85:6.5,force:p.level===60?1.5+i*.16:1.86,affix:bossTwist(p,i)})
+ if(!home||saved||p.trial||p.level===60)unit({...pos(i,...throne(i)),i,enemy:true,kind:home?0:4,level:p.level===60?60:end,name:keepers[i],boss:true,factor:p.level===60?11+i*1.85:6.5,force:p.level===60?1.5+i*.16:1.86,affix:bossTwist(p,i)})
  for(let j=0;j<4;j++)unit({...validSpot(pos(i,[6,-12,-26,24][j],[10,0,22,-22][j])),i,wander:true,name:['Lio','Maren','Brannoc','Quill','Edda','Ulric','Ivo','Nyra','Renn','Talvi','Cedra','Wren'][(i*4+j)%12],cls:(i*4+j+2)%9,race:(i+j*3)%9})
 }
 // Odile's place at the post house.
@@ -785,7 +801,7 @@ function valePeople(){
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
 }
 function populate(){
- clearUnits();lightWonders();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)
+ clearUnits();lightWonders();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i);byways.populate(i)
   if(!i)smallShadow();raiseNodes(p,i,unit,(i,x,z)=>validSpot(pos(i,x,z)),e=>harvest.begin(e))}
  living.roam()
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
@@ -845,7 +861,8 @@ function raise(e){
  if((!e.poi||e.cls!=null||e.folk)&&!e.prop)shadow(e.m,e.boss?2.15:.88);else casts(e.m)
  e.m.rotation.y=e.wander?Math.PI:e.v
  if(e.folk&&!e.prop)e.m.rotation.y=e.turnTo??e.v
- else if(e.poi||e.ally||run)e.m.rotation.y=e.ally?Math.PI:0
+ else if(e.poi||e.ally||run)e.m.rotation.y=e.turned??(e.ally?Math.PI:0)
+ if(e.shade==='stone')darken(e.m,'stone')
  e.m.position.set(e.x,ground(e.x,e.z),e.z);scene.add(e.m)
  e.label=doc.createElement('div');e.label.className='label'+(e.enemy?' hostile':e.folk?' folk':e.poi?' place':'');$('#labels').append(e.label)
  e.label.style.color=e.ally?'#8cfde3':e.folk?'#ffeecb':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
@@ -1072,6 +1089,7 @@ function finishChapter(i,show=true,how='elite'){
 function interact(){
  if(run){if(!held())run.crawl?.use()?.act();return}
  let e=looting;if(!e||talking()||dist(p,e)>4.8)return
+ if(byways.answers(e))return
  if(e.use){if(hearOut(e))return;looting=null;display('use',false);e.use();return}
  if(hearOut(e))return
  const i=e.i
@@ -1106,13 +1124,13 @@ function interact(){
  }else if(e.poi==='chest'){
   p.found.push(i);e.dead=true;sound('chest');earn(.32*need(p.level),p.level*3+10);loot({rarity:Math.random()<.4?2:1})
  }else if(e.poi==='vault'){
-  if(!p.rares.includes(i))return notify('The seal needs a key from '+rare[i]+'. Hunt it southwest of town.',3800)
+  if(!p.rares.includes(i))return notify('The seal needs a key from '+rare[i]+'. Hunt it '+way(i,'rare')+' of town.',3800)
   selectedMode='Vault';launch('Vault',true);return
  }else if(locationTypes.includes(e.poi)){
   const first=!p.scouted.includes(e.poi+i);let rest=''
   if(first){p.scouted.push(e.poi+i);if(e.poi==='scout'&&p.cls%8===i)notify(discoveryNote(p,i,'scout'),4200);sound('discover');earn(.12*need(Math.min(p.level,levels[i+1]-1)),5+levels[i])}
   if(e.poi==='camp'&&t>aggro){heal(st.maxHp);rest=climate.hour>5.5&&climate.hour<19?'nightfall':'morning';climate.passUntil(rest==='morning'?7.2:20.4)}
-  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see '+wonders[i].name.replace(/^The/,'the')+' and the keeper’s arch. '+wonders[i].name+' is on your map.'})[e.poi])
+  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points '+heading(spots[i].vault[0]-spots[i].rescue[0],spots[i].vault[1]-spots[i].rescue[1])+'. A hidden shrine waits beyond the road.',scout:'From here you can see '+wonders[i].name.replace(/^The/,'the')+' and the keeper’s arch. '+wonders[i].name+' is on your map.'})[e.poi])
  }else if(e.poi==='cave'){selectedMode='Dungeon';openPanel('Journey')}
  if(e.dead)removeUnit(e);looting=null;display('use',false);save()
 }
@@ -1214,7 +1232,8 @@ function kill(e){
  // A pack that loses its leader falters.
  if(e.leader)for(const o of near)if(o.mates===e.mates&&o!==e&&o.active&&!o.wait){o.afraid=Math.max(o.afraid,t+1.5);floatAt(o,'Falters','#ffe9a0')}
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
- retire(e);p.kills++;if(e.boss&&(!run||run.crawl))cheer(.9);if(!run){encounter(p,e);living.slain(e)}
+ retire(e);p.kills++;if(e.boss&&(!run||run.crawl))cheer(.9);if(!run){encounter(p,e);living.slain(e);byways.slain(e);if(!e.treasure)byways.chance('kill')}
+ if(e.boss&&!e.soft&&(!run||run.mode==='Dungeon')){const n=grimWin(p,e.i);if(n===grimNeed)gifts.push(['You earned the title The Grim','Wear it from Field notes, under Feats.'])}
  if(run?.crawl){
   earn(Math.ceil(xpKill(e.level)*(e.elite?3:e.share??1)),e.level+2);run.crawl.slain?.(e);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
   if(!run.crawl.cine&&p.level<60)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:e.share??1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
@@ -1224,7 +1243,7 @@ function kill(e){
  const eligible=p.level===60&&e.level===60&&e.i+1<=p.maxTier
  let i=e.i,n=p.progress[i],delta=e.level-p.level
  const k=(e.boss?7:e.elite||e.rival?3:e.tale?.8:e.champion?3:e.rare?4:e.share??1),gain=Math.ceil(xpKill(e.level)*k*cl(1+delta*.12,.09,1.45))
- earn(gain,(2+e.level)*k)
+ earn(gain,(2+e.level)*k*peril(p).gold)
  if(e.name===beasts[i]){toil.gain('hunt',skin(p,i),{g:i});stocked=true;bounty({type:'cull'},i)}
  if(e.bySkill)bounty({type:'finish'},i)
  bounty({type:'spree'},i)
@@ -1514,7 +1533,10 @@ function leaveRun(finish=true){
  makePlayer();populate();refreshUI();closePanel();save()
  if(finish&&r.chapter)cinematic(r.i,true)
 }
+let knocks=0
 function defeat(){
+ knocks++;if(!run)fellHere(p,here())
+ if(knocks>2&&perilOf(p)>0){knocks=0;lastWords+=' If this is not fun today, More has a gentler world.'}
  death=true;fallTime=t;select(null);sting('fallen');resetInput()
  impacts.length=0
 }
@@ -1704,7 +1726,7 @@ function damage(e,n,heavy=false){
  if(run?.crawl?.phase==='gone')return
  if(evading())return floatAt(p,'Dodged','#9df0ff')
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
- const amount=fight.struck(e,n,heavy)
+ const amount=fight.struck(e,n*peril(p).hit,heavy)
  // A returned blow may just have felled the keeper.
  if(run?.crawl?.phase==='gone')return
  aggro=t+4;if(!amount)return
@@ -1719,9 +1741,10 @@ function enemyAI(e,dt){
  if(!e.active&&(e.boss||e.elite||e.rival||run)&&d<(run?9:5)&&sees(e,p)){e.active=true;e.bigAt=t+5}
  if(!e.active)return e.boss||e.elite||e.rival||run?false:wander(e,dt)
  if(!run&&!friends.includes(e.prey)&&(d>26||Math.hypot(e.x-e.baseX,e.z-e.baseZ)>32)){
-  e.active=false;e.threat=null;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;cleanse(e);if(target===e)select(null);return false
+  e.active=e.soft=false;e.threat=null;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;cleanse(e);if(target===e)select(null);return false
  }
  if(e.afraid>t)return false
+ if(!e.zone&&!e.breath&&e.bigAt>t&&e.bigAt<1e9)e.bigAt-=dt*(peril(p).pace-1)
  const foe=chooseFoe(e,p,friends,t)
  if((e.boss||e.elite||e.rival)&&t>=e.bigAt&&!e.zone&&!e.breath&&d<16&&(!run?.crawl||sees(e,p))){
   e.strikes=(e.strikes||0)+1
@@ -1934,6 +1957,7 @@ function showSky(){
  skyShown=name;$('#sky').hidden=!name
  if(name)html('#sky','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+skyIcons[name]+'"/></svg>')
 }
+let watchAt=0
 function uiTick(){
  text('#hpText',Math.ceil(p.hp)+' / '+st.maxHp);$('#hp').style.width=100*p.hp/st.maxHp+'%'
  text('#region',run?run.crawl?.label?.()||run.mode:land[here()])
@@ -1956,7 +1980,7 @@ function uiTick(){
  $('#xp').classList?.toggle('still',!quiet.open('xp',p.level+'/'+p.xp+'/'+st.score,t,{always:opts.words,stay:4}))
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
- arrive();goal=run?null:route(p,obj[2]);if(t>newsAt||t<newsAt-2){newsAt=t+.6;news=new Set(near.filter(hasNews));if(able?.p!==p||stocked&&!screen&&!run&&!death){stocked=false;upgradesReady()}}compass(radar,p,yaw+swing,run,near,goal,target,news);wonderWatch()
+ arrive();goal=run?null:route(p,obj[2]);if(t>newsAt||t<newsAt-2){newsAt=t+.6;news=new Set(near.filter(hasNews));if(able?.p!==p||stocked&&!screen&&!run&&!death){stocked=false;upgradesReady()}}compass(radar,p,yaw+swing,run,near,goal,target,news);wonderWatch();if(!run&&(t>watchAt||t<watchAt-2)){watchAt=t+.8;byways.watch()}
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
@@ -2207,8 +2231,8 @@ function labels(){
   let d=dist(e,p)
   const talking=e.speechUntil>t
   if(talking?e.label.said!==e.speech:e.label.said){e.label.said=talking?e.speech:'';e.label.querySelector('q')?.remove();if(talking){const q=doc.createElement('q');q.textContent=e.speech;e.label.prepend(q)}}
-  if((d>(e.folk?(talking||news.has(e)||e.prop&&!e.paws?26:e.road?15:9):e.boss?33:e.skill?e.spent?0:7:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
-  let y=e.look?propHeight(e):e.folk?e.folk==='child'?1.95:e.prop?e.low??3.2:2.83:locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.skill==='wood'?2.9:e.poi==='supply'||e.poi==='herb'?1.75:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
+  if((d>(e.folk?(talking||news.has(e)||e.prop&&!e.paws?26:e.road?15:9):e.secret&&!e.found?0:e.poi==='dig'&&!p.trail?.won?0:e.statue||e.poi==='dig'?12:e.boss?33:e.skill?e.spent?0:7:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
+  let y=e.secret?secretHeight[e.secret.id]||2.2:e.statue?4:e.poi==='dig'?1.6:e.look?propHeight(e):e.folk?e.folk==='child'?1.95:e.prop?e.low??3.2:2.83:locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.skill==='wood'?2.9:e.poi==='supply'||e.poi==='herb'?1.75:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
   project(e.label,e.x,e.m.position.y+y,e.z,e===target)
   if(e.label.hidden)continue
   const X=(proj.x+1)*innerWidth/2,Y=(1-proj.y)*innerHeight/2
@@ -2246,6 +2270,7 @@ function loop(now){
  if(ui==='play'){p.played+=dt;stepPlay(dt)}
  if(screen)return
  const outside=!run&&p&&ui!=='create'
+ {const c=outside?poolAt.centre(here()):null,behind=c&&Math.abs(p.x-c[0])<7&&p.z<c[1]-1.6&&p.z>c[1]-14;fallVeil.value+=((behind?1:0)-fallVeil.value)*Math.min(1,dt*4)}
  if(outside){
   climate.update(dt,here(),frame>2);{const g=gloomAt(p,here());climate.gloom=frame>2?(climate.gloom||0)+(g-(climate.gloom||0))*(1-Math.exp(-dt*.7)):g}
   for(const e of near){if(e.grand)takeForm(e);if(e.unveiled)e.m?.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial&&!o.material.transparent)o.material=outline(o.material,shadowEdge)});else if(e.shade)darken(e.m,e.shade)}
@@ -2330,7 +2355,7 @@ function questLog(){
 const lootTable=(list,from=()=>'')=>'<ul class="relics">'+list.map(r=>'<li class="'+(p.relics?.includes(r.id)?'have':'')+'"><b>'+r.n+'</b> · '+from(r)+r.slot+'<br>'+r.t+'</li>').join('')+'</ul>'
 function journal(){
  let i=run?.i??here(),n=p.progress[i];const late=!run&&ninthOpen(p)&&(!ninthDone(p)||i===0)
- return '<div class="split journal">'+(run?'':'<div class="flow">'+questLog()+'</div>')+'<div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(late?9:i+1)+'</span><h2>'+(late?ninthName:chapter[i])+'</h2></div><div class="story">'+(late?ninthDone(p)?ninthEnd(p):ninthStory:n===8?closing[i]+(remembered(p,i)?' '+remembered(p,i):''):story[i])+'</div><div class="list">'+(tales[i]||late?chapterSteps(p,late?ninth:i).map(s=>[s.text,s.done,s.now]):valeSteps.map((name,j)=>[name,n>=[3,6,7,8][j],n<[3,6,7,8][j]&&(!j||n>=[3,6,7,8][j-1])])).filter(({1:done,2:now})=>done||now).map(([name,done,now])=>'<div class="tile'+(now?' active':'')+'">'+(done?'✓ ':'◇ ')+name+'</div>').join('')+'</div>'+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer southeast of town, a rare creature in the southwest, a cave in the northwest and a keeper in the northeast. Defeat the rare creature to unlock a hidden vault west of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any Tower or Raid. '+sunText(sunMissed(p)),'The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','Map')+'</div></div></div>'
+ return '<div class="split journal">'+(run?'':'<div class="flow">'+byways.card()+questLog()+'</div>')+'<div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(late?9:i+1)+'</span><h2>'+(late?ninthName:chapter[i])+'</h2></div><div class="story">'+(late?ninthDone(p)?ninthEnd(p):ninthStory:n===8?closing[i]+(remembered(p,i)?' '+remembered(p,i):''):story[i])+'</div><div class="list">'+(tales[i]||late?chapterSteps(p,late?ninth:i).map(s=>[s.text,s.done,s.now]):valeSteps.map((name,j)=>[name,n>=[3,6,7,8][j],n<[3,6,7,8][j]&&(!j||n>=[3,6,7,8][j-1])])).filter(({1:done,2:now})=>done||now).map(([name,done,now])=>'<div class="tile'+(now?' active':'')+'">'+(done?'✓ ':'◇ ')+name+'</div>').join('')+'</div>'+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer '+way(i,'chest')+' of town, a rare creature in the '+way(i,'rare')+', a cave in the '+way(i,'cave')+' and a keeper in the '+way(i,'boss')+'. Defeat the rare creature to unlock a hidden vault '+way(i,'vault')+' of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any Tower or Raid. '+sunText(sunMissed(p)),'The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','Map')+'</div></div></div>'
 }
 // From the Armoury to the chase: the gold marker for a keeper, or the right page of Challenges.
 function huntArm(q,name){
@@ -2384,6 +2409,7 @@ function mapPins(){
   else if(e.poi==='scout')put('scout',e,e.name,seen('scout'+i)?'Visited':'Shows what is hidden nearby')
   else if(e.poi==='rescue')put('rescue',e,e.name,seen('rescue'+i)?'Visited':'Somebody needs help')
   else if(e.poi==='vault')put('vault',e,e.name,p.rares.includes(i)?'Hidden vault':'Opens once '+rare[i]+' is defeated')
+  else if(e.secret)e.found&&put('wonder',e,e.name,'A secret place you found')
   else if(e.poi==='chest'&&seen('scout'+i))put('chest',e,e.name,'Seen from the lookout')
  }
  for(let i=0;i<8;i++)if(knows(i)){
@@ -2463,14 +2489,14 @@ function openPanel(tab,node){
  else if(tab==='Market')disposePanel=run?(pane.innerHTML='<p>Leave the encounter to trade.</p>',null):marketPanel({p,pane,i:here(),town:inTown(p,centres[here()]),...node,save,changed:k=>{stocked=true;sound(k==='buy'?'equip':'loot0');save();refreshUI()},wear:item=>{offer=item;wearOffer();display('toast',false)},travel:()=>teleport(here())})
  else if(tab==='Stable')disposePanel=stablePanel({p,pane,save,ride:()=>{closePanel();if(steed)unseat();ride()}})
  else if(tab==='Bonds')disposePanel=bondsPanel({p,pane,entities,save,run,close:closePanel})
- else if(tab==='Fishing')disposePanel=fishingPanel({p,pane,i:here(),climate,run,save,close:closePanel,caught:f=>{const xp=worthOf[f.i]*[4,8,16,60][f.rank],up=train(p,'fish',xp);if(up)toil.up('fish',up);return ' · +'+xp+' Fishing XP'}})
+ else if(tab==='Fishing')disposePanel=fishingPanel({p,pane,i:here(),climate,run,save,close:closePanel,caught:f=>{const xp=worthOf[f.i]*[4,8,16,60][f.rank],up=train(p,'fish',xp);if(up)toil.up('fish',up);byways.chance('fish');return ' · +'+xp+' Fishing XP'}})
  else if(tab==='Requests')disposePanel=requestsPanel({...node,p,pane,i:here(),entities,run,earn,save,close:closePanel})
  else if(tab==='Trades')disposePanel=workshopPanel({p,pane,open:node,run,zone:here(),save,refresh:gearChanged,close:closePanel,go:openPanel,levelUp:(k,n)=>toil.up(k,n),sound,
   wear:item=>{offer=item;wearOffer();display('toast',false)},
   forge:(o,name)=>{const item=roll(p,{slot:o.slot,rarity:o.rarity,level:o.level});Object.assign(item,{name,ilvl:o.ilvl,made:true});p.inventory.push(item);return item}})
  else if(tab==='Notes')disposePanel=collectionPanel({p,pane,i:here(),save})
  else{
-  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+myFace()+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+(p.deeds?p.deeds+(p.deeds===1?' road deed · ':' road deeds · '):'')+(p.met?.length?p.met.length+(p.met.length===1?' person met · ':' people met · '):'')+(p.pets?.length?p.pets.length+' of 8 pets greeted · ':'')+Math.floor(p.played/60)+' minutes played</p><div class="row">'+resumeButton(p,run,btn)+btn('home','Save and exit','btn')+btn('help','How to play')+'</div>'+activityGrid()+'<div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,fight.m)+'</small>')+'</b><small>'+(j?describe(p,j,fight.m):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
+  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+myFace()+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+(p.deeds?p.deeds+(p.deeds===1?' road deed · ':' road deeds · '):'')+(p.met?.length?p.met.length+(p.met.length===1?' person met · ':' people met · '):'')+(p.pets?.length?p.pets.length+' of 8 pets greeted · ':'')+Math.floor(p.played/60)+' minutes played</p><div class="row">'+resumeButton(p,run,btn)+btn('home','Save and exit','btn')+btn('help','How to play')+'</div>'+activityGrid()+perilCard(p)+'<div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,fight.m)+'</small>')+'</b><small>'+(j?describe(p,j,fight.m):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
  }
  $('#panel').setAttribute('aria-label',tab==='Journey'?'Challenges':tab)
  if(again)[pane,...pane.querySelectorAll('.flow,.list')].forEach((e,i)=>e.scrollTop=scrolls[i]||0)
@@ -2588,6 +2614,8 @@ doc.addEventListener('click',e=>{
   case 'unfollow':untrack(p);save();openPanel('Journal');uiTick();break
   case 'caches':openCache();break
   case 'cache':if(p.caches){p.caches--;closePanel();loot({slot:n,rarity:Math.random()<.12?3:2});save()}break
+  case 'peril':if([0,1,2].includes(+n)){p.peril=+n;if(+n<2)for(const e of entities)if(e.active)e.soft=true;knocks=0;save();openPanel('Menu')}break
+  case 'clue':if(n==='tip')byways.help();else byways.read();break
   case 'speed':p.fast=!p.fast;openPanel('Menu');break
   case 'use':interact();break
   case 'Map':selectedMap=run?.i??here();wideMap=!!run&&!run.crawl?.map;mapAt=null;openPanel('Map');break

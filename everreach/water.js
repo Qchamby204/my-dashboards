@@ -69,6 +69,8 @@ export function makeSea(scene,height,level=.095){
 // [deep, body, froth, own light, speed] in map order. Frostmere's fall is half ice and hardly moves.
 const pour=[['#0c5f86','#2fb4cf','#effdff',0,1],['#1e6a62','#58b79b','#f3fff0',0,1],['#5b93b4','#a9dcea','#ffffff',0,.16],['#4a2f96','#9a78e6','#f3e6ff',.35,.8],['#11696c','#3cbdb6','#fbfff0',0,1],['#0f6a55','#35b592','#efffe9',0,1],['#5c1206','#ff5a12','#ffe07a',1,.34],['#a8741e','#f2c552','#fffbe4',.45,.8]]
 const lin=h=>new T.Color(h)
+// 1 while the hero stands behind a fall: the water near the camera thins so they can still be seen.
+export const veil={value:0}
 export function makeFalls(scene,springs){
  let at=[],uv=[],deep=[],body=[],froth=[],how=[],index=[],n=0;const pieces=[]
  const put=(p,a,k,c)=>{at.push(...p);uv.push(a[0],a[1]);deep.push(...c[0]);body.push(...c[1]);froth.push(...c[2]);how.push(...k);return n++}
@@ -89,7 +91,7 @@ export function makeFalls(scene,springs){
   for(const [name,list,size] of [['position',at,3],['uv',uv,2],['deep',deep,3],['body',body,3],['froth',froth,3],['how',how,4]])g.setAttribute(name,new T.Float32BufferAttribute(list,size))
   pieces.push([g,x,z]);at=[];uv=[];deep=[];body=[];froth=[];how=[];index=[];n=0
  })
- const u={clock:{value:0},mist:{value:scene.fog.color},dayTint:{value:dayTint},nightGlow,strokes:{value:paintTile()}}
+ const u={veil,clock:{value:0},mist:{value:scene.fog.color},dayTint:{value:dayTint},nightGlow,strokes:{value:paintTile()}}
  const paint=new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:T.DoubleSide,
   vertexShader:`attribute vec3 deep,body,froth;attribute vec4 how;varying vec3 vd,vb,vf,at;varying vec4 vh;varying vec2 st;uniform float clock;
   void main(){
@@ -97,7 +99,7 @@ export function makeFalls(scene,springs){
    if(how.x>3.5){float n=fract((how.x-4.)*37.+clock*.16*how.z);p.y+=n*1.5;at=p.xyz;vec4 v=viewMatrix*p;v.xy+=uv*how.w*(.55+n*.9);vh.w=n;gl_Position=projectionMatrix*v;return;}
    at=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;
   }`,
-  fragmentShader:`uniform float clock,nightGlow;uniform vec3 mist,dayTint;uniform sampler2D strokes;varying vec3 vd,vb,vf,at;varying vec4 vh;varying vec2 st;
+  fragmentShader:`uniform float clock,nightGlow,veil;uniform vec3 mist,dayTint;uniform sampler2D strokes;varying vec3 vd,vb,vf,at;varying vec4 vh;varying vec2 st;
   void main(){
    float t=clock*vh.z,far=length(cameraPosition-at),alpha=1.;vec3 c;
    if(vh.x<.5){
@@ -126,6 +128,7 @@ export function makeFalls(scene,springs){
     float r=dot(st,st),n=texture2D(strokes,st*.13+vec2(vh.x*7.,-t*.05)).g;
     c=mix(vb,vf,.8);alpha=(1.-smoothstep(.05,1.,r+(n-.5)*.9))*.5*sin(vh.w*3.1416)*(1.-vh.y*.55);
    }
+   if(vh.x>.5)alpha*=1.-veil*(1.-.85*smoothstep(7.,16.,far));
    if(alpha<.02)discard;
    c*=mix(dayTint,vec3(1.12),clamp(vh.y,0.,1.)*max(.35,nightGlow));
    ${haze}

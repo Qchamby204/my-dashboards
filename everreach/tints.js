@@ -9,8 +9,12 @@ export const tints=[
  ['Standing stone','#7d8b90'],['Verdigris','#1f8f7c'],['Midnight ice','#17336b'],['Moon rose','#dd6ba8'],
  ['Royal crimson','#960f2b'],['Thornflower','#bb1773'],['Soot','#2c2a31'],['Cloud white','#f4f6fb'],
  // Rewards only.
- ['Wildfire','#a6d910'],['Coral','#ff7757'],['Nightshade','#3b1a5c'],['Sky silk','#70b7f2']
-].map(([name,hex],id)=>({id,name,hex,from:id<8?'Finish the '+land[id]+' chapter':id<16?'Defeat '+keepers[id-8]:'A special reward'}))
+ ['Wildfire','#a6d910'],['Coral','#ff7757'],['Nightshade','#3b1a5c'],['Sky silk','#70b7f2'],
+ // All three hidden places of a land.
+ ['Straw gold','#d9b24a'],['Old bark','#6b4426'],['Fjord','#2d5f73'],['Starlight','#c9c3f5'],['Desert rose','#cf8d78'],['Mushroom cap','#b8a48c'],['Lava glass','#7a1420'],['Morning mist','#bcd3dc'],
+ // The end of a treasure trail.
+ ['Treasure gold','#ffc21f'],['Lagoon','#14b89a'],['Ink','#1b1e4b'],['Bubblegum','#ff9ccb'],['Old parchment','#e3cf9d'],['Blackcurrant','#54194f']
+].map(([name,hex],id)=>({id,name,hex,from:id<8?'Finish the '+land[id]+' chapter':id<16?'Defeat '+keepers[id-8]:id<20?'A special reward':id<28?'Find every secret place in '+land[id-20]:'At the end of a treasure trail'}))
 export const wearable=['head','shoulders','chest','hands','waist','legs','feet','back']
 export function owns(p,id){
  if(!tints[id])return false
@@ -33,4 +37,4 @@ export function setTint(p,slot,id){
  (p.dyed??={})[slot]=id;return true
 }
 // The next dye that only weekly goals pay, or null once the hero has them all.
-export const weeklyTint=p=>tints.find(c=>c.id>15&&!owns(p,c.id))?.id??null
+export const weeklyTint=p=>tints.find(c=>c.id>15&&c.id<20&&!owns(p,c.id))?.id??null

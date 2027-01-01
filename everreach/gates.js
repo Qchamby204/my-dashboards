@@ -1,10 +1,11 @@
 // The way into each dungeon, and the ground each keeper holds, for the seven
-// regions beyond Sunvale. Both sit north of the town: the entrance to the west,
-// the keeper to the east. world.js bakes them into its sector buffers.
+// regions beyond Sunvale. Both sit north of the town, one to each side: places.js
+// says which. world.js bakes them into its sector buffers.
+import {side} from './places.js'
 import {carver,cream,oak,plank,pitch,gold,brass,slate,copper,patina,bone,ice} from './wonders.js'
 const {PI,sin,cos,abs,max,min}=Math,TAU=PI*2,dark=0x140f22,ember=0xff7a2a,white=0xfff6e2
 // Metres from the region's centre, and the turn that faces the town.
-export const gateAt=[-46,-45,.42],lairAt=[46,-45,-.42]
+export const gateAt=k=>[-46*side(k),-45,.42*side(k)],lairAt=k=>[46*side(k),-45,-.42*side(k)]
 // Where the sculpted entrances and lairs of haunts.js stand, each in its own axes: size, metres
 // out from the spot above, and the solid circles under it (tools/blender/generated/rings.py).
 export const delves=[
@@ -27,11 +28,11 @@ export const dens=[
  [8,-8.7,[[-.9,-3.9,3.9],[6.1,-6.4,3.5],[-6.4,-10.1,3.4],[6.1,-12.4,3.2],[-6.1,-6.1,3.7],[-.9,-13.9,2.2],[-.9,-9.9,2.2],[-5.4,-14.6,2.3],[2.1,-2.6,2.5],[-.9,-15.9,2.2],[-6.4,-12.1,3.4],[5.4,-14.9,1.9],[6.4,-9.9,3.2],[-3.9,-.1,.9],[3.6,-.1,.9],[-8.9,-3.1,.9],[-.9,-11.9,2.2],[7.6,-4.1,1.7],[4.1,-4.6,3],[-.9,-7.9,2.2],[-4.1,-15.9,1.4],[-2.9,-1.9,1.9]]]]
 const set=([u,v,a],k,den,m,n)=>{const t=k||den?a:0,c=cos(t),d=sin(t);return [u+m*c+n*d,v+n*c-m*d]}
 // Whether a plant at a place, from its region's middle, would grow into either of them.
-const feet=[...Array(8).keys()].map(k=>[delves,dens].flatMap((list,den)=>list[k][2].map(([m,n,r])=>[...set(den?lairAt:gateAt,k,den,m,n),r+1.7])))
+const feet=[...Array(8).keys()].map(k=>[delves,dens].flatMap((list,den)=>list[k][2].map(([m,n,r])=>[...set((den?lairAt:gateAt)(k),k,den,m,n),r+1.7])))
 export const haunted=(k,u,v)=>feet[k].some(([x,z,r])=>(x-u)**2+(z-v)**2<r*r)
 // Their colliders and the lamp at each mouth. The plain shapes below bring none of their own.
 function footing(kit,k,[CX,CZ],den){
- const spot=den?lairAt:gateAt
+ const spot=(den?lairAt:gateAt)(k)
  for(const [m,n,r] of (den?dens:delves)[k][2]){const [u,v]=set(spot,k,den,m,n);kit.block(CX+u,CZ+v,r)}
  const [u,v]=set(spot,k,den,0,den?0:1),x=CX+u,z=CZ+v;kit.lamplight.push([x,kit.height(x,z)+2,z,den?1.6:1.3])
 }
@@ -61,7 +62,7 @@ function bench(kit,[u,v,a],k,[CX,CZ],salt){
 
 export function buildGate(kit,k,p,centre){
  if(finished.has(k))kit.setPlain(k+1)
- const {shadow,setFabric,mix}=kit,stone=p[4],flag=p[5],t=bench(kit,gateAt,k,centre,31),{range,at,b,rod,gem,lump,spin,both,stop,glow,ring,disc,maw,steps,braid,candle,crate}=t
+ const {shadow,setFabric,mix}=kit,stone=p[4],flag=p[5],t=bench(kit,gateAt(k),k,centre,31),{range,at,b,rod,gem,lump,spin,both,stop,glow,ring,disc,maw,steps,braid,candle,crate}=t
  {const s=at(0,0,-3);shadow(s[0],s[2],8,6.5,.6)}
  const make=[null,
   // The Red Kilns: a brick beehive with its fire still in, and two that went out.
@@ -201,7 +202,7 @@ function carverAt(kit,t,m,n){const s=t.at(m,0,n),q=t.at(m,0,n+1),a=Math.atan2(q[
 export function buildLair(kit,k,p,centre){
  // What follows is hidden once lairs.js has raised the finished one. Its colliders and lamps come from footing().
  if(finished.has(k))kit.setPlain(k+1)
- const {shadow,setFabric,mix}=kit,stone=p[4],flag=p[5],t=bench(kit,lairAt,k,centre,67),{range,at,b,rod,gem,lump,spin,both,stop,glow,ring,disc,braid,candle}=t
+ const {shadow,setFabric,mix}=kit,stone=p[4],flag=p[5],t=bench(kit,lairAt(k),k,centre,67),{range,at,b,rod,gem,lump,spin,both,stop,glow,ring,disc,braid,candle}=t
  const make=[null,
   // The Copper Hart sheds here. Two shed antlers, taller than the trees it rubs.
   ()=>{

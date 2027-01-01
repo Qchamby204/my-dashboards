@@ -11,6 +11,7 @@ import {raiseStarfall,starway} from './starfall.js';
 import {raiseGoldsteppe,mosaic} from './goldsteppe.js';
 import {raiseThornwild,mossway} from './thornwild.js';
 import {court,cleared} from './lairs.js';
+import {side} from './places.js';
 import {raiseDawnspire,dawnway} from './dawnspire.js';
 import {raiseGroves,uprooted} from './groves.js';
 import {breeze,rush} from './joiner.js';
@@ -112,7 +113,7 @@ export function clearance(x,z,dx,dz,reach){
 }
 // 0 on open ground, 1 on full paving. Grass and flowers keep off it.
 const laid=[paving,setts,flags,starway,mosaic,mossway,slabs,dawnway];
-export function paved(x,z){const k=zoneAt(x,z),c=centres[k];return max(laid[k]?.(x,z,road)||0,k?court(x-c[0],z-c[1]):0)}
+export function paved(x,z){const k=zoneAt(x,z),c=centres[k];return max(laid[k]?.(x,z,road)||0,k?court(k,x-c[0],z-c[1]):0)}
 export function road(x,z){
   const [a,b]=centres[zoneAt(x,z)],u=x-a,v=z-b;
   const s=sin(u*PI/90),t=sin(v*PI/90);
@@ -851,7 +852,7 @@ export function buildWorld(scene){
     }
   }
   // Nothing wild stands in a keeper's court: groves.js leaves it out, and it neither blocks nor shades.
-  const inCourt=(x,z)=>{const k=zoneAt(x,z),[u,v]=centres[k];return haunted(k,x-u,z-v)||k>0&&plain>9&&cleared(x-u,z-v)},stop=(x,z,r)=>{if(!inCourt(x,z))block(x,z,r)},dim=(x,z,...o)=>{if(!inCourt(x,z))shadow(x,z,...o)};
+  const inCourt=(x,z)=>{const k=zoneAt(x,z),[u,v]=centres[k];return haunted(k,x-u,z-v)||k>0&&plain>9&&cleared(k,x-u,z-v)},stop=(x,z,r)=>{if(!inCourt(x,z))block(x,z,r)},dim=(x,z,...o)=>{if(!inCourt(x,z))shadow(x,z,...o)};
   function tree(x,z,s,p,k,fir=false,major=false){
     let y=height(x,z),u=x+s*range(-.16,.16),v=z+s*range(-.18,.18);
     if(plain)planted.push([major?'great':fir?'fir':'tree',x,z,s,sowing()]);
@@ -980,8 +981,8 @@ export function buildWorld(scene){
     }
     // Silver bark and jewel gardens around the keeper's threshold.
     if(k)for(let i=0;i<11;i++){
-      let a=TAU*i/11,t=range(10.2,12.4),x=cx-46+cos(a)*t,z=cz-45+sin(a)*t;
-      if(z<cz-44||x<cx-52)tree(x,z,range(.82,1.53),p,k,true);
+      let a=TAU*i/11,t=range(10.2,12.4),w=-46+cos(a)*t,x=cx+side(k)*w,z=cz-45+sin(a)*t;
+      if(z<cz-44||w<-52)tree(x,z,range(.82,1.53),p,k,true);
     }
     for(let i=0;i<96;i++){
       let u=range(-77,77),v=range(-77,77),x=u+cx,z=v+cz;

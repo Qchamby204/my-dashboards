@@ -20,7 +20,7 @@ export async function haunt(group,h,k){
  const pair=await Promise.all([sheets[k],sheets[8+k]].map(request));if(!pair.every(Boolean))return false
  const [CX,CZ]=centres[k]
  pair.forEach((asset,i)=>{
-  const [u,v,turn]=i?lairAt:gateAt,[size,n]=(i?dens:delves)[k],a=i||k?turn:0,x=CX+u+n*Math.sin(a),z=CZ+v+n*Math.cos(a)
+  const [u,v,turn]=(i?lairAt:gateAt)(k),[size,n]=(i?dens:delves)[k],a=i||k?turn:0,x=CX+u+n*Math.sin(a),z=CZ+v+n*Math.cos(a)
   const m=rest(stand(asset,o=>paint(o,(i?'lair-':'delve-')+k,tone[k][i]),[0,30,64]),h,x,z,.8*size,.1*size,a,size)
   m.name=i?'Lair':'Delve';group.add(m)
   // The broken door of Dawnspire opens on morning light.

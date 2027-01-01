@@ -125,6 +125,11 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Breaking gear into supplies, selling supplies | `salvage()` in `skills.js`, `breakUp()` in `gear.js`, `supplyValue()` in `market.js`. `tests/market.mjs` checks that nothing bought, broken or made can be sold for a profit |
 | The five tabs (Hero, Journal, Map, Skills, More) | `openPanel()` in `main.js`. A new screen belongs under More, in `activities` in `panelart.js` |
 | The market, and the bag's grid, sorting, locks and Wear best | `market.js`; `gear.js` (`cell`, `sell`, `wearBest`); opened by smiths and sellers in `townsfolk.js` |
+| Where the usual places of a land stand, and every direction in the text | `places.js`. Never write a compass word by hand: use `way()`, `placed()` or `heading()` |
+| Secret places | `secrets.js` (words, answers, pay), `secretprops.js` (models), `byways.js` (in the world). No marker leads to one |
+| Treasure trails | `trails.js` (clues, riddles, maps, pay), `byways.js` (digging, the rival, the chest). New dig spots must pass `tests/byways.mjs` |
+| What people remember, nicknames and statues | `memory.js`; spoken in `townsfolk.js`, listed in `standing.js`, statues in `byways.js` |
+| Gentle, Classic and Grim | `peril.js`. Only damage taken, rests between special moves and gold from kills may differ |
 
 Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.
 

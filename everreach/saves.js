@@ -2,6 +2,7 @@
 // write merges with what is there. Unreadable data is set aside, never erased.
 import {troves} from './troves.js'
 import {arsenal} from './families.js'
+import {mendTrail} from './trails.js'
 export const storage='everreach.dawn.v1'
 const spare=storage+'.bak',rescue=storage+'.rescue'
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
@@ -23,6 +24,15 @@ function item(i,slot){
  if(!obj(i)||!slotNames.includes(slot??i.slot))return null
  return {...i,slot:slot??i.slot,name:i.name||'Worn gear',tier:whole(i.tier,0,8),rarity:whole(i.rarity,0,4),level:whole(i.level,1,60),ilvl:Math.max(1,num(i.ilvl,1)),...i.plus==null?null:{plus:whole(i.plus,0,10)},...i.made?{made:true}:null,...i.lean==null?null:{lean:(Array.isArray(i.lean)?i.lean:[]).filter(a=>Array.isArray(a)&&typeof a[0]==='string').slice(0,2).map(a=>[a[0],Math.max(-.25,Math.min(.25,num(a[1])))])}}
 }
+// What towns remember and what the hero has found. Anything unreadable is dropped, never guessed at.
+function mendMemory(h){
+ for(const k of ['road','falls','spoke','statues','secrets'])if(h[k]!=null&&!obj(h[k]))delete h[k]
+ for(const i in h.road){if(!obj(h.road[i])){delete h.road[i];continue}for(const k in h.road[i])if(k!=='last')h.road[i][k]=whole(h.road[i][k],0,1e5)}
+ for(const k in h.falls)h.falls[k]=whole(h.falls[k],0,1e5)
+ for(const k in h.spoke)h.spoke[k]=num(h.spoke[k])
+ for(const k in h.secrets)if(h.secrets[k]!==0&&h.secrets[k]!==1)delete h.secrets[k]
+ for(const i in h.statues){const s=h.statues[i];if(!/^[0-7]$/.test(i)||!obj(s)||!obj(s.gear)||!Number.isInteger(s.cls)||s.cls<0||s.cls>8){delete h.statues[i];continue}s.race=whole(s.race,0,8);s.she=whole(s.she,0,1);for(const k in s.gear){const g=item(s.gear[k],k);if(g)s.gear[k]=g;else delete s.gear[k]}}
+}
 const goodItem=i=>obj(i)&&item(i)
 // Return a playable hero, or null when nothing recognisable is left. Fields
 // this version does not know are kept for the version that wrote them.
@@ -41,7 +51,7 @@ export function mend(raw){
  h.progress=Array.from({length:Math.max(8,progress.length)},(_,i)=>whole(progress[i],0,8))
  const talents=Array.isArray(h.talents)?h.talents:[]
  h.talents=Array.from({length:Math.max(8,talents.length)},(_,i)=>Math.max(0,num(talents[i])))
- for(const k in h.dyed=obj(h.dyed)?h.dyed:{})if(!Number.isInteger(h.dyed[k])||h.dyed[k]<0||h.dyed[k]>19)delete h.dyed[k]
+ for(const k in h.dyed=obj(h.dyed)?h.dyed:{})if(!Number.isInteger(h.dyed[k])||h.dyed[k]<0||h.dyed[k]>33)delete h.dyed[k]
  if(h.unseen!=null){const o=obj(h.unseen)?h.unseen:{};h.unseen={};for(const k of ['back','head','shoulders'])if(o[k]===true)h.unseen[k]=true}
  if(h.steeds!=null&&!Array.isArray(h.steeds))h.steeds=[]
  if(h.steed!=null&&!(Number.isInteger(h.steed)&&h.steed>=0&&h.steed<11))delete h.steed
@@ -60,6 +70,9 @@ export function mend(raw){
  if(h.sold!=null)h.sold=(Array.isArray(h.sold)?h.sold:[]).filter(goodItem).map(i=>item(i)).slice(0,12)
  if(h.market!=null){const m=obj(h.market)?h.market:{},lands={};for(const k in obj(m.lands)?m.lands:{})if(Array.isArray(m.lands[k])&&m.lands[k].every(goodItem))lands[k]=m.lands[k].map(i=>({...item(i),hard:Math.max(1,num(i.hard,7))}));h.market={key:String(m.key||''),lands}}
  if(h.sun!=null)h.sun=whole(h.sun,0,24)
+ if(h.peril!=null&&![0,1,2].includes(h.peril))delete h.peril
+ if(h.grim!=null)h.grim=(Array.isArray(h.grim)?h.grim:[]).filter((k,j,a)=>Number.isInteger(k)&&k>=0&&k<8&&a.indexOf(k)===j)
+ mendTrail(h);mendMemory(h)
  if(h.spire!=null)h.spire=whole(h.spire,0,40)
  if(h.omens!=null){const o=obj(h.omens)?h.omens:{};h.omens={};for(const k of ['Tower','Heroic','Raid'])if(o[k])h.omens[k]=whole(o[k],0,20)}
  for(const s of Object.keys(h.gear)){const i=item(h.gear[s],s);if(i)h.gear[s]=i;else delete h.gear[s]}

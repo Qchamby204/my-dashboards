@@ -6,6 +6,8 @@ import {wonders} from './wonders.js'
 import {notesHTML,sights} from './fieldnotes.js'
 import {fishList} from './fishing.js'
 import {recipes,learnedRecipe} from './trades.js'
+import {secretRows} from './secrets.js'
+import {isGrim,grimNeed} from './peril.js'
 import {banner,fishPic,recipePic,beastPic,pic} from './panelart.js'
 
 function book(p){
@@ -43,6 +45,7 @@ export function catalog(p){
   const missing=s.slots.filter(slot=>!items.some(it=>it?.suit===id&&it.slot===slot))
   Armour.push(row(s.n+' '+classes[p.cls],!missing.length,missing.length?(8-missing.length)+'/8 · Missing '+missing.join(', '):'All eight pieces collected'))
  }
+ const Secrets=secretRows(p)
  const Feats=[
   row('Wayfinder',Landmarks.some(x=>x.done),'Discover a hidden landmark'),
   row('Deepwater',Fish.some((x,j)=>j%4===3&&x.done),'Land a legendary fish'),
@@ -51,11 +54,14 @@ export function catalog(p){
   row('Dawn Naturalist',Creatures.every(x=>x.done),'Record all 40 creatures'),
   row('Master of Six',recipes.every(r=>p.trades?.made?.[r.id]===true),'Make all eleven recipes'),
   row('Local Hero',Array.from({length:16},(_,i)=>p.requests?.visits?.[i]===true).every(Boolean),'Resolve all sixteen local requests'),
-  row('Last Cast',Fish.every(x=>x.done),'Catch all 32 species')
+  row('Last Cast',Fish.every(x=>x.done),'Catch all 32 species'),
+  row('Looks Behind Things',Secrets.every(x=>x.done),'Find all 24 secret places'),
+  row('Treasure Hunter',(p.trailsDone||0)>=5,'Finish five treasure trails'),
+  row('The Grim',isGrim(p),'Beat '+grimNeed+' different keepers with the world set to Grim')
  ]
- return {Creatures,Landmarks,Fish,Recipes,Armour,Feats,Lore:readings(p)}
+ return {Creatures,Landmarks,Secrets,Fish,Recipes,Armour,Feats,Lore:readings(p)}
 }
-const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl']
+const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl','Violet','Treasure gold','Blood red']
 export function equipAward(p,n){
  if(!Number.isInteger(n)||n!==-1&&!catalog(p).Feats[n]?.done)return false
  book(p).award=n
@@ -63,7 +69,7 @@ export function equipAward(p,n){
 }
 const picture=(page,k,done)=>page==='Fish'?fishPic(Math.floor(k/4),k%4,done):page==='Recipes'?recipePic(k,done?'':'unknown'):
  page==='Creatures'&&k%5<3?beastPic(k%5===2?[3,1,5,3,4,2,3,4][Math.floor(k/5)]:[0,1,2,3,0,2,1,4][Math.floor(k/5)],done):
- page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod'][k],done?'':'unknown'):''
+ page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod','key','purse','smithing'][k],done?'':'unknown'):''
 export function collectionPanel({p,pane,i,save}){
  let page='Notes'
  const button=(key,text,on=false)=>`<button class="edge" data-book="${key}" aria-pressed="${on}">${text}</button>`

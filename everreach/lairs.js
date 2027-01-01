@@ -6,6 +6,7 @@
 import * as T from './three.js'
 import {horn,slab,beam,sheet,carve,lay,moving} from './carve.js'
 import {lairAt,gateAt} from './gates.js'
+import {side} from './places.js'
 import {doors} from './doors.js'
 import {haunt} from './haunts.js'
 import {calm} from './settings.js'
@@ -20,10 +21,10 @@ const worn=(u,v,[a,b],wide)=>{
 }
 // The lair's court, and the smaller one before the dungeon door.
 // Where nothing wild may stand: round the lair, and from the dungeon door out towards the town.
-export const cleared=(u,v)=>{if(u>0)return hypot(u-46,v+38)<15;const t=max(0,min(1,((u+48)*9+(v+47)*20)/481));return hypot(u+48-9*t,v+47-20*t)<12}
-export const court=(u,v)=>u>0?worn(u,v,COURT,WIDE):worn(u,v,STEP,NEAR)
+export const cleared=(k,u,v)=>{u*=side(k);if(u>0)return hypot(u-46,v+38)<15;const t=max(0,min(1,((u+48)*9+(v+47)*20)/481));return hypot(u+48-9*t,v+47-20*t)<12}
+export const court=(k,u,v)=>(u*=side(k))>0?worn(u,v,COURT,WIDE):worn(u,v,STEP,NEAR)
 // A bench to work at: put() and lathe() in the lair's own axes, resting on the slope.
-function bench(j,h,[CX,CZ],spot=lairAt){
+function bench(j,h,[CX,CZ],spot){
  const x=CX+spot[0],z=CZ+spot[1],a=spot[2],c=cos(a),d=sin(a),y=h(x,z),world=(m,n)=>[x+m*c+n*d,z+n*c-m*d]
  const low=(m,n)=>h(...world(m,n))-y
  const here=(m=0,n=0,ry=0,s=1,up=0)=>{const [X,Z]=world(m,n);j.eave=null;return j.frame(X,h(X,Z)+up,Z,a+ry,s)}
@@ -304,11 +305,11 @@ const floor_=(k,X,Z,[dark,pale,lit,motif])=>{const v=c=>new T.Color(c).toArray()
 export async function raiseLair(k,kit,j,h,C,group){
  const L=make[k];if(!L)return()=>{}
  const sculpted=await haunt(group,h,k);let live
- if(!sculpted){L.parts(kit);await breath();live=L.place({j,b:bench(j,h,C),kit,h,group})}
- await breath();const at=[C[0]+COURT[0],C[1]+COURT[1]],o=floor_(k,...at,L.floor);group.add(lay(kit,h,at,(x,z)=>court(x-C[0],z-C[1]),o))
- // The dungeon's door, on the other side of the road north.
- await breath();const D=doors[k],d=bench(j,h,C,gateAt),to=[C[0]+STEP[0],C[1]+STEP[1]];let swing
+ if(!sculpted){L.parts(kit);await breath();live=L.place({j,b:bench(j,h,C,lairAt(k)),kit,h,group})}
+ await breath();const at=[C[0]+side(k)*COURT[0],C[1]+COURT[1]],o=floor_(k,...at,L.floor);group.add(lay(kit,h,at,(x,z)=>court(k,x-C[0],z-C[1]),o))
+ // The dungeon's door, on the other side of the road north. Both are mirrored where places.js says so.
+ await breath();const D=doors[k],d=bench(j,h,C,gateAt(k)),to=[C[0]+side(k)*STEP[0],C[1]+STEP[1]];let swing
  if(!sculpted){D.parts(kit);await breath();d.here();j.put('Door');swing=D.live?.({b:d,kit,group})}
- await breath();group.add(lay(kit,h,to,(x,z)=>x<C[0]?court(x-C[0],z-C[1]):0,floor_(k,...to,[...L.floor.slice(0,3),''])))
+ await breath();group.add(lay(kit,h,to,(x,z)=>side(k)*(x-C[0])<0?court(k,x-C[0],z-C[1]):0,floor_(k,...to,[...L.floor.slice(0,3),''])))
  return (t,camera)=>{live?.(t,camera);swing?.(t,camera)}
 }
