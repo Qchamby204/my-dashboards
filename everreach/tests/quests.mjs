@@ -73,7 +73,32 @@ for(let i=0;i<8;i++){const set=()=>{fresh(i);p.zones=[0,1,2,3,4,5,6,7];p.pacts={
 for(let i=0;i<8;i++){fresh(i);p.zones=[0,1,2,3,4,5,6,7];p.scouted=['scout'+i];const pins=mapPins();for(const k of ['smith','trade','guide','cave','camp','scout','rescue','vault','wonder','pool','wood','ore','herbs','rare'])if(!pins.some(q=>q.k===k))note(land[i]+' map has no '+k)
  for(const q of pins){if(!q.n||!Number.isFinite(q.x+q.z)||zoneAt(q.x,q.z)<0){note(land[i]+' bad marker '+q.k);continue}if(q.follow||q.k==='goal'||zoneAt(q.x,q.z)!==i)continue
   guideTo(q);const to=nextTask()[2];if(!to){note(q.n+': marker leads nowhere');continue}const s=validSpot(to);if(Math.hypot(s.x-to.x,s.z-to.z)>4.5)note(land[i]+' '+q.n+' cannot be reached');p.x=s.x;p.z=s.z;arrive();if(p.pin)note(land[i]+' '+q.n+' never arrives')}}
+// The gold marker always leads somewhere: after every chapter, at every level, with the side quest open or done.
+const blank=what=>{const [n,line,to]=nextTask();if(!to)note(what+': the marker is blank, "'+n+' · '+line+'"');if(/undefined|NaN|null/.test(n+line))note(what+': '+n+line);return [n,line,to]}
+for(let i=0;i<8;i++)for(const lv of [levels[i],levels[i]+3,levels[i+1]-1,levels[i+1],60])for(const done of [0,1]){
+ fresh(i);p.level=Math.min(60,lv);for(let j=i+1;j<8;j++)p.progress[j]=0;p.completed=[];p.contracts=[];if(done)p.contracts[i]={step:5,count:0};untrack(p);const what=land[i]+' level '+lv+(done?' side quest done':'')
+ const {1:line}=blank(what),next=p.progress.findIndex(n=>n<8);p.bosses=[i];const {2:to}=blank(what+' keeper beaten');if(next>=0&&p.level>=levels[next]&&zoneAt(to.x,to.z)!==next)note(what+': should lead to '+land[next]+', says '+line)
+ for(const e of entities)if(e.i===i&&e.enemy)e.wait=t+20;blank(what+' with every beast down');p.progress[i]=i?0:8;blank(what+' at the start')
+}
+// Every row says what it pays, and the numbers are the ones paid.
+for(let i=0;i<8;i++){fresh(i);p.standing={[i]:{credit:15}};p.pacts={active:-1,paths:{0:0,1:2}};p.progress[i?i-1:1]=4
+ for(const q of questList())if(q.kind!=='story'&&!q.pays||/undefined|NaN/.test(q.pays))note(land[i]+' '+q.kind+' shows no reward: '+q.pays)
+ p.progress[i]=5;if(!questList()[0].pays.includes(tints[i].name))note(land[i]+' chapter reward: '+questList()[0].pays)
+ p.level=20;p.xp=0;const pays=q=>q.pays.match(/[\\d,]+ gold/)[0],side=questList().find(q=>q.kind==='side'&&q.at===i),g=p.gold,x=p.xp,ev=contract(p,i);p.contracts=[];p.contracts[i]={step:ev.step,count:ev.goal-1};objective(i,ev.event);if(pays(side)!==p.gold-g+' gold'||!side.pays.startsWith((p.xp-x).toLocaleString('en')+' XP'))note(land[i]+' side quest shows '+side.pays+' and pays '+(p.xp-x)+' XP, '+(p.gold-g))}
+// People with something to say carry a mark, and talking to them opens it.
+for(let n=0;n<16;n++){const i=n>>1;fresh(i);const who=entities.find(e=>e.i===i&&e.name===requests[n].speaker);p.bounties=[];bounties(p,i);p.bounties[i]=p.bounties[i].filter(b=>b.type!=='parcel');who.away=false
+ if(!hasNews(who)){note(who.name+' has a request and no mark');continue}if(!mapPins().some(q=>q.news&&q.n===who.name))note(who.name+' has no mark on the map')
+ opened.length=0;looting=who;p.x=who.x+1;p.z=who.z;interact();if(opened[0]!=='Requests')note(who.name+' opens '+opened[0])
+ opened.length=0;looting=who;interact();if(opened[0]==='Requests')note(who.name+' never goes back to other business')
+ track(p,'request',n);if(hasNews(who))note(who.name+' still marked once accepted');p.requests.answers[n]=0;untrack(p);const g=entities.find(e=>e.i===i&&e.poi==='guide');p.contracts=[];p.contracts[i]={step:5,count:0};p.bosses=[i]
+ if(!hasNews(g)){note(g.name+' has news and no mark');continue}p.x=g.x+1;p.z=g.z;if(waitsOn(g)){looting=g;interact()}opened.length=0;looting=g;interact();if(opened[0]!=='Requests'||p.requests.active!==n)note(g.name+' does not tell the news of '+n+', opens '+opened[0]+', follows '+p.requests.active+', waits '+waitsOn(g)+storyTask(i));p.requests.visits[n]=true;untrack(p);p.requests.visits[n^1]=true;if(hasNews(g))note(g.name+' stays marked with nothing to say')}
+// Hunt this: every named weapon the hero could win now leads to its keeper, or to the right page.
+for(const id of families)for(const lv of [1,20,60]){fresh(0);p.level=lv;p.shadowed=lv===60;p.collection={};const a=arsenal[id],q=armHunt(p,id);if(!q){if(lv>=(a.region==null?60:levels[a.region]))note(id+' cannot be hunted at '+lv);continue}
+ opened.length=0;huntArm(q,armName(id,p.cls));if(q.mode){if(opened[0]!=='Journey')note(id+' opens '+opened[0])}else{const [n,line,to]=nextTask();if(!to||n!==armName(id,p.cls)||!line.startsWith('Defeat'))note(id+' leads to '+n+' '+line)}
+ p.collection['weapon-3-0-'+id]={};if(armHunt(p,id))note(id+' is hunted after it was found')}
+// Supplies for an upgrade are announced once.
+{fresh(0);p.gear={};p.gear.head={slot:'head',rarity:1,level:1,ilvl:1,name:'Cap',tier:0};const said=[];notify=m=>said.push(m);able=null;upgradesReady();const u=upgrade(p,p.gear.head);for(const [k,g,c] of u.cost)add(p,k,g,c);upgradesReady();upgradesReady();if(said.length!==1||!/Cap to \\+1/.test(said[0]))note('upgrade line: '+said.join(' | '))}
 console.log(bad.length?bad.join('\\n'):'Every side quest, bounty, request, companion story and town job can be followed to its end');assert.equal(bad.length,0)
 `
-const extra="import {dispatch} from '"+base+"requests.js';import {resolveBond} from '"+base+"pacts.js';import {townAction} from '"+base+"standing.js';"
+const extra="import {dispatch} from '"+base+"requests.js';import {resolveBond} from '"+base+"pacts.js';import {townAction} from '"+base+"standing.js';import {add} from '"+base+"skills.js';import {families,armHunt} from '"+base+"families.js';"
 try{await import('data:text/javascript;base64,'+Buffer.from(extra+code.slice(0,start)+tests+code.slice(start)+run).toString('base64'))}catch(err){console.error(err.name,err.message,err.stack.replace(/data:text\/javascript;base64,[^:]+:/g,'game:').slice(-900));process.exitCode=1}

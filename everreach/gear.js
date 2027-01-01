@@ -10,9 +10,9 @@ import {tints,owns,setTint,withTint,wearable} from './tints.js';
 import {hideable,isHidden,setHidden,styled,lender,weaponSets,setWeapon,foundOf,wearLook} from './wardrobe.js';
 import {bestOmen} from './omens.js';
 import {troves,wornOf,gradeOf,share,roadFirst} from './troves.js';
-import {arsenal,families,armName,hasArm,armPlace,armWhere} from './families.js';
+import {arsenal,families,armName,hasArm,armPlace,armWhere,armHunt} from './families.js';
 import {levels} from './lore.js';
-import {wornCape,capeName,goods,kinds,have} from './skills.js';
+import {wornCape,capeName,goods,kinds,have,add,salvage,pooled,listed as goodsText} from './skills.js';
 import {lump,uses} from './workshop.js';
 import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
@@ -307,6 +307,11 @@ export function sell(p,i){
   p.inventory.splice(j,1);const n=price(i);p.gold+=n;delete i.fresh;
   p.sold=[i,...Array.isArray(p.sold)?p.sold:[]].slice(0,shelf);return n;
 }
+// Breaks one piece from the bag into supplies. Answers what came out, or nothing for a piece that stays whole.
+export function breakUp(p,i){
+  const at=p.inventory.indexOf(i);if(at<0||i.kept||treasured(i))return null;
+  const parts=salvage(p,i);p.inventory.splice(at,1);for(const {0:k,1:g,2:n} of parts)add(p,k,g,n);return parts
+}
 export const spares=p=>p.inventory.filter(i=>!i.kept&&i.rarity<2&&gain(p,i)<=0);
 export function cell(p,i,id,{active=false,foot='',dim=false}={}){
   const d=gain(p,i),hint=(i.name+', '+label(i)+(d>0?', '+d+' better than yours':'')+(i.kept?', locked':'')).replaceAll('"','');
@@ -320,11 +325,11 @@ export function details(p,i,worn=p.gear[i.slot]){
 export const heading=(p,i)=>'<div class="g-row g-detail" style="--tone:'+rareColour[i.rarity]+'">'+row(p,i,i.slot)+'</div>';
 export {gold,pane,button};
 const sorts={new:'Newest',best:'Strongest',type:'By slot'};
-export function gearPanel(el,p,tab,onChange){
+export function gearPanel(el,p,tab,onChange,hunt){
   const root=document.createElement('div');
   root.className='gear g-'+tab.toLowerCase(); el.replaceChildren(root);
   const pose={yaw:-.32};
-  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.level<60&&roadFirst.filter(id=>levels[troves[id].region]<=Math.max(p.level,levels[1])).pop()||p.maxTier,confirm='',filter='',book=false,armoury=false,wardrobe=false,family=p.gear.weapon?.arm||families.find(id=>!hasArm(p,id))||families[0];
+  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.level<60&&roadFirst.filter(id=>levels[troves[id].region]<=Math.max(p.level,levels[1])).pop()||p.maxTier,confirm='',said='',filter='',book=false,armoury=false,wardrobe=false,family=p.gear.weapon?.arm||families.find(id=>!hasArm(p,id))||families[0];
   const order=()=>sorts[p.bagSort]?p.bagSort:'new';
   const listed=()=>{
     const all=p.inventory.map((i,j)=>({i,j})).filter(({i})=>!filter||(filter==='better'?gain(p,i)>0:i.slot===filter)).reverse(),by=order();
@@ -369,11 +374,12 @@ export function gearPanel(el,p,tab,onChange){
     const left='<div class="g-tools">'+(tab==='Sets'?doors('armoury'):button('shut','Back')+'<h4>Armoury</h4>')+'<small>'+ownedArms()+' of '+families.length+' found</small></div>'+
       families.map(id=>{const f=arsenal[id],has=hasArm(p,id),l=f.region==null?60:levels[f.region];
         return button('family:'+id,glyph(p,armed(id),'weapon')+'<span class="g-txt"><strong style="color:'+f.tint+'">'+armName(id,p.cls)+'</strong><small>'+f.n+' · '+armPlace(id)+'</small></span>'+(p.gear.weapon?.arm===id?'<small>Equipped</small>':has?ico('check'):p.level<l?ico('lock'):''),'g-row '+(id===family?'active':''))}).join('');
-    const right='<div class="g-collection"><h4 style="color:'+a.tint+'">'+armName(family,p.cls)+'</h4>'+studio(armName(family,p.cls),'','','Preview',a.tint)+'</div>'+
+    const right='<div class="g-collection"><h4 style="color:'+a.tint+'">'+armName(family,p.cls)+'</h4>'+huntFor(family)+studio(armName(family,p.cls),'','','Preview',a.tint)+'</div>'+
       '<p class="g-power">'+a.power.t+'</p><p>'+armWhere(family)+'</p><p>'+(held?'You are carrying it now.':hasArm(p,family)?'Found. You can wear its look on any weapon.':(p.level<low?'Opens at level '+low+'.':'Not found yet.')+(lentLook(family)?' Your '+a.n+' armour already lets you use its look.':''))+'</p>'+
       (p.gear.weapon&&(hasArm(p,family)||lentLook(family))?'<div class="g-actions">'+(look(p).weapon.arm===family?'<small>On your hero now</small>':button('wield:'+family,'Use this look'))+'</div>':'');
     return pane(left,right);
   }
+  const huntFor=id=>{const q=hunt&&armHunt(p,id);return q?'<div class="g-actions">'+button('hunt:'+id,'Hunt this','primary')+'</div>':''};
   const lentLook=id=>weaponSets(p).includes(id);
   const pageSize=60;
   const spareTier=i=>(i.tier||i.suit)&&[...p.inventory,...Object.values(p.gear)].filter(o=>o.tier===i.tier&&o.suit===i.suit&&o.slot===i.slot).length>1;
@@ -388,14 +394,14 @@ export function gearPanel(el,p,tab,onChange){
     const old=stats(p);
     const test=i=>stats({...p,gear:{...p.gear,[i.slot]:i}});
     const headings=button('worn','Equipped',!bag&&!supplies?'active':'')+button('bag','Bag ('+p.inventory.length+')',bag?'active':'')+button('supplies','Supplies',supplies?'active':'');
-    let left='<div class="g-tools">'+headings+gold(p.gold)+'</div>';
+    let left='<div class="g-tools">'+headings+gold(p.gold)+'</div>'+(said?'<p class="g-say" role="status">'+said+'</p>':'');
     if(supplies)return showSupplies(left);
     if(pick?.fresh)delete pick.fresh;
     if(bag){
       const better=p.inventory.filter(i=>gain(p,i)>0).length,best=bestPicks(p).length;
       if(!p.inventory.length)left+='<p>Your bag is empty. Hunt creatures, find a chest or visit a market to collect equipment.</p>';
       else left+='<div class="g-chips">'+button('filter:','All',filter?'':'active')+button('filter:better','Better · '+better,filter==='better'?'active':'',!better)+slots.filter(s=>p.inventory.some(i=>i.slot===s)).map(s=>button('filter:'+s,ico(s),filter===s?'active':'',false,cap(s)+' only')).join('')+'</div>'+
-        '<div class="g-actions g-order">'+button('wearbest',best?'Wear best · '+best:'Wearing your best',best?'primary':'',!best)+button('sort',sorts[order()],'',false,'Sorted: '+sorts[order()]+'. Change the order')+'</div>';
+        '<div class="g-actions g-order">'+button('wearbest',best?'Wear best · '+best:'Wearing your best',best?'primary':'',!best)+button('sort',sorts[order()],'',false,'Sorted: '+sorts[order()]+'. Change the order')+'<button type="button" data-act="Market">Market</button></div>';
       const list=listed(),page=Math.max(0,Math.floor(list.findIndex(o=>o.j===sel)/pageSize));
       if(list.length>pageSize)left+='<div class="g-actions">'+button('page:'+(page-1),'Back','',page===0)+button('page:'+(page+1),'More','',(page+1)*pageSize>=list.length)+'</div>';
       left+='<div class="g-grid">'+list.slice(page*pageSize,(page+1)*pageSize).map(({i,j})=>cell(p,i,'item:'+j,{active:sel===j})).join('')+'</div>';
@@ -410,7 +416,8 @@ export function gearPanel(el,p,tab,onChange){
     if(pick){
       right='<div class="g-row g-detail" style="--tone:'+rareColour[pick.rarity]+'">'+row(p,pick,slot)+'</div>';
       if(bag){
-        right+='<div class="g-actions">'+button('equip','Equip','primary')+button('keep',ico('lock')+(pick.kept?'Unlock':'Lock'),pick.kept?'active':'',false,pick.kept?'Unlock, so it can be sold':'Lock, so it is never sold')+(pick.kept?'':treasured(pick)?'<small class="g-gold">'+(pick.look?'One of a kind':'Legendary')+' · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm ':'')+(spareTier(pick)?'Melt · 2 marks + ':confirm==='sell'?'sale ':'Sell ')+gold(price(pick))))+'</div>';
+        right+='<div class="g-actions">'+button('equip','Equip','primary')+button('keep',ico('lock')+(pick.kept?'Unlock':'Lock'),pick.kept?'active':'',false,pick.kept?'Unlock, so it can be sold':'Lock, so it is never sold')+(pick.kept?'':treasured(pick)?'<small class="g-gold">'+(pick.look?'One of a kind':'Legendary')+' · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm ':'')+(spareTier(pick)?'Melt · 2 marks + ':confirm==='sell'?'sale ':'Sell ')+gold(price(pick)))+(spareTier(pick)?'':button('break',confirm==='break'?'Confirm break down':'Break down')))+'</div>';
+        if(!pick.kept&&!treasured(pick)&&!spareTier(pick))right+='<p>Breaks down into '+goodsText(salvage(p,pick))+'.</p>';
         right+='<p>Replaces '+(equipped?equipped.name+' · iLvl '+equipped.ilvl:'an empty slot')+'</p>';
       }else right+='<div class="g-actions">'+button('style','Appearance'+(wearable.includes(slot)?' and dyes':'')+(p.transmog[slot]||p.dyed?.[slot]!=null?' · Active':''))+(pick.look||pick.relic?'':'<button type="button" data-act="upgrade-'+slot+'">Upgrade</button>')+'</div>';
     }else right+='<div class="g-row g-detail">'+(bag?classGlyph(p):glyph(p,null,slot))+'<h4>'+(bag?'Character stats':cap(slot)+' · Empty')+'</h4></div>';
@@ -433,7 +440,7 @@ export function gearPanel(el,p,tab,onChange){
     if(bag&&!filter){
       const extra=spares(p);
       if(extra.length>1){
-        right+='<p>Sell '+extra.length+' common or uncommon items no stronger than your worn gear. Locked items stay.</p>'+button('clear',(confirm==='clear'?'Confirm sale ':'Sell spares ')+gold(extra.reduce((sum,i)=>sum+price(i),0)));
+        right+='<p>Sell or break down '+extra.length+' common or uncommon items no stronger than your worn gear. Locked items stay.</p>'+'<div class="g-actions">'+button('clear',(confirm==='clear'?'Confirm sale ':'Sell spares ')+gold(extra.reduce((sum,i)=>sum+price(i),0)))+button('breakall',confirm==='breakall'?'Confirm break down':'Break down spares')+'</div><p>Breaking them all gives '+goodsText(pooled(extra.map(i=>salvage(p,i))))+'.</p>';
       }
     }
     if(slot==='weapon')right+='<div class="g-actions">'+button('armoury','Every weapon · '+ownedArms()+' of '+families.length+' found')+'</div>';
@@ -553,7 +560,7 @@ export function gearPanel(el,p,tab,onChange){
   root.onclick=e=>{
     const b=e.target.closest('button[data-gear-action]');if(!b||b.disabled)return;
     const action=b.dataset.gearAction,[cmd,arg]=action.split(':');
-    let save=false,keep=false,next='';
+    let save=false,keep=false,next='',word='';
     switch(cmd){
       case 'worn': filter='';bag=supplies=false;appearance=false;break;
       case 'supplies': bag=false;supplies=true;appearance=false;break;
@@ -585,6 +592,14 @@ export function gearPanel(el,p,tab,onChange){
         if(spareTier(i)){p.marks=(p.marks||0)+2;p.gold+=price(i);p.inventory.splice(sel,1)}else sell(p,i);
         if(filter&&!listed().length)filter='';
         const left=listed();sel=left[Math.min(at,left.length-1)]?.j??-1;save=true;break}
+      case 'break':case 'breakall':{
+        const all=cmd==='breakall',list=all?spares(p):[p.inventory[sel]].filter(i=>i&&!spareTier(i));
+        if(!bag||!list.length||list.some(i=>i.kept||treasured(i)))return;
+        if(confirm!==cmd&&(all||list[0].rarity>=2)){next=cmd;keep=true;break}
+        const at=listed().findIndex(o=>o.j===sel);word='You got '+goodsText(pooled(list.map(i=>breakUp(p,i))))+'.';
+        if(filter&&!listed().length)filter='';
+        const left=listed();sel=left[Math.min(all?0:at,left.length-1)]?.j??-1;save=true;break}
+      case 'hunt':return hunt?.(armHunt(p,arg),armName(arg,p.cls));
       case 'clear':
         if(confirm!=='clear'){next='clear';keep=true;break}
         for(const i of spares(p))sell(p,i);
@@ -626,7 +641,7 @@ export function gearPanel(el,p,tab,onChange){
       case 'reset':if(confirm==='reset'){p.talents.fill(0);save=true}else next='reset';break;
       case 'point':if(talentState(p,+arg).open){p.talents[+arg]++;save=keep=true}break;
     }
-    confirm=next;draw(save,keep);
+    confirm=next;said=word;draw(save,keep);
     if(['inspect','sort','filter','bag','worn','page','armoury','armour','shut','wardrobe','wearset'].includes(cmd)||(['clear','wearbest'].includes(cmd)&&save))markProgress();
   };
   draw();

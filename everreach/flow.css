@@ -23,3 +23,15 @@
 .mapList canvas{width:28px;height:28px}.mapList b{display:block;font-size:15px}.mapList small{display:block;font-size:13px;opacity:.85}.mapList em{font-style:normal;color:#ffe0a0;font-size:14px}
 .maze{background:#171019}.maze svg{display:block;width:100%;height:100%;max-height:72vh}
 @media(orientation:portrait){.landmap{grid-template-columns:minmax(0,1fr);height:auto}.landmap .mapBox{height:min(46vh,420px)}.landmap .maze{height:58vh}.landmap .flow{overflow:visible}}
+
+.quest .pays{grid-column:2/-1;color:#bfe6b4;font-size:13.5px}.quest .pays span{color:#e3c687}
+.gear .g-order button{padding-inline:8px}
+#nav .tabs .count{margin-left:3px}
+/* Five tabs, and the three pages of the hero under the first. */
+#nav .sub{display:flex;gap:6px}
+#nav .sub button:not(.round){padding:6px 12px;min-height:36px;font:600 14px Inter,sans-serif;border:1px solid #6f7f8d66;border-radius:18px;color:#c3cfda}
+#nav .sub button.active:not(.round){border-color:#dcb566;background:#1c3a52;color:#ffeab7;box-shadow:none}
+@media(orientation:portrait){
+ #nav{flex-wrap:wrap}#nav .sub{order:3;flex:1 0 100%}#nav .sub button:not(.round){flex:1}
+ #nav .tabs{gap:0;justify-content:space-between}#nav .tabs button:not(.round){padding-inline:3px;font-size:13.5px;flex:1 0 auto;min-height:44px}
+}

@@ -27,6 +27,11 @@ export function stamp(c,kind,x,y,size,{on=false,plain=false}={}){
  if(!plain){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=on?'#fff6d2':'#0b1a2af0';c.fill();c.lineWidth=max(1.5,size*.07);c.strokeStyle=on?'#ffcf58':hues[kind]||'#cba967';c.stroke()}
  const s=size*(plain?.95:.6)/24;c.save();c.translate(x-12*s,y-12*s);c.scale(s,s);c.fillStyle=on?'#7a4300':hues[kind]||'#fff';c.fill(path(kind),'evenodd');c.restore()
 }
+// The gold mark over anyone with a quest or news, on the round map and on the map of the land.
+export function hail(c,x,y,size){
+ const r=size*.34;c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#ffd24a';c.fill();c.lineWidth=max(1.2,r*.22);c.strokeStyle='#3a2405';c.stroke()
+ c.fillStyle='#3a2405';c.beginPath();c.roundRect?.(x-r*.17,y-r*.66,r*.34,r*.76,r*.15);c.rect(x-r*.17,y+r*.28,r*.34,r*.32);c.fill()
+}
 let hidden=new Set()
 // host: p, pane, pins() for all lands, goal {x,z,n}|null, distance text, guide(pin), travel(i), world(), known(i)
 export function landPanel(h){
@@ -51,7 +56,7 @@ export function landPanel(h){
   const g=h.goal
   if(g){c.setLineDash([2,8]);c.lineCap='round';c.lineWidth=3.5;c.strokeStyle='#fff3b0';c.beginPath();c.moveTo(X(p.x),Y(p.z));c.lineTo(X(g.x),Y(g.z));c.stroke();c.setLineDash([])}
   const size=min(30,max(19,15+v.k*2.6)),words=[],said=[],list=shown().sort((a,b)=>(a===pick)-(b===pick)||(a.k==='goal')-(b.k==='goal'))
-  for(const q of list){const x=X(q.x),y=Y(q.z);if(x<-20||y<-20||x>w+20||y>t+20)continue;stamp(c,q.k,x,y,q===pick||q.k==='goal'?size*1.22:size,{on:q===pick});words.unshift([q,x,y+size*.5+13])}
+  for(const q of list){const x=X(q.x),y=Y(q.z);if(x<-20||y<-20||x>w+20||y>t+20)continue;stamp(c,q.k,x,y,q===pick||q.k==='goal'?size*1.22:size,{on:q===pick});if(q.news)hail(c,x+size*.42,y-size*.42,size);words.unshift([q,x,y+size*.5+13])}
   if(pick?.k==='pin'&&!all.includes(pick))stamp(c,'pin',X(pick.x),Y(pick.z),size*1.2,{on:true})
   const x=X(p.x),y=Y(p.z),a=Math.PI-(p.angle||0);c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#45dcff';c.strokeStyle='#fff';c.lineWidth=2.4;c.lineJoin='round';const s=.95;c.scale(s,s);c.translate(-12,-12);c.stroke(path('you'));c.fill(path('you'));c.restore()
   // Names fit in where there is room, the chosen one first.
@@ -66,8 +71,8 @@ export function landPanel(h){
  }
  function rows(){
   const near=shown().filter(q=>zoneAt(q.x,q.z)===land_).sort((a,b)=>far(a)-far(b))
-  list.innerHTML=near.map(q=>'<button class="tile" data-map="p:'+all.indexOf(q)+'"><canvas width="52" height="52" data-k="'+q.k+'"></canvas><span><b>'+q.n+'</b><small>'+(q.s||'')+'</small></span><em>'+far(q)+' m</em></button>').join('')
-  for(const e of list.querySelectorAll('canvas'))stamp(e.getContext('2d'),e.dataset.k,26,26,48)
+  list.innerHTML=near.map(q=>'<button class="tile" data-map="p:'+all.indexOf(q)+'"><canvas width="52" height="52" data-k="'+q.k+'"'+(q.news?' data-news="1"':'')+'></canvas><span><b>'+q.n+'</b><small>'+(q.s||'')+'</small></span><em>'+far(q)+' m</em></button>').join('')
+  for(const e of list.querySelectorAll('canvas')){const g=e.getContext('2d');stamp(g,e.dataset.k,26,26,48);if(e.dataset.news)hail(g,41,12,32)}
  }
  function choose(q,show){pick=q;if(q&&show){v.x=q.x;v.z=q.z;v.k=max(v.k,3)}tell();later()}
  const at=e=>{const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}

@@ -1,6 +1,6 @@
 import {track,untrack,following,pinned} from './trail.js'
 import {afterCellar,courierStep,usable,nextLesson,direction,resumeStory,resumeButton} from './opening.js'
-import {standing,standingPanel,townGoal,townUse,credit,townPrice} from './standing.js'
+import {standing,standingPanel,townGoal,townUse,credit,townPrice,jobPay} from './standing.js'
 import {jobs as townJobs} from './townjobs.js'
 import {landPanel,mazePanel} from './atlas.js'
 import {marketPanel,inTown} from './market.js'
@@ -11,12 +11,13 @@ import {forage} from './forage.js'
 import {activityGrid,pic} from './panelart.js'
 import {collectionPanel,encounter} from './collections.js'
 import {bank,canCast,fishingGoal,fishingPanel} from './fishing.js'
-import {choice as settled,errand,requestsPanel,requestUse} from './requests.js'
+import {choice as settled,errand,requestsPanel,requestUse,requestPay} from './requests.js'
 import {requests} from './requesttext.js'
 import {stories} from './bondtext.js'
+import {moves as bondMoves} from './bondmoves.js'
 import {tradeGoal,dose,ration,recipes,plots} from './trades.js'
 import {showCape} from './wardrobe.js'
-import {owned,skin,eat,train,base as worthOf,goods as grown,craft,mastered,capeName,capePerk,ids as skillIds} from './skills.js'
+import {owned,skin,eat,train,upgrade,base as worthOf,goods as grown,craft,mastered,capeName,capePerk,ids as skillIds} from './skills.js'
 import {raiseNodes,nodeModel,Harvest,groves} from './harvest.js'
 import {workshopPanel} from './workshop.js'
 import {capeClock} from './skillcape.js'
@@ -149,7 +150,7 @@ const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zo
 // Trees, seams, beds and pools, and what the screen says about them. Every find passes through `on`.
 const harvest=new Harvest({get p(){return p},get t(){return t},get scene(){return scene},get model(){return model},ground,remove,
  shore:q=>poolAt(q.x,q.z)<2.3,busy:()=>t<aggro||!!death||!!held()||!!run,say:msg=>notify(msg,2600),
- sound:(name,at)=>playSound(name,at||p),on:(r,j)=>{toil.gain(j.skill,r,{g:j.g});if(r.up||r.heart)save()},
+ sound:(name,at)=>playSound(name,at||p),on:(r,j)=>{toil.gain(j.skill,r,{g:j.g});stocked=true;if(r.up||r.heart)save()},
  show:e=>{removeUnit(e);if(near.includes(e)&&!showUnit(e))near=near.filter(o=>o!==e)},
  walk:(e,dt,stop)=>{const moved=chase(p,e,6.6,dt,stop);p.angle=Math.atan2(e.x-p.x,e.z-p.z);return moved}})
 const toil=new Toil({get p(){return p},get t(){return t},get el(){return $('#craft')},float:(...a)=>floatAt(p,...a),announce,sound,
@@ -184,7 +185,7 @@ function save(){
  let data
  if(run)data={...p,...run.home,hp:Math.max(1,Math.min(p.hp,st.maxHp))}
  const result=writeHero(store,heroes,p,data)
- if(result==='failed'){if(persist)notify('This browser could not save. Keep this tab open and use Back up heroes in the Menu.',7000);persist=false}
+ if(result==='failed'){if(persist)notify('This browser could not save. Keep this tab open and use Back up heroes under More.',7000);persist=false}
  else if(result==='saved')persist=true
  else taken=true
 }
@@ -879,7 +880,7 @@ const nearestOf=arr=>arr.sort((a,b)=>dist(p,a)-dist(p,b))[0]
 // The one thing the hero has chosen to follow, in whichever land it lies. Nothing chosen means the story.
 function followed(i=here()){
  if(run)return
- const pin=pinned(p);if(pin){const who=pin.key&&entities.find(e=>e.key===pin.key&&!e.away);return [pin.n,'Your marker',who||pin]}
+ const pin=pinned(p);if(pin){const who=pin.key&&entities.find(e=>e.key===pin.key&&!e.away);return [pin.n,pin.say||'Your marker',who||pin]}
  const living_=entities.filter(b=>b.i===i&&!b.dead&&!b.wait&&!b.event)
  const other=tradeGoal(p,i,living_,nearestOf)||fishingGoal(p)||errand(p,entities)||bondGoal(p,entities)||townGoal(p,entities,lodging,living.fest)
  if(other)return other
@@ -902,33 +903,70 @@ const tracking=(kind,id,at)=>kind==='bounty'&&p.trackBounty===id&&(p.trackAt??at
 const nextTask=(i=here())=>followed(i)||storyTask(i)
 function storyTask(i=here()){
  const n=p.progress[i],a=entities.filter(b=>b.i===i&&!b.dead&&!b.wait&&!b.event),nearest=nearestOf
- const q=contract(p,i)
+ // With every beast down for the moment, the marker waits where the next one returns.
+ const prey=()=>standingOr(entities.filter(b=>b.i===i&&b.enemy&&!b.dead&&!b.event&&b.name===beasts[i]),b=>!b.wait)
  if(i===0&&!p.trial&&n<8)return courierStep(p,valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.pack))||nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k)))
- if(p.trial)return ['The eight orders','Tier '+p.maxTier+' · Open Challenges',null]
+ if(p.trial)return tierHunt('The eight orders')
  const trailTo=ninthAt(p),scene=(tales[i]&&n<8||trailTo===i)&&tale.task(i)
- if(scene)return [tale.bookAt(i)===ninth?ninthName:chapter[i],scene.line,scene.to==='guide'||scene.to==='cave'?a.find(b=>b.poi===scene.to):scene.to==='beast'?nearest(a.filter(b=>b.enemy&&b.name===beasts[i])):scene.to]
- if(n<3)return [chapter[i],'Defeat '+plural(i)+' · '+n+'/3',nearest(a.filter(b=>b.enemy&&b.name===beasts[i]))]
+ if(scene)return [tale.bookAt(i)===ninth?ninthName:chapter[i],scene.line,scene.to==='guide'||scene.to==='cave'?a.find(b=>b.poi===scene.to):scene.to==='beast'?prey():scene.to]
+ if(n<3)return [chapter[i],'Defeat '+plural(i)+' · '+n+'/3',prey()]
  if(n<6)return ['Recovered traces',finds[i]+' · '+(n-3)+'/3',nearest(a.filter(b=>b.poi==='find'))]
  if(n===6)return ['The courier’s word','Speak to '+courier[i],a.find(b=>b.poi==='guide')]
  if(n===7)return ['At the cave','Defeat the Warden or clear '+ruins[i],a.find(b=>b.poi==='cave')]
  if(trailTo!=null)return [ninthName,(trailTo?'Follow the trail to ':'Return to ')+land[trailTo],pos(trailTo)]
- const east=i===0&&afterCellar(p,pos(1));if(east&&(p.level>=8&&p.level<16||p.level<7))return east
+ const east=i===0&&afterCellar(p,pos(1));if(east&&p.level<16)return east
  if((p.level<60||p.maxTier>=i+1)&&!p.bosses.includes(i)&&p.level>=levels[i+1]-1)return ['Keeper hunt','Defeat '+keepers[i],a.find(b=>b.boss)]
- if(p.level===60)return ['Eight orders','Open Challenges for tier '+p.maxTier+' gear',null]
- if(!q.done)return [q.name,'Track this side quest in the journal',null]
- const j=p.progress.findIndex(n=>n<8)
- return j<0?['The last ascent','Reach level 60',null]:[land[j]+' · Level '+levels[j],'Reach the next region',pos(j)]
+ const j=p.progress.findIndex(n=>n<8),next=j<0?60:levels[j]
+ if(j>=0&&p.level>=next)return [land[j]+' · Level '+next,'Reach the next region',pos(j)]
+ if(p.level===60)return tierHunt('Eight orders')
+ // Too early to move on: the work of this land leads the way there.
+ const work=[!contract(p,i).done&&sideTask(i),...bounties(p,i).map(b=>bountyTask(b))].find(w=>w&&w[2])||['','Hunt '+plural(i),prey()]
+ return [j<0?'The last ascent · Level 60':land[j]+' · Level '+next,'Until then: '+work[1],work[2]]
+}
+// At 60 the keeper of the highest open tier is the one to hunt outdoors.
+const tierHunt=title=>{const e=entities.find(e=>e.boss&&e.i===p.maxTier-1);return [title,'Defeat '+keepers[p.maxTier-1]+' or open Challenges for tier '+p.maxTier+' gear'+back(e),e]}
+// Who has a quest or news for the hero. They carry a gold mark until it is heard.
+let news=new Set(),newsAt=0
+const unheard=i=>[i*2,i*2+1].find(n=>settled(p,n)&&!p.requests?.visits?.[n])
+const asking=e=>e.folk?[e.i*2,e.i*2+1].find(n=>requests[n]?.speaker===e.name&&!settled(p,n)&&!p.requests?.visits?.[n]&&p.requests?.active!==n):undefined
+const waitsOn=e=>storyTask(e.i)[2]===e||p.bounties?.some?.(l=>l?.some?.(b=>b.type==='parcel'&&b.to===e.i))||(p.contracts?.[e.i]||e.i===here())&&!contract(p,e.i).done&&contract(p,e.i).event==='courier'
+function hasNews(e){
+ if(run||e.dead||e.wait||e.away||e.enemy||e.ally||e.prop||e.poi!=='guide'&&!e.folk)return false
+ // The first steps of the story come before anyone else's errands.
+ if(e.i===0&&!p.trial&&p.progress[0]<3)return storyTask(0)[2]===e
+ return e.poi==='guide'?!!waitsOn(e)||unheard(e.i)!=null:asking(e)!=null||storyTask(e.i)[2]===e
+}
+// Talking to them opens what they have to say. Somebody who also trades does so the next time.
+const asked=new Set()
+function hearOut(e){
+ const n=e.poi==='guide'?waitsOn(e)?null:unheard(e.i):asked.has(p.id+e.name)||!hasNews(e)?null:asking(e)
+ if(n==null)return false
+ if(e.poi==='guide')track(p,'request',n);else asked.add(p.id+e.name)
+ looting=null;display('use',false);openPanel('Requests',{first:n});return true
+}
+// One line the first time supplies reach the next upgrade of something worn.
+let able=null,stocked=false
+function upgradesReady(){
+ const list=Object.values(p.gear).filter(i=>i&&upgrade(p,i).ready),key=i=>i.slot+i.name+(i.plus||0)
+ if(able?.p!==p){able={p,told:new Set(list.map(key))};return}
+ const fresh=list.filter(i=>!able.told.has(key(i)));for(const i of fresh)able.told.add(key(i))
+ const {0:i}=fresh;if(i)notify('You have enough to upgrade '+i.name+' to +'+((i.plus||0)+1)+(fresh.length>1?' and '+(fresh.length-1)+' more':'')+'. Open Skills to do it.',4600)
 }
 const plural=i=>i===0?'Briarwolves':beasts[i]+'s'
 // Bounties pay the moment they are finished. A new one takes the place.
 let bountyRegion=-1
+// What each kind of quest pays. The journal shows the same numbers.
+const bountyPay=b=>{const at=bountyLevel(p,b.i,levels);return {xp:need(at)*bountyShare[b.type],gold:at*5+15}}
+const sidePay=(i,final)=>({xp:need(Math.min(p.level,levels[i+1]-1))*(final?.34:.088),gold:levels[i]*4+5})
+const chapterPay=i=>({xp:need(p.level)*.82,gold:30+levels[i]})
+const payText=(pay,...extra)=>[p.level<60&&pay?.xp?Math.round(pay.xp*(p.fast?4:1)).toLocaleString('en')+' XP':'',pay?.gold?Math.round(pay.gold)+' gold':'',...extra].filter(Boolean).join(' · ')
 function bounty(event,i=here()){
  if(run&&!['delve','break'].includes(event.type))return
  const done=bountyEvent(p,event,run?run.i:i)
  for(const b of done){
   credit(p,b.i)
-  const at=bountyLevel(p,b.i,levels),[name]=bountyText(b,words)
-  earn(need(at)*bountyShare[b.type],at*5+15);if(p.level===60)addMarks(1)
+  const {0:name}=bountyText(b,words)
+  const pay=bountyPay(b);earn(pay.xp,pay.gold);if(p.level===60)addMarks(1)
   for(const e of entities)if(e.poi==='herb'&&b.type==='gather'&&e.i===b.i)e.dead=true
   sound('discover');announce(name,b.cache?'Bounty complete · Keeper’s cache earned':'Bounty complete',3000)
   if(b.cache)p.caches=(p.caches||0)+1
@@ -961,7 +999,7 @@ function objective(i,event){
  const result=contractEvent(p,i,event)
  if(!result)return false
  const current=contract(p,i)
- earn(need(Math.min(p.level,levels[i+1]-1))*(result.final?.34:.088),levels[i]*4+5)
+ const pay=sidePay(i,result.final);earn(pay.xp,pay.gold)
  if(result.final){if(p.trackSide)untrack(p);loot({rarity:2,level:Math.min(p.level+2,levels[i+1]+2)})}
  // The courier's trail comes first. The letters wait in the journal until it is told.
  if(i!==0||p.trackSide||result.final||p.progress[0]>7)announce(result.name,result.final?'Contract complete · Rare gear earned':current.detail,3900)
@@ -1023,18 +1061,19 @@ function gearChanged(){
  const rematch=run?!run.solo&&role()!==run.role:!!p.fieldParty
  for(const e of friends.filter(e=>e.pet&&!e.leaves||rematch&&!e.pet&&!e.guest&&e.ally!=='Ward')){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
  if(rematch){if(run)matchTeam();else fieldParty()}companion();updateNear();refreshUI();save()
- const badge=$('#nav .count'),left=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
- if(badge){badge.textContent=left;badge.hidden=left<1}
+ const left=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
+ const badge=$('#nav .count');if(badge){badge.textContent=left;badge.hidden=left<1}
 }
 function finishChapter(i,show=true,how='elite'){
  if(p.progress[i]!==7||!tale.ends(i,how))return false
- p.progress[i]=8;p.completed.push(i);gifts.push(['You earned the '+tints[i].name+' dye','Open your gear and choose Appearance and dyes to wear it.']);earn(need(p.level)*.82,30+levels[i]);const arm=roadArm(p,i);loot(arm||{level:p.level,rarity:2,slot:'weapon'});temper(p);setDial(p.completed.length);save();if(show)cinematic(i,true)
+ p.progress[i]=8;p.completed.push(i);gifts.push(['You earned the '+tints[i].name+' dye','Open your gear and choose Appearance and dyes to wear it.']);const pay=chapterPay(i);earn(pay.xp,pay.gold);const arm=roadArm(p,i);loot(arm||{level:p.level,rarity:2,slot:'weapon'});temper(p);setDial(p.completed.length);save();if(show)cinematic(i,true)
  return true
 }
 function interact(){
  if(run){if(!held())run.crawl?.use()?.act();return}
  let e=looting;if(!e||talking()||dist(p,e)>4.8)return
- if(e.use){looting=null;display('use',false);e.use();return}
+ if(e.use){if(hearOut(e))return;looting=null;display('use',false);e.use();return}
+ if(hearOut(e))return
  const i=e.i
  if(i===0&&(e.poi==='guide'||e.poi==='folk')){
   if(e.poi==='guide'&&tale.talk(0,e)){save();return}
@@ -1186,7 +1225,7 @@ function kill(e){
  let i=e.i,n=p.progress[i],delta=e.level-p.level
  const k=(e.boss?7:e.elite||e.rival?3:e.tale?.8:e.champion?3:e.rare?4:e.share??1),gain=Math.ceil(xpKill(e.level)*k*cl(1+delta*.12,.09,1.45))
  earn(gain,(2+e.level)*k)
- if(e.name===beasts[i]){toil.gain('hunt',skin(p,i),{g:i});bounty({type:'cull'},i)}
+ if(e.name===beasts[i]){toil.gain('hunt',skin(p,i),{g:i});stocked=true;bounty({type:'cull'},i)}
  if(e.bySkill)bounty({type:'finish'},i)
  bounty({type:'spree'},i)
  if(e.champion){e.dead=true;bounty({type:'champion',name:e.name},i)}
@@ -1917,7 +1956,7 @@ function uiTick(){
  $('#xp').classList?.toggle('still',!quiet.open('xp',p.level+'/'+p.xp+'/'+st.score,t,{always:opts.words,stay:4}))
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
- arrive();goal=run?null:route(p,obj[2]);compass(radar,p,yaw+swing,run,near,goal,target);wonderWatch()
+ arrive();goal=run?null:route(p,obj[2]);if(t>newsAt||t<newsAt-2){newsAt=t+.6;news=new Set(near.filter(hasNews));if(able?.p!==p||stocked&&!screen&&!run&&!death){stocked=false;upgradesReady()}}compass(radar,p,yaw+swing,run,near,goal,target,news);wonderWatch()
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
@@ -1925,7 +1964,7 @@ function uiTick(){
  offerUse(obj?.[2])
  if(harvest.job)looting=null
  toil.tick()
- display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
+ display('use',!!looting);if(looting)text('#use',looting.prompt||(news.has(looting)&&'Talk to '||looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  guideTick();tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw+swing);display('event',!!story)
  if(story){$('#event').classList?.toggle('badge',!quiet.open('event',story.name+story.goal,t,{always:opts.words}));text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
@@ -2160,7 +2199,7 @@ function clearSight(){
 }
 function labels(){
  if(held()){for(const e of near)if(e.label)e.label.hidden=true;display('way',false);drawFx();return}
- const placed=[],mark=wayfind()
+ const placed=[],mark=wayfind(),folded=$('#objective').classList?.contains('badge')
  if(mark)placed.push({x:mark.x,y:mark.y-(mark.edge?0:18),w:16})
  const sorted=near.filter(e=>e.label&&e.m&&!e.wait).sort((a,b)=>a===target?-1:b===target?1:dist(a,p)-dist(b,p))
  for(const e of sorted){
@@ -2168,7 +2207,7 @@ function labels(){
   let d=dist(e,p)
   const talking=e.speechUntil>t
   if(talking?e.label.said!==e.speech:e.label.said){e.label.said=talking?e.speech:'';e.label.querySelector('q')?.remove();if(talking){const q=doc.createElement('q');q.textContent=e.speech;e.label.prepend(q)}}
-  if((d>(e.folk?(talking||e.prop&&!e.paws?26:e.road?15:9):e.boss?33:e.skill?e.spent?0:7:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
+  if((d>(e.folk?(talking||news.has(e)||e.prop&&!e.paws?26:e.road?15:9):e.boss?33:e.skill?e.spent?0:7:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
   let y=e.look?propHeight(e):e.folk?e.folk==='child'?1.95:e.prop?e.low??3.2:2.83:locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.skill==='wood'?2.9:e.poi==='supply'||e.poi==='herb'?1.75:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
   project(e.label,e.x,e.m.position.y+y,e.z,e===target)
   if(e.label.hidden)continue
@@ -2182,10 +2221,11 @@ function labels(){
    placed.push({x:sx,y:sy,w});continue
   }
   const len=Math.max(talking?105:45,e.name.length*3.3+18)
-  if((innerHeight>innerWidth&&Y<300&&X-len<innerWidth*.68)||(Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
+  // Room is kept for the quest card. Once it has folded, somebody with news shows their mark there too.
+  if((innerHeight>innerWidth&&Y<(news.has(e)&&folded?205:300)&&X-len<innerWidth*.68)||(Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
   if(e!==target&&(Y>innerHeight-150&&(X-len<142||X+len>innerWidth-(innerHeight>innerWidth?142:210))||(Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
   placed.push({x:X,y:Y,w:len})
-  e.label.classList.toggle('chosen',target===e)
+  e.label.classList.toggle('chosen',target===e);e.label.classList.toggle('news',news.has(e))
   if(e.enemy){let b=e.label.firstChild.nextSibling;b.style.width=Math.max(1,e.hp/e.max*100)+'%';b.hidden=e.hp===e.max&&target!==e}
  }
  drawFx()
@@ -2250,26 +2290,27 @@ function dialog(title,body,esc=false){
 }
 function holdFocus(){if($('#panel').hidden)priorFocus=doc.activeElement}
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the quest to open the journal, where every quest has a Follow button. Use Match field companions there to recruit two allies for outdoor hunts.</p><h3>Use the map</h3><p>Tap the round map to see the land around you. Drag it, pinch it, and tap a marker or any open ground to be led there. World map travels between lands.</p><h3>Trade</h3><p>Smiths and traders in every town buy and sell. The market has new stock every day and at every level. Anything you sell can be bought back. Lock a piece in your bag and it is never sold.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the quest to open the journal, where every quest shows its reward and has a Follow button. A gold mark over somebody, or beside them on the round map, means they have a quest or news for you. Use Match field companions there to recruit two allies for outdoor hunts.</p><h3>Use the map</h3><p>Tap the round map to see the land around you. Drag it, pinch it, and tap a marker or any open ground to be led there. World map travels between lands.</p><h3>Trade</h3><p>Smiths and traders in every town buy and sell. The market has new stock every day and at every level. Anything you sell can be bought back. Spare gear can also be broken down into supplies, and towns buy supplies you do not need. Lock a piece in your bag and it is never sold or broken.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
 }
 // Everything there is to do, each with the trail that leads there: this land's work first, then what waits elsewhere.
 function questList(){
- const i=here(),out=[],add=(kind,id,at,tag,n,line,to,on,pic)=>out.push({kind,id,at,tag,n,line,to,on,pic})
- const loose=!following(p),story_=storyTask(i);add('story',0,i,'Story',story_[0],story_[1],story_[2],loose,'lantern')
- const side=(j,near)=>{const q=contract(p,j);if(q.done||!near&&!p.contracts?.[j])return;const {0:n,1:line,2:to}=sideTask(j);add('side',0,j,'Side quest '+(q.step+1)+' of 5',n,line,to,!!p.trackSide&&(p.trackAt??i)===j,'book')}
- const hunt=(b,j)=>{const {0:n,1:line,2:to}=bountyTask(b);add('bounty',b.type,j,'Bounty',n,line,to,tracking('bounty',b.type,j),'purse')}
+ const i=here(),out=[],add=(kind,id,at,tag,n,line,to,on,pic,pays)=>out.push({kind,id,at,tag,n,line,to,on,pic,pays})
+ const chapterGift=j=>payText(chapterPay(j),tints[j].name+' dye',landArm(j)&&!hasArm(p,landArm(j))&&p.level>=levels[j]?armName(landArm(j),p.cls):'weapon'),firstWin=j=>payText(null,mounts[j].name+' to ride',tints[j+8].name+' dye',landArm(j)&&!hasArm(p,landArm(j))?armName(landArm(j),p.cls):'')
+ const loose=!following(p),story_=storyTask(i);add('story',0,i,'Story',story_[0],story_[1],story_[2],loose,'lantern',p.trial?'':p.progress[i]<8?chapterGift(i):story_[0]==='Keeper hunt'?firstWin(i):story_[1].startsWith('Until then')?'The rewards of the quests below':'')
+ const side=(j,near)=>{const q=contract(p,j);if(q.done||!near&&!p.contracts?.[j])return;const {0:n,1:line,2:to}=sideTask(j);add('side',0,j,'Side quest '+(q.step+1)+' of 5',n,line,to,!!p.trackSide&&(p.trackAt??i)===j,'book',payText(sidePay(j,q.step>3),q.step>3?'rare gear':'rare gear at the end'))}
+ const hunt=(b,j)=>{const {0:n,1:line,2:to}=bountyTask(b);add('bounty',b.type,j,'Bounty',n,line,to,tracking('bounty',b.type,j),'purse',payText(bountyPay(b),p.level===60?'1 mark':'',(p.bountyDone||0)%3===2?'keeper’s cache':''))}
  const ask=(n,near)=>{
   const q=requests[n],s=p.requests||{},told=!!settled(p,n);if(s.visits?.[n]||!near&&!told&&s.active!==n)return
   const at=Math.floor(n/2),to=entities.find(e=>e.i===at&&e.poi===(told?'guide':q.site))
-  add('request',n,at,'Request',q.title,told?'Tell '+q.speaker+' what you decided':'Help '+q.speaker+' · '+(to?.name||land[at]),to,s.active===n,'letter')
+  add('request',n,at,'Request',q.title,told?'Tell '+q.speaker+' what you decided':'Help '+q.speaker+' · '+(to?.name||land[at]),to,s.active===n,'letter',payText(requestPay(p,at)))
  }
  side(i,true);for(const b of bounties(p,i))hunt(b,i);ask(i*2,true);ask(i*2+1,true)
- const town=standing(p,i);if(town.rank>=4&&!p.standing[i].job)add('town','job',i,'Town work',townJobs[i].job,'Bring '+townJobs[i].cost+' '+townJobs[i].stock+' · You have '+owned(p,townJobs[i].stock),entities.find(e=>e.i===i&&e.poi===townJobs[i].site),p.standing.task==='job'&&p.standing.town===i,'hands')
+ const town=standing(p,i);if(town.rank>=4&&!p.standing[i].job)add('town','job',i,'Town work',townJobs[i].job,'Bring '+townJobs[i].cost+' '+townJobs[i].stock+' · You have '+owned(p,townJobs[i].stock),entities.find(e=>e.i===i&&e.poi===townJobs[i].site),p.standing.task==='job'&&p.standing.town===i,'hands',payText({gold:jobPay},'town trust'))
  for(let j=0;j<8;j++)if(j!==i){
   side(j);for(const b of p.bounties?.[j]||[])if(b.type==='parcel'&&b.to===i||tracking('bounty',b.type,j))hunt(b,j);ask(j*2);ask(j*2+1)
-  if(!p.trial&&p.progress[j]>0&&p.progress[j]<8)add('chapter',j,j,'Chapter '+(j+1),chapter[j],'Carry on in '+land[j],pos(j),pinned(p)?.n===chapter[j],'lantern')
+  if(!p.trial&&p.progress[j]>0&&p.progress[j]<8)add('chapter',j,j,'Chapter '+(j+1),chapter[j],'Carry on in '+land[j],pos(j),pinned(p)?.n===chapter[j],'lantern',chapterGift(j))
  }
- stories.forEach((v,k)=>{const step=v.steps[p.pacts?.paths?.[k]];if(step){const to=entities.find(e=>e.i===step[0]&&e.poi===step[1]);add('bond',k,step[0],'Companion',v.name+' · Part '+(p.pacts.paths[k]+1)+' of 3',land[step[0]]+(to?' · '+to.name:''),to,p.pacts.active===k,'hands')}})
+ stories.forEach((v,k)=>{const step=v.steps[p.pacts?.paths?.[k]];if(step){const to=entities.find(e=>e.i===step[0]&&e.poi===step[1]);add('bond',k,step[0],'Companion',v.name+' · Part '+(p.pacts.paths[k]+1)+' of 3',land[step[0]]+(to?' · '+to.name:''),to,p.pacts.active===k,'hands',p.pacts.paths[k]>1?'New move: '+bondMoves[k].name:'Part 3 teaches '+bondMoves[k].name)}})
  return out
 }
 function followQuest(n){
@@ -2282,7 +2323,7 @@ function followQuest(n){
 const metres=to=>to?(d=>d<1000?d+' m':(d/1000).toFixed(1)+' km')(Math.round(dist(p,to))):''
 function questLog(){
  const i=here(),list=questList(),{0:n,1:line,2:to}=nextTask(),free=following(p)
- const card=(q,k)=>'<div class="tile quest'+(q.on?' active':'')+'">'+pic(q.pic)+'<div><small>'+q.tag+(q.at!==i?' · '+land[q.at]:'')+(q.to?' · '+metres(q.to):'')+'</small><b>'+q.n+'</b><p>'+q.line+'</p></div>'+(q.on?'<span class="onIt">Following</span>':btn('follow-'+k,'Follow','edge','aria-label="Follow '+q.n+'"'))+'</div>'
+ const card=(q,k)=>'<div class="tile quest'+(q.on?' active':'')+'">'+pic(q.pic)+'<div><small>'+q.tag+(q.at!==i?' · '+land[q.at]:'')+(q.to?' · '+metres(q.to):'')+'</small><b>'+q.n+'</b><p>'+q.line+'</p></div>'+(q.on?'<span class="onIt">Following</span>':btn('follow-'+k,'Follow','edge','aria-label="Follow '+q.n+'"'))+(q.pays?'<p class="pays"><span>Reward</span> '+q.pays+'</p>':'')+'</div>'
  const all=list.map((q,k)=>[q,k]),near=all.filter(({0:q})=>q.at===i&&q.kind!=='bond'),far=all.filter(({0:q})=>q.at!==i||q.kind==='bond')
  return '<div class="tile following"><small>Following now</small><h3>'+n+'</h3><p>'+line+(to?' · '+metres(to):'')+'</p><div class="row">'+(to?btn('Map','Show on map','btn'):'')+(free?btn('unfollow','Stop following'):'')+'</div></div><h3>Quests in '+land[i]+'</h3><div class="list quests">'+near.map(({0:q,1:k})=>card(q,k)).join('')+'</div><small>'+(3-(p.bountyDone||0)%3)+' more '+(3-(p.bountyDone||0)%3===1?'bounty':'bounties')+' for the next keeper’s cache.</small>'+(p.caches?btn('caches','Open keeper’s cache · '+p.caches,'btn'):'')+(far.length?'<h3>Waiting elsewhere</h3><div class="list quests">'+far.map(({0:q,1:k})=>card(q,k)).join('')+'</div>':'')
 }
@@ -2290,6 +2331,14 @@ const lootTable=(list,from=()=>'')=>'<ul class="relics">'+list.map(r=>'<li class
 function journal(){
  let i=run?.i??here(),n=p.progress[i];const late=!run&&ninthOpen(p)&&(!ninthDone(p)||i===0)
  return '<div class="split journal">'+(run?'':'<div class="flow">'+questLog()+'</div>')+'<div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(late?9:i+1)+'</span><h2>'+(late?ninthName:chapter[i])+'</h2></div><div class="story">'+(late?ninthDone(p)?ninthEnd(p):ninthStory:n===8?closing[i]+(remembered(p,i)?' '+remembered(p,i):''):story[i])+'</div><div class="list">'+(tales[i]||late?chapterSteps(p,late?ninth:i).map(s=>[s.text,s.done,s.now]):valeSteps.map((name,j)=>[name,n>=[3,6,7,8][j],n<[3,6,7,8][j]&&(!j||n>=[3,6,7,8][j-1])])).filter(({1:done,2:now})=>done||now).map(([name,done,now])=>'<div class="tile'+(now?' active':'')+'">'+(done?'✓ ':'◇ ')+name+'</div>').join('')+'</div>'+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer southeast of town, a rare creature in the southwest, a cave in the northwest and a keeper in the northeast. Defeat the rare creature to unlock a hidden vault west of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any Tower or Raid. '+sunText(sunMissed(p)),'The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','Map')+'</div></div></div>'
+}
+// From the Armoury to the chase: the gold marker for a keeper, or the right page of Challenges.
+function huntArm(q,name){
+ if(!q||run)return
+ if(q.mode){selectedMode=q.mode;openPanel('Journey');$('.encounter')?.scrollIntoView?.({block:'start'});return}
+ const e=entities.find(e=>e.boss&&e.i===q.land&&!e.locked)||entities.find(e=>e.poi==='cave'&&e.i===q.land);if(!e)return
+ track(p,'pin',{x:e.x,z:e.z,n:name,key:e.key,say:(e.boss?'Defeat '+e.name:'Clear '+ruins[q.land])+' in '+land[q.land]},q.land);save();closePanel();uiTick()
+ notify('Following · '+name,2200)
 }
 function illustration(mode){
  const n=['Dungeon','Heroic','Tower','Raid','Battleground','Vault'].indexOf(mode)
@@ -2320,7 +2369,7 @@ function omenPick(mode){
 let wideMap=false,mapAt=null
 function mapPins(){
  const out=[],knows=i=>i===here()||p.zones.includes(i),task=nextTask(),goal=task[2],seen=k=>p.scouted?.includes(k)
- const put=(k,e,n,s,more)=>{if(e&&e!==goal)out.push({k,x:e.x,z:e.z,n,s,key:e.key,...more})}
+ const put=(k,e,n,s,more)=>{if(e&&e!==goal)out.push({k,x:e.x,z:e.z,n,s,key:e.key,...more,...(e.poi==='guide'||e.folk?hasNews(e)&&{news:true,s:e.poi==='guide'?'Has news for you':(k==='guide'?'':s+' · ')+'Has a request for you'}:null)})}
  if(goal&&knows(zoneAt(goal.x,goal.z)))out.push({k:'goal',x:goal.x,z:goal.z,n:task[0],s:task[1]})
  for(const e of entities){
   const i=e.i;if(!knows(i)||e.dead||e.ally)continue
@@ -2329,7 +2378,7 @@ function mapPins(){
   else if(e.champion)put('rare',e,e.name,'Champion, wanted for a bounty')
   else if(e.folk==='smith')put('smith',e,e.name,'Smith · Buys and sells')
   else if(e.folk==='seller')put('trade',e,e.name,'Trader · Buys and sells')
-  else if(e.poi==='guide')put('guide',e,e.name,'Quests and news')
+  else if(e.poi==='guide'||e.folk&&hasNews(e))put('guide',e,e.name,'Quests and news')
   else if(e.poi==='cave')put('cave',e,e.name,'Dungeon')
   else if(e.poi==='camp')put('camp',e,e.name,'Rest here'+(seen('camp'+i)?' · Visited':''))
   else if(e.poi==='scout')put('scout',e,e.name,seen('scout'+i)?'Visited':'Shows what is hidden nearby')
@@ -2390,13 +2439,15 @@ function openPanel(tab,node){
  if(tab==='Gear')learn('bag')
  offer=null
  const points=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
- const tabs=['Gear','Talents','Sets','Journal','Journey','Map','Menu']
- html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab||a==='Menu'&&['Notes','Trades','Requests','Fishing','Bonds','Standing','Stable','Market'].includes(tab)?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
+ // Five tabs fit an upright phone. Gear, Talents and Sets share the first, and every other screen belongs to More.
+ const heroic=['Gear','Talents','Sets'],home=heroic.includes(tab)?'Gear':['Journal','Map','Trades'].includes(tab)?tab:'Menu',spend=points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''
+ const tabs=[['Gear','Hero'+(home==='Gear'?'':spend)],['Journal','Journal'],['Map','Map'],['Trades','Skills'],['Menu','More']]
+ html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(({0:a,1:n})=>btn(a,n,a===home?'active':'',a===home?'aria-current="page"':'')).join('')+'</div>'+(home==='Gear'?'<div class="sub">'+heroic.map(a=>btn(a,a+(a==='Talents'?spend:''),a===tab?'active':'',a===tab?'aria-current="true"':'')).join('')+'</div>':'')+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
  $('#nav .active').scrollIntoView({block:'nearest',inline:'nearest'})
  let pane=$('#pane')
  if(['Gear','Talents','Sets'].includes(tab)){
   if(tab==='Gear'){changes=false;$('#shortcuts .tool i')?.remove()}
-  gearPanel(pane,p,tab,gearChanged)
+  gearPanel(pane,p,tab,()=>{stocked=true;gearChanged()},huntArm)
  }else if(tab==='Journey'){
   pane.innerHTML=challenge();let el=$('#tierChoice');if(el)el.onchange=()=>{selectedTier=+el.value;openPanel('Journey')}
   el=$('#omenChoice');if(el)el.onchange=()=>{omenPicks[selectedMode]=+el.value;text('#omenSay',omenText(+el.value))}
@@ -2409,11 +2460,11 @@ function openPanel(tab,node){
  else if(tab==='Standing')disposePanel=standingPanel({p,pane,i:here(),home:lodging,entities,run,save,close:closePanel,fest:living.fest,busy:t<aggro,
   rest:()=>{heal(st.maxHp);climate.passUntil(climate.hour>6&&climate.hour<19?20:7)},
   lift:(basket,line)=>{living.lift(basket);announce('Lantern keeper',line,4300)}})
- else if(tab==='Market')disposePanel=run?(pane.innerHTML='<p>Leave the encounter to trade.</p>',null):marketPanel({p,pane,i:here(),town:inTown(p,centres[here()]),...node,save,changed:k=>{sound(k==='buy'?'equip':'loot0');save();refreshUI()},wear:item=>{offer=item;wearOffer();display('toast',false)},travel:()=>teleport(here())})
+ else if(tab==='Market')disposePanel=run?(pane.innerHTML='<p>Leave the encounter to trade.</p>',null):marketPanel({p,pane,i:here(),town:inTown(p,centres[here()]),...node,save,changed:k=>{stocked=true;sound(k==='buy'?'equip':'loot0');save();refreshUI()},wear:item=>{offer=item;wearOffer();display('toast',false)},travel:()=>teleport(here())})
  else if(tab==='Stable')disposePanel=stablePanel({p,pane,save,ride:()=>{closePanel();if(steed)unseat();ride()}})
  else if(tab==='Bonds')disposePanel=bondsPanel({p,pane,entities,save,run,close:closePanel})
  else if(tab==='Fishing')disposePanel=fishingPanel({p,pane,i:here(),climate,run,save,close:closePanel,caught:f=>{const xp=worthOf[f.i]*[4,8,16,60][f.rank],up=train(p,'fish',xp);if(up)toil.up('fish',up);return ' · +'+xp+' Fishing XP'}})
- else if(tab==='Requests')disposePanel=requestsPanel({p,pane,i:here(),entities,run,earn,save,close:closePanel})
+ else if(tab==='Requests')disposePanel=requestsPanel({...node,p,pane,i:here(),entities,run,earn,save,close:closePanel})
  else if(tab==='Trades')disposePanel=workshopPanel({p,pane,open:node,run,zone:here(),save,refresh:gearChanged,close:closePanel,go:openPanel,levelUp:(k,n)=>toil.up(k,n),sound,
   wear:item=>{offer=item;wearOffer();display('toast',false)},
   forge:(o,name)=>{const item=roll(p,{slot:o.slot,rarity:o.rarity,level:o.level});Object.assign(item,{name,ilvl:o.ilvl,made:true});p.inventory.push(item);return item}})

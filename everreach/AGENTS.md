@@ -119,7 +119,11 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
 | The map of the land and of a dungeon: markers, drag, pinch, guide me | `atlas.js` draws it; `mapPins()` and `guideTo()` in `main.js`; `flow.css` |
-| What the gold marker follows, one thing at a time | `trail.js`; every screen that starts a trail calls `track()` there. `questList()` in `main.js` feeds the journal |
+| What the gold marker follows, one thing at a time | `trail.js`; every screen that starts a trail calls `track()` there. `questList()` in `main.js` feeds the journal. `storyTask()` always answers with a place to go, and `tests/quests.mjs` fails on a blank marker |
+| What a quest pays, and the same numbers on its journal row | `sidePay`, `bountyPay`, `chapterPay` in `main.js`, `requestPay` in `requests.js`, `jobPay` in `standing.js`. Change the pay there, never in the row |
+| The gold mark over people with a quest or news | `hasNews()` and `hearOut()` in `main.js`; drawn by `hail()` in `atlas.js` on both maps and `.label.news` in the world. A mark must always open what it promises |
+| Breaking gear into supplies, selling supplies | `salvage()` in `skills.js`, `breakUp()` in `gear.js`, `supplyValue()` in `market.js`. `tests/market.mjs` checks that nothing bought, broken or made can be sold for a profit |
+| The five tabs (Hero, Journal, Map, Skills, More) | `openPanel()` in `main.js`. A new screen belongs under More, in `activities` in `panelart.js` |
 | The market, and the bag's grid, sorting, locks and Wear best | `market.js`; `gear.js` (`cell`, `sell`, `wearBest`); opened by smiths and sellers in `townsfolk.js` |
 
 Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.

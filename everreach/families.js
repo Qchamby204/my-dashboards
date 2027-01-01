@@ -85,3 +85,11 @@ export function armWhere(id){
  if(i!=null)return 'Certain from your first win over '+keepers[i]+', your first clear of '+ruins[i]+' or the end of the '+land[i]+' chapter. '+rare[i]+' and the hidden Vault sometimes drop it too. Once it is yours, they can still give a stronger one.'
  return (mode?'Win '+(mode==='Tower'?'Tower climbs':mode==='Heroic'?'Heroics':mode+'s')+'.':where)+luck+' A higher tier gives a stronger one.'
 }
+// Where to start hunting one: a keeper of the open world, or a page of Challenges.
+export function armHunt(p,id){
+ const {region:i,mode}=arsenal[id]
+ if(p.level<(i==null?60:levels[i])||hasArm(p,id))return null
+ if(i!=null)return {land:i}
+ if(id==='eclipse')return p.shadowed?{land:p.maxTier-1}:null
+ return {mode:mode||(id==='hollowchoir'?'Raid':'Heroic')}
+}

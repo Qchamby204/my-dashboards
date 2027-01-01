@@ -21,7 +21,7 @@ export function track(p,kind,id,at){
  else if(kind==='trade')(p.trades=dict(p.trades)).track=id
  else if(kind==='fish')(p.fishing=dict(p.fishing)).track=id
  else if(kind==='town'){const s=p.standing=dict(p.standing);s.town=at;s.task=id}
- else if(kind==='pin')p.pin={x:id.x,z:id.z,n:String(id.n).slice(0,40),key:id.key||''}
+ else if(kind==='pin')p.pin={x:id.x,z:id.z,n:String(id.n).slice(0,40),key:id.key||'',...(id.say&&{say:String(id.say).slice(0,80)})}
 }
 export const following=p=>!!(p.trackSide||p.trackBounty||p.trades?.track||p.requests?.active>=0||Number.isInteger(p.fishing?.track)||p.pacts?.active>=0||p.standing?.task||p.pin)
 // A place picked on the map, or nothing when the save holds nonsense.

@@ -136,6 +136,7 @@ h1{font-size:13vw}.subtitle{font-size:3.6vw}.insignia img{width:17vw}
 #telegraph{position:absolute;top:42%;left:50%;transform:translateX(-50%);color:#ffe8d3;text-shadow:0 2px 2px #500;font-weight:700;background:#971b15ba;border-radius:5px;font-size:14px;text-align:center}
 #telegraph:not(:empty){padding:6px 12px}
 .label,.hit{position:absolute;top:0;left:0;font:600 13px Inter;white-space:nowrap;text-align:center;color:#fff6c6;text-shadow:1px 1px 2px #000,-1px -1px 2px #000,0 0 4px #000;will-change:transform}
+.label.news:before{content:'!';display:block;width:21px;height:21px;margin:0 auto 3px;border:2px solid #3a2405;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffeb9c,#ffc52e);box-shadow:0 0 9px #ffcf4bb0;color:#3a2405;font:800 16px/17px Inter,sans-serif;text-shadow:none}
 .label i{display:block;width:100%;height:4px;border:1px solid #2d1618;background:#e75944;margin-top:2px}
 .hit{font-size:20px;font-weight:700}
 .map{width:100%;border-radius:6px;background:#0c2a3a;border:1px solid var(--line)}

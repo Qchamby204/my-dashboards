@@ -38,6 +38,5 @@ export const resumeButton=(p,run,btn)=>!run&&!p.trial&&p.progress[0]<8?btn('cour
 // Keep the next region legible even when the local contract is still open.
 export function afterCellar(p,road){
  if(p.trial||p.trackSide||p.progress[0]!==8||p.progress[1]>=8)return null
- return p.level>=8?['Copperwood · Level 8','Follow the road east to Sera',road]:
-  ['Copperwood at level 8','Open Journal for bounties and allies',null]
+ return p.level>=8?['Copperwood · Level 8','Follow the road east to Sera',road]:null
 }
