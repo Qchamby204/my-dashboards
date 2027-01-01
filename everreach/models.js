@@ -1227,6 +1227,7 @@ function build({race=0,cls=0,gear={},simple=false,trade='',town=0}){
   const banner=gear.back,charms=simple||!banner?null:banner.look==='shardclasp'||banner.shards!=null?backOf(part,b.node,0,[],Math.max(1,Math.min(8,banner.shards||1))):bt?backOf(part,b.node,bt,[bm,bc,be,dye(bg,GLOW)]):null;
   const limbs=signs.map(s=>({...makeLeg(rig,cls,gear,s,simple),...makeArm(b.node,cls,gear,s,simple)}));
   proportion(rig,head.node,race);
+  if(gear.back?.hidden)back.node.visible=false;
   Object.defineProperty(root.userData,'rig',{value:{rig,cls,body:b.node,head:head.node,cape:back.node,cloth,charms,limbs,face}});
   animateModel(root,0,false,0);
   settle(root,simple?.5:.64);

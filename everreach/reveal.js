@@ -13,9 +13,9 @@ export const tints=['#ffc56b','#7fe3ff','#c8ff6a','#7fe0ff','#ff9be8','#ffb93d',
 const heights={head:.93,shoulders:.83,chest:.74,hands:.55,waist:.6,legs:.42,feet:.1,back:.62,weapon:.6}
 const places=['head','shoulders','chest','hands','waist','legs','feet','back']
 const wearing=(p,item,look)=>{
- if(item.cape)return look({...p,craft:{...p.craft,cape:item.cape}})
+ if(item.cape)return look({...p,unseen:{},transmog:{...p.transmog,back:undefined},craft:{...p.craft,cape:item.cape}})
  const transmog={...p.transmog};delete transmog[item.slot]
- return look({...p,transmog,gear:{...p.gear,[item.slot]:item}})
+ return look({...p,unseen:{...p.unseen,[item.slot]:false},transmog,gear:{...p.gear,[item.slot]:item}})
 }
 const dress=(p,gear)=>{const who={race:p.race,she:p.she,cls:p.cls,gear};const m=sculpted(makeHero(who),bodyFor(who),{race:p.race,arms:armsFor(who),who});wearRelics(m,gear);return m}
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}

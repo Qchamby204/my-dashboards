@@ -1,5 +1,6 @@
 // The Skills screen: all ten at a glance, a page for each, making things, upgrading worn gear and the
 // capes. The rules are in skills.js. Anything that makes an item or changes the hero goes through `host`.
+import {showCape} from './wardrobe.js'
 import * as S from './skills.js'
 import {icon} from './skillcape.js'
 import {ring,share} from './toil.js'
@@ -145,7 +146,7 @@ export function workshopPanel(host){
   if(a==='trophy')return host.go('Fishing')
   if(a==='wear'&&fresh){host.wear(fresh);say=fresh.name+' equipped';fresh=null}
   if(a==='improve'){const i=p.gear[picked],q=S.improve(p,i);if(q){host.sound('anvil');say=i.name+' is now +'+i.plus;rise(q.skill,q.up);host.refresh()}}
-  if(a==='cape'){const c=S.craft(p);c.cape=c.cape===x?undefined:x;if(!c.cape)delete c.cape;host.sound('equip');host.refresh()}
+  if(a==='cape'){const c=S.craft(p);c.cape=c.cape===x?undefined:x;if(!c.cape)delete c.cape;else showCape(p);host.sound('equip');host.refresh()}
   if(a==='old')return play(old[+x])
   draw()
  }

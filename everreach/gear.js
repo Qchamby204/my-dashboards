@@ -7,6 +7,7 @@ import {canBorrow,exhibit} from './studio.js';
 import {calm} from './settings.js';
 import {artMark,hydrate,tileOf} from './itemart.js';
 import {tints,owns,setTint,withTint,wearable} from './tints.js';
+import {hideable,isHidden,setHidden,styled,lender,weaponSets,setWeapon,foundOf,wearLook} from './wardrobe.js';
 import {bestOmen} from './omens.js';
 import {troves,wornOf,gradeOf,share,roadFirst} from './troves.js';
 import {arsenal,families,armName,hasArm,armPlace,armWhere} from './families.js';
@@ -104,16 +105,18 @@ export function initGear(p){
 }
 export function look(p){
   const g={...p.gear};
-  for(const s in p.transmog){const i=p.collection[p.transmog[s]];if(i&&g[s])g[s]=i}
+  for(const s in p.transmog){const i=styled(p,s,p.transmog[s]);if(i&&g[s])g[s]=i}
   for(const s of wearable)if(g[s])g[s]=withTint(p,s,g[s]);
   if(g.back?.look)g.back={...g.back,shards:shardsLit(p)};
-  const cape=wornCape(p);if(cape)g.back={slot:'back',tier:0,rarity:0,name:capeName(cape.id),skillcape:cape};
+  // A look picked for the back goes over a cape of mastery too. Putting such a cape on clears the pick.
+  const cape=wornCape(p);if(cape&&!styled(p,'back',p.transmog?.back))g.back={slot:'back',tier:0,rarity:0,name:capeName(cape.id),skillcape:cape};
   // Weapons are never part of a set, so four matching pieces lend the weapon their look.
   // A weapon style the player picked stays as picked.
-  if(g.weapon&&!g.weapon.tier&&!g.weapon.arm&&g.weapon===p.gear.weapon){
-    const worn=Array(9).fill(0);for(const s of slots)if(s!=='weapon'&&g[s]?.tier)worn[g[s].tier]++;
-    const tier=worn.findIndex(n=>n>=4);if(tier>0)g.weapon={...g.weapon,tier};
+  if(g.weapon&&!g.weapon.tier&&!g.weapon.arm&&g.weapon===p.gear.weapon&&p.transmog?.weapon!=='own'){
+    const set=lender(g);if(set)g.weapon={...g.weapon,...(troves[set]?{arm:set}:{tier:set})};
   }
+  // A hidden cloak leaves the back bare. Without a helm or shoulders the hero wears what is underneath.
+  for(const s of hideable)if(isHidden(p,s)){if(s==='back')g.back={slot:'back',tier:0,rarity:0,hidden:true};else delete g[s]}
   return g;
 }
 // The Dawnbroken Mantle has one ray for each shard. It lights a ray and is
@@ -281,28 +284,59 @@ function palette(p,slot){
     +(locked.length?'<small>Next: '+locked[0].name+'. '+locked[0].from+'.</small>':'')+'</div>'
 }
 const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t+' '+crownPowers[t-1].n+': '+crownPowers[t-1].t:'')+'</div>').join('')+'</div>';
-const troveBonuses=(p,id,n=wornOf(p,id))=>{const s=troves[id];return '<div class="g-bonuses"><h4>'+s.n+' · '+n+'/8</h4>'+suitSets(p,id).map((v,i)=>{const k=i*2+2,w=s.powers[k];return '<div class="'+(n>=k?'gain':'')+'"><b>'+k+'</b> '+(w?w.n+' · ':'')+desc(v)+(w?'. '+w.t:'')+'</div>'}).join('')+'</div>'};
+const troveBonuses=(p,id,n=wornOf(p,id))=>{const s=troves[id];return '<div class="g-bonuses"><h4>'+s.n+' · '+n+'/8</h4>'+suitSets(p,id).map((v,i)=>{const k=i*2+2,w=s.powers[k];return '<div class="'+(n>=k?'gain':'')+'"><b>'+k+'</b> '+(w?w.n+' · ':'')+desc(v)+(w?'. '+w.t:'')+(k===4&&arsenal[id]?' Your weapon takes on this set\'s look.':'')+'</div>'}).join('')+'</div>'};
 const quote=p=>6*(2+p.level);
 
 export function gearPanel(el,p,tab,onChange){
   const root=document.createElement('div');
   root.className='gear g-'+tab.toLowerCase(); el.replaceChildren(root);
   const pose={yaw:-.32};
-  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.level<60&&roadFirst.filter(id=>levels[troves[id].region]<=Math.max(p.level,levels[1])).pop()||p.maxTier,confirm='',filter='',book=false,armoury=false,family=p.gear.weapon?.arm||families.find(id=>!hasArm(p,id))||families[0];
+  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.level<60&&roadFirst.filter(id=>levels[troves[id].region]<=Math.max(p.level,levels[1])).pop()||p.maxTier,confirm='',filter='',book=false,armoury=false,wardrobe=false,family=p.gear.weapon?.arm||families.find(id=>!hasArm(p,id))||families[0];
   const listed=()=>p.inventory.map((i,j)=>({i,j})).filter(({i})=>!filter||i.slot===filter).reverse();
   const spare=i=>i.rarity<2&&i.ilvl<=(p.gear[i.slot]?.ilvl||0);
   const armed=id=>({slot:'weapon',tier:0,rarity:3,level:60,arm:id,name:armName(id,p.cls)});
   const ownedArms=()=>families.filter(id=>hasArm(p,id)).length;
+  const doors=at=>[['armour','Armour'],['armoury','Weapons'],['wardrobe','My look']].map(([id,n])=>button(id,n,id===at?'active':'')).join('');
+  // The pieces of the hero as they show in the world. Tapping one opens its looks.
+  function rack(indices,g=p.gear,own=false){return indices.map(k=>{
+    const s=slots[k],i=g[s],veiled=isHidden(p,s)&&!!p.gear[s];
+    const hint=cap(s)+' · '+(veiled?'Hidden':own?(i?styleName(i):'Empty'):i?i.name+' · Level '+i.ilvl:'Empty');
+    const content=glyph(p,own?i:withTint(p,s,i),s)+(p.transmog[s]||p.dyed?.[s]!=null?'<span class="g-lustre">'+ico('star')+'</span>':'');
+    return button('slot:'+s,content,'g-slot'+(s===slot?' active':'')+(veiled?' g-veiled':''),false,hint)
+  }).join('')}
+  const styleName=i=>i.skillcape?i.name:i.tier?orders[i.tier-1]:i.suit?troves[i.suit].n:i.arm?armName(i.arm,p.cls):i.look||i.relic?i.name:ranks[i.rarity]+' '+i.slot;
+  // Everything one slot can look like: shown or hidden, the styles found so far, and the dyes.
+  function styles(){
+    const worn=p.gear[slot],now=p.transmog[slot],bare=(key,i,name,on)=>button('look:'+key,glyph(p,withTint(p,slot,i),slot)+'<span>'+name+'</span>','g-style'+(on?' active':''),false,name);
+    let out='<div class="g-toggles">'+hideable.map(s=>button('hide:'+s,'<i></i>'+{back:'Cloak',head:'Helmet',shoulders:'Shoulders'}[s],'g-toggle'+(isHidden(p,s)?'':' on'),false,(isHidden(p,s)?'Show ':'Hide ')+{back:'cloak',head:'helmet',shoulders:'shoulders'}[s])).join('')+'</div>';
+    if(!worn&&!(slot==='back'&&wornCape(p)))return out+'<p>You wear nothing on your '+slot+' yet. Equip a piece there and you can choose how it looks.</p>';
+    const auto=look({...p,unseen:{},transmog:{...p.transmog,[slot]:undefined}})[slot],lent=slot==='weapon'&&lender(look({...p,unseen:{}}))&&auto!==worn&&(auto.arm!==worn.arm||auto.tier!==worn.tier);
+    const have=Object.values(p.collection).filter(i=>i.slot===slot&&(!worn||styleID(i)!==styleID(worn)||now===styleID(i))).sort((a,b)=>(b.tier||0)-(a.tier||0)||!!b.suit-!!a.suit||!!b.arm-!!a.arm||b.rarity-a.rarity);
+    const sets=slot==='weapon'?weaponSets(p).filter(s=>!(troves[s]&&hasArm(p,s))):[];
+    const picked=styled(p,slot,now)||now==='own'&&slot==='weapon'?now:undefined;
+    out+='<h5 class="g-title">'+cap(slot)+'<small>'+(isHidden(p,slot)?'Hidden':picked==='own'?styleName(worn):styleName(styled(p,slot,picked)||auto))+'</small></h5><div class="g-styles">';
+    out+=bare('',auto,lent?'Match my armour':'As equipped',!picked);
+    if(lent)out+=bare('own',worn,'As equipped',picked==='own');
+    for(const s of sets)out+=bare('set-'+s,setWeapon(s),troves[s]?armName(s,p.cls):orders[s-1],picked==='set-'+s);
+    for(const i of have){const id=styleID(i);out+=bare(id,i,styleName(i),picked===id)}
+    return out+'</div>'+(wearable.includes(slot)?palette(p,slot):'')+'<p>Looks never change your stats. Every piece you find adds its look here for good, even after you sell it.'+(slot==='weapon'?' Four pieces of an armour set also unlock the look of its weapon.':'')+'</p>'+(Object.keys(p.transmog).length?'<div class="g-actions">'+button('unlook','Show all my equipped gear')+'</div>':'');
+  }
+  function showLook(){
+    const g=look({...p,unseen:{}});
+    return pane('<div class="g-tools">'+doors('wardrobe')+'</div>'+studio('your look',rack([0,1,2,7,8],g,true),rack([3,4,5,6],g,true),'As others see you'),styles());
+  }
   // Every named weapon of this class, what it does and where it drops.
   function showArms(){
     const a=arsenal[family],low=a.region==null?60:Math.max(1,levels[a.region]),held=p.gear.weapon?.arm===family;
-    const left='<div class="g-tools">'+(tab==='Sets'?button('armour','Armour')+button('armoury','Weapons','active'):button('shut','Back'))+'<h4>Armoury</h4><small>'+ownedArms()+' of '+families.length+' found</small></div>'+
+    const left='<div class="g-tools">'+(tab==='Sets'?doors('armoury'):button('shut','Back')+'<h4>Armoury</h4>')+'<small>'+ownedArms()+' of '+families.length+' found</small></div>'+
       families.map(id=>{const f=arsenal[id],has=hasArm(p,id),l=f.region==null?60:levels[f.region];
         return button('family:'+id,glyph(p,armed(id),'weapon')+'<span class="g-txt"><strong style="color:'+f.tint+'">'+armName(id,p.cls)+'</strong><small>'+f.n+' · '+armPlace(id)+'</small></span>'+(p.gear.weapon?.arm===id?'<small>Equipped</small>':has?ico('check'):p.level<l?ico('lock'):''),'g-row '+(id===family?'active':''))}).join('');
     const right='<div class="g-collection"><h4 style="color:'+a.tint+'">'+armName(family,p.cls)+'</h4>'+studio(armName(family,p.cls),'','','Preview',a.tint)+'</div>'+
-      '<p class="g-power">'+a.power.t+'</p><p>'+armWhere(family)+'</p><p>'+(held?'You are carrying it now.':hasArm(p,family)?'Found. You can wear its look on any weapon.':p.level<low?'Opens at level '+low+'.':'Not found yet.')+'</p>';
+      '<p class="g-power">'+a.power.t+'</p><p>'+armWhere(family)+'</p><p>'+(held?'You are carrying it now.':hasArm(p,family)?'Found. You can wear its look on any weapon.':(p.level<low?'Opens at level '+low+'.':'Not found yet.')+(lentLook(family)?' Your '+a.n+' armour already lets you use its look.':''))+'</p>'+
+      (p.gear.weapon&&(hasArm(p,family)||lentLook(family))?'<div class="g-actions">'+(look(p).weapon.arm===family?'<small>On your hero now</small>':button('wield:'+family,'Use this look'))+'</div>':'');
     return pane(left,right);
   }
+  const lentLook=id=>weaponSets(p).includes(id);
   const pageSize=30;
   const spareTier=i=>(i.tier||i.suit)&&[...p.inventory,...Object.values(p.gear)].filter(o=>o.tier===i.tier&&o.suit===i.suit&&o.slot===i.slot).length>1;
   function markProgress(){
@@ -327,22 +361,11 @@ export function gearPanel(el,p,tab,onChange){
         return button('item:'+j,row(p,i,i.slot,'<b class="'+(d>0?'gain':d<0?'loss':'')+'">'+(d>0?'+':'')+d+'</b>'),'g-row '+(sel===j?'active':''))
       }).join('');
     }else{
-      function rack(indices){return indices.map(k=>{
-        const s=slots[k],i=p.gear[s];
-        const hint=cap(s)+' · '+(i?i.name+' · Level '+i.ilvl:'Empty');
-        const content=glyph(p,withTint(p,s,i),s)+(p.transmog[s]||p.dyed?.[s]!=null?'<span class="g-lustre">'+ico('star')+'</span>':'');
-        return button('slot:'+s,content,'g-slot'+(s===slot?' active':''),false,hint)
-      }).join('')}
       left+=studio(classes[p.cls],rack([0,1,2,7,8]),rack([3,4,5,6]),classes[p.cls]+' · Lv. '+p.level)
     }
     let right='';
     if(appearance&&equipped){
-      right='<div class="g-tools">'+button('done','Done','active')+'<h4>'+cap(slot)+' styles</h4></div><p>Change appearance without changing stats. Styles stay unlocked after you sell gear.</p>'+(wearable.includes(slot)?palette(p,slot):'');
-      right+=button('look:','Use equipped style',!p.transmog[slot]?'active':'');
-      for(const i of Object.values(p.collection).filter(i=>i.slot===slot)){
-        const id=styleID(i),active=p.transmog[slot]===id;
-        right+=button('look:'+id,glyph(p,i,i.slot)+(i.tier?tierName(p,i.tier):i.look||i.relic||i.suit||i.arm?i.name:ranks[i.rarity]+' '+cap(i.slot))+(active?ico('check'):''),'g-row '+(active?'active':''))
-      }
+      right='<div class="g-tools">'+button('done','Done','active')+'<h4>Appearance</h4></div>'+styles();
       return pane(left,right);
     }
     if(pick){
@@ -385,7 +408,7 @@ export function gearPanel(el,p,tab,onChange){
     return pane(left,right)
   }
   function showSets(){
-    let left='<div class="g-tools">'+button('armour','Armour','active')+button('armoury','Weapons')+'<h4>'+classes[p.cls]+' sets</h4></div>';
+    let left='<div class="g-tools">'+doors('armour')+'</div>';
     const rows={};
     for(const id of roadFirst){
       const s=troves[id],low=s.region==null?60:levels[s.region],found=s.slots.filter(k=>p.collection[k+'-3-0-'+id]).length,n=wornOf(p,id);
@@ -403,15 +426,22 @@ export function gearPanel(el,p,tab,onChange){
     for(const id of roadFirst)if(!road.includes(id))left+=rows[id];
     const own=troves[tier],tone=own?own.tint:colours[tier-1],title=own?own.n:tierName(p,tier);
     const source=p.level<60?'Reach level 60 to hunt sets. ':p.maxTier<tier?'Wear four tier '+(tier-1)+' pieces to unlock this set. ':tier===p.maxTier&&tier<8?'Wear four pieces to unlock tier '+(tier+1)+' permanently. ':'';
-    const rack=indices=>indices.map(k=>{
+    const shelf=indices=>indices.map(k=>{
       const s=slots[k],worn=own?p.gear[s]?.suit===tier:p.gear[s]?.tier===tier, found=!!p.collection[s+'-3-'+(own?'0-'+tier:tier)];
       const state=worn?'Worn':found?'Found':'Missing';
       return '<span class="g-item '+(worn?'gain':found?'g-found':'g-missing')+'" title="'+cap(s)+' · '+state+'">'+glyph(p,own?{rarity:3,tier:0,suit:tier}:{rarity:3,tier},s)+'<span>'+cap(s)+'<small>'+state+'</small></span></span>'
     }).join('');
     const right='<div class="g-collection"><h4 style="color:'+tone+'">'+(own?'':'T'+tier+' · ')+title+'</h4>'+
-      studio(title,rack([0,1,2,7]),rack([3,4,5,6]),'Preview',tone)+'</div>'+
+      studio(title,shelf([0,1,2,7]),shelf([3,4,5,6]),'Preview',tone)+'</div>'+wield()+
       (own?troveBonuses(p,tier)+'<p>'+own.where+'</p>':bonuses(p,tier)+forge()+'<p>'+source+'Find pieces in tier '+tier+' Tower, Heroic, Raid or Battleground encounters and from the '+regions[tier-1]+' world boss.</p>');
     return pane(left,right);
+  }
+  // The preview holds the weapon that goes with the set, so this says whether the hero has it.
+  function wield(){
+    const own=troves[tier],set=own&&!arsenal[tier]?null:tier,now=look(p).weapon,n=foundOf(p,tier).filter(s=>p.gear[s]).length;
+    const name=own?armName(tier,p.cls):'the '+orders[tier-1]+' weapon',on=set&&(own?now?.arm===tier:now?.tier===tier);
+    return (set?'<p>Shown holding '+name+'. '+(on?'Your hero carries this look now.':own&&hasArm(p,tier)||lentLook(tier)?'You can use its look.':'You don\'t have its look yet: '+(own?'find the weapon or ':'')+'collect four pieces of the set.')+'</p>':'')+
+      (n?'<div class="g-actions">'+button('wearset','Wear this look · '+n+(n===1?' piece':' pieces'))+'</div>':'');
   }
   // Marks turn bad luck into a choice: name the missing piece and forge it.
   function forge(){
@@ -455,17 +485,20 @@ export function gearPanel(el,p,tab,onChange){
     const scroll=[...root.children].map(e=>e.scrollTop);
     const prior=root.querySelector?.('.g-actor');
     const focused=document.activeElement?.matches?.(':focus-visible')&&document.activeElement.dataset.gearAction;
-    root.innerHTML=tab==='Talents'?showTalents():armoury?showArms():tab==='Sets'?showSets():showGear();
+    root.innerHTML=tab==='Talents'?showTalents():armoury?showArms():wardrobe?showLook():tab==='Sets'?showSets():showGear();
+    root.classList?.toggle('g-look',wardrobe&&!armoury);
     [...root.children].forEach((e,i)=>{if(scroll[i]&&(!i||keep))e.scrollTop=scroll[i]});
     const canvas=root.querySelector?.('.g-actor');
     if(canvas){
-      const kit=armoury?{...look(p),weapon:armed(family)}:tab==='Sets'?Object.fromEntries(slots.map(s=>[s,troves[tier]?s==='weapon'&&arsenal[tier]?armed(tier):{slot:s,tier:0,suit:tier,rarity:3,level:60}:{slot:s,tier,rarity:3,level:60}])):look(p);
+      const kit=armoury?{...look(p),weapon:armed(family)}:wardrobe?look(p):tab==='Sets'?Object.fromEntries(slots.map(s=>[s,troves[tier]?s==='weapon'&&arsenal[tier]?armed(tier):{slot:s,tier:0,suit:tier,rarity:3,level:60}:{slot:s,tier,rarity:3,level:60}])):look(p);
       // Reuse the rendered portrait while browsing slots or opening the wardrobe.
-      const key=JSON.stringify(kit);
+      // Choosing a weapon or a cloak brings it into view.
+      const held=armoury||wardrobe&&slot==='weapon',turned=wardrobe&&slot==='back',key=JSON.stringify(kit)+held+turned;
+      if(wardrobe&&turned!==!!pose.turned){pose.turned=turned;pose.yaw=turned?2.75:-.32}
       if(prior?.dataset?.loadout===key)canvas.replaceWith(prior);
       else{
         if(canvas.dataset)canvas.dataset.loadout=key;
-        requestAnimationFrame(()=>fitHero(canvas,p,kit,Object.assign(pose,{guard:armoury}),armoury?arsenal[family].tint:tab==='Sets'?troves[tier]?.tint||colours[tier-1]:undefined));
+        requestAnimationFrame(()=>fitHero(canvas,p,kit,Object.assign(pose,{guard:held}),armoury?arsenal[family].tint:wardrobe?undefined:tab==='Sets'?troves[tier]?.tint||colours[tier-1]:undefined));
       }
     }
     if(focused)root.querySelector('[data-gear-action="'+focused+'"]')?.focus({preventScroll:true});
@@ -520,11 +553,16 @@ export function gearPanel(el,p,tab,onChange){
         break;
       case 'style': appearance=true;break;
       case 'done': appearance=false;break;
-      case 'look': if(arg)p.transmog[slot]=arg;else delete p.transmog[slot];save=keep=true;break;
+      case 'look': if(arg)p.transmog[slot]=arg;else delete p.transmog[slot];setHidden(p,slot,false);save=keep=true;break;
+      case 'hide': setHidden(p,arg,!isHidden(p,arg));save=keep=true;break;
+      case 'unlook': p.transmog={};save=keep=true;break;
+      case 'wearset': wearLook(p,tier);wardrobe=true;save=true;break;
+      case 'wield': p.transmog.weapon=hasArm(p,arg)?'weapon-3-0-'+arg:'set-'+arg;save=keep=true;break;
+      case 'wardrobe': armoury=false;wardrobe=true;break;
       case 'dye': setTint(p,slot,arg===''?null:+arg);save=keep=true;break;
       case 'dyeall':for(const s of wearable)setTint(p,s,p.dyed?.[slot]??null);save=keep=true;break;
       case 'armoury': armoury=true;break;
-      case 'armour': case 'shut': armoury=false;break;
+      case 'armour': case 'shut': armoury=wardrobe=false;break;
       case 'family': family=arg;break;
       case 'tier': tier=troves[arg]?arg:+arg;break;
       case 'spec':
@@ -538,7 +576,7 @@ export function gearPanel(el,p,tab,onChange){
       case 'point':if(talentState(p,+arg).open){p.talents[+arg]++;save=keep=true}break;
     }
     confirm=next;draw(save,keep);
-    if(['equip','inspect','bag','worn','page','armoury','armour','shut'].includes(cmd)||(['buy','sell','clear'].includes(cmd)&&save))markProgress();
+    if(['equip','inspect','bag','worn','page','armoury','armour','shut','wardrobe','wearset'].includes(cmd)||(['buy','sell','clear'].includes(cmd)&&save))markProgress();
   };
   draw();
   if(tab==='Sets')markProgress()

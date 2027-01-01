@@ -9,6 +9,7 @@ import {collectionPanel,encounter} from './collections.js'
 import {canCast,fishingGoal,fishingPanel} from './fishing.js'
 import {errand,requestsPanel,requestUse} from './requests.js'
 import {tradeGoal,dose,ration,recipes} from './trades.js'
+import {showCape} from './wardrobe.js'
 import {skin,eat,train,base as worthOf,goods as grown,craft,mastered,capeName,capePerk,ids as skillIds} from './skills.js'
 import {raiseNodes,nodeModel,Harvest} from './harvest.js'
 import {workshopPanel} from './workshop.js'
@@ -152,7 +153,7 @@ function master(k){
  const cape=k=>({slot:'back',cape:k,name:capeName(k),note:'Level 99 · '+capePerk(k)}),all=mastered(p).length===skillIds.length
  if(run||death||held()||ui!=='play')return setTimeout(()=>p&&master(k),4000)
  const next=all&&k!=='all'?()=>{closePanel();setTimeout(()=>master('all'),600)}:null
- clearPanel();if(!reveal(cape(k),next)){craft(p).cape=k;gearChanged()}
+ clearPanel();if(!reveal(cape(k),next)){craft(p).cape=k;showCape(p);gearChanged()}
 }
 function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
 function befriend(e,on){
@@ -214,7 +215,7 @@ function init3d(){
  paintGround(!!context);drawArms(!!context)
  if(context)lend(renderer,()=>worldScene?.environment)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();if(context){const add=worldScene.add;worldScene.add=function(...o){for(const k of o)if(k?.traverse)warm(k);return add.apply(this,o)}};stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);treads=new Treads({hero:()=>model,tier:()=>complete(look(p)),slope:(x,z)=>run?null:[(ground(x+.3,z)-ground(x-.3,z))/.6,(ground(x,z+.3)-ground(x,z-.3))/.6]});critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
+ resize();worldScene=new T.Scene();if(context){const add=worldScene.add;worldScene.add=function(...o){for(const k of o)if(k?.traverse)warm(k);return add.apply(this,o)}};stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);treads=new Treads({hero:()=>model,tier:()=>complete(look({...p,unseen:{}})),slope:(x,z)=>run?null:[(ground(x+.3,z)-ground(x-.3,z))/.6,(ground(x,z+.3)-ground(x,z-.3))/.6]});critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -1432,7 +1433,7 @@ function reveal(item,then){
 let unveiled=null
 function endReveal(wear){
  const then=unveiled,item=shown;unveiled=null
- if(wear&&item.cape){craft(p).cape=item.cape;sound('equip');gearChanged()}
+ if(wear&&item.cape){craft(p).cape=item.cape;showCape(p);sound('equip');gearChanged()}
  else if(wear){offer=item;wearOffer();save()}
  if(then)then();else closePanel()
 }
@@ -1449,7 +1450,7 @@ function boon(){
 }
 function wearBoon(){
  const item=mantle(p),j=p.inventory.indexOf(item);if(j<0)return
- p.inventory.splice(j,1);if(p.gear.back)p.inventory.push(p.gear.back);p.gear.back=item;delete p.transmog.back
+ p.inventory.splice(j,1);if(p.gear.back)p.inventory.push(p.gear.back);p.gear.back=item;showCape(p)
  st=stats(p);p.hp=st.maxHp;makePlayer();changes=false
  const at=new T.Vector3(p.x,1.35,p.z);for(let k=0;k<4;k++)spells.event({origin:at,target:at,hue:[1,9,6,1][k],height:1.3,action:2,start:t+k*.14,land:t+k*.14,end:t+1+k*.2,scale:1+k*.35})
  cue(model,3,1.5);flash(p,0xffd36c,4);sting('level');playSound('bell',p);save();boon();remark('Pell','That’s a piece of the sun on your back. Talan will want to see this.',6000)
@@ -1925,7 +1926,7 @@ function uiTick(){
  $('#telegraph').classList.toggle('open',!!winded||!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
- display('ride',!run&&!held()&&!opts.spread&&t>aggro&&!target?.enemy&&myMount(p)!=null);$('#ride').classList.toggle('on',!!steed)
+ display('ride',!run&&!held()&&!harvest.job&&t>aggro&&!target?.enemy&&myMount(p)!=null);$('#ride').classList.toggle('on',!!steed)
  const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
  roller.classList.toggle('resting',rest>0);roller.style.setProperty('--angle',rest*360+'deg')
  let hiding=false

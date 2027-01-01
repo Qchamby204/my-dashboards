@@ -42,6 +42,7 @@ export function mend(raw){
  const talents=Array.isArray(h.talents)?h.talents:[]
  h.talents=Array.from({length:Math.max(8,talents.length)},(_,i)=>Math.max(0,num(talents[i])))
  for(const k in h.dyed=obj(h.dyed)?h.dyed:{})if(!Number.isInteger(h.dyed[k])||h.dyed[k]<0||h.dyed[k]>19)delete h.dyed[k]
+ if(h.unseen!=null){const o=obj(h.unseen)?h.unseen:{};h.unseen={};for(const k of ['back','head','shoulders'])if(o[k]===true)h.unseen[k]=true}
  if(h.steeds!=null&&!Array.isArray(h.steeds))h.steeds=[]
  if(h.steed!=null&&!(Number.isInteger(h.steed)&&h.steed>=0&&h.steed<11))delete h.steed
  if(h.tints!=null&&!Array.isArray(h.tints))h.tints=[]
