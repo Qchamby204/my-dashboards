@@ -48,7 +48,7 @@
     let target = null;
     try { target = typeof progressionFor === 'function' ? progressionFor(it, eid) : null; } catch { target = null; }
     if (before) { w = before.w ?? ''; r = before.r; }
-    else if (target && target.load != null && target.kind !== 'pause') { w = fmt(target.load); r = prev[k]?.r || range(it)?.lo || ''; }
+    else if (target && target.load != null && target.kind !== 'pause') { w = fmt(target.load); r = target.kind === 'increase' ? (target.reps || range(it)?.lo || prev[k]?.r || '') : (prev[k]?.r || range(it)?.lo || ''); }
     else if (prev[k]) { w = prev[k].w ?? ''; r = prev[k].r ?? ''; }
     else if (prev.length) { w = prev[prev.length - 1].w ?? ''; r = prev[prev.length - 1].r ?? ''; }
     else r = range(it)?.lo || '';
@@ -97,6 +97,7 @@
     const score = ForgeScore.split(d,state.draft);
     const rx = it.track === 'load' ? [it.sets + ' × ' + esc(it.reps), it.rest ? 'rest ' + esc(it.rest) : '', it.rpe ? esc(it.rpe) : ''] : [it.s ? esc(it.s) : (it.sets ? it.sets + ' × ' + esc(it.reps || '') : '')];
     h += '<p class="ff-rx mono">' + rx.filter(Boolean).join(' · ') + ' ' + ForgeScore.exerciseWorth(score, allItems(d).indexOf(it), d.key) + '</p>';
+    h += supersetLine(s) + swapBlock(it, eid, paused);
     if (it.track === 'load' && window.ForgeHeat) h += window.ForgeHeat.focusMarkup(it.n);
     h += '<nav class="ff-exercise-nav" aria-label="Exercise navigation">';
     h += '<p class="ff-upnext">' + (last ? 'Last exercise' : 'Up next <b>' + esc(effName(items[i + 1])) + '</b>') + '</p>';
@@ -133,6 +134,7 @@
     h += '<button type="button" data-ff="hide">Hide · keep the clock running</button>';
     const sameSection = !last && daySectionOf(d, it.id) === daySectionOf(d, items[i + 1].id);
     if (sameSection && !paused) h += '<button type="button" data-ff="later">Can’t do this now · swap with next</button>';
+    if (SUPERSETS.some(p => p[0].startsWith(d.key + '-'))) h += '<button type="button" data-ff="ss-toggle" aria-pressed="' + supersetsOn() + '">' + (supersetsOn() ? 'Supersets on · turn off' : 'Supersets off · turn on') + '</button>';
     h += '<button type="button" data-act="livefinish">Finish workout</button>';
     h += '<button type="button" class="ff-danger" data-ff="cancel">Cancel workout</button>';
     h += '<p class="forge-draft-status" role="status"></p><button type="button" class="ff-menu-close" data-ff="menu">Close</button></div></div>';
@@ -140,13 +142,40 @@
     return h;
   }
 
+  // A superset moves you straight to the partner move, then rests and comes back.
+  const needsSet = it => { const dr = state.draft[effId(it)]; return !dr || (!dr.done && !dr.skipped); };
+  function supersetLine(s) {
+    const ss = window.supersetOf && supersetOf(s.d, s.it);
+    if (!ss || !needsSet(ss.partner) || !needsSet(s.it)) return '';
+    const other = '<b>' + esc(effName(ss.partner)) + '</b>';
+    return '<p class="ff-ss"><span class="mono">Superset ' + ss.tag + '</span>' + (ss.first ? 'After each set, go straight to ' + other + '. No rest between.' : 'After each set, rest, then go back to ' + other + '.') + '</p>';
+  }
+  // Swap: choose a similar move before you log a set of this one.
+  function swapBlock(it, eid, paused) {
+    if (paused || it.recordId || it.track !== 'load') return '';
+    const names = homeNames(it), dr = state.draft[eid] || {};
+    if (names.length < 2 || dr.done || dr.skipped || (dr.sets || []).some(logged)) return '';
+    if (ui.swap !== it.id) return '<button type="button" class="ff-link ff-swap-open" data-ff="swap-open" aria-expanded="false">Swap for a similar move</button>';
+    const cur = effIdx(it);
+    return '<div class="ff-swap" role="group" aria-label="Choose a similar move"><p>Choose a move for today. It keeps its own history.</p>' +
+      names.map((nm, k) => '<button type="button" data-ff="swap-pick" data-idx="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(nm) + (k === 0 ? ' <small>plan</small>' : '') + '</button>').join('') +
+      '<button type="button" class="ff-link" data-ff="swap-open" aria-expanded="true">Keep ' + esc(names[cur]) + '</button></div>';
+  }
+  function swapTo(it, idx) {
+    const names = homeNames(it);
+    if (!names[idx]) return;
+    state.swaps[it.id + '~home'] = idx;
+    store.set(SWAPKEY, JSON.stringify(state.swaps));
+    ui.swap = null; buzz(); render();
+    toast('Swapped to ' + names[idx] + '.');
+  }
   function loadStage(it, d) {
     const st = setState(it), v = editorValues(it, st), prev = (typeof lastSets === 'function' && lastSets(st.eid)) || [];
     let target = null;
     try { target = progressionFor(it, st.eid); } catch { target = null; }
     let h = restBlock();
     if (it.benchmark) h += '<div class="ff-context fb-live">'+ForgeBenchmark.markup(dayBenchmark(d))+'</div>';
-    else if (target && target.load != null) h += '<div class="ff-context"><span><small>' + (target.kind === 'increase' ? 'Target · step up' : target.kind === 'reduce' ? 'Target · lighter' : 'Target') + '</small><b class="mono">' + fmt(target.load) + ' lb</b></span></div>';
+    else if (target && target.load != null) h += '<div class="ff-context' + (target.kind === 'increase' ? ' is-up' : '') + '"><span><small>' + (target.kind === 'increase' ? 'Go heavier today' : target.kind === 'reduce' ? 'Target · lighter' : 'Target') + '</small><b class="mono">' + fmt(target.load) + ' lb' + (target.reps ? ' × ' + target.reps : '') + '</b></span>' + (target.kind === 'increase' ? '<p>' + esc(target.reason) + '</p>' : '') + '</div>';
     else if (target && target.kind === 'pause') h += '<div class="ff-context"><span class="is-warn"><small>Pain flagged</small><b>Review before loading</b></span></div>';
 
     // Set chips: logged sets (tap to edit), the current one, and the rest.
@@ -241,6 +270,14 @@
     delete ui.edit[e.eid];
     saveDraft(); buzz();
     const lastOfAll = s.i === s.items.length - 1 && all;
+    const ss = !editing && window.supersetOf ? supersetOf(s.d, it) : null;
+    if (ss && needsSet(ss.partner)) {
+      if (ss.first) { if (S().rest) stopTimer(); }
+      else startTimer(Math.max(parseRest(it.rest), parseRest(ss.partner.rest)));
+      window.ForgeHeat?.pulse(it.n);
+      S().goExercise(ss.index);
+      return;
+    }
     if (!editing && !lastOfAll) startTimer(parseRest(it.rest));
     if (!editing) window.ForgeHeat?.pulse(it.n);
     render();
@@ -306,6 +343,9 @@
       case 'hold-go': case 'hold-next': case 'hold-quick': case 'hold-reset': case 'hold-undo': holdAction(a, effId(s.it)); break;
       case 'pause': S().pauseLive(); break;
       case 'hide': state.live.hidden = true; saveLive(); render(); break;
+      case 'swap-open': ui.swap = ui.swap === s.it.id ? null : s.it.id; render(); break;
+      case 'swap-pick': swapTo(s.it, Number(el.dataset.idx)); break;
+      case 'ss-toggle': setSupersets(!supersetsOn()); toast(supersetsOn() ? 'Supersets are on.' : 'Supersets are off. Each move rests on its own.'); render(); break;
       case 'later': {
         const it = s.it;
         if (moveItem(state.live.key, it.id, 1)) toast('Moved down. Do it after the next one.');

@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"afa603c3a216"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"840df11d95f1"}</script>
 <link rel="stylesheet" href="shared/suite-settings.css?v=039dcfc56047">
 <script src="shared/suite-settings.js?v=60fbdc589283"></script>
 <script src="shared/atlas-cloud-v2.js?v=8b0d40166e8e"></script>
@@ -115,7 +115,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <script src="shared/forge-week.js?v=acc69c09b7e1"></script>
 <script src="shared/forge-score.js?v=61e2d389dfef"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
-<script src="shared/forge-progression.js?v=5463c6b8ced0"></script>
+<script src="shared/forge-progression.js?v=f02607001b52"></script>
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
@@ -179,29 +179,29 @@ var GYM_NAMES={
 var SWAPS={
   "Dumbbell speed floor press": ["Neutral-grip dumbbell speed floor press"],
   "Dumbbell bench press": ["Neutral-grip dumbbell bench press", "Two-second paused dumbbell bench press"],
-  "Standing dumbbell shoulder press": ["Seated DB shoulder press"],
+  "Standing dumbbell shoulder press": ["Seated DB shoulder press", "Dumbbell Arnold press"],
   "Incline dumbbell press": ["Low-incline DB press"],
-  "Dumbbell fly": ["Incline dumbbell fly"],
-  "Dumbbell lateral raise": ["Seated dumbbell lateral raise"],
-  "Overhead dumbbell extension": ["Lying dumbbell triceps extension"],
+  "Dumbbell fly": ["Incline dumbbell fly", "Dumbbell squeeze press"],
+  "Dumbbell lateral raise": ["Seated dumbbell lateral raise", "Leaning one-arm lateral raise"],
+  "Overhead dumbbell extension": ["Lying dumbbell triceps extension", "Dumbbell triceps kickback"],
   "Dumbbell suitcase march": ["Front-rack dumbbell march"],
   "Dumbbell squat to calf raise": ["Goblet squat to calf raise"],
   "Goblet squat": ["Double dumbbell front squat", "Two-second paused goblet squat"],
-  "Dumbbell RDL": ["Staggered-stance dumbbell RDL"],
-  "Dumbbell rear-foot-elevated split squat": ["Dumbbell split squat"],
+  "Dumbbell RDL": ["Staggered-stance dumbbell RDL", "Single-leg dumbbell RDL"],
+  "Dumbbell rear-foot-elevated split squat": ["Dumbbell split squat", "Dumbbell step-up"],
   "Dumbbell reverse lunge": ["Dumbbell stationary lunge"],
-  "Dumbbell glute bridge": ["Dumbbell hip thrust"],
+  "Dumbbell glute bridge": ["Dumbbell hip thrust", "Single-leg glute bridge"],
   "Standing dumbbell calf raise": ["Seated dumbbell calf raise"],
   "Dumbbell hip hinge": ["Dumbbell sumo deadlift"],
   "Bench-supported one-arm dumbbell row": ["One-arm dumbbell row from split stance", "Chest-supported row with two-second pause", "Chest-supported 1½-rep row"],
   "Chest-supported dumbbell row": ["Bent-over dumbbell row"],
   "Dumbbell pullover": ["Dumbbell floor pullover"],
-  "Incline dumbbell reverse fly": ["Bent-over dumbbell reverse fly"],
-  "Dumbbell curl": ["Incline dumbbell curl"],
-  "Dumbbell hammer curl": ["Cross-body dumbbell hammer curl"],
+  "Incline dumbbell reverse fly": ["Bent-over dumbbell reverse fly", "Incline dumbbell Y raise"],
+  "Dumbbell curl": ["Incline dumbbell curl", "Dumbbell concentration curl"],
+  "Dumbbell hammer curl": ["Cross-body dumbbell hammer curl", "Dumbbell reverse curl"],
   "Dumbbell dead bug": ["Dumbbell dead bug heel tap"],
   "Ab-wheel rollout": ["Short-range kneeling ab-wheel rollout"],
-  "Dumbbell diagonal lift": ["Half-kneeling dumbbell diagonal lift"]
+  "Dumbbell diagonal lift": ["Half-kneeling dumbbell diagonal lift", "Dumbbell Russian twist"]
 };
 function altsFor(n){ return SWAPS[n]||[]; }
 
@@ -321,6 +321,27 @@ function hasDraftEntry(it){
   return homeNames(it).some(function(name){ var dr=state.draft[recordId(it,name)]; return dr&&(dr.done||(dr.sets||[]).some(function(x){return x&&((x.w!==""&&x.w!=null)||(x.r!==""&&x.r!=null));})||dr.note); });
 }
 function inPlan(it){ return !it.drop||hasDraftEntry(it); }
+/* Supersets: two moves that work different muscles, done back to back.
+   Do a set of the first, go straight to the second, then rest and go back.
+   A pair counts only while the two sit next to each other in today's order. */
+var SUPERSETS=[["PUSH-1-4","PUSH-1-5"],["PUSH-1-6","PUSH-2-0"],["LEGS-1-5","LEGS-2-0"],["PULL-1-4","PULL-1-5"],["PULL-1-6","PULL-2-0"]];
+var SSKEY="forge:supersets:v1";
+function supersetsOn(){ try{ return localStorage.getItem(SSKEY)!=="off"; }catch(e){ return true; } }
+function setSupersets(on){ try{ if(on) localStorage.removeItem(SSKEY); else localStorage.setItem(SSKEY,"off"); }catch(e){} }
+function supersetOf(d,it){
+  if(!d||!it||it.track!=="load"||!supersetsOn()) return null;
+  var items=orderedItems(d), i=items.indexOf(it), letter=0;
+  if(i<0) return null;
+  for(var k=0;k<SUPERSETS.length;k++){
+    var p=SUPERSETS[k]; if(p[0].split("-")[0]!==d.key) continue;
+    var a=items.indexOf(items.find(function(x){return x.id===p[0];})), b=a+1;
+    if(a<0||!items[b]||items[b].id!==p[1]||items[b].track!=="load") continue;
+    letter++;
+    if(i===a||i===b) return {first:i===a, partner:items[i===a?b:a], index:i===a?b:a, tag:String.fromCharCode(64+letter)+(i===a?"1":"2")};
+  }
+  return null;
+}
+window.supersetOf=supersetOf; window.supersetsOn=supersetsOn; window.setSupersets=setSupersets;
 function allItems(d){ var a=[]; d.sections.forEach(function(s){ s.items.forEach(function(it){ if(inPlan(it)) a.push(it); }); }); return a; }
 function daySectionOf(d,id){ for(var si=0;si<d.sections.length;si++){ if(d.sections[si].items.some(function(x){return x.id===id;})) return si; } return -1; }
 function defaultOrderIds(d){ return allItems(d).map(function(it){return it.id;}); }
@@ -720,19 +741,21 @@ function itemOpen(it){
 }
 function itemRow(it, accent, glow, dayKey, idx, len, worth=''){
   var eid=effId(it), nm=effName(it), swapped=!it.recordId&&effIdx(it)>0;
+  var ss=it.recordId?null:supersetOf(dayBy(dayKey),it);
   var dr=(state.draft[eid]||{}); var done=!!dr.done;
   if(dr.skipped) return '<div class="row forge-item is-skipped" style="padding:12px"><strong>'+esc(nm)+'</strong> '+worth+' · Skipped <button type="button" class="fs-skip forge-button" data-act="score-skip" data-id="'+esc(eid)+'">Resume exercise</button></div>';
   var alts=!it.recordId&&it.track==="load"?altsFor(it.n):[];
   var logs=!it.recordId||it.track==="load"||it.track==="cardio", open=logs&&itemOpen(it);
   var rx=it.track==="load"?it.sets+'\u00d7'+esc(it.reps):(it.s?esc(it.s):'');
   var meta=[];
-  if(it.track==="load"&&it.rest) meta.push('rest '+esc(it.rest));
+  if(ss) meta.push('superset with '+esc(effName(ss.partner)));
+  else if(it.track==="load"&&it.rest) meta.push('rest '+esc(it.rest));
   if(it.track==="load"){ var pr=prFor(eid); if(pr) meta.push('best '+esc(pr.w)+'\u00d7'+esc(pr.r)); }
-  var h='<div class="row forge-item'+(open?' is-open':'')+(done?' is-done':'')+'" style="padding:10px 8px;border-bottom:1px solid rgba(120,130,180,.07);'+(it.ss?'border-left:2px solid '+accent+'66;margin-left:-2px':'')+'">';
+  var h='<div class="row forge-item'+(open?' is-open':'')+(done?' is-done':'')+'" style="padding:10px 8px;border-bottom:1px solid rgba(120,130,180,.07);'+(ss?'border-left:2px solid '+accent+'66;margin-left:-2px':'')+'">';
   h+='<div style="display:flex;align-items:flex-start;gap:10px">';
   h+='<button type="button" class="forge-check" data-act="check" data-id="'+eid+'" aria-label="'+(done?'Done: ':'Mark done: ')+esc(nm)+'" aria-pressed="'+done+'" style="--chk:'+accent+'">'+(done?'<svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+'</button>';
   h+='<div style="flex:1;min-width:0">';
-  var title='<span class="forge-item-name">'+(it.ss?'<span class="mono" style="color:'+accent+';font-size:12.5px;margin-right:5px">SS'+it.ss+'</span>':'')+esc(nm)+(swapped?'<span class="forge-item-swapped">swapped</span>':'')+'</span>'
+  var title='<span class="forge-item-name">'+(ss?'<span class="mono forge-ss-tag" style="color:'+accent+'" title="Superset with '+esc(effName(ss.partner))+'">'+ss.tag+'</span>':'')+esc(nm)+(swapped?'<span class="forge-item-swapped">swapped</span>':'')+'</span>'
     +(rx?'<span class="mono forge-item-rx" style="color:'+accent+'">'+rx+'</span>':'');
   if(logs) h+='<button type="button" class="forge-item-head" data-act="itemtoggle" data-id="'+esc(eid)+'" aria-expanded="'+open+'">'+title+'<span class="forge-item-chevron" aria-hidden="true">\u203a</span></button>';
   else h+='<div class="forge-item-head">'+title+'</div>';

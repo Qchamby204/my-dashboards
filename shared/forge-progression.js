@@ -48,12 +48,17 @@
       return result('review','Review the load','Two sessions missed the minimum reps. Your equipment increment is too large for a small reduction.');
     }
     if(a.feedback==='hard'||a.feedback==='missed'||a.below)return result('hold','Hold the load','Repeat the load and work toward clean prescribed reps before increasing.',a.load);
+    // Home rack (not the benchmark lifts, which keep their own test): one clean session with every set at the top of the range earns the next pair.
+    // A big jump (more than 10%) starts again at the bottom of the rep range.
+    if(homeRack&&!item.benchmark&&a.top&&a.feedback==='smooth'){
+      const next=nextDumbbell(a.load,1,item.pair);
+      if(next===a.load)return result('hold','Keep the same dumbbells','You reached the heaviest pair on your rack. Add reps or try a harder variation.',a.load);
+      const big=next/a.load>1.100001;
+      const r=result('increase','Go heavier: '+next+' lb','Every set reached '+rr.hi+' reps last time'+(big?'. It is a big jump, so aim for '+rr.lo+' reps and build back up.':'.'),next);
+      if(big)r.reps=rr.lo;
+      return r;
+    }
     if(pair&&a.top&&b.top&&a.feedback==='smooth'&&b.feedback==='smooth'){
-      if(homeRack){
-        const next=nextDumbbell(a.load,1,item.pair);
-        if(next===a.load || next/a.load>1.100001)return result('hold','Keep the same dumbbells',next===a.load?'You reached the heaviest pair on your rack.':'The next pair on your rack is '+next+' lb. Keep the current load or choose another variation.',a.load);
-        return result('increase','Ready for a small increase','You reached the top of the range twice. The next pair on your rack is '+next+' lb.',next);
-      }
       if(inc/a.load>.1)return result('hold','Build reps at this load','Your selected increment exceeds 10%. Use a smaller available increment before adding weight.',a.load);
       return result('increase','Ready for a small increase','All sets reached the top of the range with clean reps and reserve on two separate sessions at this load.',+(a.load+inc).toFixed(2));
     }
