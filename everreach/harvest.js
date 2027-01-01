@@ -7,7 +7,8 @@ import {stand,paint} from './wares.js'
 import {forage} from './forage.js'
 import {plots} from './trades.js'
 import {build} from './storyprops.js'
-import {skills,goods,gates,level,tryGather,beat,regrow,grade,tool} from './skills.js'
+import {skills,goods,gates,level,tryGather,beat,regrow,tier} from './skills.js'
+import {toolModel} from './tools.js'
 
 const {sin,cos,PI,min,max,hypot,atan2}=Math
 // Two groves for each land, in metres from the town centre. tests/skills.mjs walks to every tree.
@@ -82,18 +83,7 @@ export function nodeModel(e){
  return e.spent?bare(e):forage(e.kindTrade,e.i)
 }
 
-// Tools: haft along +Y with the grip at the origin, edge towards -X, in the metal of their grade.
-const metal=['#9aa3ad','#d07a45','#a9dcf0','#d3c8ee','#ffcc4a','#58c98a','#ff6a34','#fff0b4'],haft='#6b4428',wrap='#3b2a20'
-export function toolModel(skill,g=-1){
- const c=metal[max(0,g)],dark=new T.Color(c).multiplyScalar(.55).getStyle(),gem=g>2?[['gem',c,0,.66,.05,.03,.045,.02]]:[]
- const list={
-  wood:[['rod',haft,0,.24,0,.022,1.02],['rod',wrap,0,0,0,.027,.2],['box',dark,0,.66,0,.1,.13,.06],['box',c,-.13,.66,0,.17,.2,.035],['cone',c,-.235,.66,0,.145,.1,.02,0,0,PI/2],['box',dark,.075,.66,0,.06,.09,.05],...gem],
-  mine:[['rod',haft,0,.24,0,.022,1.02],['rod',wrap,0,0,0,.027,.2],['box',dark,0,.68,0,.1,.11,.08],['cone',c,-.19,.655,0,.045,.34,.04,0,0,PI/2+.22],['cone',c,.19,.655,0,.045,.34,.04,0,0,-PI/2-.22],...gem],
-  herb:[['rod',haft,0,0,0,.02,.24],['box',dark,0,.14,0,.05,.05,.04],['box',c,-.03,.25,0,.035,.2,.014,0,0,.25],['box',c,-.11,.37,0,.035,.17,.014,0,0,.85],['cone',c,-.21,.42,0,.03,.14,.012,0,0,1.45]],
-  fish:[['rod',haft,0,.1,0,.02,.62],['rod',c,0,.86,0,.013,.94],['rod',haft,0,1.62,0,.008,.62],['rod',dark,.05,.12,0,.05,.045,.05,0,0,PI/2],['hoop',c,0,1.3,.02,.018,.018,.1],['hoop',c,0,1.9,.02,.014,.014,.1]]
- }[skill]
- const m=build(list);m.castShadow=true;return m
-}
+const metal=['#eab070','#b9c2cc','#a9dcf0','#d3c8ee','#ffcc4a','#58c98a','#ff6a34','#ff5a68']
 const thread=new T.LineBasicMaterial({color:'#eef6ff',transparent:true,opacity:.6});thread.userData.shared=true
 
 // Chips of bark, sparks of ore and torn leaves, all in one draw.
@@ -137,17 +127,17 @@ export class Harvest{
  }
  drop(){
   const q=this.held;this.held=null;if(!q)return
-  q.tool.parent?.remove(q.tool);q.tool.traverse(o=>{if(o.geometry)o.geometry.dispose()})
+  q.tool.parent?.remove(q.tool);q.tool.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose()})
   for(const [w,s] of q.away)w.scale.copy(s)
  }
  // The weapon is put away for as long as the tool is out. Called after the hero is posed.
  carry(){
   const h=this.h,j=this.job,f=h.model?.userData.rig,l=f?.limbs[0]
   if(!j?.start||!l?.weapon?.parent){this.drop();return}
-  if(this.held&&(this.held.model!==h.model||this.held.skill!==j.skill))this.drop()
+  if(this.held&&(this.held.model!==h.model||this.held.skill!==j.skill||this.held.tier!==tier(h.p,j.skill)))this.drop()
   if(!this.held){
-   const t=toolModel(j.skill,tool(h.p,j.skill));if(j.skill==='fish'){const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),thread);line.frustumCulled=false;t.add(line);t.userData.line=line;const cork=build([['stone','#e0482e',0,0,0,.07],['stone','#fff4dc',0,-.05,0,.06]]);t.add(cork);t.userData.cork=cork}
-   l.weapon.parent.add(t);this.held={tool:t,model:h.model,skill:j.skill,away:f.limbs.filter(q=>q.weapon).map(q=>[q.weapon,q.weapon.scale.clone()])}
+   const t=toolModel(j.skill,tier(h.p,j.skill));if(j.skill==='fish'){const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),thread);line.frustumCulled=false;t.add(line);t.userData.line=line;const cork=build([['stone','#e0482e',0,0,0,.07],['stone','#fff4dc',0,-.05,0,.06]]);t.add(cork);t.userData.cork=cork}
+   l.weapon.parent.add(t);this.held={tool:t,model:h.model,skill:j.skill,tier:tier(h.p,j.skill),away:f.limbs.filter(q=>q.weapon).map(q=>[q.weapon,q.weapon.scale.clone()])}
   }
   const {tool:t,away}=this.held
   t.position.copy(l.weapon.position);t.quaternion.copy(l.weapon.quaternion);t.scale.setScalar(.92)
@@ -171,10 +161,10 @@ export class Harvest{
   if(!j.start){
    // Anglers stop at the edge of the water, everyone else within reach of the work.
    if(t-this.tried<4&&(j.skill==='fish'?!h.shore(h.p):d>j.way.near+.12)&&h.walk(j.e,dt,j.way.near||3.5))return true
-   j.start=t;j.next=t+beat;j.landed=0;h.model.userData.toil={kind:j.way.kind,start:t,pace:beat/(j.way.hits||1),turn:sin(j.e.x)>0?1:-1}
+   this.swing(j,t)
   }
   h.p.angle=to
-  const {hits}=j.way,pace=beat/(hits||1),n=Math.floor((t-j.start)/pace+1-landing)
+  const {hits}=j.way,pace=j.beat/(hits||1),n=Math.floor((t-j.start)/pace+1-landing)
   if(hits&&n>j.landed){
    j.landed=n;h.sound(j.way.sound,j.e)
    if(!this.chips){this.chips=new Chips();h.scene.add(this.chips.mesh)}else if(this.chips.mesh.parent!==h.scene)h.scene.add(this.chips.mesh)
@@ -184,7 +174,7 @@ export class Harvest{
   }
   if(j.e.m&&j.skill==='wood'){const q=max(0,1-(t-(j.e.jolt??-9))/.35);j.e.m.rotation.z=.018*q*sin(q*26)*cos(to);j.e.m.rotation.x=-.018*q*sin(q*26)*sin(to)}
   if(t>=j.next){
-   j.next+=beat
+   j.next+=j.beat
    const r=tryGather(h.p,j.skill,j.g)
    if(r?.n){
     j.found+=r.n;if(j.skill==='fish'){j.tug=t+.7;h.sound('plop',j.e)}
@@ -193,9 +183,16 @@ export class Harvest{
      j.ended=t+(j.skill==='wood'?.9:.35);if(j.e.poi!=='supply')this.still=t+regrow.fish
     }
     h.on(r,j)
+    // A new tool is in the hands at once, and sets its own pace.
+    if(r.up&&!j.ended&&beat(h.p,j.skill)!==j.beat)this.swing(j,t)
    }
   }
   return false
+ }
+ // A run of strokes at the pace of the tool in hand.
+ swing(j,t){
+  j.beat=beat(this.h.p,j.skill);j.start=t;j.next=t+j.beat;j.landed=0
+  this.h.model.userData.toil={kind:j.way.kind,start:t,pace:j.beat/(j.way.hits||1),turn:sin(j.e.x)>0?1:-1}
  }
  spend(e,to){
   const h=this.h;e.spent=h.t+regrow[e.skill];e.mute=true;this.nodes.push(e)

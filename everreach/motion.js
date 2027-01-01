@@ -623,7 +623,7 @@ function toil(f,w,time,o){
   grip(f)
   if(o.kind==='fish'){
     // Side on to the water, rod low, with a slow sway and a sharp lift when something bites.
-    const sway=.03*sin(age*1.3),bite=pulse(.9,.95,1,(age/1.8)%1)
+    const sway=.03*sin(age*1.3),bite=pulse(.9,.95,1,(age/o.pace)%1)
     plant(f,w,.2,0,.05,1,0,0,.04)
     turn(body,w,.07-.12*bite,-.16+sway,0);turn(head,w,.14,.1,0);chest.copy(body.quaternion)
     reach(f,0,w,-.2,.3+.1*bite,.42,.98-.3*bite+sway,.1,0,.7);reach(f,1,w,.1,.2+.1*bite,.36,0,0,0,.9)

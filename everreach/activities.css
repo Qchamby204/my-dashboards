@@ -135,7 +135,24 @@
 .sk-work{height:5px;border-radius:3px;background:#050b14;overflow:hidden}.sk-work i{display:block;height:100%;background:#ffd98a;animation:skwork linear both}
 @keyframes skwork{from{width:0}to{width:100%}}
 @media(min-width:700px){.sk-list{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sk-doors{grid-template-columns:1fr 1fr}}
-#craft{position:absolute;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:0;border-radius:24px;background:#07101cc9;color:#fff;z-index:3;touch-action:manipulation}
-#craft[hidden]{display:none}#craft b{font:700 19px/1 Cinzel,serif;color:#fff3d2}#craft small{font-size:12.500px;color:#cfe0ee;white-space:nowrap}
+#craft{position:absolute;display:flex;align-items:center;gap:9px;padding:4px 14px 4px 4px;border:0;border-radius:27px;background:#07101cd9;color:#fff;z-index:3;touch-action:manipulation;text-align:left}
+#craft[hidden]{display:none}#craft>span:last-child{display:grid;gap:1px}#craft b{font:600 14px/1.2 Inter,sans-serif;color:#fff3d2}#craft em{font:700 18px/1 Cinzel,serif;color:#ffe08a;margin-left:3px}#craft small{font-size:12.500px;color:#cfe0ee;white-space:nowrap}
 #craft{left:calc(var(--L) + 8px);bottom:calc(var(--B) + 158px)}
 .lefty #craft{left:auto;right:calc(var(--R) + 8px)}
+/* Tools from bronze to dragon: eight tiers across, five skills down. */
+.sk-tool{display:inline-block;flex:none;background:url(tooltiers.webp?v=4057b5e310ea) 0 0/800% 500% no-repeat;filter:drop-shadow(0 2px 4px #000a)}
+.sk-tool.earned{display:block;margin:-4px auto 2px;filter:drop-shadow(0 0 14px #ffdf8a99)}
+.sk h3{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px;font-size:16px}.sk h3 small{font:500 12.500px Inter,sans-serif;letter-spacing:0;color:#a9c3d6}
+.sk-tile .sk-tool{margin:-4px -3px -4px -4px}.sk-tile small{font-size:12px;line-height:1.2;letter-spacing:-.02em;color:#a9c3d6}.work .sk-tile span:not(.sk-bar){gap:4px}
+.work button.sk-tip{width:100%;color:#eef4fb;border-color:var(--tone);background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 26%,#0b1624),#0b1624 75%)}.sk-tip>.mark{color:var(--tone);filter:drop-shadow(0 0 7px var(--tone))}
+.sk-tip .eyebrow,.sk-hand .eyebrow{margin:0;font-size:11px}.sk-go{flex:none;color:#ffe4a6}
+.work .sk-rack{display:grid;gap:10px;padding:10px;background:radial-gradient(90% 90% at 12% 0,color-mix(in srgb,var(--tone) 24%,#0000),#0000),#0a1421}
+.sk-hand{display:flex;align-items:center;gap:12px}.sk-hand>div{display:grid;gap:3px;min-width:0}.sk-hand b{font:700 18px/1.15 Cinzel,serif;color:#fff3d2}.sk-rack small{font-size:12.500px;color:#c0d2e0}.sk-rack .sk-then{color:#ffe08a}
+.sk-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sk-tiers>span{display:grid;justify-items:center;gap:1px;padding:4px 0 5px;border-radius:6px;background:#060d17;box-shadow:inset 0 0 0 1px #2a3a50}.sk-tiers small{font-weight:600}
+.sk-tiers .now{box-shadow:inset 0 0 0 2px var(--tone),0 0 12px color-mix(in srgb,var(--tone) 50%,#0000)}.sk-tiers .now small{color:#fff}.sk-tiers .far .sk-tool{filter:brightness(.62) saturate(.8)}
+#notice:has(.earned){top:17%}
+.sk-next{display:grid;gap:5px}.sk-next span{display:flex;gap:10px;align-items:baseline;font-size:13.500px;color:#dbe7f2}.sk-next i{font-style:normal}.sk-next b{min-width:24px;text-align:right;font:700 16px/1 Cinzel,serif}
+.work .sk-into{display:inline-flex;align-items:center;gap:7px}.sk-get{color:#ffb9a0!important}.work .sk-row.here{border-color:#ffe08a}
+.work .sk-chip{display:inline-grid;align-content:center;justify-items:center;gap:1px}.sk-chip small{font-size:11px;color:#a9c3d6}
+#craft{max-width:min(270px,68vw)}
+@media(min-width:700px){.sk-tiers{grid-template-columns:repeat(8,minmax(0,1fr))}}

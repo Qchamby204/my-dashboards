@@ -72,7 +72,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Smooth modelled bodies from blended masses | `flesh.js` |
 | The ten skills from 1 to 99: experience, grades, recipes, upgrades to +10, meals, draughts and capes | `skills.js` holds every number and nothing that draws, saved in `p.craft`; checked by `tests/skills.mjs`. Grade 0 of ore, herbs and hides stays in `p.trades` for older saves, so spend goods with `owned` and `spend` |
 | Trees, seams and herb beds in the world, the tools, one try each beat | `harvest.js` (`groves`; `plots` in `trades.js`), plants and ore in `forage.js`, work poses in `toil()` in `motion.js`. A find passes through `on` of `harvest` in `main.js`: the one place for anything extra a find can bring |
-| The Skills screen; the ring, numbers and banners while working | `workshop.js`; `toil.js` |
+| The tools of the gathering skills, bronze to dragon | `tools.js` builds each shape in code. A tool comes with the skill: `tier()` follows the level, `beatOf()` sets its speed, and a smith can temper the one in hand (`p.craft.tools`). After changing a shape run `node tools/toolsheet.mjs`, which photographs all forty into `tooltiers.webp` for the Skills screen |
+| The Skills screen, and the one thing to do next; the card, numbers and banners while working | `workshop.js`, `advice()` in `skills.js`; `toil.js` |
 | The capes for level 99, three looks, emblems that are also the skill icons | `skillcape.js`; `setFashion` picks the look, worn through `look()` in `gear.js`, shown by `master()` in `main.js` |
 | The eleven old recipes and their short games | `trades.js`, `tradegames.js` |
 | Local requests; fishing and its line game; collections and titles; town standing | `requests.js`, `fishing.js` and `angling.js`, `collections.js` and `inscriptions.js`, `standing.js` |
