@@ -20,7 +20,7 @@ export const relics={
  briar:{keeper:5,slot:'legs',n:'Briar Court Greaves',t:'Your second skill leaves a ring of thorns for 5 seconds.',on:[{on:'cast',k:2,do:{field:[4.5,.45,5]}}]},
  bellows:{keeper:6,slot:'hands',n:'Hands of the Bellows',t:'Your level 10 skill sets foes alight for 50% damage a second over 4 seconds.',on:[{on:'hit',k:5,do:{dot:[.5,4]}},{on:'cast',k:5,if:'self',do:{area:[6,1]}}]},
  forge:{keeper:6,slot:'legs',n:'Forgewalkers',t:'Your level 35 skill recharges 20 seconds sooner.',m:{cd7:-20}},
- asterion:{keeper:7,slot:'head',n:'Asterion’s Diadem',t:'Your level 35 skill fills your resource and readies every other skill.',on:[{on:'cast',k:7,do:{charge:1,reset:[1,2,3,5,6]}}]},
+ asterion:{keeper:7,slot:'head',n:'Asterion’s Diadem',t:'Your level 35 skill fills your resource and readies every other skill.',on:[{on:'cast',k:7,do:{charge:1,reset:[1,2,3,5,6,8]}}]},
  eighth:{keeper:7,slot:'back',n:'Cloak of the Eighth Light',t:'A blow that would kill you leaves you at 25% health. Once every 3 minutes.',m:{cheat:.25}},
  // Rare creatures. One trophy each.
  pale:{rare:0,slot:'feet',n:'Palestride’s Shoes',t:'A kill gives 15% haste for 5 seconds.',on:[{on:'kill',do:{buff:['haste',.15,5]}}]},
@@ -100,7 +100,7 @@ export const crownPowers=[
  {n:'The long roar',t:'Your level 20 skill gives 18% more damage for 8 seconds. A kill readies it again.',on:[{on:'cast',k:6,do:{buff:['pow',.18,8]}},{on:'kill',icd:6,do:{reset:6}}]},
  {n:'Heartwood',t:'Falling below half health heals 6% a second for 5 seconds and grants a 15% shield. Once every 20 seconds.',on:[{on:'low',icd:20,do:{hot:[.06,5],shield:.15}}]},
  {n:'Wildfire',t:'Burns, curses and wounds have a 12% chance each second to burst for 120% damage around their target.',on:[{on:'tick',chance:.12,icd:1,do:{area:[4,1.2]}}]},
- {n:'High noon',t:'Your level 35 skill grants a 20% shield and readies every other skill. While it lasts, every third attack strikes again for 180% damage.',on:[{on:'cast',k:7,do:{shield:.2,reset:[1,2,3,5,6]}},{on:'attack',if:'seven',every:3,do:{hit:1.8}}]}
+ {n:'High noon',t:'Your level 35 skill grants a 20% shield and readies every other skill. While it lasts, every third attack strikes again for 180% damage.',on:[{on:'cast',k:7,do:{shield:.2,reset:[1,2,3,5,6,8]}},{on:'attack',if:'seven',every:3,do:{hit:1.8}}]}
 ]
 
 // The sun fragment, the last step to a legendary. Each Raid or Tower win without it adds one part in a

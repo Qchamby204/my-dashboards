@@ -46,6 +46,7 @@ export function describe(p,k,m={}){
  if(k===0)return 'Attacks the nearest foe and repeats.'
  if(k===4)return 'Restores 42% of your health.'
  if(s.hit)a.push(pct(s.hit)+' damage'+(s.per?' and '+pct(s.per)+' more per '+each:''))
+ if(s.lash)a.push(pct(s.lash)+' damage to your target')
  if(s.pet)a.push(pct(s.pet)+' damage by your companion')
  if(s.area)a.push(pct(s.area[1])+' to foes within '+s.area[0]+' m')
  if(s.dot)a.push(pct(s.dot[0])+' a second for '+s.dot[1]+' s')
@@ -116,6 +117,11 @@ export class Fight{
  cost(k){return this.isFree(k)?0:this.skill(k).cost||0}
  canPay(k){return this.res+.001>=this.cost(k)}
  ready(k){return this.host.p.level>=slotLevel[k]&&this.host.cooldown[k]<=this.host.t&&this.canPay(k)}
+ // True while the target is in the state this skill punishes, so its button can light up.
+ ripe(k,e=this.host.target){
+  const s=this.skill(k)
+  return !!e&&!e.wait&&!!(s.dotHit&&this.dotted(e)||s.cold&&this.slowed(e)||s.exec&&e.hp/e.max<.35)
+ }
  gain(n){this.res=Math.max(0,Math.min(this.max,this.res+n))}
 
  dotted(e){const t=this.host.t;return !!e?.dots?.some(d=>d.end>t)}
@@ -305,6 +311,7 @@ export class Fight{
   if(s.summon)h.summon(s.summon[0],s.summon[1]+this.v('summon'),s.summon[2])
   if(s.storm)this.storm={m:s.storm[0],end:h.t+s.storm[1],next:h.t+1}
   if(s.field&&s.field[4]!=='foe')this.openField([s.field[0],s.field[1],s.field[2]+this.v('fieldT'),s.field[3]],h.p)
+  if(s.lash&&gap(h.p,foe||h.p)<16&&h.foes().includes(foe)){h.glow('hit',foe);this.deal(foe,s.lash,{k,boost,held,full})}
   return c
  }
  // The blow reaches its target.
@@ -433,6 +440,7 @@ export class Fight{
   if((foe.boss||foe.elite||near>2)&&this.ready(7))return 7
   if(near>1&&this.ready(2))return 2
   if(!this.skill(5).self&&this.ready(5)&&(!this.skill(5).all||this.res>=this.max*.8))return 5
+  if(this.ready(8)&&(!this.skill(8).dotHit||this.dotted(foe)||!this.ready(1)))return 8
   if(this.ready(1))return 1
   if(this.ready(2)&&(p.level<slotLevel[5]||this.skill(5).self||this.res>=(this.kit.res.pips?4:70)||!this.ready(5)&&h.cooldown[5]-h.t>3))return 2
   return 0
@@ -441,7 +449,7 @@ export class Fight{
 // What a hero gains on reaching a level, most exciting first.
 export function gainsAt(p,l){
  const kit=kitOf(p),a=[]
- for(const k of [7,6,5,3,2])if(slotLevel[k]===l)a.push({kind:'skill',k,name:skillOf(kit,k).n})
+ for(const k of [7,6,5,8,3,2])if(slotLevel[k]===l)a.push({kind:'skill',k,name:skillOf(kit,k).n})
  techLevel.forEach((n,i)=>{if(n===l)a.push({kind:'tech',i,name:kit.tech[i][0]})})
  if(l>1&&l%2===0)a.push({kind:'point',name:'Talent point'})
  return a
@@ -452,7 +460,7 @@ export function gainsAt(p,l){
 const arms=[8,9,10,11,12,13,14,12,15],glow=['#e8432a','#e8a020','#4fae3a','#a24be0','#2f8fe8','#8a3fd8','#e8b84a','#3fb04a','#2a86f0']
 export function skillArt(p,k){
  if(!k){const n=arms[p.cls],g=glow[p.cls];return 'background:url(items.webp?v=0b3b1c1a8ec6) '+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%/400%,radial-gradient(circle at 50% 50%,color-mix(in srgb,'+g+' 88%,#0a0408),color-mix(in srgb,'+g+' 30%,#0a0408) 74%);background-blend-mode:lighten;filter:contrast(1.08)'}
- const a=k===4?10:art[p.cls][p.spec||0][k<4?k-1:k-2],{0:i,1:tone}=Array.isArray(a)?a:[a]
+ const a=k===4?10:art[p.cls][p.spec||0][k<4?k-1:k<8?k-2:6],{0:i,1:tone}=Array.isArray(a)?a:[a]
  const at=(n,w)=>n%w*100/(w-1)+'% '+Math.floor(n/w)*100/(w-1)+'%'
  if(i<16)return 'background-position:'+at(i,4)+(tone?';filter:hue-rotate('+tone+'deg)':'')
  return 'background:url(sorcery.webp?v=07a21ce49972) '+at(i-16,4)+'/400%,radial-gradient(circle at 50% 42%,color-mix(in srgb,'+tone+' 58%,#100616),color-mix(in srgb,'+tone+' 20%,#04060c) 74%);background-blend-mode:screen;filter:saturate(2.3) contrast(1.2)'

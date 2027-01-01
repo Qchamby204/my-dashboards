@@ -133,7 +133,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
 let herdAt=0,herd=-1,herdKnown=new Set(),steed=null,perch=0,gifts=[],rail=null,queued=0,autoTurn=0,spin=0,pressed=false,carried=0,thumb=0,closingIn=0,swing=0,swingSide=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
-let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,seenTier=1,omenPicks={},selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
+let cooldown=Array(9).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,seenTier=1,omenPicks={},selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
 const here=()=>zoneAt(p.x,p.z)
@@ -163,7 +163,7 @@ const byways=new Byways({get p(){return p},hour:()=>climate.hour,here:()=>here()
  stock:(k,i,n)=>{addGoods(p,k,i,n);const h=p;setTimeout(()=>{if(p===h)stocked=true},13000)},rest:()=>heal(st.maxHp),pass:n=>climate.passUntil((climate.hour+n)%24),marks:addMarks,
  rouse:o=>{const e=unit({ambush:true,...o,enemy:true,level:o.stalker||o.echo?p.level:cl(p.level,levels[o.i],levels[o.i+1]-1)});e.active=true;updateNear();return e},
  restat:()=>gearChanged(),time:()=>t,safe:()=>dist(p,pos(here()))<30||harvest.job||climate.report.kind==='firestorm',ahead:()=>Math.PI-yaw,hunter:q=>hunterModel(q),beast:i=>({kind:kinds[i],name:beasts[i]}),evading:()=>evading(),select:(e=null)=>select(e,false),glow:(o,c)=>flash(o,c,3),float:(o,s,c)=>floatAt(o,s,c,2.6),
- smoke:e=>{for(let k=0;k<4;k++)arena.burst(e.x+Math.sin(k*1.6)*.7,e.z+Math.cos(k*1.6)*.7,1.2,9)},snare:s=>{snared=t+s},delay:s=>{for(let k=1;k<8;k++)if(k!==4)cooldown[k]=Math.max(cooldown[k],t)+s},blind:ms=>{const el=$('#play');el.classList.add('blinded');setTimeout(()=>el.classList.remove('blinded'),ms)},
+ smoke:e=>{for(let k=0;k<4;k++)arena.burst(e.x+Math.sin(k*1.6)*.7,e.z+Math.cos(k*1.6)*.7,1.2,9)},snare:s=>{snared=t+s},delay:s=>{for(let k=1;k<9;k++)if(k!==4)cooldown[k]=Math.max(cooldown[k],t)+s},blind:ms=>{const el=$('#play');el.classList.add('blinded');setTimeout(()=>el.classList.remove('blinded'),ms)},
  swing:()=>cue(model,3,.7),shine:()=>{flash(p,0xffd36c,3);ascend(3,.9,1.8,6)},dressed:()=>look(p),
  sculpture:s=>{
   // Posed once, then left still: nothing here carries a rig, so the game never animates it.
@@ -433,7 +433,7 @@ const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
 watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!calm())
 // A roll carries the hero 4.4 metres. Nothing lands during its first part.
 const rollTime=.52,rollSafe=.38,rollRest=2.4
-let rollAt=-9,rollDir=0,rollCast=0
+let rollAt=-9,rollDir=0,rollCast=0,early=null
 const evading=()=>t-rollAt<rollSafe
 const rollReady=()=>t-rollAt>=rollRest
 function dodge(){
@@ -441,7 +441,7 @@ function dodge(){
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  // Standing still, roll straight back from the enemy.
  rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw-swing+carried:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
- rollAt=t;approach=false;queued=rollCast=0;hitTime=0;p.angle=rollDir
+ rollAt=t;approach=false;queued=rollCast=0;early=null;hitTime=0;p.angle=rollDir
  model.rotation.y=rollDir;model.userData.dance=null
  // A swing that has not landed is given up, and its skill is ready again.
  // Arrows and spells in flight carry on.
@@ -710,7 +710,7 @@ function clearUnits(){
  ward=null
  endTalk();chat=waiting=null;hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
- fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=rollCast=0;dash=null;fight.clear()
+ fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=rollCast=0;early=null;dash=null;fight.clear()
 
  targetFrame='';task=''
  for(const e of entities){removeUnit(e)}
@@ -1670,8 +1670,13 @@ function press(k){
  if(t-rollAt>=rollTime)p.angle=to
  if(!drag?.len&&astray(Math.PI-to-yaw-swing,dist(p,target),cameraDist,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect))){if(autoTurn<=t)spin=0;autoTurn=t+1.3;pressed=true}
 }
+const earlyBy=.45
 function cast(k){
- if(ui!=='play'||screen||death||held()||cooldown[k]>t||p.level<unlock[k]||(k!==3&&k!==4&&k>0&&castLock>t))return
+ if(ui!=='play'||screen||death||held()||p.level<unlock[k])return
+ const wait=Math.max(cooldown[k],k!==3&&k!==4&&k>0?castLock:0)-t
+ // A thumb that is a moment ahead of the button is not ignored. The skill follows as soon as it can.
+ if(wait>0){if(k&&k!==4&&wait<=earlyBy)early={k,at:t+wait};return}
+ early=null
  if(k===0){
   if(target&&!target.wait){approach=true;return}
   let e=nearestEnemy();if(e)select(e);else notify('Move closer to an enemy.');return
@@ -1684,7 +1689,7 @@ function cast(k){
  if(!fight.canPay(k))return notify(s.n+' needs '+s.cost+' '+fight.kit.res.name+'.',1100)
  if(k===3||s.self){
   learn('skill');p.move=s.move;support(p,k===3||s.guard||s.shield?3:4,k===3?9:powerHue(p.cls,p.spec,1),k===7?1.6:1);p.move=undefined
-  fight.commit(k,target);sound(k===3||s.guard||s.shield?'shield':castSound[p.cls]);if(s.heal||s.hot)sound('heal');if(k!==3)castLock=t+.45;return
+  fight.commit(k,target);sound(k===3||s.guard||s.shield?'shield':castSound[p.cls]);if(s.heal||s.hot)sound('heal');if(k!==3)castLock=t+.35;return
  }
  // A blow asked for in the middle of a roll follows as the hero stands.
  if(t-rollAt<rollTime){rollCast=k;return}
@@ -1692,7 +1697,7 @@ function cast(k){
  if(!target||target.locked)return notify('Select an available enemy.')
  const reach=Math.max(range(),s.leap?14:s.reach||0)
  if(dist(p,target)>reach+(target.boss?1.2:0)){approach=true;queued=k;return notify(s.n+' queued',950)}
- learn('skill');castLock=t+.62;playerAttack(target,k)
+ learn('skill');castLock=t+.5;playerAttack(target,k)
 }
 function move(a,dx,dz){
  if(free(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz}
@@ -1905,7 +1910,7 @@ function refreshUI(){
  text('#who',p.name);text('#lv',p.level)
  $('#face').style.cssText=myFace()
  rail=null;html('#shortcuts',ico('Gear','Gear','Equipment and bag','tool')+ico('Journey','Journey','Challenges','tool')+ico('Menu','menu','Game menu','tool'))
- html('#combat',[0,1,2,3,4,5,6,7].map(k=>{
+ html('#combat',[0,1,2,3,4,5,6,7,8].map(k=>{
   const label=fight.skill(k).n
   return '<button class="ability" aria-label="'+label+'" title="'+label+'" data-act="skill-'+k+'"'+(k>4&&p.level<unlock[k]?' hidden':'')+'><em></em><i style="'+skillArt(p,k)+'"></i></button>'
  }).join(''))
@@ -2051,11 +2056,11 @@ function uiTick(){
   b.classList.toggle('locked',lock)
   if(remain||b.classList.contains('cooling'))b.style.setProperty('--angle',remain*360+'deg')
   b.classList.toggle('cooling',remain>0)
-  b.classList.toggle('lit',(k===0&&!!target)||k===queued&&k>0||k===6&&!!warning&&warning===target&&warning.pattern!==2&&fight.ready(6))
+  b.classList.toggle('lit',(k===0&&!!target)||k>0&&(k===queued||k===early?.k)||k===6&&!!warning&&warning===target&&warning.pattern!==2&&fight.ready(6))
   b.classList.toggle('poor',k>0&&!lock&&!remain&&!fight.canPay(k))
   const away=tucked(k,{all:opts.spread||t<askedSkills,health:p.hp/st.maxHp,breakable:!!warning&&warning===target&&warning.pattern!==2,fight:t<aggro&&!!target?.enemy,ready:!lock&&!remain,chosen:k===queued})
   b.classList.toggle('tucked',away);if(away&&!b.hidden)hiding=true
-  b.classList.toggle('primed',k>0&&!lock&&!remain&&(fight.isFree(k)||!!fight.boost[k]||k===5&&fight.full&&!!fight.skill(5).all))
+  b.classList.toggle('primed',k>0&&!lock&&!remain&&(fight.isFree(k)||!!fight.boost[k]||k===8&&fight.ripe(8)||k===5&&fight.full&&!!fight.skill(5).all))
  })
  display('spread',hiding)
 }
@@ -2130,6 +2135,7 @@ function stepPlay(dt){
  let len=Math.hypot(dx,dz),moving=len>.09
  const rolling=t-rollAt<rollTime
  if(!rolling&&rollCast){const k=rollCast;rollCast=0;cast(k)}
+ if(early&&!rolling&&t>=early.at){const k=early.k;early=null;cast(k)}
  if(ui!=='play')return
  if(rolling){
   const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
@@ -2355,7 +2361,7 @@ function dialog(title,body,esc=false){
 }
 function holdFocus(){if($('#panel').hidden)priorFocus=doc.activeElement}
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the quest to open the journal, where every quest shows its reward and has a Follow button. A gold mark over somebody, or beside them on the round map, means they have a quest or news for you. Use Match field companions there to recruit two allies for outdoor hunts.</p><h3>Use the map</h3><p>Tap the round map to see the land around you. Drag it, pinch it, and tap a marker or any open ground to be led there. World map travels between lands.</p><h3>Trade</h3><p>Smiths and traders in every town buy and sell. The market has new stock every day and at every level. Anything you sell can be bought back. Spare gear can also be broken down into supplies, and towns buy supplies you do not need. Lock a piece in your bag and it is never sold or broken.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the quest to open the journal, where every quest shows its reward and has a Follow button. A gold mark over somebody, or beside them on the round map, means they have a quest or news for you. Use Match field companions there to recruit two allies for outdoor hunts.</p><h3>Use the map</h3><p>Tap the round map to see the land around you. Drag it, pinch it, and tap a marker or any open ground to be led there. World map travels between lands.</p><h3>Trade</h3><p>Smiths and traders in every town buy and sell. The market has new stock every day and at every level. Anything you sell can be bought back. Spare gear can also be broken down into supplies, and towns buy supplies you do not need. Lock a piece in your bag and it is never sold or broken.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. You have four attack skills by level 10, and the fourth costs nothing. Press one a moment early and it follows by itself. A bright ring means a skill would hit harder right now. New skills also arrive at levels 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
 }
 // Everything there is to do, each with the trail that leads there: this land's work first, then what waits elsewhere.
 function questList(){
@@ -2799,7 +2805,7 @@ doc.addEventListener('keydown',e=>{
  keys[k]=true
  if(k===' '||k==='tab'){e.preventDefault();press(0)}
  if(k==='shift'||k==='c')dodge()
- if(k>='1'&&k<='7'&&k.length===1)press(+k)
+ if(k>='1'&&k<='8'&&k.length===1)press(+k)
  if(k==='f')interact()
  if(k==='r')ride()
  if(k==='g'&&offer)wearOffer()
