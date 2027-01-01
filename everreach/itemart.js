@@ -1,5 +1,6 @@
 // Dyes the painted equipment pictures to match what the hero is actually wearing.
 import {finery} from './models.js'
+import {troves} from './troves.js'
 import {sheet,repaint,redye,retone} from './dyes.js'
 const size=168,done=new Map(),plated=new Set([0,1,8]),robed=new Set([4,5,6]),dyed=new Set(['items-plate','items-robe','items-leather']),art={},asked=new Set()
 let waiting=[]
@@ -10,7 +11,8 @@ const tailored={3:['winterglass-plate','winterglass','winterglass-leather'],5:['
 // Plain and uncommon pieces are the clothes each trade starts in. Its weapon is the ninth picture
 // on the same sheet, and the hero carries it until a set or a legendary replaces it.
 const recruits=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
-export function sheetFor(cls,tile,tier,rarity=3){
+export function sheetFor(cls,tile,tier,rarity=3,suit=''){
+ if(troves[suit]&&tile<8)return 'items-'+suit
  if(tile>7)return tier||rarity>3?'items':'items-recruit-'+recruits[cls]
  const cut=plated.has(cls)?0:robed.has(cls)?1:2,own=sets[tier]||tailored[tier]?.[cut]
  return own?'items-'+own:rarity<2?'items-recruit-'+recruits[cls]:['items-plate','items-robe','items-leather'][cut]
@@ -31,14 +33,14 @@ export function picture(cls,item,rim){
  return '<span class="find r'+(item.rarity||0)+'"><i'+(item.slot==='weapon'&&item.rarity===4?' style="background-position:'+tileOf(cls,'weapon')%4*100/3+'% '+Math.floor(tileOf(cls,'weapon')/4)*100/3+'%"':artMark(cls,item,tileOf(cls,item.slot)))+'></i></span>'
 }
 // Marks an icon for dyeing. hydrate() paints it once it is on the page.
-export const artMark=(cls,item,tile)=>' data-dye="'+[cls,tile,item.tier||0,item.rarity||0,Math.round((item.level||60)/12)*12].join()+'"'
+export const artMark=(cls,item,tile)=>' data-dye="'+[cls,tile,item.tier||0,item.rarity||0,Math.round((item.level||60)/12)*12,item.suit||''].join()+'"'
 export function hydrate(root){
  if(typeof Image==='undefined')return
  let short=false
  root.querySelectorAll?.('i[data-dye]').forEach(e=>{
-  const key=e.dataset.dye,[cls,tile,tier,rarity,level]=key.split(',').map(Number);let url=done.get(key)
+  const key=e.dataset.dye,[cls,tile,tier,rarity,level]=key.split(',').map(Number),suit=key.split(',')[5];let url=done.get(key)
   if(!url){
-   const name=sheetFor(cls,tile,tier,rarity)
+   const name=sheetFor(cls,tile,tier,rarity,suit)
    if(!art[name]){
     short=true
     if(!asked.has(name)){asked.add(name);sheet(name+'.webp').then(img=>{art[name]=img;const now=waiting;waiting=[];for(const r of new Set(now))hydrate(r)})}

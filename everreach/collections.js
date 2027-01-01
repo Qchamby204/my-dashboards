@@ -1,6 +1,7 @@
 import {readings} from './inscriptions.js'
 import {land,beasts,rare,keepers} from './lore.js'
 import {orders,slots,classes} from './gear.js'
+import {troves} from './troves.js'
 import {wonders} from './wonders.js'
 import {notesHTML,sights} from './fieldnotes.js'
 import {fishList} from './fishing.js'
@@ -38,6 +39,10 @@ export function catalog(p){
   const missing=slots.slice(0,8).filter(slot=>!items.some(it=>it?.tier===i+1&&it.slot===slot))
   return row('T'+(i+1)+' · '+name+' '+classes[p.cls],!missing.length,missing.length?(8-missing.length)+'/8 · Missing '+missing.join(', '):'All eight pieces collected')
  })
+ for(const [id,s] of Object.entries(troves)){
+  const missing=s.slots.filter(slot=>!items.some(it=>it?.suit===id&&it.slot===slot))
+  Armour.push(row(s.n+' '+classes[p.cls],!missing.length,missing.length?(8-missing.length)+'/8 · Missing '+missing.join(', '):'All eight pieces collected'))
+ }
  const Feats=[
   row('Wayfinder',Landmarks.some(x=>x.done),'Discover a hidden landmark'),
   row('Deepwater',Fish.some((x,j)=>j%4===3&&x.done),'Land a legendary fish'),

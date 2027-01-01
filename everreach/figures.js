@@ -6,9 +6,10 @@ import {request,ready} from './sculpt.js'
 import {lighten} from './thrift.js'
 import {regalia,redyed,suits} from './regalia.js'
 import {finery} from './models.js'
+import {troves} from './troves.js'
 import {fitHands} from './hands.js'
-import {quicken} from './stirring.js'
-import {parts,piece,open,hollow} from './pieces.js'
+import {quicken,moodOf} from './stirring.js'
+import {parts,piece,open,hollow,tailless} from './pieces.js'
 import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
@@ -95,6 +96,8 @@ export const bodies={
  'set-winterglass-plate-w':'models/set-winterglass-plate-w.glb?v=a7d813ba4702',
  'set-winterglass-leather':'models/set-winterglass-leather.glb?v=76f450b858d4',
  'set-winterglass-leather-w':'models/set-winterglass-leather-w.glb?v=42ad022634d3',
+ 'set-hollowchoir':'models/set-hollowchoir.glb?v=3616159206c3',
+ 'set-hollowchoir-w':'models/set-hollowchoir-w.glb?v=f4c626b69366',
  // Each class sets out with arms of its own.
  'arms-recruit-warrior':'models/arms-recruit-warrior.glb?v=b31e75e43952',
  'arms-recruit-paladin':'models/arms-recruit-paladin.glb?v=9746da48bb04',
@@ -161,9 +164,9 @@ const folk=[['human',1,1,1,'#d49173'],['highelf',.93,1.03,.96,'#f0c39c'],['darke
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
+const helmed=new Set(['set-hollowchoir','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
 // A full mask covers the face as well, beard and all.
-const masked=new Set(['set-wayfarer','set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
+const masked=new Set(['set-hollowchoir','set-wayfarer','set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 // Everyone of a trade shares one cut. regalia.js gives each class and set its colours.
@@ -176,6 +179,7 @@ const tailored={3:['set-winterglass-plate','mage-winterglass','set-winterglass-l
 const recruits=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
 const suitFor=(cls,item)=>{
  const fine=item&&(item.tier||item.rarity>1)
+ if(troves[item?.suit])return 'set-'+item.suit
  if(shared[item?.tier])return shared[item.tier]
  const cut=plated.has(cls)?0:robed.has(cls)?1:2
  if(tailored[item?.tier])return tailored[item.tier][cut]
@@ -187,7 +191,7 @@ export const bodyFor=({cls=0,gear={}})=>suitFor(cls,gear.chest)
 export function outfit({cls=0,gear={}}){
  const list=new Map()
  for(const s of ['chest',...parts,'tails']){
-  const item=s==='tails'?gear.back||gear.legs:gear[s],name=suitFor(cls,item),key=suits.has(name)||redyed(item)?name+finery(cls,item):name
+  const item=s==='tails'?gear.back&&!tailless.has(suitFor(cls,gear.back))?gear.back:gear.legs:gear[s],name=suitFor(cls,item),key=suits.has(name)||redyed(item)?name+finery(cls,item):name
   if(!list.has(key))list.set(key,{name,item,worn:0})
   list.get(key).worn|=1<<(s==='tails'?8:parts.indexOf(s))
  }
@@ -338,7 +342,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
  for(const {mesh:m,q,own} of meshes){
   const bones=m.skeleton.bones.map(b=>m.userData.hat&&b.name.toLowerCase()==='head'?stand:joint.get(b.name.toLowerCase())||f.body)
   tide(m.material);if(m.userData.face)m.material.color.setScalar(.84)   // faces sit in full sun
-  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,q.name,q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,q?.name||name,(q?q.item:who?.gear?.chest)?.tier||0);g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,q.name,q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,q?.name||name,moodOf(q?q.item:who?.gear?.chest));g.castShadow=g.receiveShadow=true
   if(wear&&g.userData.face&&(worn_||!/^crown/i.test(m.name)))g.castShadow=false
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false

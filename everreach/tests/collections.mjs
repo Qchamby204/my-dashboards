@@ -43,7 +43,7 @@ assert.deepEqual(stats(saved),before)
 // A repeated slot cannot complete a set. Selling the pieces keeps the looks.
 for(let cls=0;cls<classes.length;cls++){
  const hero=initGear({cls,level:60}),tier=1+cls%8
- assert.equal(catalog(hero).Armour.length,8)
+ assert.equal(catalog(hero).Armour.length,9)
  for(const slot of slots.slice(0,7))give(hero,{slot,tier})
  give(hero,{slot:'head',tier})
  assert.equal(complete(catalog(hero).Armour),0)

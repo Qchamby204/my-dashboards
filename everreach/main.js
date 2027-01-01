@@ -62,6 +62,7 @@ import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
+import {troves,nextPiece} from './troves.js'
 import {gearPowers,relicDrop,keeperTable,omenTable,omenRelic,strayRelic,trophy,relics,markGain} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
 import {land,levels,beasts,kinds,seconds,secondKinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
@@ -238,11 +239,11 @@ function createUI(){
  const chosen={cls:classes[q.cls],race:races[q.race],spec:specs[q.cls][q.spec],look:q.she?'Woman':'Man'}
  const page={cls:()=>'<div class="faces">'+tab('cls',classes)+'</div>',race:()=>'<div class="faces">'+tab('race',races)+'</div>',
   spec:()=>'<div class="detail"><div class="pair">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div></div>',
-  look:()=>'<div class="detail"><div class="pair">'+tab('she',['Man','Woman'])+'</div><label><span class="eyebrow">Try on armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':testing?'Test page: pick a tier and enter the world wearing it, at level 60.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'}
+  look:()=>'<div class="detail"><div class="pair">'+tab('she',['Man','Woman'])+'</div><label><span class="eyebrow">Try on armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+Object.entries(troves).map(([id,s])=>'<option value="'+id+'" '+(q.tier===id?'selected':'')+'>'+s.n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':testing?'Test page: pick a tier and enter the world wearing it, at level 60.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'}
  html('#create','<aside id="heroSpin"></aside><div class="marquee">'+ico('home','close','Return to title')+'<div><span class="eyebrow">'+(q.trial?'Level 60 trial':'New hero')+'</span><h2>'+classes[q.cls]+'</h2><small>'+classesInfo[q.cls]+'</small></div>'+ico('demo','Journey','Preview attack')+'</div><div class="choices'+(first?' rise':'')+'"><div class="tabs">'+[['cls','Class'],['race','Ancestry'],['spec','Path'],['look','Look']].map(([k,n])=>btn('pick-'+k,n+'<small>'+chosen[k]+'</small>',q.choice===k?'here':'')).join('')+'</div><div class="choice">'+page[q.choice]()+'</div><div class="finish"><input maxlength="16" id="heroName" autocomplete="off" aria-label="Hero name" placeholder="Name: Aren" value="'+q.name+'">'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div></div>')
  $('#create').classList.toggle('low',!!q.low)
  $('#heroName').oninput=e=>{q.name=e.target.value.replace(/[^\p{L}0-9 '-]/gu,'').slice(0,16);e.target.value=q.name}
- if($('#try'))$('#try').onchange=e=>{q.tier=+e.target.value;showPreview()}
+ if($('#try'))$('#try').onchange=e=>{q.tier=troves[e.target.value]?e.target.value:+e.target.value;showPreview()}
  $('#heroSpin').onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX};e.target.setPointerCapture(e.pointerId)}
  $('#heroSpin').onpointermove=e=>{if(drag&&drag.id===e.pointerId){rotation+=(e.clientX-drag.x)*.015;drag.x=e.clientX}}
  showPreview()
@@ -252,7 +253,7 @@ let leaving=null,leaveBy=0
 function showPreview(){
  spells.reset();const q=preview,waiting=leaving&&!model?.userData.figure
  if(waiting)remove(model);else{remove(leaving);leaving=model}
- previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{slot:s,tier:q.tier,rarity:3,level:60}])):initGear({...q}).gear
+ previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,troves[q.tier]?{slot:s,tier:0,suit:q.tier,rarity:3,level:60}:{slot:s,tier:q.tier,rarity:3,level:60}])):initGear({...q}).gear
  model=dressed({...q,gear:previewGear})
  // On the dais a hunter shows the bow in hand, not slung.
  model.userData.inHand=true
@@ -270,7 +271,7 @@ function begin(){
  const q=preview,dress=testing&&q.tier
  if(dress){q.trial=true;q.level=60}
  p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,she:q.she,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
- if(dress)for(const slot of slots)p.gear[slot]=roll(p,slot==='weapon'?{slot,rarity:4}:{slot,tier:q.tier})
+ if(dress)for(const slot of slots)p.gear[slot]=roll(p,slot==='weapon'?{slot,rarity:4}:troves[q.tier]?{slot,suit:q.tier,ilvl:155}:{slot,tier:q.tier})
  p.hp=stats(p).maxHp;heroes.unshift(p);navigator.storage?.persist?.().catch?.(()=>{});startHero(p,true)
 }
 function startHero(h,fresh=false){
@@ -883,7 +884,7 @@ function loot(opts={},quiet=false){
 // Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
 function offerGear(item){
  const worn=p.gear[item.slot]
- if(run||item.tier||worn?.tier||worn?.rarity===4||item.ilvl<=(worn?.ilvl||0))return false
+ if(run||item.tier||item.suit||worn?.tier||worn?.suit||worn?.rarity===4||item.ilvl<=(worn?.ilvl||0))return false
  offer=item;offerUntil=t+(p.kills===1?18:10);return true
 }
 function wearOffer(){
@@ -1260,17 +1261,21 @@ function victory(){
    const relic=omenRelic(p,run.omen)||strayRelic(p,pay.relic);if(relic){loot({relic:relic.id});more+=' '+relic.n+' dropped too.'}
   }
  }
- if(run.echo)more+=run.echo.finish()
+ if(run.echo){
+  more+=run.echo.finish()
+  const ilvl=75+tier*10+(run.route==='hard'?5:0),slot=nextPiece(p,'hollowchoir',ilvl)
+  if(slot){more+=' You also won '+item.name+'.';item=loot({suit:'hollowchoir',slot,ilvl})}
+ }
  save();sting('victory');run.result={item,more};uiTick();results()
 }
 // Set pieces and legendaries get their own moment before the reckoning.
 let shown=null
 function reveal(item,then){
- if(!item||!(item.tier||item.rarity===4)||shown===item)return false
+ if(!item||!(item.tier||item.suit||item.rarity===4)||shown===item)return false
  shown=item;display('toast',false);resetInput()
  const was=screen;screen='dialog';holdFocus();display('panel',true)
  const beat=k=>{if(k==='gather')playSound('omen',p);else if(k==='strike'){sound('loot3');sting('level')}}
- if(!unveil($('#panel'),{p,item,look,set:item.tier?orders[item.tier-1]:'',ring:beat,buttons:btn('unveil-1','Wear it','btn')+btn('unveil-0','Keep in bag')})){screen=was;display('panel',false);return false}
+ if(!unveil($('#panel'),{p,item,look,set:item.tier?orders[item.tier-1]:troves[item.suit]?.n||'',ring:beat,buttons:btn('unveil-1','Wear it','btn')+btn('unveil-0','Keep in bag')})){screen=was;display('panel',false);return false}
  unveiled=then;return true
 }
 let unveiled=null
@@ -1282,7 +1287,7 @@ function endReveal(wear){
 function results(){
  if(run.crawl&&run.first){run.crawl.reward();boon();return}
  if(reveal(run.result.item,results))return
- const {item,more}=run.result,better=!item.tier&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
+ const {item,more}=run.result,better=!item.tier&&!item.suit&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&!p.gear[item.slot]?.suit&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
  dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier+(run.omen?' · Omen '+run.omen:''))+'</h2><div class="tile prize">'+picture(p.cls,item)+'<b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(item.lean?leanText(p,item)+' · ':'')+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+(run.omen&&openOmen(p,run.mode,p.maxTier)>run.omen?btn('climb','Try Omen '+(run.omen+1)):'')+'</div>');hydrate($('#panel'))
 }
 function boon(){
