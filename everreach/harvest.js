@@ -9,7 +9,7 @@ import {plots} from './trades.js'
 import {build} from './storyprops.js'
 import {skills,goods,gates,level,tryGather,beat,regrow,tier,chance,worthOf,baitAt} from './skills.js'
 import {poolAt,height} from './world.js'
-import {toolModel,edgeOf} from './tools.js'
+import {toolModel,edgeOf,takeUp,settleTool,putBack} from './tools.js'
 
 const {sin,cos,PI,min,max,hypot,atan2}=Math
 // Two groves for each land, in metres from the town centre. tests/skills.mjs walks to every tree.
@@ -122,15 +122,16 @@ const thread=new T.LineBasicMaterial({color:'#eef6ff',transparent:true,opacity:.
 
 // Chips of bark, sparks of ore and torn leaves, all in one draw.
 const COUNT=28,LINE=12,spot_=new T.Object3D()
-class Chips{
- constructor(){
-  this.mesh=new T.InstancedMesh(new T.TetrahedronGeometry(.075),new T.MeshLambertMaterial({color:'#fff'}),COUNT);this.mesh.frustumCulled=false
+export class Chips{
+ constructor(size=.075,glow=false,fast=1){
+  this.fast=fast
+  this.mesh=new T.InstancedMesh(new T.TetrahedronGeometry(size),glow?new T.MeshBasicMaterial({color:'#fff'}):new T.MeshLambertMaterial({color:'#fff'}),COUNT);this.mesh.frustumCulled=false
   this.list=Array.from({length:COUNT},()=>({life:0}));this.at=0
   for(let i=0;i<COUNT;i++){this.mesh.setColorAt(i,new T.Color('#fff'));spot_.scale.setScalar(0);spot_.updateMatrix();this.mesh.setMatrixAt(i,spot_.matrix)}
  }
  burst(x,y,z,dir,hue,n){
   const c=new T.Color(hue)
-  for(let k=0;k<n;k++){const i=this.at=(this.at+1)%COUNT,a=dir+PI+(Math.random()-.5)*2.2,v=1.2+Math.random()*2;Object.assign(this.list[i],{life:.8,x,y,z,u:sin(a)*v,v:1.4+Math.random()*2.2,w:cos(a)*v,s:.5+Math.random(),spin:Math.random()*9});this.mesh.setColorAt(i,c.clone().multiplyScalar(.7+Math.random()*.5))}
+  for(let k=0;k<n;k++){const i=this.at=(this.at+1)%COUNT,a=dir+PI+(Math.random()-.5)*2.2,v=(1.2+Math.random()*2)*this.fast;Object.assign(this.list[i],{life:.8,x,y,z,u:sin(a)*v,v:(1.4+Math.random()*2.2)*this.fast,w:cos(a)*v,s:.5+Math.random(),spin:Math.random()*9});this.mesh.setColorAt(i,c.clone().multiplyScalar(.7+Math.random()*.5))}
   this.mesh.instanceColor.needsUpdate=true
  }
  step(dt){
@@ -143,6 +144,8 @@ class Chips{
 // How each kind of work looks and sounds. `hit` is the share of a beat at which the tool lands.
 const ways={wood:{kind:'chop',hits:2,sound:'chop',chip:heart},mine:{kind:'mine',hits:2,sound:'pick',chip:metal},herb:{kind:'forage',hits:1,sound:'snip',chip:['#7fd06a','#ffb02e','#b8f4ff','#e69bff','#f4e25a','#6cf08c','#ff8a4a','#b4ffe2']},fish:{kind:'fish',hits:0,sound:'plop'}}
 export const landing=.46
+// Skinning a beast: three long strokes of the knife, each so many seconds.
+const STROKE=.95,CUTS=3
 
 // What the menu calls each kind of work, and how far to look for the next of its kind.
 const does={wood:'Chop down',mine:'Mine',herb:'Pick',fish:'Cast for'},keeps={wood:'Keep chopping',mine:'Keep mining',herb:'Keep picking',fish:'Keep fishing'}
@@ -192,14 +195,39 @@ export class Harvest{
   const big=e.skill==='fish'?[['Bait for big',e.name,{method:'bait',keep:true}]]:[]
   return e.spent?[]:[[does[e.skill],e.name,{}],[keeps[e.skill],'nearby',{keep:true}],...big]
  }
+ // A beast that has fallen: {x, z, i, points}, with the points of its body and how high each lies. Its hides are in the bag already, so this can stop at any time.
+ skin(e){
+  const h=this.h;if(h.busy()||e.done||e.dead)return
+  this.stop();const {y:tall,z:size}=h.model.userData.rig.rig.scale,a=atan2(h.p.x-e.x,h.p.z-e.z),s=sin(a),c=cos(a)
+  // Its flank on this side, and how high it is there.
+  let edge=.2,top=.3;const out=q=>(q.x-e.x)*s+(q.z-e.z)*c,line=e.points.filter(q=>Math.abs((q.x-e.x)*c-(q.z-e.z)*s)<.35)
+  for(const q of line)if(q.y<.9)edge=max(edge,out(q))
+  for(const q of line)if(out(q)>edge-.45)top=max(top,q.y)
+  this.job={e,skill:'hunt',g:e.i,keep:0,start:0,hits:0,near:edge+.4*size,high:max(.3,min(.66,top*.85/tall)),landed:0};this.tried=h.t
+ }
+ skinning(j,t,dt){
+  const h=this.h,d=hypot(j.e.x-h.p.x,j.e.z-h.p.z),to=atan2(j.e.x-h.p.x,j.e.z-h.p.z)
+  if(!j.start){
+   if(t-this.tried<2&&d>j.near+.06&&h.walk(j.e,dt,j.near))return true
+   j.start=t;h.model.userData.toil={kind:'skin',start:t,pace:STROKE,high:j.high}
+  }
+  h.p.angle=to
+  const n=Math.floor((t-j.start)/STROKE+1-.3)
+  if(n>j.landed&&n<=CUTS){j.landed=n;h.sound('snip',j.e)}
+  if(t-j.start>STROKE*CUTS){j.e.done=true;j.e.until=t+1.4;this.stop()}
+  return false
+ }
+ scatter(x,y,z,to,hue,n){
+  const h=this.h;if(!this.chips){this.chips=new Chips();h.scene.add(this.chips.mesh)}else if(this.chips.mesh.parent!==h.scene)h.scene.add(this.chips.mesh)
+  this.chips.mesh.visible=true;this.chips.burst(x,y,z,to,hue,n)
+ }
  stop(){
   const j=this.job;this.job=null;if(!j)return
   this.drop();this.idle=this.h.t;const m=this.h.model;if(m)m.userData.toil=null
  }
  drop(){
   const q=this.held;this.held=null;if(!q)return
-  q.tool.parent?.remove(q.tool);q.tool.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose()})
-  for(const [w,s] of q.away)w.scale.copy(s)
+  putBack(q)
  }
  // The weapon is put away for as long as the tool is out. Called after the hero is posed.
  carry(){
@@ -208,12 +236,9 @@ export class Harvest{
   if(this.held&&(this.held.model!==h.model||this.held.skill!==j.skill||this.held.tier!==tier(h.p,j.skill)))this.drop()
   if(!this.held){
    const t=toolModel(j.skill,tier(h.p,j.skill));if(j.skill==='fish'){const line=new T.Line(new T.BufferGeometry().setFromPoints(Array.from({length:LINE},()=>new T.Vector3())),thread);line.frustumCulled=false;t.add(line);t.userData.line=line;const cork=build([['stone','#e0482e',0,0,0,.07],['stone','#fff4dc',0,-.05,0,.06]]);t.add(cork);t.userData.cork=cork}
-   (l.held?l.elbow:l.weapon.parent).add(t);this.held={tool:t,model:h.model,skill:j.skill,tier:tier(h.p,j.skill),away:f.limbs.filter(q=>q.weapon).map(q=>[q.weapon,q.weapon.scale.clone()])}
+   this.held={...takeUp(h.model,t),skill:j.skill,tier:tier(h.p,j.skill)}
   }
-  const {tool:t,away}=this.held
-  const at=l.held||l.weapon;t.position.copy(at.position);t.quaternion.copy(at.quaternion);t.scale.setScalar(.92)
-  // A bow stays on the back. Anything else is out of the way.
-  if(!(f.slung>=1))for(const [w] of away)w.scale.setScalar(1e-4)
+  const t=this.held.tool;settleTool(this.held)
   if(t.userData.line){
    // The line runs from the tip of the rod to the cork. It flies out with the cast, then lies slack until something pulls.
    h.model.updateMatrixWorld(true)
@@ -232,6 +257,7 @@ export class Harvest{
   if(this.chips?.mesh.visible)this.chips.step(dt)
   const j=this.job;if(!j)return false
   if(walking||h.busy()||j.e.spent&&!j.ended){this.stop();return false}
+  if(j.skill==='hunt')return this.skinning(j,t,dt)
   if(j.ended){
    if(t<=j.ended)return false
    const on=j.keep>t&&this.next(j.e);this.stop()
@@ -248,9 +274,8 @@ export class Harvest{
   const {hits}=j.way,pace=j.beat/(hits||1),n=Math.floor((t-j.start)/pace+1-landing)
   if(hits&&n>j.landed){
    j.landed=n;h.sound(j.way.sound,j.e)
-   if(!this.chips){this.chips=new Chips();h.scene.add(this.chips.mesh)}else if(this.chips.mesh.parent!==h.scene)h.scene.add(this.chips.mesh)
-   this.chips.mesh.visible=true;const k=max(0,d-(j.face||.15))
-   this.chips.burst(h.p.x+sin(to)*k,h.ground(j.e.x,j.e.z)+(j.high||.35),h.p.z+cos(to)*k,to,j.way.chip[j.e.i],j.skill==='herb'?3:5)
+   const k=max(0,d-(j.face||.15))
+   this.scatter(h.p.x+sin(to)*k,h.ground(j.e.x,j.e.z)+(j.high||.35),h.p.z+cos(to)*k,to,j.way.chip[j.e.i],j.skill==='herb'?3:5)
    if(j.e.m&&j.skill==='wood')j.e.jolt=t
   }
   if(j.e.m&&j.skill==='wood'){const q=max(0,1-(t-(j.e.jolt??-9))/.35);j.e.m.rotation.z=.018*q*sin(q*26)*cos(to);j.e.m.rotation.x=-.018*q*sin(q*26)*sin(to)}

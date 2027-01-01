@@ -21,6 +21,7 @@ import {add as addGoods,owned,skin,eat,train,upgrade,base as worthOf,goods as gr
 import {raiseNodes,nodeModel,Harvest,groves,isNode} from './harvest.js'
 import {Choices} from './choose.js'
 import {workshopPanel} from './workshop.js'
+import {bench} from './bench.js'
 import {capeClock} from './skillcape.js'
 import {Toil} from './toil.js'
 import {FrameBudget,frameGap,stickPush} from './performance.js'
@@ -671,12 +672,15 @@ function advanceCombat(){
   if(q>=1)shoves.splice(i,1)
  }
  for(let i=fallen.length-1;i>=0;i--){
-  const {m,start,y}=fallen[i],q=(t-start)/.96
+  const {m,start,y,body}=fallen[i]
+  let q=(t-start)/.96
+  // What has a hide worth taking lies where it fell for a while, and is skinned if the hero comes to it.
+  if(body&&q>.8){if(lieStill(fallen[i]))continue;q=.63+(t-fallen[i].gone)/2.6}
   if(q>=1){remove(m);fallen.splice(i,1);continue}
   // Thrown back by the blow that felled it.
   const thrown=cl(q*3.2,0,1);m.position.x=fallen[i].x+fallen[i].dx*(1-(1-thrown)**2);m.position.z=fallen[i].z+fallen[i].dz*(1-(1-thrown)**2)
-  animateActor(m,false,0,cl(q*1.27,0,1))
-  m.position.y=y-Math.max(0,(q-.63)/.37)**2*2.45
+  animateActor(m,false,0,body?cl(Math.max(q,fallen[i].gone?.8:0)*1.27,0,1):cl(q*1.27,0,1))
+  m.position.y=y-Math.max(0,body&&!fallen[i].gone?0:(q-.63)/.37)**2*2.45
   m.userData.castShadowAt?.(t,q>.71?100:0)
  }
  for(let i=impacts.length-1;i>=0;i--){
@@ -713,11 +717,34 @@ function advanceCombat(){
   if(death||ui!=='play'||screen)return
  }
 }
+// True while a fallen beast stays where it lies. At most four do, so that a long hunt leaves no heap.
+function lieStill(f){
+ const b=f.body;if(f.gone)return false
+ if(!b.m){
+  // A few hundred points of it, as it lies, tell the hunter where its flank is.
+  b.m=f.m;b.points=[];f.m.updateMatrixWorld(true);b.x=b.z=0
+  f.m.traverseVisible(o=>{const q=o.isMesh&&!o.isSprite&&!o.material.transparent&&o.geometry.attributes.position;if(q)for(let i=0;i<q.count;i+=Math.ceil(q.count/240)){const v=o.getVertexPosition(i,new T.Vector3()).applyMatrix4(o.matrixWorld);v.y-=ground(v.x,v.z);b.points.push(v)}})
+  for(const v of b.points){b.x+=v.x/b.points.length;b.z+=v.z/b.points.length}
+  b.wide=b.points.reduce((w,v)=>Math.max(w,dist(b,v)),0)
+  if(!b.points.length||dist(b,f.m.position)>4){f.gone=t;b.dead=true;return false}
+  const rest=fallen.filter(o=>o.body?.m&&!o.gone);if(rest.length>4)rest.sort((a,c)=>a.start-c.start)[0].body.until=0
+ }
+ if(harvest.job?.e===b||trip?.e===b||t<b.until&&dist(p,b)<45)return true
+ f.gone=t;b.dead=true;return false
+}
+// After a fight, a hero who stands by a beast that fell kneels down and skins it. Any step, skill or foe ends it.
+let stillAt=0
+function tendHide(steered){
+ if(steered||harvest.job||steed||target?.active||busyHands()||p.x!==tendHide.x||p.z!==tendHide.z){tendHide.x=p.x;tendHide.z=p.z;stillAt=t;return}
+ if(t-stillAt<.7)return
+ const f=fallen.find(f=>f.body?.m&&!f.gone&&!f.body.done&&dist(p,f.body)<2.6+f.body.wide)
+ if(f)harvest.skin(f.body)
+}
 function retire(e){
  const m=e.m
  if(m&&m.userData.rig){
-  const away=Math.hypot(e.x-p.x,e.z-p.z)||1,far=e.boss?.3:lastCrit?1.5:.8
-  fallen.push({m,start:t,y:m.position.y,x:m.position.x,z:m.position.z,dx:(e.x-p.x)/away*far,dz:(e.z-p.z)/away*far})
+  const away=Math.hypot(e.x-p.x,e.z-p.z)||1,hide=!run&&e.enemy&&e.name===beasts[e.i],far=e.boss?.3:hide?.6:lastCrit?1.5:.8
+  fallen.push({m,start:t,y:m.position.y,x:m.position.x,z:m.position.z,dx:(e.x-p.x)/away*far,dz:(e.z-p.z)/away*far,body:hide?{name:e.name,i:e.i,poi:'body',until:t+40}:null})
   const y=e.boss?1.63:.74,loc=m.position.clone();loc.y+=y
   feel.emit('fall',{x:loc.x,y:loc.y,z:loc.z,beast:!!m.userData.rig.beast,boss:!!e.boss,kind:e.kind})
   spells.event({origin:loc,target:loc,hue:e.boss?1:11,scale:e.boss?1.94:.74,action:0,start:t+.19,land:t+.19,end:t+.84,height:y,weak:true,fall:true})
@@ -2101,7 +2128,7 @@ function uiTick(){
  {const b=$('#combat').firstElementChild,w=wordOn(p),on=w!=null&&wordsmith.left()<=0;if(b?.classList&&b.classList.contains('spoken')!==on){b.classList.toggle('spoken',on);if(on)b.style.setProperty('--tone',wordBook[w].tint)}}
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('battle',t<aggro&&!!target?.enemy);$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  offerUse(obj?.[2])
- if(harvest.job||trip)looting=null
+ if(harvest.job&&harvest.job.skill!=='hunt'||trip)looting=null
  toil.tick()
  display('use',!!looting);if(looting)text('#use',useText(looting))
  guideTick();tickResource();tickParty();stackCards()
@@ -2114,7 +2141,7 @@ function uiTick(){
  $('#telegraph').classList.toggle('open',!!winded||!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
- display('ride',!run&&!held()&&!harvest.job&&t>aggro&&!target?.enemy&&myMount(p)!=null);$('#ride').classList.toggle('on',!!steed)
+ display('ride',!run&&!held()&&(!harvest.job||harvest.job.skill==='hunt')&&t>aggro&&!target?.enemy&&myMount(p)!=null);$('#ride').classList.toggle('on',!!steed)
  const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
  roller.classList.toggle('resting',rest>0);roller.style.setProperty('--angle',rest*360+'deg')
  let hiding=false
@@ -2160,7 +2187,7 @@ function walkOver(dt){
 }
 // A ring on the ground around what the hero is walking to or working on.
 function ringAim(){
- const e=trip?.e||harvest.job?.e
+ const e=trip?.e||(harvest.job?.skill==='hunt'?null:harvest.job?.e)
  if(aim&&(aim.e!==e||aim.ring.parent!==scene)){remove(aim.ring);aim=null}
  if(!e||e.spent)return
  if(!aim){const o=ring(new T.Color(e.skill?craftSkills[e.skill].tint:'#ffd98a').getHex(),1.25,.8);scene.add(o);aim={e,ring:o}}
@@ -2170,7 +2197,7 @@ const useText=e=>e.prompt||(news.has(e)&&'Talk to '||e.verb&&e.verb.trim()+' '||
 // What lies under a finger: the closest enemy, person, place, tree, rock or shoal. A tree answers all the way up.
 function under(x,y){
  let best=null,score=1e6
- for(const e of near){
+ for(const e of t<aggro?near:[...near,...fallen.filter(f=>f.body?.m&&!f.gone&&!f.body.done).map(f=>f.body)]){
   if(!e.m||e.wait||(!e.enemy&&!e.poi))continue
   if(dist(p,e)>4.8&&(e.secret&&!e.found||e.poi==='dig'&&!p.trail?.won))continue
   const tall=e.skill==='wood'&&!e.spent
@@ -2190,6 +2217,7 @@ function work(e,o){if(o?.keep&&e.spent)e=harvest.next(e)||e;const no=harvest.ref
 const menu=new Choices({get root(){return $('#play')},sound,find(x,y,ask){
  if(ui!=='play'||screen||run||death||held()||t<aggro||target?.active)return null
  const e=under(x,y);if(!e||e.secret&&!e.found||ask)return e&&!(e.secret&&!e.found)?[]:null
+ if(e.poi==='body')return [['Skin',e.name,craftSkills.hunt.tint,()=>goTo(e,()=>harvest.skin(e),2.6)],['Walk here','','',()=>goTo(e,null,2.4)]]
  const node=isNode(e),tone=e.enemy?'#ffd84a':e.folk||e.cls!=null?'#ffe98a':'',list=[]
  if(node){
   const s=craftSkills[e.skill]
@@ -2302,6 +2330,7 @@ function stepPlay(dt){
   if(walked<4&&(walked+=s)>=4)learn('move')
  }
  if(!run&&harvest.step(dt,steered))moving=striding=true
+ if(!run)tendHide(steered)
  if(trip&&walkOver(dt))moving=striding=true
  if(!run)ringAim()
  if(!run&&old!==here()){checkZone();if(ui==='movie')return}
@@ -2390,7 +2419,7 @@ function besideMe(dt,reach){
  }else if(!run&&harvest.job?.start){
   // At work, the view comes round to where the hands and the tool can be seen. A finger on it has the last word.
   const j=harvest.job;if(drag?.len)j.own=true
-  ;[want,swingSide]=j.own?[swing,swingSide]:aslant(Math.atan2(j.e.x-p.x,p.z-j.e.z)-yaw,j.skill==='fish'?.75:1.05,swingSide)
+  ;[want,swingSide]=j.own?[swing,swingSide]:aslant(Math.atan2(j.e.x-p.x,p.z-j.e.z)-yaw,j.skill==='fish'||j.skill==='hunt'?.75:1.05,swingSide)
  }else swingSide=0
  if(!drag)swing+=(want-swing)*(1-Math.exp(-dt*3.2))
 }
@@ -2682,7 +2711,7 @@ function openPanel(tab,node){
  else if(tab==='Bonds')disposePanel=bondsPanel({p,pane,entities,save,run,close:closePanel})
  else if(tab==='Fishing')disposePanel=fishingPanel({p,pane,i:here(),climate,run,save,close:closePanel,caught:f=>{const xp=Math.round(worthOf[f.i]*[4,8,16,60][f.rank]*(1+(stoneOf(p)?.find||0))),up=train(p,'fish',xp);if(up)toil.up('fish',up);byways.chance('fish');return ' · +'+xp+' Fishing XP'}})
  else if(tab==='Requests')disposePanel=requestsPanel({...node,p,pane,i:here(),entities,run,earn,save,close:closePanel})
- else if(tab==='Trades')disposePanel=workshopPanel({p,pane,open:node,run,zone:here(),save,refresh:gearChanged,close:closePanel,go:openPanel,levelUp:(k,n)=>toil.up(k,n),sound,
+ else if(tab==='Trades')disposePanel=workshopPanel({p,pane,open:node,run,zone:here(),save,refresh:gearChanged,close:closePanel,go:openPanel,levelUp:(k,n)=>toil.up(k,n),sound,bench:()=>bench(p),
   wear:item=>{offer=item;wearOffer();display('toast',false)},
   forge:(o,name)=>{const item=roll(p,{slot:o.slot,rarity:o.rarity,level:o.level});Object.assign(item,{name,ilvl:o.ilvl,made:true});p.inventory.push(item);return item}})
  else if(tab==='Notes')disposePanel=collectionPanel({p,pane,i:here(),save})
@@ -2922,6 +2951,7 @@ function point(x,y){
  else if(e?.poi){
   menu.spark('act',x,y)
   if(isNode(e))work(e)
+  else if(e.poi==='body')goTo(e,()=>harvest.skin(e),2.6)
   else if(dist(p,e)<4.8)enter(e)
   else if(run||t<aggro||e.mute||e.duty||dist(p,e)>45)notify('Move closer to '+e.name+'.')
   else goTo(e,()=>enter(e))

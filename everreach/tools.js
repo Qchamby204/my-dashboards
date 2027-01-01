@@ -58,6 +58,19 @@ function work(){
    for(let k=0;k<4;k++){const a=P[k],b=P[(k+1)%4],f=.8+.12*k;tri(A,b,a,col.map(n=>n*f),lit,.2);tri(B,a,b,col.map(n=>n*f*.85),lit,.2)}
    return s
   },
+  // A box, leaning by rx, ry and rz. `top` narrows or widens its upper side.
+  block(x,y,z,w,h,d,hue,{lit=0,metal=.05,rx=0,ry=0,rz=0,top=1}={}){
+   const col=tone(hue),turn=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz)),v=new T.Vector3(),at=(a,b,c)=>{const k=b>0?top:1;v.set(a*w/2*k,b*h/2,c*d/2*k).applyMatrix4(turn);return [v.x+x,v.y+y,v.z+z]}
+   const A=at(-1,-1,1),B=at(1,-1,1),C=at(1,1,1),D=at(-1,1,1),E=at(-1,-1,-1),F=at(1,-1,-1),G=at(1,1,-1),H=at(-1,1,-1),dim=n=>col.map(q=>q*n)
+   quad(A,B,C,D,dim(1),lit,metal);quad(F,E,H,G,dim(.92),lit,metal);quad(D,C,G,H,dim(1.1),lit,metal);quad(E,F,B,A,dim(.7),lit,metal);quad(B,F,G,C,dim(.96),lit,metal);quad(E,A,D,H,dim(.96),lit,metal)
+   return s
+  },
+  // Turned on a wheel: [radius, height] from the bottom to the top.
+  lathe(line,hue,{x=0,y=0,z=0,sides=16,lit=0,metal=.05}={}){
+   const col=tone(hue),at=(q,k)=>{const a=k/sides*PI*2;return [x+sin(a)*q[0],y+q[1],z+cos(a)*q[0]]}
+   for(let i=0;i+1<line.length;i++)for(let k=0;k<sides;k++)quad(at(line[i],k),at(line[i],k+1),at(line[i+1],k+1),at(line[i+1],k),col.map(n=>n*(.94+.12*((k*7+i*3)%4)/4)),lit,metal)
+   return s
+  },
   done(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('make',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();g.computeBoundingSphere();return g}
  }
  return s
@@ -125,6 +138,37 @@ const knives=[
  [[-.03,.1],[.035,.1],[.06,.24],[.1,.3],[.055,.36],[.06,.48],[-.03,.68],[-.07,.55],[-.12,.52],[-.075,.42],[-.11,.32],[-.055,.22]]
 ]
 const make={
+ // The five crafts. Their edge, or whatever does the work, is towards -X as well.
+ smith(s,k,g){
+  const big=1+g*.035,y=.42
+  s.bar([[0,-.15,0],[0,0,0],[0,.16,0],[0,.5,0]],[.026,.023,.021,.023],k.haft,{sides:8});for(const h of g>1?[-.09,-.03,.03,.09]:[-.05,.04])s.bar([[0,h-.02,0],[0,h+.02,0]],.029,k.wrap,{sides:8})
+  s.block(-.02,y,0,.15*big,.105*big,.1*big,k.face,{metal:.85});s.block(-.115*big,y,0,.05,.13*big,.125*big,k.edge,{metal:.9,lit:k.lit*.5});s.bar([[.05,y,0],[.14*big,y,0]],[.05*big,g>4?.008:.03],k.iron,{sides:6,metal:.8})
+  s.bar([[0,y+.05,0],[0,y+.09,0]],[.03,.018],k.iron,{metal:.8});s.bar([[0,-.17,0],[0,-.13,0]],[.02,.032],k.iron,{metal:.8})
+  if(g>1)for(const z of [.053*big,-.053*big])s.gem(-.02,y,z,.022,.032,.012,k.gem,k.lit+.15)
+  if(g>4)for(const z of [.04,-.04])s.bar([[.06,y+.04,z],[.1,y+.12,z*1.6]],[.018,.001],k.edge,{metal:.7,lit:k.lit*.6})
+ },
+ carve(s,k,g){
+  // A plane: the grip stands on its back, the knob in front.
+  const y=-.13
+  s.block(-.13,y,0,.52,.07,.13,g?k.wrap:k.haft);s.block(-.13,y-.034,0,.525,.014,.134,k.edge,{metal:.9,lit:k.lit*.35});s.bar([[0,y+.02,0],[.012,0,0],[-.012,.1,0]],[.034,.024,.032],k.wrap,{sides:8})
+  s.bar([[-.25,y+.03,0],[-.25,y+.1,0],[-.25,y+.14,0]],[.02,.022,.032],k.wrap,{sides:8});s.slab([[-.16,-.02],[-.1,-.02],[-.03,.15],[-.06,.16]],{y:y+.05,thick:.085,grind:.012,face:k.face,edge:k.edge,lit:k.lit})
+  if(g>1)for(const z of [.067,-.067])s.gem(-.3,y,z,.03,.02,.01,k.gem,k.lit+.15)
+  if(g>4)s.bar([[-.39,y,0],[-.45,y+.07,0]],[.03,.002],k.edge,{metal:.7,lit:k.lit*.6})
+ },
+ sew(s,k,g){
+  s.bar([[0,-.05,0],[0,.02,0],[0,.12,0],[0,.2,0]],[.008,.0095,.008,.001],k.edge,{sides:6,metal:.9,lit:.25+k.lit*.6});s.bar([[-.012,-.04,0],[0,-.075,0],[.012,-.04,0]],.0045,k.edge,{sides:4,metal:.9,lit:.25+k.lit*.6})
+  if(g>1)s.gem(0,-.085,0,.011,.016,.011,k.gem,k.lit+.3)
+ },
+ cook(s,k,g){
+  s.bar([[0,-.56,0],[0,-.2,0],[0,.05,0],[0,.2,0]],[.016,.017,.019,.023],k.haft,{sides:8});for(const h of [-.05,.05])s.bar([[0,h-.02,0],[0,h+.02,0]],.026,k.wrap,{sides:8})
+  s.slab([[-.07,-.6],[-.055,-.53],[0,-.5],[.055,-.53],[.07,-.6],[.05,-.68],[0,-.71],[-.05,-.68]],{thick:.034,grind:.014,face:k.face,edge:k.edge,lit:k.lit*.4})
+  s.bar([[0,.18,0],[0,.24,0]],[.026,.014],k.iron,{metal:.8});if(g>1)s.gem(0,.27,0,.02,.032,.02,k.gem,k.lit+.15)
+ },
+ brew(s,k,g){
+  s.lathe([[.001,-.13],[.045,-.125],[.066,-.085],[.066,-.05],[.03,.03],[.022,.07],[.022,.16],[.034,.18],[.03,.19],[.016,.17]],'#a9d8e8',{sides:12,lit:.16,metal:.3})
+  s.lathe([[.001,-.122],[.05,-.115],[.07,-.08],[.066,-.046],[.001,-.045]],k.gem,{sides:12,lit:.9});s.bar([[0,.052,0],[0,.07,0]],.027,k.iron,{metal:.8})
+  if(g>1)for(let i=0;i<3;i++)s.bar([[sin(i*2.1)*.07,-.1,cos(i*2.1)*.07],[sin(i*2.1)*.05,0,cos(i*2.1)*.05],[sin(i*2.1)*.026,.055,cos(i*2.1)*.026]],.007,k.edge,{sides:4,metal:.9,lit:k.lit*.4})
+ },
  wood(s,k,g){
   haft(s,k,g)
   s.slab(g<4?round(axes[g],2):axes[g],{thick:.05+.004*g,grind:.028+.002*g,face:k.face,edge:k.edge,lit:k.lit,y:.64,from:.18,to:.82})
@@ -190,6 +234,22 @@ const make={
 }
 export const shaped=Object.keys(make)
 const shapes=new Map();let coat
+// Anything else made with the same hands: `draw` gets the builder. Shares the look of the tools.
+export function crafted(draw){const s=work();draw(s);const own=toolModel('sew').material,m=new T.Mesh(s.done(),own);m.castShadow=m.receiveShadow=true;return m}
+// Puts a tool in the working hand, for as long as hands.js says where it goes (`held`), and hides what is usually
+// carried. A bow on the back stays there. Call it after the hero is posed; `putBack` ends it.
+export function takeUp(model,tool){
+ const f=model.userData.rig,l=f.limbs[0];(l.held?l.elbow:l.weapon.parent).add(tool)
+ return {tool,model,away:f.limbs.filter(q=>q.weapon).map(q=>[q.weapon,q.weapon.scale.clone()])}
+}
+export function settleTool({tool,model,away}){
+ const f=model.userData.rig,at=f.limbs[0].held||f.limbs[0].weapon;tool.position.copy(at.position);tool.quaternion.copy(at.quaternion);tool.scale.setScalar(.92)
+ if(!(f.slung>=1))for(const q of away)q[0].scale.setScalar(1e-4)
+}
+export function putBack({tool,away}){
+ tool.parent?.remove(tool);tool.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose()})
+ for(const q of away)q[0].scale.copy(q[1])
+}
 // How far the edge reaches from the haft, and how high up it is.
 const edges=new Map()
 export function edgeOf(skill,g=0){

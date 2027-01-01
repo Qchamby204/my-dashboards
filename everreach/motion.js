@@ -646,11 +646,74 @@ const strokes={
   // Felling: from over the right shoulder round into the trunk, a little downwards.
   chop:{at:[-.84,.02,.52],way:[.52,-.26,.84],back:1.75,lift:.6,from:[-.28,.52,.2],by:[-.30,.44,.42],slide:[.30,.02],low:-.21,z:[.2,.62],high:1.1},
   // A pick goes up over the head and comes straight down.
-  mine:{at:[-.38,-.1,.95],way:[.02,-1,-.1],back:2.1,lift:0,from:[-.2,.84,.2],by:[-.16,.96,.58],slide:[.24,.04],low:-.19,z:[.24,.66],high:.72}
+  mine:{at:[-.38,-.1,.95],way:[.02,-1,-.1],back:2.1,lift:0,from:[-.2,.84,.2],by:[-.16,.96,.58],slide:[.24,.04],low:-.19,z:[.24,.66],high:.72},
+  // A smith's hammer: up beside the ear and down flat on the glowing bar. The other hand holds the tongs.
+  smith:{at:[.3,-.04,.95],way:[.02,-1,-.06],back:1.72,lift:.12,from:[-.46,.68,.3],by:[-.46,.5,.66],slide:[0,0],low:null,z:[.16,.6],high:1}
+}
+// The crafts and the skinning knife. Heights are for a hero of the usual build; the stands in stations.js
+// are made to the same measure and grow with the hero. `o.phase` counts the strokes, one for each whole number.
+const other=(f,w,x,y,z,ax,ay,az,open=.8,loose=false)=>{f.limbs[1].palm.loose=loose;take(f,1,w,place.set(x,y,z),up_.set(ax,ay,az).normalize(),open)}
+const crafts={
+  // A plane driven along the plank, both hands on it, then drawn back with its nose lifted.
+  carve(f,w,q,level,age){
+    const push=ease(.1,.52,q),back=ease(.6,1,q),u=push*(1-back),lift=pulse(.56,.76,1,q),x=mix(-.38,.06,u)
+    plant(f,w,.26,0,.1,1,.06-.12*u,0,.09);f.rig.position.y-=f.rig.scale.y*.09*w;f.rig.position.x+=(.06*u-.03)*f.rig.scale.x*w
+    turn(f.body,w,.34,mix(-.34,.2,u),mix(.05,-.05,u),'YXZ');turn(f.head,w,.1,mix(.1,.02,u),0);chest.copy(f.body.quaternion)
+    const y=level(1.1)+.05*lift
+    up_.set(-.24*lift,1,0);lead_.set(1,.24*lift,0);gripAt.set(x,y+.146,.47)
+    wield(f,w,0,null,1.2)
+    other(f,w,x+.235,y+.156+.05*lift,.48,-.1,.1,1,1.1)
+  },
+  // The needle goes down through the cloth, and the thread is drawn out in one long pull.
+  sew(f,w,q,level,age,o){
+    const dip=pulse(.04,.16,.3,q),pull=ease(.28,.6,q)*(1-ease(.76,1,q)),n=Math.floor(o.phase||0)%5,x=-.06+.035*(n-2)*(1-pull)
+    plant(f,w,.2,0,.06,1,0,0,.07);f.rig.position.y-=f.rig.scale.y*.07*w
+    turn(f.body,w,.36-.12*pull,-.16*pull,0,'YXZ');turn(f.head,w,.2-.1*pull,-.12*pull,0);chest.copy(f.body.quaternion)
+    const y=level(1.08)
+    up_.set(mix(.2,-.62,pull),mix(-1,.5,pull),mix(.3,.5,pull)+.2*pull*(1-pull)*4);lead_.set(-1,0,-.2)
+    gripAt.set(mix(x,-.46,pull),y+mix(.2,.66,pull)-.07*dip+.1*pull*(1-pull)*4,mix(.45,.32,pull)+.14*pull*(1-pull)*4)
+    wield(f,w,0,null,mix(1,1.3,pull))
+    other(f,w,.2-.02*pull,y+.055,.46,1,.05,-.35,1.1,true)
+  },
+  // Round and round with a long spoon. Now and then a pinch of something goes in.
+  cook(f,w,q,level,age,o){
+    const a=q*PI*2,cx=sin(a),cz=cos(a),pinch=pulse(.04,.3,.62,((o.phase||0)/4)%1),rub=sin(age*21)*.012*ease(.7,1,pinch)
+    plant(f,w,.22,0,.08,1,-.02*cx,.02*cz,.06);f.rig.position.y-=f.rig.scale.y*.06*w
+    turn(f.body,w,.26+.03*cz,.05+.07*cx,.02*cx,'YXZ');turn(f.head,w,.16-.05*pinch,.06*cx+.16*pinch,0);chest.copy(f.body.quaternion)
+    // From the bowl of the spoon, deep in the pot, up to the hand.
+    gripAt.set(-.13+.075*cx,level(1.34)+.012*sin(a*2),.5+.06*cz)
+    up_.set(gripAt.x-(.02+.15*cx),gripAt.y-level(.8),gripAt.z-(.66+.12*cz)).normalize();lead_.set(-1,0,0)
+    wield(f,w,0,null,1.1)
+    other(f,w,mix(.36,.2,pinch)+rub,mix(level(1.06),level(1.42),pinch),mix(.34,.56,pinch),1,-.1,-.25,.9)
+  },
+  // A flask tipped over the neck of a bigger one, a slow count, and back upright.
+  brew(f,w,q,level,age){
+    const near_=ease(.06,.26,q)*(1-ease(.7,.94,q)),tip=ease(.2,.42,q)*(1-ease(.58,.84,q)),stir=(1-near_)*.016
+    plant(f,w,.18,0,.05,1,0,0,.05);f.rig.position.y-=f.rig.scale.y*.05*w
+    turn(f.body,w,.24+.04*near_,mix(-.1,.06,near_),0,'YXZ');turn(f.head,w,.12,mix(-.12,.08,near_),.05*tip);chest.copy(f.body.quaternion)
+    const t=mix(.02,1.95,tip);up_.set(sin(t),cos(t),-.35);lead_.set(-cos(t),sin(t),0)
+    // The mouth of the flask is .2 up from the hand, and it pours over the middle of the neck.
+    want.set(.1,level(1.5)+.02,.53).addScaledVector(up_,-.2*S)
+    gripAt.set(mix(-.3,want.x-.02,near_)+stir*cos(age*5),mix(level(1.46),want.y,near_)+.07*near_*(1-tip),mix(.44,want.z,near_)+stir*sin(age*5))
+    wield(f,w,0,null,mix(.9,1.3,tip))
+    other(f,w,.1,level(1.35),.53,0,1,0,1)
+  },
+  // On one knee beside the beast: one hand lifts the hide, the other draws the blade along under it.
+  skin(f,w,q,level,age,o){
+    const draw=ease(.1,.56,q)*(1-ease(.62,1,q)),back=pulse(.56,.8,1,q),pull=.05*draw
+    plant(f,w,.34,0,.07,1,0,0,.46);f.rig.position.y-=f.rig.scale.y*.46*w
+    turn(f.body,w,.6-.05*draw,mix(.1,-.2,draw),0,'YXZ');turn(f.head,w,.02,mix(-.04,.06,draw),0);chest.copy(f.body.quaternion)
+    const y=level(o.high||.5)
+    up_.set(mix(.5,.1,draw),-.34,.86);lead_.set(-.8,-.5,-.3)
+    gripAt.set(mix(.0,-.34,draw),y+.1*back+.03*draw,mix(.5,.38,draw)-.05*back)
+    wield(f,w,0,null,1)
+    other(f,w,.24+.03*draw,y+.1+pull,.44-.4*pull,1,.25,-.5,1)
+    if(f.cape)f.cape.rotation.x+=.42*w
+  }
 }
 const at_=new Vector3(),way_=new Vector3()
 function toil(f,w,time,o){
-  const {rig,body,head,cape}=f,age=max(0,time-o.start),q=(age/o.pace)%1,sy=rig.scale.y,sz=rig.scale.z
+  const {rig,body,head,cape}=f,age=max(0,time-o.start),q=(o.phase??age/o.pace)%1,sy=rig.scale.y,sz=rig.scale.z
   const level=y=>(y-rig.position.y)/sy-body.position.y
   if(!f.limbs[0].palm)return
   if(o.kind==='fish'){
@@ -664,6 +727,7 @@ function toil(f,w,time,o){
     wield(f,w,-.03,.27,.8,.7)
     return
   }
+  if(crafts[o.kind])return crafts[o.kind](f,w,q,y=>level(y*sy),age,o)
   const go=lash(.2,.46,q),off=ease(.6,1,q)
   if(o.kind==='forage'){
     // Down on one knee. The left hand gathers the stems, the sickle hooks round them and is drawn home.
@@ -681,10 +745,12 @@ function toil(f,w,time,o){
     return
   }
   // Drawn back, driven in, held for a moment while the edge bites, then pulled free and lifted away.
-  const s=strokes[o.kind],deep=o.kind==='mine',u=go*(1-off),wind=1-u,free=go*off*(1-off)*4,jar=pulse(.455,.475,.56,q),E=(o.edge?.[0]??.27)*S,Y=(o.edge?.[1]??.64)*S
-  const sink=deep?mix(.03,.14,u):mix(.06,.12,u),dz=mix(-.05,.09,u)
+  const s=strokes[o.kind],deep=o.kind==='mine',forge=o.kind==='smith',u=go*(1-off),wind=1-u,free=go*off*(1-off)*4,jar=pulse(.455,.475,.56,q),E=(o.edge?.[0]??.27)*S,Y=(o.edge?.[1]??.64)*S
+  const sink=forge?mix(.03,.08,u):deep?mix(.03,.14,u):mix(.06,.12,u),dz=mix(-.05,.09,u)
   plant(f,w,.3,.05*pulse(.16,.3,.46,q),.09,1,0,dz,sink);rig.position.y-=sy*sink*w;rig.position.z=dz*sz*w
-  turn(body,w,deep?mix(-.16,.42,u):mix(-.02,.2,u),deep?mix(-.16,.04,u):mix(-.82,.2,u),deep?0:mix(.06,-.05,u),'YXZ');turn(head,w,deep?mix(.12,-.16,u):mix(.04,-.08,u),deep?mix(.1,-.02,u):mix(.6,-.3,u),0);chest.copy(body.quaternion)
+  if(forge){turn(body,w,mix(.06,.34,u),mix(-.3,.04,u),mix(.05,-.03,u),'YXZ');turn(head,w,mix(.14,.06,u),mix(.24,.02,u),0)}
+  else{turn(body,w,deep?mix(-.16,.42,u):mix(-.02,.2,u),deep?mix(-.16,.04,u):mix(-.82,.2,u),deep?0:mix(.06,-.05,u),'YXZ');turn(head,w,deep?mix(.12,-.16,u):mix(.04,-.08,u),deep?mix(.1,-.02,u):mix(.6,-.3,u),0)}
+  chest.copy(body.quaternion)
   at_.fromArray(s.at).normalize();way_.fromArray(s.way);way_.addScaledVector(at_,-way_.dot(at_)).normalize()
   const t=-s.back*wind
   up_.copy(at_).multiplyScalar(cos(t)).addScaledVector(way_,sin(t));lead_.copy(way_).multiplyScalar(cos(t)).addScaledVector(at_,-sin(t))
@@ -694,6 +760,7 @@ function toil(f,w,time,o){
   const {from:a,by:b}=s
   gripAt.set(bend(a[0],b[0],want.x,u),bend(a[1],b[1],want.y,u)+.1*free+.012*jar,bend(a[2],b[2],want.z,u)-.05*free)
   wield(f,w,mix(s.slide[0],s.slide[1],u),s.low)
+  if(forge)other(f,w,.27,level(1.1*sy)+.008*jar,.455,1,.28,-.5,1)
   if(cape)cape.rotation.x+=(.12+.16*wind)*w
 }
 function between(model,f,time,busy){
