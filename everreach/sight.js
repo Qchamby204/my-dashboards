@@ -9,3 +9,14 @@ export function beside(off,d,reach,side=0,boss=false){
  side||=from<0?-1:1
  return [Math.max(-.72,Math.min(.72,from-side*clear)),side]
 }
+// Whether an enemy is out of sight, or not ahead of the hero. `half` is half the width of the view, in radians.
+export function astray(off,d,reach,half){
+ off=Math.atan2(Math.sin(off),Math.cos(off))
+ return Math.abs(off)>1.05||Math.abs(Math.atan2(d*Math.sin(off),reach+d*Math.cos(off)))>half*.75
+}
+// One frame of turning the view: quick, with a soft start and a soft stop. Returns the step and the new speed.
+export function turnTo(left,speed,dt){
+ speed+=(Math.max(-8,Math.min(8,left*9))-speed)*(1-Math.exp(-dt*16))
+ const step=speed*dt
+ return Math.sign(step)===Math.sign(left)&&Math.abs(step)>Math.abs(left)?[left,0]:[step,speed]
+}
