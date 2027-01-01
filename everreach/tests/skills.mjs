@@ -8,6 +8,7 @@ import {buildWorld,allowed,centres,poolAt} from '../world.js'
 import {mend} from '../saves.js'
 import {initGear,stats,look,slots} from '../gear.js'
 import {levels} from '../lore.js'
+import {toolModel} from '../tools.js'
 import {pieceName} from '../workshop.js'
 
 const seeded=(n=7)=>()=>(n=n*16807%2147483647)/2147483647
@@ -48,12 +49,26 @@ for(let i=0;i<8;i++){
 // The whole climb of a gathering skill, always at the best grade and with the best tools it can use.
 for(const k of ['wood','mine','herb','fish']){
  const p=hero(),rnd=seeded(3);let beats=0,at50=0
- while(S.level(p,k)<99){const g=S.grade(p,k);S.craft(p).tools[k]=S.gates.findLastIndex(at=>at+2<=S.level(p,k));S.tryGather(p,k,g,rnd);beats++;if(!at50&&S.level(p,k)>=50)at50=beats}
- const hours=beats*S.beat/3600;assert.ok(at50*S.beat/3600<2,'50 comes in the first two hours');assert.ok(hours>22&&hours<50,k+' took '+hours.toFixed(1)+' h')
+ while(S.level(p,k)<99){const g=S.grade(p,k);beats+=S.beat(p,k);S.tryGather(p,k,g,rnd);if(!at50&&S.level(p,k)>=50)at50=beats}
+ const hours=beats/3600;assert.ok(at50/3600<2,'50 comes in the first two hours');assert.ok(hours>22&&hours<50,k+' took '+hours.toFixed(1)+' h')
  assert.ok(S.have(p,'heart',0)>100);console.log(S.skills[k].n,'to 99 in',hours.toFixed(1),'hours of swings')
 }
 assert.equal(S.tryGather(hero(),'wood',3),null)
 {const p=hero();const r=S.skin(p,5);assert.equal(r.g,0);assert.equal(S.have(p,'hides',0),3)}
+
+// Tools come with the skill: each tier is quicker than the last, also once tempered, and each has a shape.
+for(const k of S.gathers){
+ const p=hero();let last=9;assert.equal(S.toolName(k,S.tier(p,k)),'Bronze '+S.skills[k].tool)
+ for(let g=0;g<8;g++){set(p,k,S.gates[g]);assert.equal(S.tier(p,k),g);assert.ok(S.beat(p,k)<last);last=S.beat(p,k);assert.ok(S.unlocks(k).some(([at,n])=>at===S.gates[g]&&n===S.toolName(k,g)))
+  const m=toolModel(k,g),b=new T.Box3().setFromObject(m);assert.ok(m.geometry.attributes.position.count<6000);assert.ok([...b.min,...b.max].every(Number.isFinite));if(k!=='hunt')assert.equal(toolModel(k,g).geometry,m.geometry)}
+ S.craft(p).tools[k]=7;assert.ok(S.beat(p,k)<last);assert.equal(S.nextUp(p,k)[0],99)
+ for(const l of [1,9,10,59,98])assert.ok(set(p,k,l)||S.ahead(p,k).every(([at,n])=>at>l&&n.length))
+}
+// An older save with a tool forged past its level keeps it as tempered until the skill catches up.
+{const p=mend({cls:0,level:20,craft:{xp:{wood:S.xpFor(12)},tools:{wood:2}}});assert.ok(S.tempered(p,'wood')&&S.tier(p,'wood')===1);set(p,'wood',30);assert.ok(!S.tempered(p,'wood'))}
+// There is always something to do next, and it can be done where it says.
+for(const [l,w] of [[1,1],[13,1],[13,59],[60,89]]){const p=hero({level:l});for(const k of S.gathers)set(p,k,w);const a=S.advice(p);assert.ok(a&&a.t&&a.s&&!/undefined/.test(a.t+a.s),JSON.stringify(a));assert.ok(S.bestLand(p,'wood')>=0)}
+{const p=hero();for(const k of S.gathers)set(p,k,99);p.gear={};assert.equal(S.advice(p),null)}
 
 // Recipes: every one can be reached, paid for and made, for every class.
 for(let cls=0;cls<9;cls++){
@@ -62,8 +77,8 @@ for(let cls=0;cls<9;cls++){
  for(const k of S.makes)for(const r of S.recipes(p,k)){
   assert.ok(r.level<99&&r.xp>0);assert.equal(S.make({...p,craft:undefined,trades:{}},r),null)
   for(const [kind,g,n] of r.cost){assert.ok(S.goods[kind][g]);S.add(p,kind,g,n-S.have(p,kind,g))}
-  if(r.tool)S.craft(p).tools[r.tool]=r.g-1;if(r.tool&&r.g===0)delete p.craft.tools[r.tool]
-  const q=S.make(p,r,()=>.99);assert.ok(q,r.n||r.slot);for(const [kind,g] of r.cost)assert.equal(S.have(p,kind,g),0)
+  if(r.tool){delete S.craft(p).tools[r.tool];set(p,r.tool,S.gates[r.g])}
+  const q=S.make(p,r,()=>.99);assert.ok(q,r.n||r.slot);if(r.tool){assert.ok(S.tempered(p,r.tool));assert.equal(S.make(p,r),null);set(p,r.tool,99)}for(const [kind,g] of r.cost)assert.equal(S.have(p,kind,g),0)
   if(q.gear){made.add(r.slot);assert.ok(q.gear.ilvl<=125);assert.ok(!/undefined/.test(pieceName(cls,r.slot,r.g)))}
  }
  assert.equal(made.size,9,'class '+cls)

@@ -35,7 +35,7 @@ function stone(s,x,y,z,R,col,squash=.8){
  g.dispose()
 }
 // The stone of each land, and the metal in it.
-const rock=['#a59a8c','#a5867a','#a9bdd0','#8f86b8','#d59a72','#8aa596','#6a5a66','#c4d4de'],vein=['#ff9d3c','#ff7a2e','#7fe0ff','#d07bff','#ffd23c','#57e39a','#ff5426','#ffdf6a']
+const rock=['#a59a8c','#a5867a','#a9bdd0','#8f86b8','#d59a72','#8aa596','#6a5a66','#c4d4de'],vein=['#ff9d3c','#e0564a','#7fe0ff','#d07bff','#ffd23c','#57e39a','#ff5426','#ff3b55']
 const green=[['#1f6b3a','#8fe05a'],['#7a4a16','#ffc24a'],['#2c6f80','#b8f4ff'],['#4a2c86','#e69bff'],['#7a7418','#f4e25a'],['#0f5c3c','#6cf08c'],['#6e1a1c','#ff8a4a'],['#1f7c7c','#b4ffe2']],dew=['#c8fff0','#fff0b0','#ffffff','#ffd6ff','#fff6b8','#d8ffb0','#ffd0a0','#ffffff']
 const made=new Map();let coat
 function geometry(kind,i){

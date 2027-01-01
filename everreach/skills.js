@@ -2,7 +2,7 @@
 // touches the scene, so tests/skills.mjs can play the whole climb. harvest.js stands the trees and ore
 // in the world, workshop.js is the screen, skillcape.js the cape for level 99.
 import {stock} from './trades.js'
-import {levels,beasts} from './lore.js'
+import {levels,beasts,land} from './lore.js'
 import {fishList} from './fishing.js'
 
 const {floor,min,max,round}=Math
@@ -15,11 +15,11 @@ export const maxXp=2e8
 
 // kind: what it gathers. use: what its goods are for.
 export const skills={
- fish:{n:'Fishing',kind:'fish',tool:'Rod',verb:'Fish',tint:'#4fb4ff',deep:'#123a68',about:'Catch fish at the pool in every land.'},
- wood:{n:'Woodcutting',kind:'wood',tool:'Hatchet',verb:'Chop',tint:'#7fd06a',deep:'#1f4a26',about:'Fell the groves that stand near every town.'},
- mine:{n:'Mining',kind:'ore',tool:'Pick',verb:'Mine',tint:'#c3ccd8',deep:'#3a4252',about:'Break ore out of the seams near every town.'},
- herb:{n:'Foraging',kind:'herbs',tool:'Sickle',verb:'Pick',tint:'#b6e858',deep:'#3c5416',about:'Pick herbs and fibre beside every town.'},
- hunt:{n:'Hunting',kind:'hides',tool:'Knife',verb:'Hunt',tint:'#d99a5a',deep:'#54301a',about:'Each local beast you defeat gives hides.'},
+ fish:{n:'Fishing',kind:'fish',tool:'rod',verb:'Fish',tint:'#4fb4ff',deep:'#123a68',about:'Cast at the pool in every land.',feeds:'Cook your catch into meals that heal you after a fight.',into:['cook']},
+ wood:{n:'Woodcutting',kind:'wood',tool:'axe',verb:'Chop',tint:'#7fd06a',deep:'#1f4a26',about:'Chop the groves beside every town.',feeds:'Wood makes bows, staves and hafts, and upgrades weapons.',into:['carve','smith']},
+ mine:{n:'Mining',kind:'ore',tool:'pickaxe',verb:'Mine',tint:'#c3ccd8',deep:'#3a4252',about:'Break open the rocks beside every town.',feeds:'Ore becomes bars for blades, plate and upgrades.',into:['smith']},
+ herb:{n:'Foraging',kind:'herbs',tool:'sickle',verb:'Pick',tint:'#b6e858',deep:'#3c5416',about:'Pick the herb beds beside every town.',feeds:'Herbs become robes, and draughts for your potions.',into:['sew','brew']},
+ hunt:{n:'Hunting',kind:'hides',tool:'knife',verb:'Hunt',tint:'#d99a5a',deep:'#54301a',about:'Defeat local beasts. Each one gives hides.',feeds:'Hides become leather armour, straps and linings.',into:['sew','smith']},
  smith:{n:'Smithing',tint:'#ff8a3c',deep:'#4c1d14',about:'Smelt ore, then forge tools, blades and plate.'},
  carve:{n:'Woodcraft',tint:'#e0b46a',deep:'#4a3014',about:'Carve bows, staves and hafts.'},
  sew:{n:'Tailoring',tint:'#d58cff',deep:'#3f1d5c',about:'Stitch leather, robes and cloaks.'},
@@ -32,10 +32,12 @@ export const skillOfKind=kind=>gathers.find(k=>skills[k].kind===kind)
 // One grade of goods for each land, in the order of lore.js, and the skill level each asks for.
 export const gates=[1,10,20,30,45,60,75,90]
 export const base=[24,38,60,88,135,195,275,385]
+// The eight metals, from the first tool to the last. Bars, tools and forged gear all carry these names.
+export const metals=['Bronze','Iron','Steel','Star silver','Sun gold','Thorn steel','Ember','Dragon']
 export const goods={
  wood:['Greenbough','Copperleaf','Snowpine','Starbark','Goldthorn','Deeproot','Cinderwood','Dawnwood'],
- ore:['Grey iron','Red copper','Frost iron','Star silver','Sun gold','Thorn steel','Ember ore','Dawn ore'],
- bar:['Grey iron bar','Red copper bar','Frost iron bar','Star silver bar','Sun gold bar','Thorn steel bar','Ember bar','Dawn bar'],
+ ore:['Copper ore','Red iron ore','Frost iron ore','Star silver ore','Sun gold ore','Thorn ore','Ember ore','Dragonstone'],
+ bar:metals.map(n=>n+' bar'),
  herbs:['Dewleaf','Copperbell','Frostmint','Moonpetal','Goldenrod','Thornbloom','Ashflower','Dawnlily'],
  hides:beasts.map(b=>b+' hide'),
  fish:fishList.filter(f=>f.rank===0).map(f=>f.name),
@@ -86,8 +88,8 @@ export function spend(p,kind,n){
 // What a new level brings, for the banner and the list on each skill's page.
 export function unlocks(k){
  const list=[],s=skills[k],put=(at,n)=>list.push([at,n])
- if(s.kind)gates.forEach((at,g)=>put(at,goods[s.kind][g]))
- if(k==='smith')gates.forEach((at,g)=>{put(at,goods.bar[g]);put(toolAt(g),'Tools of '+goods.bar[g].replace(/ bar$/,'').toLowerCase());put(gearAt(g),'Gear for hero level '+levels[g])})
+ if(s.kind)gates.forEach((at,g)=>{put(at,toolName(k,g));put(at,goods[s.kind][g])})
+ if(k==='smith')gates.forEach((at,g)=>{put(at,goods.bar[g]);put(toolAt(g),'Temper '+metals[g].toLowerCase()+' tools');put(gearAt(g),'Gear for hero level '+levels[g])})
  if(k==='carve'||k==='sew')gates.forEach((at,g)=>{put(at,(k==='carve'?'Arrow shafts of ':'Straps of ')+goods[k==='carve'?'wood':'hides'][g].toLowerCase());put(gearAt(g),'Gear for hero level '+levels[g])})
  if(k==='cook')gates.forEach((at,g)=>put(at,goods.meal[g]))
  if(k==='brew')gates.forEach((at,g)=>put(at,goods.dose[g]))
@@ -102,11 +104,28 @@ export function train(p,k,xp){
 }
 export const gained=(k,from,to)=>unlocks(k).filter(([at])=>at>from&&at<=to).map(a=>a[1])
 
-// Gathering: one try each beat. A better tool and a higher level find more, until almost none fail.
-export const beat=1.8
+// The land that pays this skill best, among those the hero is ready to walk in.
+export const bestLand=(p,k)=>gates.findLastIndex((at,i)=>at<=level(p,k)&&levels[i]<=p.level)
+// What the next few levels bring, and the very next thing. A gathering skill looks forward to its tool.
+export function ahead(p,k,n=3){const m=new Map();for(const [at,t] of unlocks(k))if(at>level(p,k))m.set(at,(m.get(at)||[]).concat(t));return [...m].slice(0,n)}
+export const nextUp=(p,k)=>{const l=level(p,k),g=skills[k].kind?gates.findIndex(at=>at>l):-1;return g>0?[gates[g],toolName(k,g)]:unlocks(k).find(([at])=>at>l)||null}
+
+// Tools come with the skill itself: a new one at every grade, from bronze at 1 to dragon at 90. The smith
+// can temper the one in hand, which lasts until the next. p.craft.tools holds the best tier tempered.
+export const toolName=(k,g)=>metals[g]+' '+skills[k].tool
+export const tier=(p,k)=>grade(p,k)
+export const tempered=(p,k)=>(craft(p).tools[k]??-1)>=tier(p,k)
+// Seconds between two tries. Dragon works half as fast again as bronze.
+export const beatOf=(g,keen)=>(2.1-.1*g)*(keen?.92:1)
+export const beat=(p,k)=>beatOf(tier(p,k),tempered(p,k))
+export const faster=(g,keen)=>round((beatOf(0)/beatOf(g,keen)-1)*100)
+// A hunter's knife finds a further hide instead.
+export const spare=(g,keen)=>min(1,.12*g+(keen?.15:0))
+export const toolGain=(k,g,keen)=>k==='hunt'?round(spare(g,keen)*100)+'% chance of an extra hide':faster(g,keen)?faster(g,keen)+'% faster than bronze':'Your first '+skills[k].tool
+
+// Gathering: one try each beat. A higher level finds more, until almost none fail.
 export const grade=(p,k)=>gates.findLastIndex(at=>at<=level(p,k))
-export const tool=(p,k)=>craft(p).tools[k]??-1
-export const chance=(p,k,g)=>min(.96,.42+.011*(level(p,k)-gates[g])+.035*(tool(p,k)+1))
+export const chance=(p,k,g)=>min(.96,.5+.013*(level(p,k)-gates[g])+.02*tier(p,k))
 // How often a find is the last one in a tree, a seam, a bed or a shoal.
 const spent={wood:1/12,mine:1/6,herb:1/7,fish:1/18}
 export const regrow={wood:26,mine:22,herb:24,fish:6}
@@ -119,8 +138,8 @@ export function tryGather(p,k,g,rnd=Math.random){
  return {n,heart,xp:base[g],up:train(p,k,base[g]),done:rnd()<spent[k]}
 }
 // Hides come with the fight. Someone who cannot yet work a land's hides learns from the best they can.
-export function skin(p,i){
- const g=min(i,grade(p,'hunt')),n=3+(perked(p,'hunt')?1:0);add(p,'hides',g,n)
+export function skin(p,i,rnd=Math.random){
+ const g=min(i,grade(p,'hunt')),n=3+(perked(p,'hunt')?1:0)+(rnd()<spare(tier(p,'hunt'),tempered(p,'hunt'))?1:0);add(p,'hides',g,n)
  return {g,n,xp:base[g]*5,up:train(p,'hunt',base[g]*5)}
 }
 
@@ -145,8 +164,8 @@ export function recipes(p,k){
  gates.forEach((at,g)=>{
   if(k==='smith'){
    put({n:goods.bar[g],g,level:at,xp:round(base[g]*1.1),cost:[['ore',g,2]],out:['bar',g,1]})
-   put({n:'Fittings of '+goods.bar[g].replace(/ bar$/,'').toLowerCase(),g,level:at+1,xp:base[g]*5,cost:[['bar',g,3]],gold:3+g*3,say:'Sold to the town smith'})
-   for(const s of gathers)put({n:skills[s].tool+' of '+goods.bar[g].replace(/ bar$/,'').toLowerCase(),g,level:toolAt(g),xp:base[g]*9,cost:[['bar',g,4],['wood',g,2]],tool:s,say:'Better '+skills[s].n.toLowerCase()})
+   put({n:metals[g]+' fittings',g,level:at+1,xp:base[g]*5,cost:[['bar',g,3]],gold:3+g*3,say:'Sold to the town smith'})
+   for(const s of gathers)put({n:'Temper the '+toolName(s,g).toLowerCase(),g,level:toolAt(g),xp:base[g]*9,cost:[['bar',g,4],['wood',g,2]],tool:s,say:s==='hunt'?'More extra hides':'Works 9% faster'})
   }
   if(k==='carve')put({n:'Arrow shafts of '+goods.wood[g].toLowerCase(),g,level:at,xp:round(base[g]*2.3),cost:[['wood',g,2]],gold:1+g,say:'Sold to the town fletcher'})
   if(k==='sew'){
@@ -173,7 +192,7 @@ export function pattern(p,r,rnd=Math.random){
  const at=min(p.level,levels[r.g+1]-1),fine=rnd()<masterwork(p,r)
  return {slot:r.slot,rarity:fine?3:2,level:at,ilvl:at+(fine?16:10)}
 }
-export const craftable=(p,r)=>level(p,r.skill)>=r.level&&(!r.hero||p.level>=r.hero)&&canPay(p,r.cost)&&!(r.tool&&tool(p,r.tool)>=r.g)
+export const craftable=(p,r)=>level(p,r.skill)>=r.level&&(!r.hero||p.level>=r.hero)&&canPay(p,r.cost)&&!(r.tool&&(tier(p,r.tool)!==r.g||tempered(p,r.tool)))
 // Makes one. The caller turns `gear` into an item. Answers null when it cannot be made.
 export function make(p,r,rnd=Math.random){
  if(!craftable(p,r))return null
@@ -206,6 +225,22 @@ export function improve(p,i){
  for(const [k,g,n] of u.cost)add(p,k,g,-n)
  i.plus=u.n;i.ilvl+=lift
  return {...u,up:train(p,u.skill,u.xp)}
+}
+
+// The one thing most worth doing now, for the top of the Skills screen.
+export function advice(p){
+ const worn=Object.values(p.gear||{}).find(i=>i&&upgrade(p,i).ready)
+ if(worn)return {page:'upgrade',k:gearSkill(p.cls,worn.slot),t:'Upgrade your '+worn.name,s:'You have everything it needs'}
+ for(const k of ['smith','carve','sew'])for(const r of recipes(p,k).reverse()){
+  if(!craftable(p,r))continue
+  if(r.gear&&pattern(p,r,()=>1).ilvl>(p.gear?.[r.slot]?.ilvl||0))return {page:k,g:r.g,k,t:'Make a better '+(r.slot==='weapon'?'weapon':r.slot+' piece'),s:'Stronger than what you wear'}
+  if(r.tool)return {page:k,g:r.g,k,t:r.n,s:r.say}
+ }
+ // The gathering skill with the least left before its next tool, in the best land the hero can work.
+ const left=k=>xpFor(gates[tier(p,k)+1])-craft(p).xp[k],k=['wood','mine','fish','herb','hunt'].filter(k=>tier(p,k)<7).sort((a,b)=>left(a)-left(b))[0]
+ if(!k)return null
+ const n=gates[tier(p,k)+1]-level(p,k),i=bestLand(p,k)
+ return {page:k,k,t:toolName(k,tier(p,k)+1)+' in '+n+(n>1?' levels':' level'),s:k==='hunt'?'Hunt in '+land[i]:skills[k].verb+' '+goods[skills[k].kind][i].toLowerCase()+' in '+land[i]}
 }
 
 // Meals and draughts are used by themselves: a meal when hurt after a fight, a draught with a potion.
