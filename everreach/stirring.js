@@ -5,7 +5,7 @@ import * as T from './three.js'
 import {label,parts} from './pieces.js'
 const H=parts.indexOf('head'),S=parts.indexOf('shoulders'),B=parts.indexOf('back')
 // x moves the corners, y brightens what already glows, z lights up the parts that move.
-const moods=Array.from({length:10},()=>({value:new T.Vector3()}))
+const moods=Array.from({length:12},()=>({value:new T.Vector3()}))
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
 // Sets 7 and 8 are sculpted open, so theirs is the way to fold up again. The others say how to swell.
 const ways={
@@ -63,7 +63,8 @@ function coat(m,tier){
  c.customProgramCacheKey=()=>name+'-stir'+(tier>6?tier:'');quick.set(key,c);return c
 }
 // Called once for each part of the hero's body that shows a set.
-export const moodOf=item=>item?.suit?9:item?.tier||0
+// Hollow Choir has a song of its own. Ashen Maw and Warhorn burn hotter as their wearer is hurt.
+export const moodOf=item=>item?.suit?item.suit==='hollowchoir'?9:/^(ashenmaw|warhorn)$/.test(item.suit)?11:10:item?.tier||0
 export function quicken(shown,source,name,tier){if(tier>0){teach(source,name,tier,shown.geometry);shown.material=coat(shown.material,tier)}}
 const now={fight:0,burst:0,blow:0,heal:0,hp:1,seen:null,song:0,sung:0}
 // `move` is the attack under way, `health` runs from 0 to 1, `night` from 0 to 1.
@@ -81,6 +82,8 @@ export function stir({fight,health,move,night=0,still=false},dt){
  moods[6].value.set(0,.35*f+1.6*now.heal,0)
  moods[7].value.set(1-f,.25*f+2.6*hurt*hurt+.8*hurt,1.1*hurt*hurt)
  moods[8].value.set(1-f,.45*f+.6*b,.12*f)
+ moods[10].value.set(0,.5*f+.25*night+.8*now.blow+1.3*b,0)
+ moods[11].value.set(0,.35*f+.2*night+1.1*b+2.2*hurt*hurt+.7*hurt,0)
  // One more ring of pipes lights with each skill, and the third sets the whole organ singing.
  if(!fight&&f<.1)now.song=0
  now.sung+=(Math.max(now.song,.12+.25*night)-now.sung)*(1-Math.exp(-dt*7))

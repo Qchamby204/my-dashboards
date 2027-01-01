@@ -70,7 +70,7 @@ import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
 import {weekly,weekText,weekEvent,bossTwist,floorTwist,daysLeft,weekMarks,weekBonus,weekGold} from './weekly.js'
 import {gearPowers,relicDrop,keeperTable,omenTable,omenRelic,strayRelic,trophy,relics,markGain,seekSun,sunMissed,sunText} from './rewards.js'
-import {troves,nextPiece} from './troves.js'
+import {troves,nextPiece,roadPiece,luckyPiece,regional,ofMode} from './troves.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
 import {land,levels,beasts,kinds,seconds,secondKinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
 import {openCourt,within} from './courts.js'
@@ -324,10 +324,14 @@ function endNinth(){
  const c=answerOf(p),item=lastShadowPrize();p.shadowed=true;save();cinematic(ninth,true)
  const end=movieEnd;movieEnd=()=>{end();if(!c)smallShadow();reveal(item)};return true
 }
-// What the last chapter leaves in the hero's hands. The Eclipse set belongs here once it exists.
+// What the last chapter leaves in the hero's hands. At level 60 the Eclipse set begins here.
 function lastShadowPrize(){
  const item=give(p,{relic:'longshadow',level:p.level});item.fable=1
- p.gold+=2500;if(p.level===60)addMarks(10);return item
+ p.gold+=2500;if(p.level===60){
+  addMarks(10);const ilvl=75+p.maxTier*10,slot=nextPiece(p,'eclipse',ilvl)
+  if(slot){const won=loot({suit:'eclipse',slot,ilvl});notify(won.name+' is in your bag.')}
+ }
+ return item
 }
 // If the hero said it could stay, it did.
 function smallShadow(){
@@ -1116,6 +1120,7 @@ function kill(e){
   if(!run.crawl.cine&&p.level<60)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:e.share??1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
  }
  if(run){if(!run.between&&!entities.some(a=>a.enemy&&!a.wait)){run.between=t+(run.echo?3:1.1);run.wave++;run.echo?.checkpoint()}return}
+ const show=won=>setTimeout(()=>{if(!run&&!screen&&ui==='play'&&!death&&p.inventory.includes(won))reveal(won)},1500)
  const eligible=p.level===60&&e.level===60&&e.i+1<=p.maxTier
  let i=e.i,n=p.progress[i],delta=e.level-p.level
  const k=(e.boss?7:e.elite||e.rival?3:e.tale?.8:e.champion?3:e.rare?4:e.share??1),gain=Math.ceil(xpKill(e.level)*k*cl(1+delta*.12,.09,1.45))
@@ -1132,9 +1137,10 @@ function kill(e){
   const relic=relicDrop(p,i,'keeper',.22)
   if(relic)loot({relic:relic.id,level:e.level})
   if(eligible){addMarks(markGain.World);weekGoal({type:'boss',i,affix:e.affix})}
-  if(eligible){if(p.legend===0){p.legend=1;announce('The last shard','Next, finish a tower run.')}const won=rollSet(i+1,.49);setTimeout(()=>{if(!run&&!screen&&ui==='play'&&!death&&p.inventory.includes(won))reveal(won)},1500)}
-  else loot({level:e.level,rarity:Math.random()<.16?3:2})
- }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);const relic=relicDrop(p,i,'rare',.3);if(relic)loot({relic:relic.id,level:e.level});loot({level:e.level,rarity:Math.random()<.085?3:2})}
+  if(eligible){if(p.legend===0){p.legend=1;announce('The last shard','Next, finish a tower run.')}const own=p.shadowed&&luckyPiece(p,'eclipse',85+i*10),won=rollSet(i+1,.49);show(own?loot(own):won)}
+  const road=roadPiece(p,i);if(road)show(loot(road))
+  else if(!eligible)loot({level:e.level,rarity:Math.random()<.16?3:2})
+ }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);const relic=relicDrop(p,i,'rare',.3);if(relic)loot({relic:relic.id,level:e.level});const road=Math.random()<.45&&roadPiece(p,i);if(road)show(loot(road));else loot({level:e.level,rarity:Math.random()<.085?3:2})}
  else if(e.elite&&!e.event||Math.random()<(e.tale?.12:.29)||p.kills===1)loot({level:e.level,rarity:p.kills===1?1:undefined,slot:p.kills===1?'shoulders':undefined})
  if(n<3&&!tales[i]&&e.name===beasts[i])p.progress[i]++
  tale.killed(e)
@@ -1149,13 +1155,18 @@ function weekGoal(e){
  const prize=all?weekPrize():'',line=weekMarks*done.length+' order marks and '+weekGold*done.length+' gold.'+prize
  sting('discover');announce('Weekly goal met',line,3600);save();return ' Weekly goal met: '+line
 }
+// Gale Tyrant answers a feat: an omen broken for the first time, or a whole week of goals.
+function gale(tier){
+ const ilvl=75+tier*10,slot=nextPiece(p,'galetyrant',ilvl);return slot?loot({suit:'galetyrant',slot,ilvl}):null
+}
 function weekPrize(){
+ const won=gale(p.maxTier)
  addMarks(weekBonus);p.caches=(p.caches||0)+1;const dye=weeklyTint(p);if(dye!=null)grantTint(p,dye)
- return ' All three are done: '+weekBonus+' more marks'+(dye!=null?', a keeper’s cache and a new dye, '+tints[dye].name+'.':' and a keeper’s cache.')
+ return ' All three are done: '+weekBonus+' more marks'+(dye!=null?', a keeper’s cache and a new dye, '+tints[dye].name+'.':' and a keeper’s cache.')+(won?' You also earned '+won.name+'.':'')
 }
 function weekCard(){
  const q=!run&&weekly(p);if(!q)return ''
- return '<details class="week"><summary>This week’s goals · '+q.goals.filter(g=>g.done).length+' of 3</summary>'+q.goals.map((g,j)=>{const [n,d]=weekText(g,words);return '<div class="tile"><b>'+(g.done?'✓ ':'')+n+'</b><p>'+d+'</p>'+(g.done?'':btn('week-'+j,'Go there'))+'</div>'}).join('')+'<small>Each pays '+weekMarks+' order marks and '+weekGold+' gold. All three add '+weekBonus+' marks'+(weeklyTint(p)!=null?', a keeper’s cache and a new dye':' and a keeper’s cache')+'. New goals in '+daysLeft()+(daysLeft()===1?' day.':' days.')+'</small></details>'
+ return '<details class="week"><summary>This week’s goals · '+q.goals.filter(g=>g.done).length+' of 3</summary>'+q.goals.map((g,j)=>{const [n,d]=weekText(g,words);return '<div class="tile"><b>'+(g.done?'✓ ':'')+n+'</b><p>'+d+'</p>'+(g.done?'':btn('week-'+j,'Go there'))+'</div>'}).join('')+'<small>Each pays '+weekMarks+' order marks and '+weekGold+' gold. All three add '+weekBonus+' marks, '+(weeklyTint(p)!=null?'a keeper’s cache, a new dye':'a keeper’s cache')+' and a piece of Gale Tyrant armour. New goals in '+daysLeft()+(daysLeft()===1?' day.':' days.')+'</small></details>'
 }
 function addMarks(n){p.marks=(p.marks||0)+n;floatAt(p,'+'+n+(n===1?' order mark':' order marks'),'#ffe08a',3.3)}
 function rollSet(tier,chance){
@@ -1307,8 +1318,9 @@ function victory(){
  p.hp=st.maxHp;let item,more=''
  if(mode==='Vault'){
   earn(.08*need(Math.min(p.level,levels[i+1]-1)),45+i*8)
-  item=p.level===60?rollSet(Math.min(i+1,p.maxTier),.39):loot({level:Math.min(p.level+2,levels[i+1]),rarity:Math.random()<.23?3:2})
-  more=' The hidden keeper has fallen.'
+  const road=roadPiece(p,i);if(road&&p.level===60)more=' You also won '+loot(road).name+'.'
+  item=p.level===60?rollSet(Math.min(i+1,p.maxTier),.39):loot(road||{level:Math.min(p.level+2,levels[i+1]),rarity:Math.random()<.23?3:2})
+  more+=' The hidden keeper has fallen.'
  }else if(mode==='Dungeon'&&!i){
   const v=vale(p),xp=Math.max(65,dungeonShare(p.level)*need(Math.min(p.level,levels[1]-1)))
   objective(0,'dungeon');v.pell=v.refill=true;run.first=!mantle(p)
@@ -1326,7 +1338,7 @@ function victory(){
   if(!run.drank)bounty({type:'delve'},i)
   const relic=relicDrop(p,i,'keeper',.12)
   if(relic){loot({relic:relic.id});more+=' '+keepers[i]+' also dropped '+relic.n+'.'}
-  item=loot({level:Math.min(p.level,levels[i+1]-1),rarity:Math.random()<.08?3:2})
+  item=loot(roadPiece(p,i)||{level:Math.min(p.level,levels[i+1]-1),rarity:Math.random()<.08?3:2})
  }else{
   p.gold+=130*tier;p.marks=(p.marks||0)+markGain[mode];more+=' '+markGain[mode]+(markGain[mode]===1?' order mark':' order marks')+' earned.'
   if(mode==='Tower'){p.floors++;if(p.floors===1){give(p,{slot:'back',rarity:3}).name='Spirewalker’s Cape';more+=' Your first ascent also earned the Spirewalker’s Cape.'}}
@@ -1340,7 +1352,7 @@ function victory(){
    const pay=omenScale(run.omen);p.marks+=pay.marks;more+=' The omen adds '+pay.marks+'.'
    // The rank counts first, so a relic won with it arrives at its full strength.
    const best=bestOmen(p)
-   if(clearOmen(p,mode,run.omen)){p.caches=(p.caches||0)+1;omenPicks[mode]=openOmen(p,mode,p.maxTier);more+=' Omen '+run.omen+' is broken. You earn a keeper’s cache'+(bestOmen(p)>best?' and your relics can be tempered further.':'.')}
+   if(clearOmen(p,mode,run.omen)){p.caches=(p.caches||0)+1;omenPicks[mode]=openOmen(p,mode,p.maxTier);const won=gale(tier);if(won)more+=' You also won '+won.name+'.';more+=' Omen '+run.omen+' is broken. You earn a keeper’s cache'+(bestOmen(p)>best?' and your relics can be tempered further.':'.')}
    const relic=omenRelic(p,run.omen)||strayRelic(p,pay.relic);if(relic){loot({relic:relic.id});more+=' '+relic.n+' dropped too.'}
   }
  }
@@ -1348,6 +1360,9 @@ function victory(){
   more+=run.echo.finish()
   const ilvl=75+tier*10+(run.route==='hard'?5:0),slot=nextPiece(p,'hollowchoir',ilvl)
   if(slot){more+=' You also won '+item.name+'.';item=loot({suit:'hollowchoir',slot,ilvl})}
+ }else if(p.level===60&&ofMode(mode)){
+  const won=luckyPiece(p,ofMode(mode),75+tier*10)
+  if(won){if(item.rarity===4)more+=' You also won '+loot(won).name+'.';else{more+=' You also won '+item.name+'.';item=loot(won)}}
  }
  if(mode==='Raid'||mode==='Heroic'||mode==='Battleground')more+=weekGoal({type:{Raid:'raid',Heroic:'heroic',Battleground:'field'}[mode],i,them:run.crawl?.score?.[1]})
  save();sting('victory');run.result={item,more};uiTick();results()
@@ -2163,7 +2178,13 @@ function challenge(){
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
  const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Climb floors '+((selectedTier-1)*floors+1)+' to '+selectedTier*floors+' alone. Every floor has its own room, enemies and rule, and a warden holds the last. '+(p.spire?'Your highest floor is '+p.spire+' of 40.':'Your first win also awards a special cape.'),Heroic:here()?'Return to '+ruins[here()]+' at full strength. Open the keeper’s door again, then face what waits behind it. Win solo or bring two allies.':'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Four fights in the Grand Court, all from the tier you choose: a hunting pack, a champion in that tier’s armour, the keeper’s guard and the keeper. Fight alone or bring three allies.',Battleground:'Raise three flags across the Banner Fields and hold them. Each one earns points, and the first side to 100 wins. Three soldiers fight beside you, solo or with your party.'}
- return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div>'+weekCard()+'<div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+ return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div>'+weekCard()+'<div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+setHere(mode)+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+}
+// The armour set a place gives, and how near the next piece is.
+function setHere(mode){
+ const id=mode==='Dungeon'?regional(here()):ofMode(mode),s=troves[id];if(!s)return ''
+ const n=s.slots.filter(k=>p.collection[k+'-3-0-'+id]).length,left=3-(p.missed?.[id]||0)
+ return '<p><b style="color:'+s.tint+'">'+s.n+'</b> armour, '+n+' of 8 found. '+(mode==='Dungeon'?'Each win here gives a piece.':left===1?'Your next win is certain to give a piece.':'A win gives a piece about one time in three, and it is certain within '+left+' wins.')+'</p>'
 }
 // Rank zero is the ordinary fight. The next rank opens when the last one is beaten.
 function omenPick(mode){

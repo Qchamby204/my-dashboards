@@ -15,7 +15,8 @@ const covers={
  'warrior-cinder':plate('#5a5160'),'set-cinder-robe':cloth('#4a3639'),'set-cinder-leather':plate('#4d4552',.35,.5),
  'mage-winterglass':cloth('#39476b'),'set-winterglass-plate':plate('#6d7ba8',.5,.34),'set-winterglass-leather':plate('#8fb2cf',.3,.34),
  'set-wayfarer':cloth('#6b4636'),'set-copperthorn':plate('#93604c',.5,.42),'set-wildroot':cloth('#6f5a3a'),
- 'set-astral':plate('#5d5a86',.5,.36),'set-firstlight':plate('#d8c9a8',.4,.34),'set-hollowchoir':plate('#5f6370',.45,.4)
+ 'set-astral':plate('#5d5a86',.5,.36),'set-firstlight':plate('#d8c9a8',.4,.34),'set-hollowchoir':plate('#5f6370',.45,.4),'set-eclipse':plate('#2b2838',.4,.4),
+ 'set-gravetoll':plate('#3a3b43',.45,.4),'set-drownedking':plate('#2e3a3b',.45,.4),'set-stormshard':plate('#343a52',.45,.4),'set-duskwing':plate('#2f2c3a',.45,.4),'set-lasthour':plate('#3a3d48',.45,.4),'set-warhorn':plate('#33343e',.45,.4),'set-ashenmaw':plate('#3a3236',.45,.4),'set-gravebloom':cloth('#5a4c3a'),'set-galetyrant':plate('#303a56',.45,.4)
 }
 const holes={fist:[.034,-.092],broad:[.0435,-.0985]},slim=new Set([0,3])            // swords and knives have thin grips
 const read=(s,Kind)=>new Kind(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)

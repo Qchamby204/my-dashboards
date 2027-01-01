@@ -100,6 +100,26 @@ export const bodies={
  'set-winterglass-leather-w':'models/set-winterglass-leather-w.glb?v=42ad022634d3',
  'set-hollowchoir':'models/set-hollowchoir.glb?v=3616159206c3',
  'set-hollowchoir-w':'models/set-hollowchoir-w.glb?v=f4c626b69366',
+ 'set-eclipse':'models/set-eclipse.glb?v=9c6e67e6fe73',
+ 'set-eclipse-w':'models/set-eclipse-w.glb?v=4a3ab16029fc',
+ 'set-gravetoll':'models/set-gravetoll.glb?v=bde39754c5a3',
+ 'set-gravetoll-w':'models/set-gravetoll-w.glb?v=4820e8c5dc52',
+ 'set-drownedking':'models/set-drownedking.glb?v=141edd6bdb74',
+ 'set-drownedking-w':'models/set-drownedking-w.glb?v=f49004168d6e',
+ 'set-stormshard':'models/set-stormshard.glb?v=2fdce64ae0a0',
+ 'set-stormshard-w':'models/set-stormshard-w.glb?v=eaf1557c9fad',
+ 'set-duskwing':'models/set-duskwing.glb?v=c34f27acb212',
+ 'set-duskwing-w':'models/set-duskwing-w.glb?v=f1098dbc8814',
+ 'set-lasthour':'models/set-lasthour.glb?v=97769ec44c1c',
+ 'set-lasthour-w':'models/set-lasthour-w.glb?v=fff22228c4b9',
+ 'set-warhorn':'models/set-warhorn.glb?v=67d008842d23',
+ 'set-warhorn-w':'models/set-warhorn-w.glb?v=0ba283a4995c',
+ 'set-ashenmaw':'models/set-ashenmaw.glb?v=f98d0803ccac',
+ 'set-ashenmaw-w':'models/set-ashenmaw-w.glb?v=927f82b09242',
+ 'set-gravebloom':'models/set-gravebloom.glb?v=253e262f4500',
+ 'set-gravebloom-w':'models/set-gravebloom-w.glb?v=e683d8eff8dd',
+ 'set-galetyrant':'models/set-galetyrant.glb?v=30397ba10065',
+ 'set-galetyrant-w':'models/set-galetyrant-w.glb?v=b7508214234f',
  // Each class sets out with arms of its own.
  'arms-recruit-warrior':'models/arms-recruit-warrior.glb?v=b31e75e43952',
  'arms-recruit-paladin':'models/arms-recruit-paladin.glb?v=9746da48bb04',
@@ -186,11 +206,11 @@ export const bodies={
 // Ancestry: its face, its build, and the skin that shows on bare hands and chest.
 const folk=[['human',1,1,1,'#d49173'],['highelf',.93,1.03,.96,'#f0c39c'],['darkelf',.93,1.03,.96,'#7a68a8'],['dwarf',1.13,.82,1.1,'#df9068'],['orc',1.12,1.05,1.1,'#6f9444'],['undead',.95,1,.92,'#93a392'],['dragonkin',1.12,1.06,1.1,'#a8402e'],['fellborn',1.03,1.02,1.02,'#b4483e'],['auralin',.93,1.03,.96,'#8fb4e6']]
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
-const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
+const cutName=(name,she)=>she&&bodies[name+'-w']?name+'-w':name,cut=(name,she)=>bodies[cutName(name,she)]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['set-hollowchoir','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
+const helmed=new Set(['set-hollowchoir','set-eclipse','set-gravetoll','set-drownedking','set-stormshard','set-duskwing','set-lasthour','set-warhorn','set-ashenmaw','set-gravebloom','set-galetyrant','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
 // A full mask covers the face as well, beard and all.
-const masked=new Set(['set-hollowchoir','set-wayfarer','set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
+const masked=new Set(['set-hollowchoir','set-eclipse','set-gravetoll','set-drownedking','set-stormshard','set-duskwing','set-lasthour','set-warhorn','set-ashenmaw','set-gravebloom','set-galetyrant','set-wayfarer','set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 // Everyone of a trade shares one cut. regalia.js gives each class and set its colours.
@@ -366,7 +386,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
  for(const {mesh:m,q,own} of meshes){
   const bones=m.skeleton.bones.map(b=>m.userData.hat&&b.name.toLowerCase()==='head'?stand:joint.get(b.name.toLowerCase())||f.body)
   tide(m.material);if(m.userData.face)m.material.color.setScalar(.84)   // faces sit in full sun
-  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,q.name,q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,q?.name||name,moodOf(q?q.item:who?.gear?.chest));if(lively)g.material=outline(g.material);g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,cutName(q.name,she),q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,cutName(q?.name||name,she),moodOf(q?q.item:who?.gear?.chest));if(lively)g.material=outline(g.material);g.castShadow=g.receiveShadow=true
   if(wear&&g.userData.face&&(worn_||!/^crown/i.test(m.name)))g.castShadow=false
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false

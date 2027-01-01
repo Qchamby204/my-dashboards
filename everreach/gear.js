@@ -8,7 +8,8 @@ import {calm} from './settings.js';
 import {artMark,hydrate,tileOf} from './itemart.js';
 import {tints,owns,setTint,withTint,wearable} from './tints.js';
 import {bestOmen} from './omens.js';
-import {troves,wornOf,gradeOf} from './troves.js';
+import {troves,wornOf,gradeOf,share,roadFirst} from './troves.js';
+import {levels} from './lore.js';
 import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
@@ -45,7 +46,7 @@ function make(p,{level=p.level,tier=0,rarity,slot,relic,suit,ilvl:given}={}){
     return item;
   }
   if(suit){
-    const item={tier:0,level:60,rarity:3,slot,name:troves[suit].n+' '+titles[p.cls]+' '+pieces[slots.indexOf(slot)],ilvl:given||85,suit};
+    const item={tier:0,level:troves[suit].region==null?60:level,rarity:3,slot,name:troves[suit].n+' '+titles[p.cls]+' '+pieces[slots.indexOf(slot)],ilvl:given||85,suit};
     p.collection[styleID(item)]={...item};return item;
   }
   level=Math.max(1,Math.min(60,Math.floor(level)));
@@ -131,6 +132,8 @@ const sets=(p,t)=>{
   mastery[p.cls][1].forEach((v,i)=>top[i]+=v);
   return [[.035+t*.005],[0,.06+t*.01,.01+t*.002],[0,0,0,.03+t*.005],top];
 };
+// The same four steps for a set that is not a tier.
+const suitSets=(p,id)=>sets(p,gradeOf(p,id)).map(v=>v.map(x=>x*share(id)));
 const legends=[
  ['The Last Rampart',[.1,.1,.04]],['Oath of Noon',[.08,0,.06,.04]],['Horizon String',[.09,0,0,0,.09]],
  ['The Silent Twins',[.05,0,0,.06,.08]],['Dawn Engine',[.12,0,0,.06]],['Mouth of the Void',[.14,.08]],
@@ -153,7 +156,7 @@ export function stats(p){
     const n=countTier(p,t);
     if(n>=2)sets(p,t).forEach((v,j)=>{if(n>=2*j+2)add(v)});
   }
-  for(const id in troves){const n=wornOf(p,id);if(n>=2)sets(p,gradeOf(p,id)).forEach((v,j)=>{if(n>=2*j+2)add(v)})}
+  for(const id in troves){const n=wornOf(p,id);if(n>=2)suitSets(p,id).forEach((v,j)=>{if(n>=2*j+2)add(v)})}
   return {
     power:Math.round((10+p.level*2.02+weapon*.58+armor*.072)*(1+a[0])),
     maxHp:Math.round((100+p.level*14+armor*.7)*(1+a[1])),
@@ -269,14 +272,14 @@ function palette(p,slot){
     +(locked.length?'<small>Next: '+locked[0].name+'. '+locked[0].from+'.</small>':'')+'</div>'
 }
 const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t+' '+crownPowers[t-1].n+': '+crownPowers[t-1].t:'')+'</div>').join('')+'</div>';
-const troveBonuses=(p,id,n=wornOf(p,id))=>{const s=troves[id];return '<div class="g-bonuses"><h4>'+s.n+' · '+n+'/8</h4>'+sets(p,gradeOf(p,id)).map((v,i)=>{const k=i*2+2,w=s.powers[k];return '<div class="'+(n>=k?'gain':'')+'"><b>'+k+'</b> '+(w?w.n+' · ':'')+desc(v)+(w?'. '+w.t:'')+'</div>'}).join('')+'</div>'};
+const troveBonuses=(p,id,n=wornOf(p,id))=>{const s=troves[id];return '<div class="g-bonuses"><h4>'+s.n+' · '+n+'/8</h4>'+suitSets(p,id).map((v,i)=>{const k=i*2+2,w=s.powers[k];return '<div class="'+(n>=k?'gain':'')+'"><b>'+k+'</b> '+(w?w.n+' · ':'')+desc(v)+(w?'. '+w.t:'')+'</div>'}).join('')+'</div>'};
 const quote=p=>6*(2+p.level);
 
 export function gearPanel(el,p,tab,onChange){
   const root=document.createElement('div');
   root.className='gear g-'+tab.toLowerCase(); el.replaceChildren(root);
   const pose={yaw:-.32};
-  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.maxTier,confirm='',filter='',book=false;
+  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.level<60&&roadFirst.filter(id=>levels[troves[id].region]<=Math.max(p.level,levels[1])).pop()||p.maxTier,confirm='',filter='',book=false;
   const listed=()=>p.inventory.map((i,j)=>({i,j})).filter(({i})=>!filter||i.slot===filter).reverse();
   const spare=i=>i.rarity<2&&i.ilvl<=(p.gear[i.slot]?.ilvl||0);
   const pageSize=30;
@@ -359,17 +362,22 @@ export function gearPanel(el,p,tab,onChange){
     return pane(left,right)
   }
   function showSets(){
-    let left='<div class="g-tools">'+classGlyph(p)+'<h4>'+classes[p.cls]+' sets</h4><small>Lv. 60</small></div>';
+    let left='<div class="g-tools">'+classGlyph(p)+'<h4>'+classes[p.cls]+' sets</h4></div>';
+    const rows={};
+    for(const id of roadFirst){
+      const s=troves[id],low=s.region==null?60:levels[s.region],found=s.slots.filter(k=>p.collection[k+'-3-0-'+id]).length,n=wornOf(p,id);
+      rows[id]=button('tier:'+id,'<span class="g-crest" style="--tone:'+s.tint+'">'+ico('star')+'</span><span class="g-txt"><strong>'+s.n+'</strong><small>'+found+'/8 found · '+(p.level<low?'Level '+low:n+' worn')+'</small>'+meter(found)+'</span>'+(p.level<low?ico('lock'):n===8?ico('star'):''),'g-row '+(tier===id?'active':''));
+    }
+    // On the way to 60 the sets that can be won there come first.
+    const road=p.level<60?roadFirst.filter(id=>troves[id].region!=null):[];
+    for(const id of road)left+=rows[id];
     for(let t=1;t<=8;t++){
       let n=countTier(p,t);
       const found=slots.filter(s=>p.collection[s+'-3-'+t]).length,locked=p.level<60||p.maxTier<t;
       const emblem='<span class="g-crest" style="--tone:'+colours[t-1]+'">'+['I','II','III','IV','V','VI','VII','VIII'][t-1]+'</span>';
       left+=button('tier:'+t,emblem+'<span class="g-txt"><strong>'+tierName(p,t)+'</strong><small>'+found+'/8 found · '+(locked?'Locked':n+' worn')+'</small>'+meter(found)+'</span>'+(locked?ico('lock'):n===8?ico('star'):''),'g-row '+(tier===t?'active':''));
     }
-    for(const id in troves){
-      const s=troves[id],found=s.slots.filter(k=>p.collection[k+'-3-0-'+id]).length,n=wornOf(p,id);
-      left+=button('tier:'+id,'<span class="g-crest" style="--tone:'+s.tint+'">'+ico('star')+'</span><span class="g-txt"><strong>'+s.n+'</strong><small>'+found+'/8 found · '+(p.level<60?'Locked':n+' worn')+'</small>'+meter(found)+'</span>'+(p.level<60?ico('lock'):n===8?ico('star'):''),'g-row '+(tier===id?'active':''));
-    }
+    for(const id of roadFirst)if(!road.includes(id))left+=rows[id];
     const own=troves[tier],tone=own?own.tint:colours[tier-1],title=own?own.n:tierName(p,tier);
     const source=p.level<60?'Reach level 60 to hunt sets. ':p.maxTier<tier?'Wear four tier '+(tier-1)+' pieces to unlock this set. ':tier===p.maxTier&&tier<8?'Wear four pieces to unlock tier '+(tier+1)+' permanently. ':'';
     const rack=indices=>indices.map(k=>{

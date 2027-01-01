@@ -37,9 +37,9 @@ S=dict(hips=((0,.02,1.12),(0,.02,.92),1.0),torso=((0,.02,1.22),(0,.02,1.58),1.25
 for s,k in(('L',1),('R',-1)):
     S.update({'arm'+s:(j['arm'+s],j['elbow'+s]*.94+j['arm'+s]*.06,.75),'elbow'+s:(j['elbow'+s]*.94+j['hand'+s]*.06,j['hand'+s],.7),'hand'+s:(j['hand'+s]+V(.012*k,0,-.02),j['hand'+s]+V(.05*k,-.03,-.16),.75),'leg'+s:(j['leg'+s],j['shin'+s]*.93+j['leg'+s]*.07,.8),'shin'+s:(j['shin'+s]*.93+j['ankle'+s]*.07,j['ankle'+s]*.8+j['shin'+s]*.2,.8),'ankle'+s:(j['ankle'+s]-V(0,0,.02),j['ankle'+s]+V(.03*k,-.2,-.06),.8)})
 line=cf['line']
-def armish(c):x=np.abs(c[:,0]);return x>line[0]+np.maximum(0,line[1]-c[:,2])*line[2]
+def armish(c):x=np.abs(c[:,0]);a=x>line[0]+np.maximum(0,line[1]-c[:,2])*line[2];return a&~((c[:,2]<1.34)&(c[:,1]>cf['armback']-np.maximum(0,1.2-c[:,2])*.3)) if cf.get('armback') else a   # a wide cloak passes behind the arms, never in front
 def allow(n,c):
-    k=1 if n[-1]=='L' else -1 if n[-1]=='R' else 0;x=c[:,0]*k;m=np.ones(len(c));arm=armish(c)&(c[:,2]>.78)
+    k=1 if n[-1]=='L' else -1 if n[-1]=='R' else 0;x=c[:,0]*k;m=np.ones(len(c));arm=armish(c)&(c[:,2]>cf.get('armz',.78))
     if k:m*=x>-.02
     if n[:3] in('leg','shi','ank'):
         m*=c[:,2]<1.02;m*=~arm
@@ -54,17 +54,26 @@ names,W_=weights(o,S,allow,power=5,rounds=10)
 c=co(o)
 # hanging cloth: hips at the belt, then each side drifts with its own leg
 if robe or cf.get('tails'):
-    x,y,z=c.T;arm=armish(c)&(z>.78)
+    x,y,z=c.T;arm=armish(c)&(z>cf.get('armz',.78))
     if robe:cloth=(z<1.0)&~arm&(z>hem+.0)&~((z<hem+.12)&((np.abs(np.abs(x)-J['ankle'][0])<.115)&(np.abs(y-J['ankle'][1]+.06)<.17))&(z<hem+.02))
     if robe and cf.get('drape'):d=cf['drape'];cloth|=(z<1.0)&~arm&((y>d[0])|(np.abs(x)>d[1]))   # a cloak may hang lower than the hem in front
     else:
-        b=cf['tails'];cloth=(z<.98)&~arm&(z>b[2])&(y>b[0]+(b[1])*(.98-z))
+        b=cf['tails'];cloth=(z<.98)&~arm&(z>b[2])&((y>b[0]+(b[1])*(.98-z))|(len(b)>3)&(np.abs(x)>b[-1]))
     t=np.clip((1.0-z)/(1.0-hem),0,1);side=np.clip(.5+x/.30,0,1);side=side*side*(3-2*side);go=cf.get('sway',.8)*t**.8
     N={n:i for i,n in enumerate(names)};w=np.zeros_like(W_);low=np.clip((.55-z)/.4,0,1)*cf.get('trail',.35)
     w[:,N['hips']]=1-go
     for s,q in(('L',side),('R',1-side)):w[:,N['leg'+s]]=go*q*(1-low);w[:,N['shin'+s]]=go*q*low
     # merge where cloth meets body so nothing splits
-    W_=np.where(cloth[:,None],w,W_);order=np.argsort(-W_,1)[:,:4];keep=np.zeros_like(W_);np.put_along_axis(keep,order,np.take_along_axis(W_,order,1),1);W_=keep/keep.sum(1,keepdims=True)
+    part=cloth.astype(float)[:,None]
+    if cf.get('legs'):
+        # legs seen between the skirts bend at the knee, they do not hang like cloth
+        d=np.full(len(c),9.)
+        for s in 'LR':
+            for p_,q_ in((j['leg'+s],j['shin'+s]),(j['shin'+s],j['ankle'+s]-V(0,0,.1))):
+                u=np.clip(((c-p_)@(q_-p_))/((q_-p_)@(q_-p_)),0,1);d=np.minimum(d,np.linalg.norm(c-p_-u[:,None]*(q_-p_),axis=1))
+            f_=j['ankle'+s];foot=(np.abs(x-f_[0])<.175)&(y<f_[1]+cf.get('heel',.12))&(y>f_[1]-.34)&(z<f_[2]+.06);d=np.where(foot,0,d)
+        near=1-np.clip((d-cf['legs'])/.045,0,1);near*=np.clip((.95-z)/.2,0,1);part*=(1-near)[:,None]
+    W_=part*w+(1-part)*W_;order=np.argsort(-W_,1)[:,:4];keep=np.zeros_like(W_);np.put_along_axis(keep,order,np.take_along_axis(W_,order,1),1);W_=keep/keep.sum(1,keepdims=True)
     o.vertex_groups.clear()
     for i,nm in enumerate(names):
         g=o.vertex_groups.new(name=nm)
@@ -79,6 +88,22 @@ if cf.get('mantle'):
             if nm[:3] in('arm','elb','han'):t_+=g.weight*f_;gs[g.group].add([v],g.weight*(1-f_),'REPLACE')
             elif nm=='torso':own=g.weight
         if t_:tg.add([v],own+t_,'REPLACE')
+# the two faces of a cloak lie a finger apart and must move as one, or the lining shows through
+if cf.get('mantle'):
+    from mathutils.kdtree import KDTree
+    nv=len(c);M_=np.zeros((nv,len(o.vertex_groups)))
+    for v in o.data.vertices:
+        for g in v.groups:M_[v.index,g.group]=g.weight
+    pick=np.nonzero((c[:,1]>cf['mantle']-.025-np.maximum(0,1.1-c[:,2])*.04)&(c[:,2]<1.5)&(c[:,2]>.3))[0]
+    kd=KDTree(len(pick))
+    for k_,v in enumerate(pick):kd.insert(c[v],k_)
+    kd.balance();near=[[(n_,d_) for _,n_,d_ in kd.find_range(c[v],.075)] for v in pick];P_=M_[pick]
+    for _ in range(3):P_=np.array([sum(P_[n_]*(1-d_/.08) for n_,d_ in q)/sum(1-d_/.08 for n_,d_ in q) for q in near])
+    for v,w_ in zip(pick,P_):
+        top_=np.argsort(-w_)[:4];t_=w_[top_].sum()
+        for g in list(o.vertex_groups):g.remove([int(v)])
+        for g in top_:
+            if w_[g]/t_>.004:o.vertex_groups[int(g)].add([int(v)],float(w_[g]/t_),'REPLACE')
 # stiff things must not bend with the cloth around them: [x from, z at that x, slope outward, y to, share for the arm], and everything further back than `stiff`
 def hold(pick,shares):
     for g in list(o.vertex_groups):g.remove([int(v) for v in pick])
@@ -86,12 +111,19 @@ def hold(pick,shares):
         if q:(o.vertex_groups.get(n) or o.vertex_groups.new(name=n)).add([int(v) for v in pick],q,'REPLACE')
 if cf.get('plate'):
     a,z0,sl,yb,q=cf['plate'];x,y,z=c.T
-    for s,k in(('L',1),('R',-1)):hold(np.nonzero((x*k>a)&(z>z0+(x*k-a)*sl)&(y<yb))[0],{'arm'+s:q,'torso':1-q})
+    gs={g.index:g.name for g in o.vertex_groups}
+    for s,k in(('L',1),('R',-1)):
+        over=z-z0-(x*k-a)*sl;m=(x*k>a)&(y<yb);hold(np.nonzero(m&(over>0))[0],{'arm'+s:q,'torso':1-q})
+        # easing in below the plate keeps the sleeve from tearing off it
+        for v in np.nonzero(m&(over<=0)&(over>-.11)&(z>1.25))[0]:
+            v=int(v);f_=1+over[v]/.11;f_*=f_*(3-2*f_)
+            for g in list(o.data.vertices[v].groups):o.vertex_groups[g.group].add([v],g.weight*(1-f_),'REPLACE')
+            for n_,q_ in(('arm'+s,q),('torso',1-q)):o.vertex_groups[n_].add([v],q_*f_,'ADD')
 if cf.get('stiff'):
     b=cf['stiff'];hold(np.nonzero(((c[:,1]>b[0]+np.maximum(0,b[2]-c[:,2])*b[3])|(len(b)>4)&(np.abs(c[:,0])>b[-1])&(c[:,1]>.12))&(c[:,2]>b[1]))[0],{'torso':1.})
 # a helm or mask that belongs to the set turns with the head
 if kept:
-    x,y,z=c.T;w=np.clip((z-kept[0])/.06,0,1)*np.where(z>kept[2],np.abs(x)<.62,(np.abs(x)<kept[1])&(y<(kept[3] if len(kept)>3 else .13)));w=w*w*(3-2*w)*((z<kept[4]) if len(kept)>4 else 1)
+    x,y,z=c.T;w=np.clip((z-kept[0])/.06,0,1)*np.where(z>kept[2],np.abs(x)<cf.get('crown',.62),(np.abs(x)<kept[1])&(y<(kept[3] if len(kept)>3 else .13)));w=w*w*(3-2*w)*((z<kept[4]) if len(kept)>4 else 1)
     gs={g.index:g for g in o.vertex_groups};hd=o.vertex_groups.new(name='head')
     for v in np.nonzero(w>.004)[0]:
         for g in list(o.data.vertices[int(v)].groups):gs[g.group].add([int(v)],g.weight*(1-float(w[v])),'REPLACE')
@@ -163,3 +195,12 @@ bpy.context.view_layer.update();view(f'/tmp/hf/out/{out}-rest.png',o,((0,5),(180
 for n,ax,d in(('armL','X',-70),('elbowL','X',-50),('legL','X',-40),('shinL','X',45),('legR','X',25),('shinR','X',20)):
     b=rg.pose.bones[n];b.rotation_mode='XYZ';setattr(b.rotation_euler,ax.lower(),math.radians(d))
 bpy.context.view_layer.update();view(f'/tmp/hf/out/{out}-bend.png',o,((0,5),(60,5),(-60,5),(180,8)),500,(0,0,1),2.3)
+# where the pose above tears: long edges that were short at rest
+ev=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data;q=np.empty(len(ev.vertices)*3,'f4');ev.vertices.foreach_get('co',q);q=q.reshape(-1,3);rest=co(o);ed=np.array([e.vertices[:] for e in o.data.edges]);a=np.linalg.norm(rest[ed[:,0]]-rest[ed[:,1]],axis=1);b=np.linalg.norm(q[ed[:,0]]-q[ed[:,1]],axis=1)
+bad=np.nonzero(b-a>.09)[0];ids=sorted(bad,key=lambda i:a[i]-b[i]);print('TORN',out,len(bad))
+gn=[g.name for g in o.vertex_groups];tops=lambda v:max(o.data.vertices[int(v)].groups,key=lambda g:g.weight);nm=lambda v:gn[tops(v).group]
+from collections import Counter
+C2=Counter();pos={}
+for i in bad:
+    k=tuple(sorted((nm(ed[i,0]),nm(ed[i,1]))));C2[k]+=1;pos.setdefault(k,[]).append(rest[ed[i]].mean(0))
+for k,n in C2.most_common(5):p=np.array(pos[k]);print('  ',k,n,'from',p.min(0).round(2),'to',p.max(0).round(2))
