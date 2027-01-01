@@ -117,3 +117,25 @@ console.log('Relics, tempering, marks, set powers, bounties and saved heroes pas
  const tiered=initGear({cls:4,race:0,level:60,spec:0,talents:[]});tiered.gear.weapon=p.gear.weapon;for(const s of troves[id].slots)tiered.gear[s]=give(tiered,{slot:s,tier:8})
  assert.equal(stats(p).power,stats(tiered).power,'as strong as the matching tier, not stronger')
  for(const s of troves[id].slots)assert.equal(sheetFor(4,0,0,3,id),'items-hollowchoir');console.log('Hollow Choir passed')}
+
+// The sets for the road to 60, and those with a place of their own at 60.
+{const {troves,regional,ofMode,roadPiece,luckyPiece,wornOf}=await import('../troves.js'),{levels}=await import('../lore.js'),{existsSync}=await import('node:fs'),{bodies}=await import('../figures.js')
+ assert.equal(Object.keys(troves).length,11)
+ for(const [id,s] of Object.entries(troves)){
+  assert.equal(new Set(s.slots).size,8);assert.match(s.where,/\S{4}/);assert(s.powers[4].t&&s.powers[8].t&&s.powers[4].on.length&&s.powers[8].on.length,id)
+  for(const f of ['items-'+id+'.webp',...['','-w'].map(w=>bodies['set-'+id+w].split('?')[0])])assert(existsSync(new URL('../'+f,import.meta.url)),f)
+ }
+ for(const i of [1,2,4,5]){
+  const level=levels[i]+2,p=initGear({cls:3,race:0,level,spec:0,talents:[]}),id=regional(i);p.gear.weapon.ilvl=level
+  for(const s of troves[id].slots)p.gear[s]={slot:s,tier:0,rarity:3,level,ilvl:level+16}
+  const plain=stats(p);let n=0
+  for(let o;o=roadPiece(p,i);n++){assert(n<8);const item=give(p,o);assert.equal(item.ilvl,level+16);assert.equal(item.level,level);p.gear[item.slot]=item;p.inventory=[]}
+  assert.equal(n,8);assert.equal(wornOf(p,id),8)
+  const gain=stats(p).power/plain.power;assert(gain>1.02&&gain<1.13,id+' adds '+gain)
+  p.level=60;assert.equal(give(p,{suit:id,slot:'head',level:levels[i+1]-1,ilvl:levels[i+1]+15}).level,levels[i+1]-1)
+ }
+ for(const m of ['Tower','Battleground','Raid','Heroic']){
+  const p=initGear({cls:0,race:0,level:60,spec:0,talents:[]}),id=ofMode(m),never=()=>.99
+  assert.equal(luckyPiece(p,id,85,never),null);assert.equal(luckyPiece(p,id,85,never),null);assert(luckyPiece(p,id,85,never).slot);assert.equal(luckyPiece(p,id,85,never),null,'the count starts again')
+ }
+ assert.equal(roadPiece(initGear({cls:0,race:0,level:5,spec:0,talents:[]}),0),null);console.log('Ten more sets passed')}
