@@ -13,18 +13,29 @@
       let credit = 0, openUnits = 0, short = 0, missed = 0, skipped = 0, invalid = 0;
       const canEarn = !final && !item.skipped && !item.done;
       const shortSets=[];
+      let deficit = 0, surplus = 0;
       for (const [index,actual] of item.actual.entries()) {
         units++;
         if (actual == null) {
           if (item.skipped) skipped++;
           else { missed++; if (canEarn) openUnits++; }
         } else {
-          const fraction = Math.min(1, Math.max(0, Number(actual) || 0) / item.target);
+          const raw = Math.max(0, Number(actual) || 0) / item.target, fraction = Math.min(1, raw);
           credit += fraction;
+          if (raw > 1) surplus += raw - 1;
+          else if (raw > 0 && raw < 1) deficit += 1 - raw;
           if (canEarn && item.tracksMinutes) openUnits += 1 - fraction;
           if (fraction === 0) invalid++;
           else if (fraction < 1) {short++; shortSets.push('Set '+(index+1)+' · '+round(actual)+'/'+item.target+(item.unit?' '+item.unit:''));}
         }
+      }
+      // Extra reps in one set make up for a short set of the same exercise.
+      // They never stand in for a set that was not logged.
+      if (item.unit === 'reps' && deficit > 0 && surplus > 0) {
+        const back = Math.min(deficit, surplus);
+        credit += back;
+        if (back >= deficit - 1e-9) { short = 0; shortSets.length = 0; }
+        else shortSets.push('Made up ' + round(back * item.target) + ' of ' + round(deficit * item.target) + ' reps');
       }
       earned += credit;
       available += openUnits;
@@ -110,7 +121,7 @@
     const prior=latest&&records.slice(1).find(r=>r.type===latest.type);
     const delta=prior?round(latest.score.value-prior.score.value):0;
     const change=prior?'<span class="fs-change">'+(delta===0?'Matched':(delta>0?'+':'')+delta+' pts vs')+' last '+esc(latest.type)+'</span>':'';
-    return '<section id="forge-score-history" tabindex="-1" class="fs-history" aria-label="Workout scores"><header><h2>Workout scores</h2><details class="fs-help"><summary aria-label="How workout scores work">i</summary><p>Each planned set, timed activity or check gets an equal share of 100. Hit the minimum to earn its full share. Short sets earn partial points. Skipped and unlogged work earns zero. Extra reps can’t replace another set.</p></details></header><div class="fs-hero"><div class="fs-medal">'+ring(latest?.score.value)+'<strong>'+(latest?.score.value??'–')+'</strong></div><div><small>Latest workout</small><h3>'+esc(latest?.label||'Your first ring')+'</h3><p>'+esc(latest?.date||'Finish a workout to start your score history.')+'</p>'+change+'</div></div>'+
+    return '<section id="forge-score-history" tabindex="-1" class="fs-history" aria-label="Workout scores"><header><h2>Workout scores</h2><details class="fs-help"><summary aria-label="How workout scores work">i</summary><p>Each planned set, timed activity or check gets an equal share of 100. Hit the minimum to earn its full share. Short sets earn partial points. Skipped and unlogged work earns zero. Extra reps in one set make up for a short set of the same exercise. They can’t replace a set you didn’t log.</p></details></header><div class="fs-hero"><div class="fs-medal">'+ring(latest?.score.value)+'<strong>'+(latest?.score.value??'–')+'</strong></div><div><small>Latest workout</small><h3>'+esc(latest?.label||'Your first ring')+'</h3><p>'+esc(latest?.date||'Finish a workout to start your score history.')+'</p>'+change+'</div></div>'+
       (latest?'<div class="fs-metrics"><div><strong>'+avg+'</strong><small>Last '+recent.length+' average</small></div><div><strong>'+best+'</strong><small>Personal best</small></div><div><strong>'+records.filter(r=>r.score.value===100).length+'</strong><small>Closed rings</small></div></div><div class="fs-trend" aria-label="Recent workout scores, oldest first">'+recent.slice().reverse().map(r=>'<div>'+ring(r.score.value)+'<b>'+r.score.value+'</b><small>'+esc(r.date.slice(5))+'</small></div>').join('')+'</div><details class="fs-list"><summary>Session history <b>'+records.length+'</b></summary>'+records.map(r=>'<article><strong>'+esc(r.label)+'</strong><small>'+esc(r.date)+'</small>'+(r.benchmark?ForgeBenchmark.markup(r.benchmark,true):'')+receipt(r.score)+'</article>').join('')+'</details>':'')+
       (legacy?'<p class="fs-legacy">'+legacy+' earlier session'+(legacy===1?'':'s')+' saved before scoring.</p>':'')+'</section>';
   }
