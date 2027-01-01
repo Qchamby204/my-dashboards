@@ -113,6 +113,13 @@
     return {text: `Due ${shortDate(s)}`, tone: ''};
   }
   const safeUrl = u => { const s = String(u || '').trim(); return /^https?:\/\/[^\s]+$/i.test(s) ? s : ''; };
+  function hostLabel(u) {
+    const h = new URL(u).hostname.replace(/^www\./, '');
+    if (/(^|\.)(docs|drive)\.google\.com$/.test(h)) return 'Google Drive';
+    if (/(^|\.)(sharepoint\.com|onedrive\.live\.com)$/.test(h)) return 'OneDrive';
+    if (/\.chatgpt\.site$/.test(h)) return 'Atlas OS';
+    return h;
+  }
   const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
   const byDue = (a, b) => (validDate(a.due) ? a.due : '9999') .localeCompare(validDate(b.due) ? b.due : '9999') || (a.created || 0) - (b.created || 0);
   const openTodos = () => state.todos.filter(t => t.status !== 'done').sort(byDue);
@@ -262,7 +269,7 @@
     }
     const names = [...groups.keys()].sort((a, b) => a === 'General' ? 1 : b === 'General' ? -1 : a.localeCompare(b));
     const item = d => { const url = safeUrl(d.url); return `<li class="bh-item${rise(d.id)}"><button type="button" class="bh-row" data-action="edit" data-kind="docs" data-id="${d.id}"><span class="bh-row-title">${esc(d.title)}</span>` +
-      `<span class="bh-row-meta">${url ? esc(new URL(url).hostname.replace(/^www\./, '')) : 'No link'}</span>${d.note ? `<span class="bh-row-note">${esc(d.note)}</span>` : ''}</button>` +
+      `<span class="bh-row-meta">${url ? esc(hostLabel(url)) : 'No link'}</span>${d.note ? `<span class="bh-row-note">${esc(d.note)}</span>` : ''}</button>` +
       (url ? `<a class="bh-btn bh-small bh-open" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(d.title)}">Open ${ICON.open}</a>` : '') + `</li>`; };
     return `<section class="bh-card bh-panel" aria-labelledby="bh-h"><div class="bh-card-head"><div><h2 id="bh-h">Documents and links</h2><p class="bh-sub">Board packages, policies, folders and sites.</p></div>${addBtn('docs')}</div>` +
       (state.docs.length ? names.map(n => `<h3 class="bh-group">${esc(n)}</h3><ul class="bh-list">${groups.get(n).map(item).join('')}</ul>`).join('') : emptyCard('docs', 'No documents yet. Add a link to a board package or folder.')) +
@@ -370,7 +377,12 @@
     if (t.status === 'done') { t.status = t.before && t.before !== 'done' ? t.before : 'todo'; t.doneAt = null; }
     else { t.before = t.status; t.status = 'done'; t.doneAt = Date.now(); }
     t.updated = Date.now();
-    const ok = save(); render();
+    const ok = save();
+    // A ticked row shows its check for a moment before it leaves the Open list.
+    const btn = document.querySelector(`.bh-tick[data-id="${id}"]`);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (btn && t.status === 'done' && view.filter === 'open' && !still) { btn.setAttribute('aria-pressed', 'true'); btn.closest('.bh-item')?.classList.add('bh-done'); setTimeout(render, 420); }
+    else render();
     if (ok && t.status === 'done') toast('Done: ' + t.title, () => { t.status = was; t.doneAt = null; t.updated = Date.now(); save(); render(); });
     else if (!ok) toast('Not saved on this browser');
   }
