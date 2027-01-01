@@ -3,6 +3,8 @@
 import {troves} from './troves.js'
 import {arsenal} from './families.js'
 import {mendTrail} from './trails.js'
+import {mendStalk} from './stalkers.js'
+import {mendNight} from './longnight.js'
 export const storage='everreach.dawn.v1'
 const spare=storage+'.bak',rescue=storage+'.rescue'
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
@@ -72,7 +74,12 @@ export function mend(raw){
  if(h.sun!=null)h.sun=whole(h.sun,0,24)
  if(h.peril!=null&&![0,1,2].includes(h.peril))delete h.peril
  if(h.grim!=null)h.grim=(Array.isArray(h.grim)?h.grim:[]).filter((k,j,a)=>Number.isInteger(k)&&k>=0&&k<8&&a.indexOf(k)===j)
- mendTrail(h);mendMemory(h)
+ mendTrail(h);mendMemory(h);mendStalk(h);mendNight(h)
+ if(h.stone!=null&&!(Number.isInteger(h.stone)&&h.stone>=0&&h.stone<8))delete h.stone
+ if(h.stoneAt!=null)h.stoneAt=num(h.stoneAt)
+ if(h.stonesSeen!=null)h.stonesSeen=(Array.isArray(h.stonesSeen)?h.stonesSeen:[]).filter((k,j,a)=>Number.isInteger(k)&&k>=0&&k<8&&a.indexOf(k)===j)
+ if(h.boasted!=null){const b=obj(h.boasted)?h.boasted:{};h.boasted={won:whole(b.won,0,1e5),lost:whole(b.lost,0,1e5)}}
+ if(h.crowd!=null&&typeof h.crowd!=='string')delete h.crowd
  if(h.spire!=null)h.spire=whole(h.spire,0,40)
  if(h.omens!=null){const o=obj(h.omens)?h.omens:{};h.omens={};for(const k of ['Tower','Heroic','Raid'])if(o[k])h.omens[k]=whole(o[k],0,20)}
  for(const s of Object.keys(h.gear)){const i=item(h.gear[s],s);if(i)h.gear[s]=i;else delete h.gear[s]}

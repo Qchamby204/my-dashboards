@@ -130,6 +130,10 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Treasure trails | `trails.js` (clues, riddles, maps, pay), `byways.js` (digging, the rival, the chest). New dig spots must pass `tests/byways.mjs` |
 | What people remember, nicknames and statues | `memory.js`; spoken in `townsfolk.js`, listed in `standing.js`, statues in `byways.js` |
 | Gentle, Classic and Grim | `peril.js`. Only damage taken, rests between special moves and gold from kills may differ |
+| Standing stones and their blessings | `stones.js`; placed and touched in `byways.js`. `blessed()` is applied in `restat()` in `main.js`. A new spot must pass `tests/night.mjs` |
+| Boasts before a fight | `boasts.js`; laid in `launch()`, settled in `victory()`, lost in `defeat()` |
+| The eight hunters who stalk you | `stalkers.js` (who, tricks, ambushes, pay), owned by `byways.js`; models in `hunterModel()` in `main.js` |
+| The Long Night | `longnight.js` (waves, darkness, card, prizes); entered by `enterNight()` in `main.js`; the two cloaks are drawn in `skillcape.js` |
 
 Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.
 

@@ -16,11 +16,14 @@ export const emblem={
  sew:'M4 20.500L18.500 4.500C20.500 2.500 22.500 4.500 20.500 6.500L4 20.500ZM17.500 7.500C10 3 4 7 7.500 11C11 15 18 12 19.500 16.500C20.500 20 15 22 11.500 19.500',
  cook:'M3 11.500H21C21 17 18 20.500 15 21H9C6 20.500 3 17 3 11.500ZM8 8.500q-2-2 0-4q1.500-1.500 0-3M12 8.500q-2-2 0-4q1.500-1.500 0-3M16 8.500q-2-2 0-4q1.500-1.500 0-3',
  brew:'M9.500 2.500H14.500M10.500 2.500V8.500L4.500 18C3.500 20 4.500 21.500 6.500 21.500H17.500C19.500 21.500 20.500 20 19.500 18L13.500 8.500V2.500M7 15H17M10 18h.01M13.500 17.500h.01',
+ ember:'M12 2C15 7 19 9.500 18.500 15C18 19.500 15 22 12 22C9 22 6 19.500 5.500 15C5.200 11.500 8 10 8.500 6.500C10.500 8 11 9.500 11 11C12.500 9 13 5.500 12 2Z',
+ ash:'M12 3a9 9 0 1 0 .01 0ZM12 7a5 5 0 1 0 .01 0ZM12 .8v2M12 21.200v2M.8 12h2M21.200 12h2',
  all:'M12 1.500L14.500 8L21.500 8.500L16 13L18 20L12 16L6 20L8 13L2.500 8.500L9.500 8ZM12 9.500L13.500 12L12 14.500L10.500 12Z'
 }
 export const icon=(k,size=24)=>'<svg class="mark" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" aria-hidden="true"><path d="'+emblem[k]+'" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const all={tint:'#ffe2a0',deep:'#1c1838'}
-const hues=k=>k==='all'?all:skills[k]
+const nights={ember:{tint:'#ff8a34',deep:'#3a1208',hot:'#ffd27a'},ash:{tint:'#dfe8ff',deep:'#0b0c12',hot:'#ffffff'}}
+const hues=k=>k==='all'?all:nights[k]||skills[k]
 
 // What grows, swims or burns along the hem of each cape.
 const motif={
@@ -115,12 +118,66 @@ function coat(k,trim,style){
  }
  m.customProgramCacheKey=()=>'skillcape'+(style==='guild');coats.set(key,m);return m
 }
+// --- The cloaks of the Long Night. Fire eats the hem and the cloth never runs out. ---
+// Quinton picked "C: Dragonscale": black scales with fire showing between them.
+function nightSheet(k){
+ const key='night'+k;if(sheets.has(key))return sheets.get(key)
+ const {tint,hot}=nights[k],white=k==='ash',pair=[0,1].map(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c}),[g,l]=pair.map(c=>c.getContext('2d'));let seed=white?41:17
+ const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
+ const back=g.createLinearGradient(0,0,0,H);back.addColorStop(0,'#0b0b11');back.addColorStop(.55,'#100d12');back.addColorStop(1,white?'#07070b':'#1c0c0a');g.fillStyle=back;g.fillRect(0,0,W,H);l.fillStyle='#000';l.fillRect(0,0,W,H)
+ for(let i=0;i<900;i++){g.fillStyle=i%2?'#ffffff07':'#00000018';g.fillRect(rnd()*W,rnd()*H,1+rnd()*2,14+rnd()*70)}
+ for(let i=0;i<9;i++){const x=(i+.5)*W/9,f=g.createLinearGradient(x-28,0,x+28,0);f.addColorStop(0,'#00000000');f.addColorStop(.45,'#00000066');f.addColorStop(.62,white?'#cfd8ff18':'#ff9a5014');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(x-28,0,56,H)}
+ const line=(c,draw,colour,width,blur=0,alpha=1)=>{c.save();c.globalAlpha=alpha;c.strokeStyle=c.fillStyle=colour;c.lineWidth=width;c.lineCap=c.lineJoin='round';if(blur){c.shadowColor=colour;c.shadowBlur=blur}c.beginPath();draw(c);c.stroke();c.restore()}
+ const lit=(draw,w,a=1)=>{line(l,draw,tint,w*2.6,18,.45*a);line(l,draw,tint,w*1.3,8,.9*a);line(l,draw,hot,w*.55,3,a);line(g,draw,white?'#9aa6c8':'#c8501c',w*1.6,5,.8*a)}
+  // Rows of scales, laid from the hem up, with fire showing between them.
+  for(let r=0;r<17;r++){const y=H+22-r*47,n=7,q=max(.06,(1-r/16)**1.35);for(let i=-1;i<=n;i++){const x=(i+.5+(r%2)*.5)*W/n,w=W/n*.56,h=92,path=c=>{c.moveTo(x-w,y-h);c.quadraticCurveTo(x-w*1.05,y-h*.3,x,y+6);c.quadraticCurveTo(x+w*1.05,y-h*.3,x+w,y-h)};
+    for(const c of [g,l]){c.save();c.beginPath();path(c);c.closePath();const f=c.createLinearGradient(0,y-h,0,y+6);if(c===g){f.addColorStop(0,'#06060a');f.addColorStop(.7,white?'#171a24':'#1b1214');f.addColorStop(1,white?'#333a4c':'#4a1a0c')}else{f.addColorStop(0,'#000');f.addColorStop(.72,'#000');f.addColorStop(1,tint+Math.round(q*150).toString(16).padStart(2,'0'))}c.fillStyle=c===l?'#000':f;c.fill();if(c===l){c.fillStyle=f;c.fill()}c.restore()}
+    lit(path,2.1,q);line(g,c=>{c.moveTo(x,y-h);c.lineTo(x,y)},'#00000066',2);for(const s of [-1,1])for(let j=1;j<5;j++)line(g,c=>{c.moveTo(x,y-h+j*19);c.lineTo(x+s*w*.62,y-h+j*19-13)},'#ffffff0c',1.4)}}
+ const [map,glow]=pair.map(c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}),s={map,lit:glow};sheets.set(key,s);return s
+}
+function nightCoat(k){
+ const key='night'+k;if(coats.has(key))return coats.get(key)
+ const {map,lit}=nightSheet(k),{tint,hot}=nights[k],m=new T.MeshStandardMaterial({map,emissiveMap:lit,emissive:'#ffffff',emissiveIntensity:k==='ash'?1.5:1.7,roughness:.86,metalness:0,side:T.DoubleSide})
+ m.userData={shared:true};m.dispose=()=>{};const fire=new T.Color(tint),white=new T.Color(hot)
+ m.onBeforeCompile=s=>{
+  s.uniforms.air=clock;s.uniforms.fire={value:fire};s.uniforms.white={value:white}
+  s.vertexShader='uniform float air;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n {float v=1.-uv.y;transformed.z+=v*v*(.045*sin(air*1.9+uv.x*5.)+.025*sin(air*3.1-v*6.));transformed.x+=v*v*.022*sin(air*1.3+v*4.);}')
+  s.fragmentShader=`uniform float air;uniform vec3 fire;uniform vec3 white;
+   float nh(vec2 q){return fract(sin(dot(q,vec2(41.3,289.1)))*43758.5);}
+   float nn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y);}
+   `+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   {vec2 q=vMapUv;float n=.6*nn(q*vec2(8.,9.)+vec2(0.,-air*.35))+.4*nn(q*vec2(21.,24.)+vec2(3.,-air*.8));
+   // The fire's edge wanders near the hem. Below it there is no cloth left.
+   float e=q.y*4.6-n*.95+.12;if(e<0.)discard;
+   float rim=exp(-e*9.),halo=exp(-e*2.4);
+   totalEmissiveRadiance*=.55+.75*nn(q*vec2(5.,7.)+vec2(0.,-air*.6))+.25*sin(air*1.3+q.y*7.);
+   totalEmissiveRadiance+=mix(fire,white,rim)*(rim*3.2+halo*.28);
+   diffuseColor.rgb*=1.-.8*rim;
+   if(!gl_FrontFacing){diffuseColor.rgb=vec3(.02,.018,.024);totalEmissiveRadiance*=.3;}}`)
+ }
+ m.customProgramCacheKey=()=>'nightcape';coats.set(key,m);return m
+}
+// Sparks that leave the hem and climb past the shoulders. They move in the shader, so they cost one draw.
+let dot=null
+const sparkles=new Map()
+function sparks(k){
+ if(!dot){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),f=x.createRadialGradient(16,16,0,16,16,16);f.addColorStop(0,'#fff');f.addColorStop(.35,'#ffffff90');f.addColorStop(1,'#ffffff00');x.fillStyle=f;x.fillRect(0,0,32,32);dot=new T.CanvasTexture(c)
+  dot.userData={shared:true}}
+ if(!sparkles.has(k)){
+  const n=34,at=[],own=[];for(let i=0;i<n;i++){at.push((Math.random()-.5)*.8,-1.15,-.22-Math.random()*.12);own.push(Math.random(),.5+Math.random())}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('own',new T.Float32BufferAttribute(own,2));g.userData.shared=true;g.dispose=()=>{}
+  const m=new T.PointsMaterial({size:.05,map:dot,color:nights[k].tint,transparent:true,depthWrite:false,blending:T.AdditiveBlending});m.userData={shared:true};m.dispose=()=>{}
+  m.onBeforeCompile=s=>{s.uniforms.air=clock;s.vertexShader='uniform float air;attribute vec2 own;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n float life=fract(own.x+air*.22*own.y);transformed.y+=life*1.5;transformed.x+=.09*sin(air*1.7*own.y+own.x*40.);transformed.z-=.12*life;').replace('gl_PointSize = size;','gl_PointSize=size*(1.-life)*(.6+own.y);')}
+  m.customProgramCacheKey=()=>'nightsparks';sparkles.set(k,[g,m])
+ }
+ const p=new T.Points(...sparkles.get(k));p.frustumCulled=false;p.name='relic';p.userData.shadow=true;return p
+}
 let fashion='wild'
 export const setFashion=s=>{fashion=styles.includes(s)?s:'wild'}
 // Hangs the cape on a hero. `q` is {id, trim} from wornCape().
 export function wearCape(model,q){
  const f=model.userData.rig;if(!f?.cape||!q||typeof document==='undefined'||!hues(q.id))return
- const style=q.style||fashion,hang=new T.Group(),m=new T.Mesh(cloth(style==='wild'),coat(q.id,!!q.trim,style));m.castShadow=true;hang.name='relic';m.name='relic'
+ const style=q.style||fashion,hang=new T.Group(),night=!!nights[q.id],m=new T.Mesh(cloth(night||style==='wild'),night?nightCoat(q.id):coat(q.id,!!q.trim,style));if(night)hang.add(sparks(q.id));m.castShadow=true;hang.name='relic';m.name='relic'
  const metal=new T.MeshStandardMaterial({color:q.trim?gold:'#aab4c4',metalness:.75,roughness:.3}),stone=new T.MeshStandardMaterial({color:hues(q.id).tint,emissive:hues(q.id).tint,emissiveIntensity:.9,roughness:.2})
  for(const s of [-1,1]){const a=new T.Mesh(new T.CylinderGeometry(.055,.065,.03,8),metal),b=new T.Mesh(new T.OctahedronGeometry(.034),stone);a.rotation.x=PI/2-.5;a.position.set(s*.2,.0,.1);b.position.set(s*.2,.008,.122);for(const o of [a,b]){o.name='relic';hang.add(o)}}
  hang.add(m);f.cape.add(hang);f.skillcape=hang

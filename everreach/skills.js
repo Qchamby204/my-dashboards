@@ -65,7 +65,7 @@ export function craft(p){
  for(const k of ids)c.xp[k]=Number.isFinite(c.xp[k])?min(maxXp,max(0,c.xp[k])):0
  for(const k of Object.keys(c.bag)){const {1:kind,2:g}=k.match(/^([a-z]+)(\d)$/)||[];if(goods[kind]?.[g])c.bag[k]=count(c.bag[k]);else delete c.bag[k]}
  for(const k of Object.keys(c.tools))if(!skills[k]?.tool||!(c.tools[k]>=0))delete c.tools[k];else c.tools[k]=count(c.tools[k],7)
- if(!skills[c.cape]&&c.cape!=='all')delete c.cape
+ if(!skills[c.cape]&&!['all',...nightCape].includes(c.cape))delete c.cape
  c.fed=dict(c.fed);c.fed.until=Number.isFinite(c.fed.until)?min((p.played||0)+600,c.fed.until):0;c.fed.g=count(c.fed.g,7)
  checked.add(c);return c
 }
@@ -264,12 +264,14 @@ export function eat(p){
  return -1
 }
 
+// Two cloaks come from the Long Night and not from a skill. longnight.js says when they are won.
+const nightCape=['ember','ash']
 // Capes. One for each skill at 99, trimmed with gold once two are mastered, and one for all ten.
 export const mastered=p=>ids.filter(k=>level(p,k)>=top)
-export const capes=p=>{const m=mastered(p);return m.length===ids.length?[...m,'all']:m}
-export const capeName=k=>k==='all'?'Cape of the Ten Crafts':'Cape of '+skills[k].n
-export const capePerk=k=>k==='all'?'All ten cape bonuses at once':k==='hunt'?'One more hide from every beast':skills[k].kind?'One find in ten is doubled':'One piece in ten costs nothing'
+export const capes=p=>{const m=mastered(p);return [...m,...(m.length===ids.length?['all']:[]),...(p.night?.wins?['ember']:[]),...(p.night?.dark?['ash']:[])]}
+export const capeName=k=>k==='ember'?'Cloak of the Long Night':k==='ash'?'Cloak of the Longest Night':k==='all'?'Cape of the Ten Crafts':'Cape of '+skills[k].n
+export const capePerk=k=>k==='ember'?'Won by lasting twenty-four waves in the dark':k==='ash'?'Won by lasting the whole night on one fire':k==='all'?'All ten cape bonuses at once':k==='hunt'?'One more hide from every beast':skills[k].kind?'One find in ten is doubled':'One piece in ten costs nothing'
 export function wornCape(p){
  const k=p.craft?.cape;if(!k)return null
- const m=capes(p);return m.includes(k)?{id:k,trim:m.length>1}:null
+ const m=capes(p);return m.includes(k)?{id:k,trim:mastered(p).length>1&&!nightCape.includes(k)}:null
 }

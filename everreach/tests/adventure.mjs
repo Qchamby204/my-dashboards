@@ -101,7 +101,7 @@ for(let i=0;i<8;i++){
  assert.equal(here(),i)
  for(const entry of markers.filter(e=>e.i===i)){
   // A hidden place can be solid itself. Then the hero must be able to stand right beside it.
-  assert(allowed(entry.x,entry.z)||entry.secret&&[0,1,2,3].some(k=>allowed(entry.x+2.5*Math.sin(k*1.57),entry.z+2.5*Math.cos(k*1.57))),entry.name)
+  assert(allowed(entry.x,entry.z)||(entry.secret||entry.poi==='stone')&&[0,1,2,3].some(k=>allowed(entry.x+2.5*Math.sin(k*1.57),entry.z+2.5*Math.cos(k*1.57))),entry.name)
   p.x=entry.x;p.z=entry.z;updateNear();assert(entry.m)
  }
 }

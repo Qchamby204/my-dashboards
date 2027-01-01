@@ -110,7 +110,8 @@ export function workshopPanel(host){
  }
  function capes(){
   const have=S.capes(p)
-  return head('','Capes of mastery',S.mastered(p).length+' of '+S.ids.length+' earned')+note()+'<p class="sk-about">A cape is worn over your own back piece, which keeps its strength. A second mastery trims every cape with gold.</p><div class="sk-list">'+S.ids.map(capeTile).join('')+'<div class="tile sk-row sk-cape" style="--tone:#ffe2a0">'+icon('all',26)+'<div><b>'+S.capeName('all')+'</b><small>'+S.capePerk('all')+'</small></div>'+(have.includes('all')?b('cape:all',S.craft(p).cape==='all'?'Take off':'Wear','btn'):'<strong>All ten</strong>')+'</div></div>'
+  const night=have.filter(k=>k==='ember'||k==='ash').map(k=>'<div class="tile sk-row sk-cape" style="--tone:'+(k==='ash'?'#dfe8ff':'#ff8a34')+'">'+icon(k,26)+'<div><b>'+S.capeName(k)+'</b><small>'+S.capePerk(k)+'</small></div>'+b('cape:'+k,S.craft(p).cape===k?'Take off':'Wear','btn')+'</div>').join('')
+  return head('','Capes of mastery',S.mastered(p).length+' of '+S.ids.length+' earned')+note()+'<p class="sk-about">A cape is worn over your own back piece, which keeps its strength. A second mastery trims every cape with gold.</p><div class="sk-list">'+night+S.ids.map(capeTile).join('')+'<div class="tile sk-row sk-cape" style="--tone:#ffe2a0">'+icon('all',26)+'<div><b>'+S.capeName('all')+'</b><small>'+S.capePerk('all')+'</small></div>'+(have.includes('all')?b('cape:all',S.craft(p).cape==='all'?'Take off':'Wear','btn'):'<strong>All ten</strong>')+'</div></div>'
  }
  function draw(keep=true){
   const top=pane.scrollTop
