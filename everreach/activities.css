@@ -52,7 +52,7 @@
 .ribbon button[aria-pressed=true]{color:#ffe5a6;box-shadow:inset 0 0 0 2px #ffd584,inset 0 0 14px #37b6fe66}
 .codex{--trim:#cba967}
 .codex>.scene{border-color:var(--trim);box-shadow:0 0 0 1px var(--trim)}
-.cover0{--trim:#ffbd5c}.cover1{--trim:#53dfd5}.cover2{--trim:#adbfce}.cover3{--trim:#8a99fb}.cover4{--trim:#acd37c}.cover5{--trim:#f09060}.cover6{--trim:#f696ad}.cover7{--trim:#fff6e8}.cover8{--trim:#c08aff}.cover9{--trim:#ffc21f}.cover10{--trim:#ff4a4a}.cover11{--trim:#d9a24a}.cover12{--trim:#8f7cc8}.cover13{--trim:#ff7a2c}
+.cover0{--trim:#ffbd5c}.cover1{--trim:#53dfd5}.cover2{--trim:#adbfce}.cover3{--trim:#8a99fb}.cover4{--trim:#acd37c}.cover5{--trim:#f09060}.cover6{--trim:#f696ad}.cover7{--trim:#fff6e8}.cover8{--trim:#c08aff}.cover9{--trim:#ffc21f}.cover10{--trim:#ff4a4a}.cover11{--trim:#d9a24a}.cover12{--trim:#8f7cc8}.cover13{--trim:#ff7a2c}.cover14{--trim:#ffd778}.cover15{--trim:#9aa3bd}.cover16{--trim:#e0523f}.cover17{--trim:#6fae7c}.cover18{--trim:#d9a878}.cover19{--trim:#c9b48a}.cover20{--trim:#5fa8d8}.cover21{--trim:#e3b554}.cover22{--trim:#c98f5a}.cover23{--trim:#a5f0dc}
 .folios{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:9px}
 .folios .tile:not(.ink){background:#0a1726b0;border-color:#5d6f8040}
 .folios .tile:not(.ink) b{color:#a9b8c5}

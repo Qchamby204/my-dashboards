@@ -1,11 +1,11 @@
 // The stable: every mount, where the missing ones come from, and which one answers the call.
 import {mounts,hasMount,chosen} from './mounts.js'
 import {faceOf} from './beasts.js'
-import {palHTML,takePal,callPal,isYoung} from './pal.js'
+import {palHTML,takePal,callPal,isYoung,isDoor} from './pal.js'
 import {pets} from './pets.js'
 import {keepers,kinds} from './lore.js'
 // A keeper's portrait for its young. A town pet is shown by the colour of its coat.
-const palFace=id=>isYoung(id)?'<span class="pic mountFace" style="'+faceOf({name:keepers[+id[1]],kind:kinds[+id[1]],i:+id[1],boss:true})+'"></span>':'<span class="coat" style="--fur:'+pets[+id[1]].fur+';--pale:'+pets[+id[1]].pale+';--tag:'+pets[+id[1]].tag+'"></span>'
+const palFace=id=>isDoor(id)?'<span class="coat" style="--fur:#8a5a34;--pale:#5d3a22;--tag:#ffcf5a"></span>':isYoung(id)?'<span class="pic mountFace" style="'+faceOf({name:keepers[+id[1]],kind:kinds[+id[1]],i:+id[1],boss:true})+'"></span>':'<span class="coat" style="--fur:'+pets[+id[1]].fur+';--pale:'+pets[+id[1]].pale+';--tag:'+pets[+id[1]].tag+'"></span>'
 const face=m=>'<span class="pic mountFace'+(m.pale?' pale':'')+'" style="'+faceOf({name:m.as,kind:m.kind,i:m.i===7?1:m.i,boss:m.boss})+'"></span>'
 export function stablePanel({p,pane,save,ride,pals}){
  let tab='mounts'

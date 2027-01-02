@@ -14,6 +14,7 @@ import {places as sunvale} from './sunvale.js'
 import {placed,way} from './places.js'
 import {recall,welcome} from './memory.js'
 import {slip} from './secrets.js'
+import {doorSlip} from './talkdoors.js'
 import {people,remarks,rovers,pedlar,bright,strings,caravans,after,banter,callings,lanterns} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
 const between=(h,a,b)=>a<b?h>=a&&h<b:h>=a||h<b
@@ -232,6 +233,7 @@ export class LivingWorld{
   if(!p.rares.includes(i))list.push('Something rare hunts '+way(i,'rare')+' of here. It carries a key.')
   if(m&&!m.m)list.push('Marlo the Pedlar? Last I heard, on the road near '+this.g.land(this.g.zone(m.x,m.z))+'.')
   const hint=slip(p,i);if(hint)list.push(hint,hint)
+  const door=doorSlip(p,i);if(door)list.push(door)
   return list.length?any(list):null
  }
  face(e,o){if(e.m)e.turnTo=atan2(o.x-e.x,o.z-e.z)}

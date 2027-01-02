@@ -33,7 +33,7 @@ export function hail(c,x,y,size){
  c.fillStyle='#3a2405';c.beginPath();c.roundRect?.(x-r*.17,y-r*.66,r*.34,r*.76,r*.15);c.rect(x-r*.17,y+r*.28,r*.34,r*.32);c.fill()
 }
 let hidden=new Set()
-// host: p, pane, pins() for all lands, goal {x,z,n}|null, distance text, guide(pin), travel(i), world(), known(i)
+// host: p, pane, pins() for all lands, goal {x,z,n}|null, distance text, guide(pin), travel(i), trip(pin), world(), known(i)
 export function landPanel(h){
  const {p,pane}=h,all=h.pins()
  pane.innerHTML='<div class="split landmap"><div class="mapBox"><canvas tabindex="0" role="img" aria-label="Map of the land. Drag to move it. Tap a marker to choose it."></canvas><b class="mapName"></b><div class="mapKeys"><button class="round" data-map="in" aria-label="Closer">+</button><button class="round" data-map="out" aria-label="Further">−</button><button class="round" data-map="me" aria-label="Show my hero"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+marks.you+'"/></svg></button></div></div><div class="flow"><div class="mapBar">'+Object.keys(groups).map(g=>'<button data-map="g:'+g+'" aria-pressed="'+!hidden.has(g)+'">'+g+'</button>').join('')+'</div><div class="mapCard" aria-live="polite"></div><div class="row mapGo"></div><div class="mapList"></div></div></div>'
@@ -67,7 +67,7 @@ export function landPanel(h){
  function tell(){
   const i=land_<0?zoneAt(p.x,p.z):land_
   card.innerHTML=pick?'<div class="tile active"><b>'+pick.n+'</b><small>'+(pick.s?pick.s+' · ':'')+far(pick)+' m away</small></div>':'<p>Tap a marker, or any open ground, and the gold marker will lead you there.</p>'
-  pane.querySelector('.mapGo').innerHTML=(pick?'<button class="btn" data-map="go">'+(pick.k==='goal'?'Follow the marker':pick.follow?'Follow this quest':'Guide me there')+'</button>':'')+(h.goal&&h.stop&&!pick?'<button class="edge" data-map="stop">Stop guiding me</button>':'')+(h.run?'':h.known(i)||p.level>=levels[i]?'<button class="edge" data-map="town">'+(i===zoneAt(p.x,p.z)?'Return to town':'Travel to '+land[i])+'</button>':'')+'<button class="edge" data-map="world">World map</button>'
+  pane.querySelector('.mapGo').innerHTML=(pick?'<button class="btn" data-map="go">'+(pick.k==='goal'?'Follow the marker':pick.follow?'Follow this quest':'Guide me there')+'</button>'+(pick.trip?'<button class="edge" data-map="trip">Travel here</button>':''):'')+(h.goal&&h.stop&&!pick?'<button class="edge" data-map="stop">Stop guiding me</button>':'')+(h.run?'':h.known(i)||p.level>=levels[i]?'<button class="edge" data-map="town">'+(i===zoneAt(p.x,p.z)?'Return to town':'Travel to '+land[i])+'</button>':'')+'<button class="edge" data-map="world">World map</button>'
  }
  function rows(){
   const near=shown().filter(q=>zoneAt(q.x,q.z)===land_).sort((a,b)=>far(a)-far(b))
@@ -99,6 +99,7 @@ export function landPanel(h){
   else if(k==='go'&&pick)h.guide(pick)
   else if(k==='stop')h.stop()
   else if(k==='town')h.travel(land_)
+  else if(k==='trip'&&pick)h.trip(pick)
   else if(k==='world')h.world()
   else if(k[0]==='g'){const g=k.slice(2);if(!hidden.delete(g))hidden.add(g);e.target.closest('button').setAttribute('aria-pressed',!hidden.has(g));if(pick&&!shown().includes(pick)&&all.includes(pick))pick=null;tell();rows();later()}
   else if(k[0]==='p'){choose(all[+k.slice(2)],true);pane.scrollTop=0;card.parentElement.scrollTop=0}

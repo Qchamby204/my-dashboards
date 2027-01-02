@@ -10,6 +10,9 @@ export const due=(p,now=Date.now())=>awayFor(p,now)>=day&&(p.played||0)>120
 export const sinceText=ms=>{const n=Math.floor(ms/day);return n<2?'yesterday':n<14?n+' days ago':n<60?Math.floor(n/7)+' weeks ago':Math.floor(n/30)+' months ago'}
 // What is new, the latest first. Add a line here with every release players would notice. `on` is the day it went live.
 export const news=[
+ {on:'2027-01-02',n:'Eight doors that talk',t:'One in each land, from level 5. Each wants something silly before it opens. Your journal says where.'},
+ {on:'2027-01-02',n:'Eight strange things',t:'From level 12. Each breaks a rule of the game, and you carry one at a time.'},
+ {on:'2027-01-02',n:'Travel to camps',t:'Tap a camp you have rested at on the map, then Travel here.'},
  {on:'2027-01-02',n:'Long hunts',t:'One creature, a number, and a row to keep going. In More, under Challenges, from level 10.'},
  {on:'2027-01-02',n:'A pet of your own',t:'Say hello to a town cat or dog and it can come with you. It points at hidden things.'},
  {on:'2027-01-02',n:'A task book for every land',t:'Each finished page improves that land’s cape. In More, under Field notes.'},
