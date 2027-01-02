@@ -374,7 +374,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   function brace(e){
     phase='brace';since=time;hit=false;charges++
     nap=charges===1?2.15:double>0?1.0:1.55
-    lane??=drawLane();lane.visible=true;posture('brace',nap);g.windup(e,4,nap);g.play('growlBig',e)
+    lane??=drawLane();lane.visible=true;posture('brace',nap);e.cast={n:'Charge',say:'Get behind a marked post',from:g.t,to:g.t+nap,free:true,fixed:true};g.windup(e,4,nap);g.play('growlBig',e)
     if(charges===1)g.say(pell&&!pell.held?'Pell':'',pell&&!pell.held?'Get a post between you. Let it hit the timber!':'It lowers its shoulder. Put a marked post between you.')
   }
   function smash(b,d){
@@ -404,7 +404,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     }
     if(phase==='flee'||phase==='gone')return false
     if(!howled&&k<.55){
-      howled=true;phase='howl';since=time;nap=1.7;posture('roar',nap);g.play('roar',e);g.announce('Cairnmaw calls the pack','',1700);shake=.6;dustfall(6);if(lane)lane.visible=false;if(mark)mark.visible=false;e.soak=.8
+      howled=true;e.cast=null;phase='howl';since=time;nap=1.7;posture('roar',nap);g.play('roar',e);g.announce('Cairnmaw calls the pack','',1700);shake=.6;dustfall(6);if(lane)lane.visible=false;if(mark)mark.visible=false;e.soak=.8
       for(const x of [-5,5]){const w=wolf(x,-45.4,{factor:.42,force:.45,name:'Briarwolf whelp'});w.active=true}
       return false
     }

@@ -51,8 +51,8 @@ function followed(i=here()){
 const quarries=()=>standingOr(game.entities.filter(e=>isQuarry(game.p,e)&&!e.dead&&!e.event),e=>!e.wait)
 function bountyTask(hunt,all=game.entities.filter(b=>b.i===hunt.i&&!b.dead&&!b.event)){
  const [n,d]=bountyText(hunt,words),up=b=>!b.wait,is=f=>standingOr(all.filter(f),up)
- const to=hunt.type==='champion'?is(e=>e.champion):hunt.type==='gather'?is(e=>e.poi==='herb'):hunt.type==='parcel'?game.entities.find(e=>e.poi==='guide'&&e.i===hunt.to):hunt.type==='delve'?all.find(e=>e.poi==='cave'):hunt.type==='break'?is(e=>e.elite):is(e=>e.enemy&&!e.boss&&!e.elite&&(hunt.type!=='cull'||e.name===beasts[hunt.i]))
- return [n,(hunt.type==='champion'?'Hunt the '+affixes[hunt.affix].n.toLowerCase()+' champion':d)+(hunt.goal>1?' · '+hunt.count+'/'+hunt.goal:'')+back(to),to]
+ const to=hunt.type==='champion'?is(e=>e.champion):hunt.type==='gather'?is(e=>e.poi==='herb'):hunt.type==='parcel'?game.entities.find(e=>e.poi==='guide'&&e.i===hunt.to):hunt.type==='delve'?all.find(e=>e.poi==='cave'):is(e=>e.enemy&&!e.boss&&!e.elite&&(hunt.type!=='cull'||e.name===beasts[hunt.i]))
+ return [n,(hunt.type==='break'?'When an enemy’s bar fills, tap '+game.fight.skill(6).n:hunt.type==='champion'?'Hunt the '+affixes[hunt.affix].n.toLowerCase()+' champion':d)+(hunt.goal>1?' · '+hunt.count+'/'+hunt.goal:'')+back(to),to]
 }
 function sideTask(i,all=game.entities.filter(b=>b.i===i&&!b.dead&&!b.event)){
  const q=contract(game.p,i),event=q.event

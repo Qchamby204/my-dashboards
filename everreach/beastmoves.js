@@ -58,7 +58,7 @@ export function beastFight(e,g){
   return false
  }}
  const stage=keeperFight(e,host,0,own)
- const hush=()=>{if(e.zone&&chant)g.remove(e.zone);if(chant)e.zone=null;chant=null;e.chant=false;e.warn=null;if(e.m)e.m.userData.stance=null}
+ const hush=()=>{if(e.zone&&chant)g.remove(e.zone);if(chant)e.zone=e.cast=null;chant=null;e.chant=false;e.warn=null;if(e.m)e.m.userData.stance=null}
  const mates=()=>g.foes().filter(o=>o!==e&&o.active&&!o.boss&&!o.elite&&gap(o,e)<12)
  const inNeed=()=>style.chant==='heal'?mates().filter(o=>o.hp<o.max*.75):mates().filter(o=>!(o.wall>g.t))
  function sing(){
@@ -75,6 +75,7 @@ export function beastFight(e,g){
   if(t<chantAt||e.zone||e.winded>t||e.afraid>t||!inNeed().length)return
   e.zone=g.circle(e,1.7,k.color);e.pattern=1;e.chant=true
   e.warn=tell(k.n)?k.n+' · '+k.say:'';chant={until:t+k.length,hp:e.hp}
+  e.cast={n:k.n,say:k.say,from:t,to:chant.until}
   if(e.m)e.m.userData.stance={kind:'roar',start:t,length:k.length};g.windup(e,2,k.length)
   return false
  }

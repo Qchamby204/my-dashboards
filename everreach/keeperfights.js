@@ -104,11 +104,16 @@ export function keeperFight(e,g,lesson=0,own=null){
  const who=lesson||keeperIndex(e),minor=!!(lesson||own),fight=own||e.duel||(lesson?fights[who]&&{...fights[who],moves:fights[who].moves.slice(0,1)}:fights[who]);if(!fight)return null
  let cast=null,next=0,turn=0,fury=false,pools=[]
  const stance=(kind,length)=>{if(e.m)e.m.userData.stance=kind?{kind,start:g.t,length}:null}
- const clear=()=>{g.remove(e.zone);e.zone=null;e.warn=null;cast=null}
+ const clear=()=>{g.remove(e.zone);e.zone=null;e.warn=null;e.cast=null;cast=null}
  const drop=()=>{pools=[];g.remove(e.safe);e.safe=null}
  const blast=s=>{
   const n=s.kind==='lane'?4:1
   for(let i=0;i<n;i++){const f=s.kind==='lane'?(i+.6)*s.len/n:s.half<PI?s.r1*.55:0;g.burst(s.x+sin(s.a)*f,s.z+cos(s.a)*f,s.kind==='lane'?.8:min(1.6,.5+(s.half<PI?s.half*2:s.r1)*.22),fight.hue)}
+ }
+ // The bar over its head follows one blow at a time.
+ function show(b){
+  const k=cast.beats.indexOf(b),from=cast.start+b.at
+  if(b&&e.cast?.b!==b)e.cast={b,n:cast.move.n,say:cast.move.say,k:k+1,of:cast.beats.length,from,to:from+b.warn,hits:b.haven?null:o=>b.state===1&&b.shapes.some(s=>inside(s,o.x,o.z))}
  }
  function begin(){
   const move=fight.moves[turn++%fight.moves.length]
@@ -116,7 +121,7 @@ export function keeperFight(e,g,lesson=0,own=null){
   e.zone=new T.Group();e.zone.name='telegraph';g.scene.add(e.zone)
   e.pattern=move.haven?2:1;e.warn=!own||own.tell(move)?move.n+' · '+move.say:''
   if(lesson&&!met.has(who)){met.add(who);g.announce(e.name,'It fights the way '+keepers[who].replace(/^The/,'the')+' does',2600)}
-  const first=cast.beats[0];stance(move.pose,first.warn);g.windup(e,move.haven?0:turn%2?3:1,first.warn)
+  const first=cast.beats[0];show(first);stance(move.pose,first.warn);g.windup(e,move.haven?0:turn%2?3:1,first.warn)
  }
  function land(b){
   const p=own?g.hero:g.p,on=o=>b.shapes.some(s=>inside(s,o.x,o.z)),hit=on(p)
@@ -159,6 +164,7 @@ export function keeperFight(e,g,lesson=0,own=null){
   // A keeper drawing breath to roar keeps its burning ground but starts nothing new.
   if(!cast){if(e.breath||t<next||gap(e,p)>(own?own.reach:lesson?11:15)||minor&&g.sees&&!g.sees(e,p)||own&&!own.ready(e,p))return;begin()}
   let moving=false,busy=false
+  const coming=cast.beats.find(b=>b.state<2);if(coming)show(coming);else e.cast=null
   for(const b of cast.beats){
    const s=t-cast.start-b.at
    if(b.state===0){busy=true;if(s>=0){

@@ -76,3 +76,21 @@
 .stable{grid-template-columns:minmax(0,1fr)}.palNow{margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;justify-items:start}.palNow .row{width:100%;flex-wrap:nowrap}.palNow input{flex:1;width:100%;min-width:0;font-size:17px;padding:10px 12px;border-radius:8px;border:1px solid #7f93a8;background:#0c1828;color:#fff}
 /* Welcome back */
 .away{margin:6px 0 12px;padding-left:20px}.away li{padding:3px 0}
+/* The bar that fills while an enemy prepares an attack: gold can be interrupted, grey cannot. */
+#telegraph.cast:not(:empty){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 10px;width:min(280px,72vw);max-width:none;padding:5px 9px 7px;text-align:left;background:linear-gradient(#1a1420f0,#0b0a12f5);border-color:#e9b65c;border-radius:6px;color:#ffe9bd}
+#telegraph.cast b{font-size:14px;line-height:1.15}
+#telegraph.cast em{margin-left:6px;font-style:normal;font-weight:600;opacity:.8;font-size:12px}
+#telegraph.cast small{font-size:13px;line-height:1.15;color:#fff}
+#telegraph .fill{position:relative;flex:0 0 100%;height:12px;border-radius:3px;overflow:hidden;background:#05060bcc;box-shadow:inset 0 0 0 1px #0009}
+#telegraph .fill i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);transition:transform .06s linear;background:linear-gradient(#ffe39a,#f2a52c 48%,#b96a10)}
+#telegraph .fill u{position:absolute;inset:0 0 0 auto;border-left:2px solid #fff;background:#ffffff3d}
+#telegraph.cast.fixed:not(:empty){border-color:#8b93a3;color:#dfe4ee}
+#telegraph.cast.fixed .fill i,.label>u.fixed>i{background:linear-gradient(#ccd2dd,#838b9b 48%,#565d6c)}
+.label>u{display:block;height:5px;margin-top:3px;border-radius:2px;overflow:hidden;background:#05060bd9;box-shadow:0 0 0 1px #000a}
+.label>u[hidden]{display:none}
+.label>u>i{display:block;border:0;height:100%;width:100%!important;margin:0;transform-origin:0 50%;transition:transform .06s linear;background:linear-gradient(#ffe39a,#f2a52c)}
+#combat .ability.breaks{z-index:3;animation:breakNow .42s ease-in-out infinite alternate}
+#combat .ability.breaks>i{box-shadow:inset 0 0 0 2px #fff6d2,0 0 0 3px #ffd25e,0 0 20px 6px #ffb52ecc}
+@keyframes breakNow{to{scale:1.16}}
+.calm #combat .ability.breaks{animation:none}
+@media(prefers-reduced-motion:reduce){#combat .ability.breaks{animation:none}}

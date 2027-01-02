@@ -1,5 +1,6 @@
 // Combat rules for every class. classes.js supplies the data. main.js supplies the world.
 import {kits,art,slotLevel,techLevel,rowNeed,rowOf,rivals,ranksOf} from './classes.js'
+import {blockFor} from './castbar.js'
 
 export {slotLevel,techLevel}
 export const kitOf=p=>kits[p.cls][p.spec||0]
@@ -65,7 +66,7 @@ export function describe(p,k,m={}){
  if(s.slow)a.push('slows '+pct(s.slow[0])+' for '+s.slow[1]+' s')
  if(s.mark)a.push('target takes '+pct(s.mark[0])+' more damage for '+s.mark[1]+' s')
  if(s.leap)a.push('closes the gap')
- if(s.stop)a.push('breaks a heavy attack')
+ if(s.stop)a.push('interrupts an attack while its bar fills')
  const text=a.join(', ')
  return text.charAt(0).toUpperCase()+text.slice(1)+'.'
 }
@@ -314,14 +315,19 @@ export class Fight{
   if(s.lash&&gap(h.p,foe||h.p)<16&&h.foes().includes(foe)){h.glow('hit',foe);this.deal(foe,s.lash,{k,boost,held,full})}
   return c
  }
+ // End an attack that is being prepared. This happens with the press, before the blow itself arrives.
+ halt(c,foe){
+  const {k,s}=c,h=this.host;if(!s.stop)return false
+  c.halted=true;let broke=false
+  for(const e of s.stopAll?[foe,...h.foes().filter(e=>e!==foe&&gap(e,foe)<s.area[0])]:[foe])if(h.breakHeavy(e)){broke=true;this.gain(this.max*.2);this.fire('break',{k,foe:e})}
+  return broke
+ }
  // The blow reaches its target.
  land(c,foe){
   const {k,s,units,boost,held,full,fullspend,spent}=c,h=this.host
   const others=h.foes().filter(e=>e!==foe),spot={x:foe.x,z:foe.z}
   const o={k,s,boost,held,full,fullspend,spent}
-  if(s.stop){
-   for(const e of s.stopAll?[foe,...others.filter(e=>gap(e,spot)<s.area[0])]:[foe])if(h.breakHeavy(e)){this.gain(this.max*.2);this.fire('break',{k,foe:e})}
-  }
+  if(s.stop&&!c.halted)this.halt(c,foe)
   const base=(s.hit||0)+(s.per||0)*units
   if(s.pet){
    const pet=h.pets()[0],n=h.st.power*s.pet*(1+boost+this.v('pet')+this.v('d'+k)+this.buff('pet')+(this.dotted(foe)?this.v('petBleed'):0))
@@ -352,7 +358,7 @@ export class Fight{
  // An enemy's blow. Returns the damage that reaches the hero. heavy: a telegraphed attack.
  struck(e,n,heavy){
   const h=this.host,{p,st,t}=h,up=h.guard>t
-  if(heavy&&up&&t-this.guardAt<.9){
+  if(heavy&&up&&t-this.guardAt<blockFor){
    this.gain(this.max*.2);this.fire('block',{foe:e});h.say('Perfect block');h.glow('block')
    return 0
   }
