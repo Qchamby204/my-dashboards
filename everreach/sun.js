@@ -42,6 +42,7 @@ function deal(scene,e){
  const load=new Array(SLICES).fill(0);sight.setFromProjectionMatrix(flip.multiplyMatrices(e.projectionMatrix,e.matrixWorldInverse))
  const visit=o=>{
   if(o.userData.mover)return
+  o.userData.gather?.(spot)
   if(o.isMesh&&(o.userData.slice!==undefined||o.layers.mask&1<<CASTER)){
    const m=o.matrixWorld.elements,mark=m[0]+m[1]*3+m[2]*7+m[5]*11+m[12]*13+m[13]*17+m[14]*19,moved=o.userData.stood!==undefined&&Math.abs(mark-o.userData.stood)>.002
    o.userData.stood=mark

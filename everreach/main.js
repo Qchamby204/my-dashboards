@@ -1717,7 +1717,7 @@ function enterArena(bet){
  const mine=run,g={p,run,unit,stands,hunter:hunterModel,announce,save,update:updateNear,time:()=>t,attack,float:(o,s,c)=>floatAt(o,s,c,2.2),say:(who,line,ms)=>remark(who,line,ms),
   later:(fn,ms)=>setTimeout(()=>{if(run===mine&&!run.done&&!death&&ui==='play')fn()},ms),chant:n=>{stands.cheer(1);wordsmith.g.banner(n.toUpperCase()+'!','#ffb35a')},fall:e=>{retire(e);e.wait=1e9},done:()=>betOver()}
  run.echo=bet?watchRun(g,bet):arenaRun(g,bout)
- let was=t;run.tick=(time,cam)=>{const dt=Math.min(.1,Math.max(0,time-was));was=time;court(time,cam);stands.tick(time,dt);if(!run?.done)run?.echo?.tick?.(time,dt)}
+ let was=t;run.tick=(time,cam)=>{const dt=Math.min(.1,Math.max(0,time-was));was=time;court(time,cam);stands.tick(time,dt,cam.position,p);if(!run?.done)run?.echo?.tick?.(time,dt)}
  p.x=bet?2.5:0;p.z=bet?6.4:9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=swing=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();makePlayer()
  companion();spawnWave();refreshUI()
 }
@@ -2991,8 +2991,12 @@ function openPanel(tab,node){
  const back=act&&$('#panel [data-act="'+act+'"]');(back||$('#panel')).focus({preventScroll:true})
 }
 const setting=(a,label,value)=>'<button class="setting" data-act="'+a+'"><span>'+label+'</span><b>'+value+'</b></button>'
-// Every few levels, in town and with nothing going on, the game asks for a backup.
+// Every few levels, in town and with nothing going on, the game asks for a backup. Never in the first twenty
+// seconds: the card stops the game, and over a world still being drawn that looks like a start that hangs.
+let guarded={}
 function askBackup(){
+ if(guarded.p!==p)guarded={p,at:t+20}
+ if(t<guarded.at&&t>guarded.at-21)return false
  if(!p||run||screen||ui!=='play'||death||t<aggro||chat||!persist||!shouldAsk(p)||dist(p,pos(here()))>29)return false
  askedBackup(p);dialog('Keep '+p.name+' safe','<p>You are level '+p.level+', and '+(opts.kept?'the last backup is '+atRisk(p)+' levels old.':'there is no backup yet.')+' Browsers can clear saves they think are unused. A backup is a small file you keep, and Restore on the title screen brings every hero back.</p><div class="row">'+btn('backup','Back up now','btn')+btn('close','Later')+'</div>',true);return true
 }

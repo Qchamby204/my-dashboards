@@ -108,6 +108,23 @@ const painted={
  6:{files:['models/tree-ashenrift-a.glb?v=82ecec0f61bf'],tree:[['A',7.6],['A',9]],great:['A',12.5],fir:['A',10.5],lift:1.6,tone:['#ffffff','#fff0e6','#f6eaea','#ffe9dc']},
  7:{files:['models/tree-dawnspire-a.glb?v=c53814865cc2','models/tree-dawnspire-b.glb?v=94764cc1b752'],tree:[['A',8.2],['B',9.4]],great:['A',12.5],fir:['B',11.5],lift:1.15,tone:['#ffffff','#fff6e4','#f0fffb','#fff0e8']}
 }
+// Some of these trees were sculpted standing on a flat piece of ground. Laid on a real hillside it cuts through
+// the grass as big straight-edged dark shapes, and throws shadows of the same kind. Push it under the earth.
+// The feet of the roots share its edge, so they stretch down with it and nothing tears. p is ten metres tall.
+export function sinkPlate({p,i}){
+ const spot=new Map(),at=new Int32Array(p.length/3);for(let v=0;v<at.length;v++){const k=p[v*3].toFixed(3)+','+p[v*3+1].toFixed(3)+','+p[v*3+2].toFixed(3);if(!spot.has(k))spot.set(k,spot.size);at[v]=spot.get(k)}
+ const up=Array.from({length:spot.size},(_,k)=>k),root=k=>{while(up[k]!==k)k=up[k]=up[up[k]];return k},flat=[],size=new Map()
+ for(let t=0;t<i.length;t+=3){
+  const a=i[t]*3,b=i[t+1]*3,c=i[t+2]*3;if(Math.max(p[a+1],p[b+1],p[c+1])>.95)continue
+  const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,area=Math.hypot(nx,ny,nz)
+  if(ny<area*.84)continue
+  flat.push([at[i[t]],area/2]);up[root(at[i[t+1]])]=root(at[i[t]]);up[root(at[i[t+2]])]=root(at[i[t]])
+ }
+ for(const {0:k,1:area} of flat)size.set(root(k),(size.get(root(k))||0)+area)
+ if(![...size.values()].some(a=>a>.6))return p
+ const q=p.slice();for(let v=0;v<at.length;v++)if((size.get(root(at[v]))||0)>.6)q[v*3+1]-=1.5
+ return q
+}
 // Reads one region's two files into kit parts: three weights of each tree, ten metres tall before sizing.
 function boughs(assets,k){
  const parts=new Map(),materials=new Map()
@@ -122,7 +139,7 @@ function boughs(assets,k){
    dressMaterial(c,{leaf:.03});materials.set(c.name,c)
   }
   let top=0;for(const [name,list] of own.parts)if(!/_lod/.test(name))for(const o of list)for(let i=1;i<o.p.length;i+=3)top=Math.max(top,o.p[i])
-  for(const [name,list] of own.parts)parts.set(kind+['','_far','_bare'][name.match(/_lod(\d)/)?.[1]||0],list.map(o=>({...o,p:o.p.map(v=>v/top*10),m:'Bough_'+k+kind+o.m})))
+  for(const [name,list] of own.parts)parts.set(kind+['','_far','_bare'][name.match(/_lod(\d)/)?.[1]||0],list.map(o=>({...o,p:sinkPlate({p:o.p.map(v=>v/top*10),i:o.i}),m:'Bough_'+k+kind+o.m})))
  })
  return {parts,materials}
 }
