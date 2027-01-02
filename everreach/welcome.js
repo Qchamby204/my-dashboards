@@ -10,6 +10,8 @@ export const due=(p,now=Date.now())=>awayFor(p,now)>=day&&(p.played||0)>120
 export const sinceText=ms=>{const n=Math.floor(ms/day);return n<2?'yesterday':n<14?n+' days ago':n<60?Math.floor(n/7)+' weeks ago':Math.floor(n/30)+' months ago'}
 // What is new, the latest first. Add a line here with every release players would notice. `on` is the day it went live.
 export const news=[
+ {on:'2027-01-02',n:'Your trophy hall',t:'From level 10. Heads, fish, armour, weapons and capes go up as you win them. In More, under Challenges.'},
+ {on:'2027-01-02',n:'Real hoods and helms',t:'Every ordinary head piece now shows. Hide it under Hero, Gear, My look if you would rather see your hair.'},
  {on:'2027-01-02',n:'The Proving',t:'One trial for your class at level 60, in lent gear. Win and your legendary weapon takes a black form. In More, under Challenges.'},
  {on:'2027-01-02',n:'A dinner in masks',t:'From level 53 a black coach waits outside Dawnspire. Six guests, and one of them is lying.'},
  {on:'2027-01-02',n:'Eight doors that talk',t:'One in each land, from level 5. Each wants something silly before it opens. Your journal says where.'},

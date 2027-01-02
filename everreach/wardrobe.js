@@ -15,6 +15,8 @@ const places=['head','shoulders','chest','hands','waist','legs','feet','back']
 export const armedSets=[1,2,3,4,5,6,7,8,...Object.keys(troves).filter(id=>arsenal[id])]
 const keyOf=(s,set)=>s+'-3-'+(troves[set]?'0-'+set:set)
 export const foundOf=(p,set)=>places.filter(s=>p.collection?.[keyOf(s,set)])
+// Every piece found of a set, and the weapon that goes with it, as if somebody wore them.
+export const gearOf=(p,set)=>({...Object.fromEntries(foundOf(p,set).map(s=>[s,p.collection[keyOf(s,set)]])),...(armedSets.includes(set)?{weapon:setWeapon(set)}:{})})
 // Four pieces of a set, worn or only found, are enough to use the weapon look that goes with it.
 export const weaponSets=p=>armedSets.filter(set=>foundOf(p,set).length>=4)
 export const setWeapon=set=>troves[set]?{slot:'weapon',tier:0,rarity:3,level:60,arm:set}:{slot:'weapon',tier:+set,rarity:3,level:60}

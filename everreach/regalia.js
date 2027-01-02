@@ -50,6 +50,22 @@ function coat(base,colours,plate,simple,tier=0){
  m.customProgramCacheKey=()=>name+'-regalia'+(plate?'-plate':'')+(simple?'-tone'+(tier===8?8:tier?1:''):'')
  coats.set(key,m);return m
 }
+// Hoods and helms keep their dark cloth, leather and steel, with a breath of the hero's colour. The edges take the trim.
+// From an uncommon piece upward the eyes, or the lining of a peaked hood, are lit.
+function shroud(base,colours,item,plate){
+ const fine=(item.rarity||0)>0,dye=item.dye!=null,key=base.uuid+colours+fine+dye;if(coats.has(key))return coats.get(key)
+ const m=base.clone(),before=base.onBeforeCompile,name=base.customProgramCacheKey();m.userData={...base.userData,shared:true}
+ const {0:cloth,2:trim}=colours.map(c=>({value:new T.Color(c).convertLinearToSRGB()}))
+ m.emissive=new T.Color(colours[3]);m.emissiveIntensity=fine?(plate||/leather/.test(base.name)?1.5:.5)+.25*Math.min(4,item.rarity):.12
+ m.onBeforeCompile=(shader,renderer)=>{
+  before.call(base,shader,renderer);Object.assign(shader.uniforms,{cloth,trim,soak:{value:(plate?.3:.5)+(dye?.3:0)+(fine?0:-.18)}})
+  shader.fragmentShader='uniform vec3 cloth,trim;uniform float soak;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   {vec3 q=pow(max(diffuseColor.rgb,0.),vec3(.4545));float l=dot(q,vec3(.3,.59,.11)),t=l/${plate?'.44':'.27'};
+   vec3 c=mix(cloth*vec3(.2,.16,.26),cloth*.64,min(t,1.))+max(0.,t-1.)*.16;
+   q=mix(q,c,soak);q=mix(q,trim*min(1.1,l*1.7),smoothstep(${plate?'.62,.8':'.4,.56'},l)*${plate?'.45':'.7'});diffuseColor.rgb=pow(q,vec3(2.2));}`)
+ }
+ m.customProgramCacheKey=()=>name+'-shroud'+(plate?'-plate':'');coats.set(key,m);return m
+}
 // Coats of paint for the suits that every trade shares.
 export function regalia(model,suit,{cls=0,gear={}}={}){
  const chest=gear.chest,figure=model.userData.figure
@@ -58,7 +74,8 @@ export function regalia(model,suit,{cls=0,gear={}}={}){
  for(const m of figure.meshes){
   const item=m.userData.suit?m.userData.item:chest,name=m.userData.suit||suit
   if(m.userData.face||!item)continue
-  if(suits.has(name))m.material=coat(m.material,finery(cls,item),name==='warrior-plate')
+  if(/^hood-/.test(name))m.material=shroud(m.material,finery(cls,item),item,name==='hood-plate')
+  else if(suits.has(name))m.material=coat(m.material,finery(cls,item),name==='warrior-plate')
   else if(redyed(item))m.material=coat(m.material,finery(cls,item),false,true,item.tier||0)
  }
  if(!suits.has(suit)||!chest)return

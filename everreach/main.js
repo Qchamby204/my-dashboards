@@ -20,7 +20,7 @@ import {requests} from './requesttext.js'
 import {stories} from './bondtext.js'
 import {moves as bondMoves} from './bondmoves.js'
 import {tradeGoal,dose,ration,recipes,plots} from './trades.js'
-import {showCape} from './wardrobe.js'
+import {gearOf,showCape} from './wardrobe.js'
 import {add as addGoods,have,owned,skin,eat,train,upgrade,base as worthOf,goods as grown,craft,mastered,capeName,capePerk,ids as skillIds,skills as craftSkills} from './skills.js'
 import {raiseNodes,nodeModel,Harvest,groves,isNode} from './harvest.js'
 import {Choices} from './choose.js'
@@ -117,6 +117,7 @@ import {Byways} from './byways.js'
 import {Strange} from './strange.js'
 import {manor,coach} from './manor.js'
 import {trials,provingRun,provingCard,provingWon,provingOf,provingLevel,evenGear,provenItem,provenId,clockText} from './proving.js'
+import {trophyHall,hallCard,hallLevel,choices as hallChoices,put as hallPut,placed as hallPlaced} from './trophyhall.js'
 import {dinnerLevel,dinnerDye,coachAt,coachLand,invited,dined,wayToCoach,finish as settleDinner,endings as dinnerEnds} from './masks.js'
 import {doorsOf,doors as talkers} from './talkdoors.js'
 import {carried as strangeThing,oddStats,oddities,begun,potionShare,edible,firstBlow,echoShare,echoAfter,burnShare,burnReach,pageEvery,pageCost,purseShare} from './oddities.js'
@@ -1578,6 +1579,21 @@ function provingVictory(){
  p.collection[provenId]=item;save()
  if(!reveal(item,end)){p.transmog.weapon=provenId;save();end()}
 }
+// The trophy hall. Nobody fights there, and the hero steps out where they stepped in.
+function enterHall(){
+ if(run||p.level<hallLevel)return
+ if(t<aggro)return notify('Finish the fight first.')
+ closePanel();save();clearUnits();unseat();remove(model);model=null
+ run={home:{x:p.x,z:p.z,angle:p.angle},i:here(),mode:'Trophy hall',hall:true,tier:1,solo:true,wave:0,total:1,between:0,omen:0}
+ scene=new T.Scene()
+ arriveAt(trophyHall(scene,{__proto__:lent(),hue:gems[here()],take:e=>{const k=entities.indexOf(e);if(k>=0)entities.splice(k,1);removeUnit(e);updateNear()},scrap:m=>remove(m),pick:hallPick,book:()=>{closePanel();openPanel('Notes')},
+  dress:id=>{const gear=id==='now'?look(p):gearOf(p,id),m=dressed({race:p.race,she:p.she,cls:p.cls,gear});wearRelics(m,gear);return m}}))
+ save()
+}
+function hallPick(kind,k){
+ const now=hallPlaced(p,kind)[k],list=hallChoices(p,kind),what={stand:'armour stand',arm:'weapon rack',mount:'round step'}[kind]
+ dialog({stand:'Armour',arm:'Weapons',mount:'Mounts'}[kind],list.length?'<p>What goes on this '+what+'?</p><div class="hallList">'+list.map(o=>btn('hall-'+[kind,k,o.id].join('_'),'<b>'+o.n+'</b><small>'+(o.id===now?'Here now':o.at>=0?'Somewhere else in the hall':'')+'</small>','tile'+(o.id===now?' active':''))).join('')+'</div><div class="row">'+(now!=null?btn('hall-'+[kind,k,'none'].join('_'),'Leave it empty'):'')+btn('close','Keep it as it is')+'</div>':'<p>'+{stand:'Find four pieces of an armour set and it can stand here.',arm:'Win a named weapon and it goes up here.',mount:'Defeat a keeper and its mount can stand here.'}[kind]+'</p><div class="row">'+btn('close','Carry on','btn')+'</div>',true)
+}
 // One evening at Lady Amaranth's. Nobody fights, and it ends once.
 function enterDinner(){
  if(run||!invited(p))return
@@ -2722,14 +2738,14 @@ function illustration(mode){
 }
 function challenge(){
  const team=role(),names=skillNames(p)
- if(run?.crawl)return '<div class="flow"><h2>'+(run.crawl.title||ruins[run.i])+'</h2><p>'+run.crawl.objective()+'</p><p>'+(run.dinner?'You can leave and come back. Everybody will pretend you never left.':'If you leave, you start again next time. You keep everything you have found.')+'</p><div class="row">'+btn('close','Keep going','btn')+btn('return',run.crawl.title?'Leave '+run.crawl.title.replace('The masked','the').replace('The','the'):run.i?'Leave the dungeon':'Leave the cellar')+'</div></div>'
+ if(run?.crawl)return '<div class="flow"><h2>'+(run.crawl.title||ruins[run.i])+'</h2><p>'+run.crawl.objective()+'</p><p>'+(run.hall?'Nothing here can hurt you. You step out where you came in.':run.dinner?'You can leave and come back. Everybody will pretend you never left.':'If you leave, you start again next time. You keep everything you have found.')+'</p><div class="row">'+btn('close','Keep going','btn')+btn('return',run.crawl.title?'Leave '+run.crawl.title.replace('The masked','the').replace('The','the'):run.i?'Leave the dungeon':'Leave the cellar')+'</div></div>'
  if(run?.night)return '<div class="flow"><h2>'+run.echo.objective()[0]+'</h2><p>'+run.echo.objective()[1]+'</p><p>Leave whenever you like. The night waits for you at this wave.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave the fire')+'</div></div>'
  if(run?.proving)return '<div class="flow"><h2>'+trials[p.cls].n+'</h2><p>'+trials[p.cls].rule+' '+trials[p.cls].lose+'</p><div class="row">'+btn('close','Keep going','btn')+btn('return','Leave the trial')+'</div></div>'
  if(run?.arena)return '<div class="flow"><h2>The Arena</h2><p>'+(run.bet?'Your gold is on the sand. If you leave now, you lose it.':'If you leave now, nobody counts it as a loss. You start this fight again next time.')+'</p><div class="row">'+btn('close',run.bet?'Keep watching':'Keep fighting','btn')+btn('return','Leave the Arena')+'</div></div>'
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
  const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Climb floors '+((selectedTier-1)*floors+1)+' to '+selectedTier*floors+' alone. Every floor has its own room, enemies and rule, and a warden holds the last. '+(p.spire?'Your highest floor is '+p.spire+' of 40.':'Your first win also awards a special cape.'),Heroic:here()?'Return to '+ruins[here()]+' at full strength. Open the keeper’s door again, then face what waits behind it. Win solo or bring two allies.':'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Four fights in the Grand Court, all from the tier you choose: a hunting pack, a champion in that tier’s armour, the keeper’s guard and the keeper. Fight alone or bring three allies.',Battleground:'Raise three flags across the Banner Fields and hold them. Each one earns points, and the first side to 100 wins. Three soldiers fight beside you, solo or with your party.'}
- return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div>'+weekCard()+'<div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div>'+(p.trial?'':huntCard(p,btn,k=>'<span class="pic mountFace" style="'+faceOf({name:(k.second?seconds:beasts)[k.i],kind:(k.second?secondKinds:kinds)[k.i],i:k.i})+'"></span>'))+arenaCard(p,btn)+nightCard(p,btn,{ember:capeName('ember'),ash:capeName('ash')})+provingCard(p,btn)+'</div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+setHere(mode)+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed||locked?'':boastTile(p,mode,here(),betList,btn))+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+ return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div>'+weekCard()+'<div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div>'+(p.trial?'':huntCard(p,btn,k=>'<span class="pic mountFace" style="'+faceOf({name:(k.second?seconds:beasts)[k.i],kind:(k.second?secondKinds:kinds)[k.i],i:k.i})+'"></span>'))+hallCard(p,btn)+arenaCard(p,btn)+nightCard(p,btn,{ember:capeName('ember'),ash:capeName('ash')})+provingCard(p,btn)+'</div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+setHere(mode)+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed||locked?'':boastTile(p,mode,here(),betList,btn))+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
 }
 // The armour set a place gives, and how near the next piece is.
 function setHere(mode){
@@ -2992,6 +3008,7 @@ doc.addEventListener('click',e=>{
    save();const open=!!$('.huntShop')?.open;openPanel('Journey');if(open&&$('.huntShop'))$('.huntShop').open=true;uiTick();break}
   case 'boast':betList=pickBoast(betList,n,selectedMode);openPanel('Journey');break
   case 'proving':closePanel();enterProving();break
+  case 'hall':if(n==='go'){closePanel();enterHall();break}{const {0:kind,1:k,2:id}=n.split('_'),want=hallChoices(p,kind).find(o=>String(o.id)===id)?.id??'none';if(hallPut(p,kind,+k,want)){save();sound('equip');closePanel();run?.crawl?.fill?.(kind)}break}
   case 'night':{const q=nightOf(p);if(n==='new'){q.at=0;q.hard=0;save();openPanel('Journey');break}if(n==='dark'&&!canDark(p))break;closePanel();enterNight(n==='dark');break}
   case 'dinner':{const q=pos(coachLand,...coachAt);track(p,'pin',{x:q.x,z:q.z,n:'The black coach',say:'Lady Amaranth’s coach'});save();closePanel();uiTick();break}
   case 'odd':if(strange.act(n))openPanel('Journal');break

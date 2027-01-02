@@ -201,3 +201,6 @@
 .touch.press{width:64px;height:64px;margin:-32px;border-radius:50%;border:3px solid #ffd98a;box-shadow:0 0 14px #ff9c3a99,inset 0 0 14px #ff9c3a66;animation:pressed .3s ease-out both}.touch.press:before,.touch.press:after{display:none}
 @keyframes chosen{from{opacity:0;transform:scale(.94)}}@keyframes crossed{from{transform:scale(1.25)}60%{opacity:1}to{transform:scale(.5);opacity:0}}@keyframes pressed{from{transform:scale(1.5);opacity:0}}
 #game:has(#craft:not([hidden])) #coach{visibility:hidden}
+.hallList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.hallList .tile{text-align:left;min-height:56px}
+.hallList b{overflow-wrap:anywhere}
