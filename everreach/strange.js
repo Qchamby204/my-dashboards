@@ -1,5 +1,6 @@
 // Puts the talking doors, the strange things and the dead into the world, and keeps count of what they ask for.
 // main.js lends the running game as `g`. Rules and words are in talkdoors.js and oddities.js.
+import {opensAt} from './opens.js'
 import {block} from './world.js'
 import {land,finding} from './lore.js'
 import {casket} from './secretprops.js'
@@ -27,7 +28,7 @@ export class Strange{
  shut(e,x,z){return e.door!=null&&this.shown(e.door)>.35&&(({x:u,z:v})=>Math.abs(u)<1.7&&v>-1.1&&v<.95)(inside(e.x,e.z,e.turned,{x,z}))}
  talk(i){
   const {g}=this,{p}=g,d=doors[i],e=this.find('door',i),b=doorsOf(p)
-  if(p.level<doorLevel)return g.remark(d.n,'“Too small. Come back when you reach the handle.”',4200)
+  if(p.level<opensAt(p,'door'))return g.remark(d.n,'“Too small. Come back when you reach the handle.”',4200)
   const first=!b.met.includes(i);if(first){b.met.push(i);g.save()}
   const say=(lines,choices,name=d.n)=>g.speak(e||p,{name,lines,choices}),bye=['Not today',()=>{}]
   if(pleased(p,i,{friend:g.friend(),hour:g.hour()}))return say([...first?d.hail:[],...d.yes],[['Go in',()=>this.open(i)]])
@@ -85,7 +86,7 @@ export class Strange{
  ask(i){
   const {g}=this,{p}=g,o=oddities[i],e=this.find('odd',o.id),say=(lines,choices)=>g.speak(e||p,{name:o.n,lines,choices}),not=['Not today',()=>{}]
   if(oddState(p,o.id)===1)return
-  if(p.level<oddLevel)return g.remark('',o.ask[0]+' It has nothing to say to you yet. Come back at level '+oddLevel+'.',5200)
+  if(p.level<opensAt(p,'odd'))return g.remark('',o.ask[0]+' It has nothing to say to you yet. Come back at level '+oddLevel+'.',5200)
   if(oddState(p,o.id)===2){const back=p.odd.paid[o.id]||0;return say(['“Changed your mind?” it says. “People do.”',oddText(o)+(back?' You would have to give back the '+g.goldText(back)+'.':'')],[...p.gold>=back?[[o.take[0],()=>this.settle(i,true)]]:[],['Leave it be',()=>{}]])}
   if(ripeFor(p,o))return say([...o.done,oddText(o)],[[o.take[0],()=>this.settle(i,true)],[o.leave[0]+' · '+g.goldText(leaveGold(p)),()=>this.settle(i,false)],['Think about it',()=>{}]])
   if(o.kind==='feed'){const n=feedPrice(p);return say(begun(p,o.id)?[progress(p,o)>1?'“One more,” it says. “I’m nearly full. I’m not, but I’ll say so.”':'“More,” it says.']:o.ask,p.gold>=n?[['Give it '+g.goldText(n),()=>{beginOdd(p,o.id);p.gold-=n;favour(p,'feed');g.sound('coin');g.save();g.later(()=>this.ask(i),90)}],not]:[['You are out of coins',()=>{}]])}
@@ -152,7 +153,7 @@ export class Strange{
   }
   if(!g.calm())return
   for(const e of g.near()){
-   const what=e.door!=null&&!opened(p,e.door)&&p.level>=doorLevel&&!p.doors?.met?.includes(e.door)?'“YOU there. Yes. I can see you pretending to look at the view.”':e.odd&&!oddState(p,e.odd)&&!begun(p,e.odd)&&p.level>=oddLevel?oddities.find(o=>o.id===e.odd).glimpse:''
+   const what=e.door!=null&&!opened(p,e.door)&&p.level>=opensAt(p,'door')&&!p.doors?.met?.includes(e.door)?'“YOU there. Yes. I can see you pretending to look at the view.”':e.odd&&!oddState(p,e.odd)&&!begun(p,e.odd)&&p.level>=opensAt(p,'odd')?oddities.find(o=>o.id===e.odd).glimpse:''
    if(what&&!e.told&&hypot(e.x-p.x,e.z-p.z)<(e.door!=null?24:26)){e.told=true;if(e.door==null&&this.told?.has(e.odd))continue;(this.told??=new Set()).add(e.odd??e.door);g.remark(e.door!=null?'A door':'',what,4800);return}
   }
  }

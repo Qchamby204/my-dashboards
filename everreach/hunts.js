@@ -3,10 +3,11 @@
 // Hunts pay points, gold and looks. Experience comes only from the kills themselves.
 //   p.hunt = {task: {i, second: 0|1, left, of}, streak, best, done, points, dry: kills since the last old one,
 //             lure: 1 the next kill brings it, cloak: 1 bought}
+import {gate,opensAt} from './opens.js'
 import {land,levels,beasts,kinds,seconds,secondKinds} from './lore.js'
 import {tints,owns,grantTint} from './tints.js'
 const {min,max,floor}=Math
-export const huntLevel=10
+export const huntLevel=gate.hunt
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},whole=(v,a,b)=>min(b,max(a,floor(Number(v)||0)))
 export const huntOf=p=>p.hunt=obj(p.hunt)
 export const quarry=k=>k.second?seconds[k.i]:beasts[k.i]
@@ -69,7 +70,7 @@ export const nextBig=p=>10-(p.hunt?.streak||0)%10
 // The one that answers. Bigger, harder and worth stopping for.
 export const elderUnit=(p,k,at,level)=>({...at,i:k.i,enemy:true,elder:true,as:quarry(k),name:elders[k.i][k.second],kind:(k.second?secondKinds:kinds)[k.i],level:min(level+1,60),factor:4.5,force:1.3,share:3})
 export function huntCard(p,btn,face=()=>''){
- if(p.level<huntLevel)return '<div class="tile huntCard"><span class="eyebrow">Opens at level '+huntLevel+'</span><b>Long hunts</b><p>One creature, a set number, and a reward that grows with every hunt you finish in a row.</p></div>'
+ if(p.level<opensAt(p,'hunt'))return '<div class="tile huntCard"><span class="eyebrow">Opens at level '+huntLevel+'</span><b>Long hunts</b><p>One creature, a set number, and a reward that grows with every hunt you finish in a row.</p></div>'
  const q=huntOf(p),k=q.task,n=q.streak||0,pts=q.points||0
  return '<div class="tile huntCard"><span class="eyebrow">'+(n?n+(n===1?' hunt':' hunts')+' in a row':'Long hunts')+' · '+pts+' points</span><b>'+(k?(k.of-k.left)+' of '+k.of+' '+plural(k):'Ask for a hunt')+'</b>'+
   (k?'<div class="huntNow">'+face(k)+'<div><span class="meter" role="img" aria-label="'+(k.of-k.left)+' of '+k.of+'"><i style="width:'+(k.of-k.left)/k.of*100+'%"></i></span><small>'+land[k.i]+(q.lure?' · The lure is out':'')+'</small></div></div>':'<p>You get one creature and a number. There is no time limit.</p>')+

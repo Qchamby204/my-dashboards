@@ -57,7 +57,7 @@ words.forEach((w,k)=>{for(const [i,at] of [[k,w.at],[farLand(k),w.far]]){
  for(const q of [...Object.values(spots[i]),cave(i),warden(i),throne(i),stones[i].at,...secretsIn(i).map(s=>s.at),...finds[i],...flat(groves[i]),...flat(plots[i]),...[0,1,2].map(n=>{const r=place({kind:'riddle',i,n});return [r.u,r.v]})])assert.ok(Math.hypot(q[0]-at[0],q[1]-at[1])>7,w.n+' in land '+i+' stands on top of '+q)}
  assert.equal(w.parts.length,3);for(let n=0;n<3;n++)assert.ok(w.does(n).length>30);wallModel(k,1);assert.ok(farLevel[k]>=Math.max(36,levels[farLand(k)])&&farLevel[k]<60)})
 assert.ok(new Set(farLevel).size===8,'two words end at the same level')
-{const p=hero({level:7});assert.equal(wallState(p,0,false),'young');p.level=12;assert.equal(wallState(p,0,false),'read');assert.equal(wallState(p,0,true),'blank');assert.ok(!learnWord(p,0,2));assert.ok(learnWord(p,0,1));assert.equal(carried(p),0);assert.ok(nextPart(p,0).vault)
+{const p=hero({level:7});assert.equal(wallState(p,0,false),'young');p.level=14;assert.equal(wallState(p,0,false),'read');assert.equal(wallState(p,0,true),'blank');assert.ok(!learnWord(p,0,2));assert.ok(learnWord(p,0,1));assert.equal(carried(p),0);assert.ok(nextPart(p,0).vault)
  assert.ok(!learnWord(p,0,1));learnWord(p,0,2);assert.equal(wallState(p,0,true),'young');p.level=36;assert.equal(wallState(p,0,true),'read');learnWord(p,0,3);assert.equal(nextPart(p,0),null);assert.equal(allParts(p),3)
  const q=mend({...JSON.parse(JSON.stringify(p)),words:{known:[9,'a',-1],on:5}});assert.deepEqual(q.words.known,[3,0,0,0,0,0,0,0]);assert.equal(q.words.on,undefined)
  // Each shout does something, and more with more parts.

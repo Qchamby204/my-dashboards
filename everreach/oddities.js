@@ -4,11 +4,12 @@
 //   p.odd = {on: id carried, got: {id: 1 taken, 2 let go}, at: {id: progress of the favour}, paid: {id: gold earned by
 //            letting it go}, mark: {x, z} where the milestone stands, dead: [land] of the dead who were helped}
 // This file has the rules and the words. strange.js puts the things in the world, main.js asks carried() in a fight.
+import {gate,opensAt} from './opens.js'
 import {build} from './props.js'
 import {land} from './lore.js'
 import {heading} from './places.js'
 const {min,max,floor,sin,cos,PI}=Math
-export const oddLevel=12
+export const oddLevel=gate.odd
 export const dark=h=>h>=20||h<5
 export const oddities=[
  {id:'mask',n:'The Fox’s Face',at:[20,-64],tint:'#ff9a4a',glimpse:'A face is watching you from a post. There is nobody behind it.',
@@ -106,7 +107,7 @@ export const oddText=o=>o.give+(o.cost?' '+o.cost:'')
 export const oddDone=p=>oddIds.filter(id=>oddState(p,id)).length
 export const oddAll=p=>oddIds.every(id=>oddState(p,id)===1)
 export function oddHint(p,i){
- const o=oddities[i];if(p.level<oddLevel||oddState(p,o.id)===1)return ''
+ const o=oddities[i];if(p.level<opensAt(p,'odd')||oddState(p,o.id)===1)return ''
  if(oddState(p,o.id))return ''
  if(!begun(p,o.id))return 'Something odd stands '+heading(...o.at)+' of '+land[i]+'. People walk the long way round.'
  return ripeFor(p,o)?o.n+' is waiting to hear from you, '+heading(...o.at)+' of '+land[i]+'.':o.n+': '+o.task+(o.need>1?' '+floor(progress(p,o))+' of '+o.need+'.':'')

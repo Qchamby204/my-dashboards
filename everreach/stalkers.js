@@ -3,6 +3,7 @@
 // and remembers how the last meeting went. main.js lends the running game as `g`.
 //   p.stalk = {who, met:0..3, wait:seconds, purse, last:'won'|'lost'|'ran'}
 //   p.stalked = {who: {won, lost}}
+import {gate,opensAt} from './opens.js'
 import {land} from './lore.js'
 import {troves} from './troves.js'
 import {finds} from './trails.js'
@@ -10,7 +11,7 @@ import {build} from './props.js'
 import {blade,bow,spell,knife} from './raid.js'
 import {track,untrack} from './trail.js'
 const {sin,cos,PI,hypot,min,max}=Math
-export const stalkLevel=15,meetings=3,looksEach=2
+export const stalkLevel=gate.stalk,meetings=3,looksEach=2
 // How much health is left when they have had enough of each meeting.
 export const quits=[.58,.48,.38]
 export const hunters=[
@@ -145,7 +146,7 @@ export class Stalkers{
  }
  // --- In the journal ---
  card(){
-  const {g}=this,{p}=g,s=p.stalk,h=hunterOf(s?.who);if(p.level<stalkLevel)return ''
+  const {g}=this,{p}=g,s=p.stalk,h=hunterOf(s?.who);if(p.level<opensAt(p,'stalk'))return ''
   if(!h)return '<div class="tile trail"><b>Hunters for hire</b><p>Eight hunters in famous armour will take money to find you. Pick one and win the look of what they wear.</p>'+g.button('stalk-list','See who is out there')+'</div>'
   return '<div class="tile trail"><b>'+h.n+' is hunting you</b><p>'+(s.met<meetings?(s.met?'You have met '+(s.met>1?'twice':'once')+'. ':'')+'Go about your day. They will find you on the road, never in town.':'You know where the camp is, in '+land[s.i??g.here()]+'.')+'</p><div class="row">'+(s.met>=meetings?g.button('stalk-go','Show me'):'')+g.button('stalk-list','About the hunters')+'</div></div>'
  }

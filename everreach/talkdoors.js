@@ -3,12 +3,13 @@
 // with the shape of a door at the end; strange.js puts them in the world.
 //   p.doors = {open: [land], met: [land], took: [land], fell: time played at the last defeat, fed: meals given to
 //              the hungry one, held: gold left with the one in Goldsteppe}
+import {gate,opensAt} from './opens.js'
 import * as T from './three.js'
 import {build} from './props.js'
 import {land} from './lore.js'
 import {heading} from './places.js'
 const {min,max,floor,hypot,atan2,sin,cos,PI}=Math
-export const doorLevel=5
+export const doorLevel=gate.door
 export const meals=6,hushFor=20,sorry=1440
 // at = metres from the middle of town. want = the line in the journal. ask, no and yes are said by the door.
 export const doors=[
@@ -86,10 +87,10 @@ export function handOver(p){const d=doorsOf(p);d.held=p.gold;p.gold=0;return d.h
 export function takeBack(p){const d=doorsOf(p),n=(d.held||0)+thanks(p);delete d.held;p.gold+=n;return n}
 // What the journal says about the door of this land.
 export function doorHint(p,i){
- if(p.level<doorLevel||opened(p,i))return ''
+ if(p.level<opensAt(p,'door')||opened(p,i))return ''
  return p.doors?.met?.includes?.(i)?doors[i].n+', '+heading(...doors[i].at)+' of '+land[i]+'. '+doors[i].want+(i===2&&p.doors.fed?' '+p.doors.fed+' of '+meals+' so far.':''):'People in '+land[i]+' say somebody is shouting at the hill '+heading(...doors[i].at)+' of town. They say the hill shouts back.'
 }
-export const doorSlip=(p,i)=>p.level>=doorLevel&&!p.doors?.met?.includes?.(i)?['There’s a door '+heading(...doors[i].at)+' of town. It was rude about my hat.','Don’t go '+heading(...doors[i].at)+' unless you like being talked to by a wall.'][i%2]:null
+export const doorSlip=(p,i)=>p.level>=opensAt(p,'door')&&!p.doors?.met?.includes?.(i)?['There’s a door '+heading(...doors[i].at)+' of town. It was rude about my hat.','Don’t go '+heading(...doors[i].at)+' unless you like being talked to by a wall.'][i%2]:null
 
 // --- The shape ---
 // Rows are [shape, colour, x, y, z, width, height, depth, rx, ry, rz], with the face toward +Z.

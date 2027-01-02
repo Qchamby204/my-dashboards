@@ -31,6 +31,11 @@ function exercise(){
  const log=journal();assert(log.indexOf('Following now')<log.indexOf('data-keep="odd"')&&log.indexOf('Following now')>0);assert(log.includes('data-keep="tale"')&&log.includes('data-keep="legend"'))
  p.trial=false;p.level=12;let c=challenge();assert(c.includes('data-keep="ch-The Arena"')&&c.includes('data-keep="later"')&&!c.includes('mode-Raid'),'locked fights are still on show')
  p.level=60;c=challenge();assert(c.includes('mode-Raid')&&!c.includes('data-keep="later"'))
+ // --- One card for each thing that opens, and its button leads somewhere ---
+ {run=null;screen='';ui='play';aggro=0;select(null);introAt=0;harvest.stop?.();living.event=null;steed=null;p.level=30;p.shown=[];p.early=[];let box=[];dialog=(n,h)=>{box.push([n,h]);screen='dialog'}
+  const keys=['door','boast','stone','trail','hunt','arena','word','hall','odd','stalk','rift'];closePanel=()=>{screen=''}
+  for(const k of keys){screen='';$('#notice').innerHTML='';introAt=0;const n=box.length;showNew();assert.equal(box.length,n+1,'no card for '+k);assert(p.shown.includes(k));screen='';showNew();assert.equal(box.length,n+1,'two cards in a row');p.track=null;panel='';if(k==='trail'||k==='rift')continue;leadTo(k);assert(panel||pinned(p)||box.length>n+1,'the button of '+k+' leads nowhere');screen=''}
+  introAt=0;const n=box.length;showNew();assert.equal(box.length,n)}
  console.log('Doors that ask, calm after a dungeon, pay for looking around, and the pages are short')
  process.exit(0)
 }

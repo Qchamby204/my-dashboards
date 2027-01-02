@@ -1,6 +1,7 @@
 // Boasts: bets a hero lays on how they will win a fight. Up to two at a time, with gold on each.
 //   p.boasted = {won, lost}      p.crowd = what the next town has to say about the last one
-export const boastLevel=5,most=2
+import {gate,opensAt} from './opens.js'
+export const boastLevel=gate.boast,most=2
 export const boasts={
  dry:{n:'Not a drop',say:'Win without drinking a potion.',lost:'You drank. The bet is off.',pays:1,cheer:'They say you did it stone cold sober.'},
  high:{n:'Barely a scratch',say:'Never fall below half health.',lost:'Below half health. The bet is off.',pays:1.5,cheer:'Not a scratch on you. We checked.'},
@@ -17,7 +18,7 @@ export function pick(list,id,mode){
 }
 // Lays the bets and takes the gold. Only what the hero can pay for is laid.
 export function lay(p,list,mode,i){
- if(p.level<boastLevel)return null
+ if(p.level<opensAt(p,'boast'))return null
  const cost=stake(p),ids=list.filter(k=>offered(mode).includes(k)).slice(0,Math.min(most,Math.floor((p.gold||0)/cost)))
  if(!ids.length)return null
  p.gold-=cost*ids.length
@@ -41,7 +42,7 @@ export function settle(p,b){
 // A lost fight loses every bet.
 export function forfeit(p,b){if(!b||b.won)return;b.won=true;(p.boasted??={won:0,lost:0}).lost+=b.ids.length;p.crowd='So. About that boast of yours.'}
 export function boastTile(p,mode,i,list,btn){
- if(p.level<boastLevel)return ''
+ if(p.level<opensAt(p,'boast'))return ''
  const cost=stake(p),can=p.gold>=cost
  return '<div class="tile boasts"><b>Care to boast first?</b><p>'+(can?'Pick up to two. Each puts '+cost+' gold on the table. Lose, and it stays there.':'Each boast costs '+cost+' gold. Come back when your purse is heavier.')+'</p><div class="boastRow">'+offered(mode).map(k=>{const on=list.includes(k),b=boasts[k];return btn('boast-'+k,'<b>'+b.n+'</b><small>'+(k==='fast'?'Win within '+clockText(limit(mode,i))+'.':b.say)+'</small><i>Pays '+Math.round(cost*(1+b.pays))+' gold</i>','edge'+(on?' active':''),'aria-pressed="'+on+'"'+(can?'':' disabled'))}).join('')+'</div></div>'
 }

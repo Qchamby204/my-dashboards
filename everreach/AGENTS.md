@@ -113,6 +113,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Story chapters two to eight and their objects | `story.js`, `storyprops.js` |
 | The level 60 omen ladder and its weekly traits | `omens.js` |
 | Weekly goals at level 60: a keeper with a twist, a Tower floor with two rules, one place. Marks, a cache and a dye for all three | `weekly.js`, paid by `weekGoal()` and `weekPrize()` in `main.js`, checked by `tests/weekly.mjs` (`WEEK=3` tries another week) |
+| Second chapters, one a land, and when they open | `encores.js`; `story.js` plays them as books 10 to 17 through `bookAt()`; `openSecond()` and `encoreEnds()` in `main.js`. `LANDS=2,5 node tests/encores.mjs` plays only those |
 | Chapter nine, The Long Shadow: its steps, the answer that changes the ending, the dark over Sunvale | `ninth.js`; `story.js` plays it through `bookAt(8)`; its fight is `fights[8]` in `keeperfights.js`; `shade.js` turns any model into a shadow. At half health `takeForm()` in `main.js` swaps it for its true form, `longShadow()` in `figures.js`. `ONLY=9 node tests/story.mjs` plays it alone |
 | The rising legendary chance and the eight-piece power of each tier | `sunChance()` and `crownPowers` in `rewards.js`, checked by `tests/rewards.mjs` |
 | Keeping enemies out of towns | `townGap()` in `towns.js` and `beyondTown()` in `main.js`, checked by `tests/weekly.mjs` |
@@ -134,6 +135,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Treasure trails | `trails.js` (clues, riddles, maps, pay), `byways.js` (digging, the rival, the chest). New dig spots must pass `tests/byways.mjs` |
 | What people remember, nicknames and statues | `memory.js`; spoken in `townsfolk.js`, listed in `standing.js`, statues in `byways.js` |
 | Backup reminder and the date of the last backup | `keepsafe.js`, kept in the device settings; asked in town every five levels by `askBackup()` in `main.js` |
+| The level each thing opens at, and the card that introduces it | `gate` in `opens.js`, never more than one new thing a level; `showNew()` in `main.js`. Older heroes keep what they had in `p.early` |
 | Parts of a page that fold | `fold()` in `folds.js` (called `tuck()` in `main.js`). Show what is open and under way, fold the rest |
 | Settings | The `Settings` page in `openPanel()`. Anything a player sets goes there, never under More itself |
 | What exploring pays | `finding` in `lore.js`, given by `explored()` in `main.js`; `tests/pacing.mjs` keeps the road to 60 between 30 and 50 hours |
@@ -166,6 +168,8 @@ Use an HTTP development server to serve the repository root. Open `/everreach/` 
 
 ```sh
 cd everreach
+node tools/check.mjs            # every test, several at a time, and only the failures in full
+node tools/check.mjs quests spire
 node tests/adventure.mjs
 node tests/bag.mjs
 node tests/market.mjs

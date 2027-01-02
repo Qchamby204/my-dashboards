@@ -18,7 +18,7 @@ const btn=(a,n,c='',x='')=>'<button data-act="'+a+'" '+x+'>'+n+'</button>'
 // --- Hunts ---
 assert.equal(elders.flat().length,16);assert.equal(new Set(elders.flat()).size,16)
 assert.deepEqual([1,9,10,11,20,50].map(pointsFor),[10,10,50,10,50,150])
-{const p=hero();assert.ok(grounds(p).every(i=>p.level>=levels[i]));assert.ok(huntCard(p,btn).includes('hunt-new'));assert.ok(huntCard(hero({level:5}),btn).includes('Opens at level 10'))
+{const p=hero();assert.ok(grounds(p).every(i=>p.level>=levels[i]));assert.ok(huntCard(p,btn).includes('hunt-new'));assert.ok(huntCard(hero({level:5}),btn).includes('Opens at level 11'))
  let points=0
  for(let n=1;n<=20;n++){const k=newHunt(p),was=k.of;assert.ok(k.of>=8&&k.of<=40);assert.equal(huntKill(p,{i:k.i,name:'Somebody else'}),null)
   for(let j=1;j<=was;j++){const r=huntKill(p,{i:k.i,name:quarry(k)},()=>.9);if(j<was)assert.equal(r.left,was-j);else{assert.ok(r.done);assert.equal(r.streak,n);points+=pointsFor(n)}}}

@@ -3,9 +3,10 @@
 // dawn, or when somebody has been to the far end of it. One is open at a time.
 //   p.rift = {at: land | null, shut: true once tonight's is over, won: [stone ids], runs: how many were finished}
 // A stone sits in a piece of gear as item.rift. riftland.js draws the inside, main.js opens and pays.
+import {gate,opensAt} from './opens.js'
 import {land} from './lore.js'
 const {sin,cos,hypot,max,min,PI}=Math
-export const riftLevel=20,riftLimit=3
+export const riftLevel=gate.rift,riftLimit=3
 export const night=h=>h>=18.5||h<5
 export const insides=[
  {id:'over',n:l=>l+', upside down',say:'The ground here keeps changing its mind about which way is down.',top:'The way on is a leap',
