@@ -1,0 +1,37 @@
+// The card that greets a hero who has been away for a day or more: what they were doing, where that is, what else was
+// under way, and what has changed in the game. It closes with a tap and never comes up twice for the same absence.
+import {land} from './lore.js'
+import {huntLine} from './hunts.js'
+import {rankOf,arenaLevel} from './ladder.js'
+import {skills,ids,level,xpFor,craft} from './skills.js'
+const day=864e5
+export const awayFor=(p,now=Date.now())=>p.trial||!(p.savedAt>0)?0:Math.max(0,now-p.savedAt)
+export const due=(p,now=Date.now())=>awayFor(p,now)>=day&&(p.played||0)>120
+export const sinceText=ms=>{const n=Math.floor(ms/day);return n<2?'yesterday':n<14?n+' days ago':n<60?Math.floor(n/7)+' weeks ago':Math.floor(n/30)+' months ago'}
+// What is new, the latest first. Add a line here with every release players would notice. `on` is the day it went live.
+export const news=[
+ {on:'2027-01-02',n:'Long hunts',t:'One creature, a number, and a row to keep going. In More, under Challenges, from level 10.'},
+ {on:'2027-01-02',n:'A pet of your own',t:'Say hello to a town cat or dog and it can come with you. It points at hidden things.'},
+ {on:'2027-01-02',n:'A task book for every land',t:'Each finished page improves that land’s cape. In More, under Field notes.'},
+ {on:'2027-01-01',n:'Skills you can watch',t:'Your hero now skins, smiths, sews, cooks and brews in front of you. Hold a finger on a tree or a rock to see what you can do.'},
+ {on:'2027-01-01',n:'The Arena and the Words of Dawn',t:'Nine ranks on the sand, and eight words to shout.'},
+ {on:'2027-01-01',n:'A fourth attack for everyone',t:'From level 7, and it costs nothing.'}]
+export const since=(p,list=news)=>list.filter(a=>Date.parse(a.on+'T23:59:59Z')>p.savedAt).slice(0,3)
+// The skill nearest to its next level.
+export function closest(p){
+ const c=craft(p),near=ids.map(k=>{const l=level(p,k),a=xpFor(l),b=xpFor(l+1);return {k,l,left:b-c.xp[k],share:(c.xp[k]-a)/(b-a)}}).filter(q=>q.l>1&&q.l<99).sort((a,b)=>b.share-a.share)[0]
+ return near?.share>.6?skills[near.k].n+' is close to level '+(near.l+1):''
+}
+export function underWay(p){
+ const r=rankOf(p),t=p.trail
+ return [huntLine(p)&&!p.hunt.track&&'Long hunt: '+huntLine(p),t?.steps?.length&&'Treasure trail: clue '+((t.at||0)+1)+' of '+t.steps.length,p.night?.at>0&&'The Long Night waits at wave '+(p.night.at+1),
+  p.level>=arenaLevel&&r>0&&r<9&&'The Arena: '+r+' of 9 ranks won',closest(p),p.caches>0&&(p.caches===1?'A keeper’s cache is waiting to be opened':p.caches+' keeper’s caches are waiting to be opened')].filter(Boolean).slice(0,4)
+}
+// task = [name, what to do], where = '240 m' or ''
+export function cardHTML(p,i,task,where,btn){
+ const rest=underWay(p),fresh=since(p)
+ return '<p>You were last here '+sinceText(awayFor(p))+'. You are level '+p.level+', in '+land[i]+'.</p><div class="tile following"><small>You were doing this</small><h3>'+task[0]+'</h3><p>'+task[1]+(where?' · '+where:'')+'</p></div>'+
+  (rest.length?'<h3>Also under way</h3><ul class="away">'+rest.map(a=>'<li>'+a+'</li>').join('')+'</ul>':'')+
+  (fresh.length?'<h3>New since then</h3><ul class="away">'+fresh.map(a=>'<li><b>'+a.n+'.</b> '+a.t+'</li>').join('')+'</ul>':'')+
+  '<div class="row">'+btn('close','Carry on','btn')+btn('Journal','Open the journal')+'</div>'
+}

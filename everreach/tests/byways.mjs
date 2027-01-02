@@ -96,5 +96,5 @@ assert.equal(luck(hero({level:4}),1,0),false)
 // Saves from elsewhere.
 {const bad=mend({...hero(),peril:7,grim:[1,1,'x',9],trail:{at:4,steps:[['riddle',0,0]]},secrets:{rope:5,candles:1},statues:{1:{cls:99,gear:{}},9:{}},road:[],falls:'x',dyed:{head:33}})
  assert.equal(bad.peril,undefined);assert.deepEqual(bad.grim,[1]);assert.equal(bad.trail,undefined);assert.deepEqual(bad.secrets,{candles:1});assert.deepEqual(bad.statues,{});assert.equal(bad.road,undefined);assert.equal(bad.falls,undefined);assert.equal(bad.dyed.head,33)}
-assert.equal(tints.length,36)
+assert.equal(tints.length,40)
 console.log('Byways: 24 secrets reachable, 400 trails finished, names, statues and three worlds checked')

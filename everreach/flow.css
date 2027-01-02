@@ -62,3 +62,17 @@
 /* The Arena */
 .arenaRungs{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:8px 0}.arenaRungs i{height:8px;border-radius:3px;background:#22364a;box-shadow:inset 0 0 0 1px #46607c}.arenaRungs i.on{background:linear-gradient(#ffdc8c,#c9822c);box-shadow:none}.arenaRungs i.now{box-shadow:inset 0 0 0 2px #ffcf72}
 .arenaCard .row{flex-wrap:wrap}
+
+/* Long hunts */
+.huntCard .row{flex-wrap:wrap;margin-top:10px}.huntNow{display:flex;gap:12px;align-items:center;margin:9px 0}.huntNow>div{flex:1;min-width:0}.huntNow small{display:block;margin-top:5px}
+.huntRow{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.huntRow i{height:8px;border-radius:3px;background:#22364a;box-shadow:inset 0 0 0 1px #46607c}.huntRow i.on{background:linear-gradient(#c4f59c,#4f9a4a);box-shadow:none}.huntRow i.big{box-shadow:inset 0 0 0 2px #9fe07a}
+.huntShop{margin-top:10px}.huntShop summary{cursor:pointer;padding:9px 0;color:#ffe2a0}.ware{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #ffffff1a}.ware>div{min-width:0}.ware small{display:block}.ware button{flex:none}.ware em{color:#9fe07a;font-style:normal}
+/* Task books and the collection */
+.codex .lands{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.codex .lands button{padding:7px 10px;min-height:40px}.codex .lands small{display:inline;opacity:.8}.codex .lands [aria-pressed=true]{border-color:#ffd98a;background:#ffd98a26}
+.codex .page{margin:9px 0;opacity:.82}.codex .page.open,.codex .page.whole{opacity:1}.codex .page.open{border-color:#ffd98a}.codex .page ul{list-style:none;margin:7px 0;padding:0}.codex .page li{padding:4px 0 4px 24px;position:relative}.codex .page li::before{content:'';position:absolute;left:3px;top:9px;width:11px;height:11px;border-radius:3px;box-shadow:inset 0 0 0 1.5px #7f93a8}.codex .page li.seen::before{background:#9fe07a;box-shadow:none}.codex .page li.seen{opacity:.7}.codex .page em{font-style:normal;color:#ffd98a}
+.museum .track{position:relative;height:12px;border-radius:6px;background:#1b2c40;box-shadow:inset 0 0 0 1px #46607c;margin:14px 6px}.museum .track>i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#3f7fb0,#8fd0ff)}.museum .track>u{position:absolute;top:-4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#1b2c40;box-shadow:inset 0 0 0 2px #7f93a8}.museum .track>u.on{background:#ffd25e;box-shadow:none}.museum ul{list-style:none;margin:8px 0 0;padding:0}.museum li{padding:7px 0;border-top:1px solid #ffffff1a;opacity:.85}.museum li.on{color:#ffe2a0;opacity:1}
+/* Pets */
+.coat{flex:none;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 82%,var(--tag) 0 15%,#0000 16%),radial-gradient(circle at 50% 66%,var(--pale) 0 27%,#0000 28%),var(--fur);box-shadow:inset 0 0 0 2px #ffffff33}
+.stable{grid-template-columns:minmax(0,1fr)}.palNow{margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;justify-items:start}.palNow .row{width:100%;flex-wrap:nowrap}.palNow input{flex:1;width:100%;min-width:0;font-size:17px;padding:10px 12px;border-radius:8px;border:1px solid #7f93a8;background:#0c1828;color:#fff}
+/* Welcome back */
+.away{margin:6px 0 12px;padding-left:20px}.away li{padding:3px 0}

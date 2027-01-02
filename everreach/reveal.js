@@ -7,6 +7,7 @@ import {calm} from './settings.js'
 import {wearRelics} from './relicwear.js'
 import {troves} from './troves.js'
 import {skills} from './skills.js'
+import {toneOf} from './skillcape.js'
 import {arsenal} from './families.js'
 export const tints=['#ffc56b','#7fe3ff','#c8ff6a','#7fe0ff','#ff9be8','#ffb93d','#a5d86a','#ff6a2a','#fff0b8']
 // How high each slot sits on the hero, from the ground up.
@@ -22,9 +23,9 @@ const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 // `ring` is told of each beat, so the game can play its sounds. Returns false if it cannot be shown.
 export function unveil(host,{p,item,look,set='',buttons,ring=()=>{}}){
  if(!canBorrow())return false
- const tint=troves[item.suit]?.tint||skills[item.cape]?.tint||({ember:'#ff8a34',ash:'#dfe8ff'})[item.cape]||arsenal[item.arm]?.tint||tints[item.tier||0],still=calm(),before=dress(p,look(p)),after=dress(p,wearing(p,item,look))
+ const tint=troves[item.suit]?.tint||item.cape&&toneOf(item.cape)||arsenal[item.arm]?.tint||tints[item.tier||0],still=calm(),before=dress(p,look(p)),after=dress(p,wearing(p,item,look))
  const kin=i=>i&&(item.suit?i.suit===item.suit:i.tier===item.tier),have=s=>s===item.slot||kin(p.gear[s])||p.inventory.some(i=>i.slot===s&&kin(i)),count=places.filter(have).length
- host.innerHTML='<div class="unveil" style="--light:'+tint+'"><canvas aria-label="Your hero wearing '+item.name+'"></canvas><i class="burst"></i><div class="words"><span class="eyebrow">'+(item.cape?(skills[item.cape]||item.cape==='all'?'Skill mastered':'Won in the dark'):item.tier||item.suit?'Set piece':item.arm?'Named weapon':item.fable?'Your reward':'Legendary')+'</span><h2>'+item.name+'</h2><p>'+(item.note||'Item level '+item.ilvl)+(set?' · '+set:'')+'</p>'+(item.tier||item.suit?'<div class="pips" role="img" aria-label="'+count+' of 8 pieces found">'+places.map(s=>'<i class="'+(have(s)?'on':'')+(s===item.slot?' new':'')+'"></i>').join('')+'</div><small>'+count+' of 8 pieces found</small>':item.arm?'<p>'+arsenal[item.arm].power.t+'</p>':'')+'<div class="row">'+buttons+'</div></div></div>'
+ host.innerHTML='<div class="unveil" style="--light:'+tint+'"><canvas aria-label="Your hero wearing '+item.name+'"></canvas><i class="burst"></i><div class="words"><span class="eyebrow">'+(item.cape?(skills[item.cape]||item.cape==='all'?'Skill mastered':/^(ember|ash)$/.test(item.cape)?'Won in the dark':/^land/.test(item.cape)?'Task book':'Earned'):item.tier||item.suit?'Set piece':item.arm?'Named weapon':item.fable?'Your reward':'Legendary')+'</span><h2>'+item.name+'</h2><p>'+(item.note||'Item level '+item.ilvl)+(set?' · '+set:'')+'</p>'+(item.tier||item.suit?'<div class="pips" role="img" aria-label="'+count+' of 8 pieces found">'+places.map(s=>'<i class="'+(have(s)?'on':'')+(s===item.slot?' new':'')+'"></i>').join('')+'</div><small>'+count+' of 8 pieces found</small>':item.arm?'<p>'+arsenal[item.arm].power.t+'</p>':'')+'<div class="row">'+buttons+'</div></div></div>'
  const root=host.firstChild,canvas=root.firstChild,state={yaw:.25,at:heights[item.slot]??.6,close:0}
  exhibit(canvas,still?after:before,state,{tint,still})
  const done=()=>root.classList.add('shown')

@@ -52,6 +52,6 @@ export function mendOutfits(h){
  const list=Array.isArray(h.outfits)?h.outfits:[],short=o=>{const out={};for(const k in obj(o)?o:{})if(['string','number','boolean'].includes(typeof o[k]))out[k]=o[k];return out}
  h.outfits=Array.from({length:spaces},(_,n)=>{const o=list[n];if(!obj(o)||!obj(o.gear)||![0,1].includes(o.spec))return null
   const gear={},names={},dyed={};for(const s of slots)if(Number.isInteger(o.gear[s])&&o.gear[s]>0){gear[s]=o.gear[s];names[s]=String(o.names?.[s]||s)}
-  for(const k in obj(o.dyed)?o.dyed:{})if(Number.isInteger(o.dyed[k])&&o.dyed[k]>=0&&o.dyed[k]<36)dyed[k]=o.dyed[k]
+  for(const k in obj(o.dyed)?o.dyed:{})if(Number.isInteger(o.dyed[k])&&o.dyed[k]>=0&&o.dyed[k]<40)dyed[k]=o.dyed[k]
   return {gear,names,spec:o.spec,talents:Array.from({length:13},(_,i)=>Math.max(0,Math.floor(Number(o.talents?.[i])||0))),transmog:short(o.transmog),unseen:short(o.unseen),dyed,...typeof o.cape==='string'||typeof o.cape==='number'?{cape:o.cape}:null}})
 }

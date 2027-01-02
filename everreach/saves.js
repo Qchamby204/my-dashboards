@@ -9,6 +9,9 @@ import {mendOutfits} from './outfits.js'
 import {mendDeeds} from './deeds.js'
 import {mendWords} from './words.js'
 import {mendArena} from './ladder.js'
+import {mendHunt} from './hunts.js'
+import {mendBooks} from './taskbooks.js'
+import {mendPal} from './pal.js'
 export const storage='everreach.dawn.v1'
 const spare=storage+'.bak',rescue=storage+'.rescue'
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
@@ -57,7 +60,7 @@ export function mend(raw){
  h.progress=Array.from({length:Math.max(8,progress.length)},(_,i)=>whole(progress[i],0,8))
  const talents=Array.isArray(h.talents)?h.talents:[]
  h.talents=Array.from({length:Math.max(8,talents.length)},(_,i)=>Math.max(0,num(talents[i])))
- for(const k in h.dyed=obj(h.dyed)?h.dyed:{})if(!Number.isInteger(h.dyed[k])||h.dyed[k]<0||h.dyed[k]>35)delete h.dyed[k]
+ for(const k in h.dyed=obj(h.dyed)?h.dyed:{})if(!Number.isInteger(h.dyed[k])||h.dyed[k]<0||h.dyed[k]>39)delete h.dyed[k]
  if(h.unseen!=null){const o=obj(h.unseen)?h.unseen:{};h.unseen={};for(const k of ['back','head','shoulders'])if(o[k]===true)h.unseen[k]=true}
  if(h.steeds!=null&&!Array.isArray(h.steeds))h.steeds=[]
  if(h.steed!=null&&!(Number.isInteger(h.steed)&&h.steed>=0&&h.steed<11))delete h.steed
@@ -78,7 +81,7 @@ export function mend(raw){
  if(h.sun!=null)h.sun=whole(h.sun,0,24)
  if(h.peril!=null&&![0,1,2].includes(h.peril))delete h.peril
  if(h.grim!=null)h.grim=(Array.isArray(h.grim)?h.grim:[]).filter((k,j,a)=>Number.isInteger(k)&&k>=0&&k<8&&a.indexOf(k)===j)
- mendTrail(h);mendMemory(h);mendStalk(h);mendNight(h);mendOutfits(h);mendDeeds(h);mendWords(h);mendArena(h)
+ mendTrail(h);mendMemory(h);mendStalk(h);mendNight(h);mendOutfits(h);mendDeeds(h);mendWords(h);mendArena(h);mendHunt(h);mendBooks(h);mendPal(h)
  if(h.stone!=null&&!(Number.isInteger(h.stone)&&h.stone>=0&&h.stone<8))delete h.stone
  if(h.stoneAt!=null)h.stoneAt=num(h.stoneAt)
  if(h.stonesSeen!=null)h.stonesSeen=(Array.isArray(h.stonesSeen)?h.stonesSeen:[]).filter((k,j,a)=>Number.isInteger(k)&&k>=0&&k<8&&a.indexOf(k)===j)

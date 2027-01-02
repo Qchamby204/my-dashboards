@@ -15,8 +15,10 @@ export const tints=[
  // The end of a treasure trail.
  ['Treasure gold','#ffc21f'],['Lagoon','#14b89a'],['Ink','#1b1e4b'],['Bubblegum','#ff9ccb'],['Old parchment','#e3cf9d'],['Blackcurrant','#54194f'],
  // Ranks of the Arena.
- ['Arena sand','#c49a5e'],['First blood','#b3101c']
-].map(([name,hex],id)=>({id,name,hex,from:id<8?'Finish the '+land[id]+' chapter':id<16?'Defeat '+keepers[id-8]:id<20?'A special reward':id<28?'Find every secret place in '+land[id-20]:id<34?'At the end of a treasure trail':'Rise through the ranks of the Arena'}))
+ ['Arena sand','#c49a5e'],['First blood','#b3101c'],
+ // Bought with hunting points, then found with a large enough collection.
+ ['Huntsman green','#2c5a3c'],['Old bone','#d8ceb4'],['Museum blue','#1f5f8b'],['Gilt frame','#b8862f']
+].map(([name,hex],id)=>({id,name,hex,from:id<8?'Finish the '+land[id]+' chapter':id<16?'Defeat '+keepers[id-8]:id<20?'A special reward':id<28?'Find every secret place in '+land[id-20]:id<34?'At the end of a treasure trail':id<36?'Rise through the ranks of the Arena':id<38?'Buy it with points from long hunts':'Fill more of your Field notes'}))
 export const wearable=['head','shoulders','chest','hands','waist','legs','feet','back']
 export function owns(p,id){
  if(!tints[id])return false

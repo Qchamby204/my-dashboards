@@ -56,7 +56,7 @@ function petFrame(i){
  const legs=[[.09,.2],[-.09,.2],[.09,-.22],[-.09,-.22]].map(([x,z])=>part([['ball',fur,0,-.07,0,.11,.24,.13],['ball',fur,0,-.2,0,.08,.26,.09],['ball',pale,0,-.35,.02,.1,.08,.13]],x,.39,z))
  const tail=part(dog?[['ball',fur,0,.14,-.05,.09,.34,.1,-.35],['ball',pale,0,.29,-.12,.09,.13,.1]]:[['ball',fur,0,.18,-.04,.065,.44,.07,-.2],['ball',ear,0,.4,-.05,.07,.12,.07]],0,.5,-.3)
  const blot=new T.Mesh(new T.CircleGeometry(1,12).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x1b203b,transparent:true,opacity:.2,depthWrite:false}));blot.scale.set(.2,1,.4);blot.position.y=.04;root.add(blot)
- root.userData.pet={spine,head,legs,tail,dog,phase:0,sit:0,nap:0};root.scale.setScalar(.78);return root
+ root.userData.pet={spine,head,legs,tail,dog,phase:0,sit:0,nap:0,point:0};root.scale.setScalar(.78);return root
 }
 // A goat shares the skeleton, so the same poses move it.
 export function makeGoat(k=0){
@@ -76,6 +76,9 @@ export function posePet(m,dt,t,mood,speed){
  f.spine.position.y=-.29*f.nap-.03*f.sit+max(0,sin(f.phase*2))*.03*go+(mood==='happy'&&f.dog?Math.abs(sin(t*9))*.07:0)
  f.spine.rotation.set(-.46*f.sit,0,.12*f.nap);f.spine.position.z=-.06*f.sit
  f.legs.forEach((l,k)=>{l.rotation.x=sin(f.phase*2+(k===0||k===3?0:PI))*swing*go+(k>1?-1.05*f.sit-1.5*f.nap:.46*f.sit-1.4*f.nap);l.position.y=.39-(k>1?.02*f.sit:0)})
+ ease('point',mood==='point'?1:0,6)
  f.head.rotation.set(.4*f.sit+.5*f.nap+(mood==='happy'?-.25:mood==='graze'?1.15:0),f.nap*.7+(1-f.nap)*.25*sin(t*.8),mood==='happy'?.16*sin(t*3):0);f.head.position.y=.54-.05*f.nap+.01*sin(t*2)
+ // Pointing: nose out, one paw up, tail straight behind and still.
+ if(f.point>.01){const k=f.point;f.head.rotation.x+=(-.12-f.head.rotation.x)*k;f.head.rotation.y*=1-k;f.head.position.z=.31+.05*k;f.legs[0].rotation.x+=(-.85-f.legs[0].rotation.x)*k}else f.head.position.z=.31
  f.tail.rotation.set(f.nap*-1.3-.5*f.sit,0,f.dog?sin(t*(mood==='happy'?17:7))*(mood==='happy'?.7:.25)*(1-f.nap):.35*sin(t*1.6))
 }

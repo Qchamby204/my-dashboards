@@ -143,6 +143,11 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Weapons that grow | `deeds.js` (deeds, levels, title), `kindle.js` (the glow and the trail). `witness()` in `main.js` reports what the hero did |
 | Saved outfits | `outfits.js`; the page is in `gear.js`. A new dye raises the limit in `outfits.js` and `saves.js` |
 | Page zoom in Safari | `zoom.js`. Use `touch-action:pan-x pan-y` on buttons, never `manipulation`, which allows a pinch. Checked by `tests/zoom.mjs` |
+| Long hunts | `hunts.js` (tasks, points, shop, the old ones); `hunted()` and `wakeElder()` in `main.js`; the card is on Challenges |
+| Task books and collection prizes | `taskbooks.js` (tasks, land capes, prizes), shown in `collections.js`; `turnBook()` in `main.js` pays them. Most tasks read old save fields; new counters live in `p.local` |
+| Capes that are not skills | Add the id to `nightCape`, `capes()`, `capeName`, `capePerk` in `skills.js`, and its emblem, colours and motif in `skillcape.js` |
+| A pet of your own | `pal.js` (rules, nose, following, the page inside the stable). Never fights. Shown with `posePet` or as a small keeper |
+| Welcome-back card | `welcome.js`. **Add a line to `news` with every release players would notice** |
 
 Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.
 
