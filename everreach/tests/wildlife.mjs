@@ -57,4 +57,6 @@ assert.equal(g.p.pets.length,8);assert(g.shown.includes('Friend to every paw'))
  for(let k=0;k<9000;k++){w.update(.1,hero);for(const b of w.boats){assert(Math.abs(b.m.position.x)<9);assert(Math.abs(Math.abs(b.m.position.z)-90)>9,'a boat sails into a bridge')}}
  for(let k=0;k<300;k++)feel.emit('step',{model:m,x:-20+k*.1,z:40,foot:k%2});w.update(.1,hero);assert(w.steps.count>50&&w.steps.count<=110);for(let k=0;k<300;k++)w.update(.1,hero);assert.equal(w.steps.count,0)
 }
+// An animal that finds no room around the herd's spot stands on the spot itself, never inside a wall.
+{const a={};let tight=0;for(let zone=0;zone<8;zone++)for(let k=0;k<4000;k++){const at={x:centres[zone][0]+(Math.random()-.5)*60,z:centres[zone][1]+(Math.random()-.5)*60};if(!allowed(at.x,at.z)||poolAt(at.x,at.z)<=2.5)continue;c.place(a,at,2+k%6*1.3);assert(allowed(a.x,a.z)&&poolAt(a.x,a.z)>2.5,'an animal is set down inside something');tight++}assert(tight>1000)}
 console.log('Wildlife in eight regions and eight pets passed')

@@ -100,12 +100,13 @@ export class Stands{
   for(let k=0;k<n;k++){const row=k%2,a=k*2*PI/n+(row?.03:0),r=row?20.1:18.7;this.seat.push({x:sin(a)*r,z:-cos(a)*r,y:row?1.7:.8,a:-a,o:Math.random()*9,f:.7+Math.random()*.8,s:1.12+Math.random()*.3,joy:.5+Math.random()*.8});c.set(hue[(k*7)%9]);this.body.setColorAt(k,c);for(const o of this.arms)o.setColorAt(k,c);this.head.setColorAt(k,c.set(tone[(k*5)%6]));this.hair.setColorAt(k,c.set(locks[(k*11)%6]))}
  }
  cheer(n=1){this.heat=min(1.2,this.heat+n)}
- tick(t,dt){
+ // from is the camera. Whoever sits between it and the fight, or right beside it, is left out of the picture.
+ tick(t,dt,from=null,hero=null){
   this.heat+=(.22-this.heat)*min(1,dt*.35);if(!this.body||this.at&&t-this.at<.03)return;this.at=t
   const put=(mesh,k,o,y,q)=>mesh.setMatrixAt(k,this.m.compose(this.v.set(o.x,y,o.z),q,this.s))
   this.seat.forEach((o,k)=>{
    const j=Math.abs(sin(t*(3+this.heat*4)*o.f+o.o))*this.heat*.34,y=o.y+.62*o.s+j,up=min(1,max(0,this.heat*o.joy*1.5-.3))
-   this.q.setFromAxisAngle(this.up,o.a+sin(t*1.7*o.f+o.o)*.06);this.s.setScalar(o.s);put(this.body,k,o,y,this.q);put(this.head,k,o,y+.67*o.s,this.q);put(this.hair,k,o,y+.7*o.s,this.q)
+   this.q.setFromAxisAngle(this.up,o.a+sin(t*1.7*o.f+o.o)*.06);const u=from?o.x-from.x:0,v=from?o.z-from.z:0,a=from&&hero?hero.x-from.x:0,b=from&&hero?hero.z-from.z:0,hide=from&&(u*u+v*v<9||u*u+v*v<100&&u*a+v*b>0);this.s.setScalar(hide?0:o.s);put(this.body,k,o,y,this.q);put(this.head,k,o,y+.67*o.s,this.q);put(this.hair,k,o,y+.7*o.s,this.q)
    // Arms hang at rest and go up with the noise.
    this.arms.forEach((m,n)=>put(m,k,o,y+.4*o.s,this.r.setFromAxisAngle(this.side,-.15-up*(2.5+sin(t*7*o.f+o.o+n)*.3)).premultiply(this.q)))
   })

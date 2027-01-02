@@ -253,7 +253,7 @@ function enterArena(bet){
  const mine=game.run,g={p:game.p,run:game.run,unit,stands:game.stands,hunter:game.hunterModel,announce:game.announce,save:game.save,update:updateNear,time:()=>game.t,attack,float:(o,s,c)=>game.floatAt(o,s,c,2.2),say:(who,line,ms)=>remark(who,line,ms),
   later:(fn,ms)=>setTimeout(()=>{if(game.run===mine&&!game.run.done&&!game.death&&game.ui==='play')fn()},ms),chant:n=>{game.stands.cheer(1);game.wordsmith.g.banner(n.toUpperCase()+'!','#ffb35a')},fall:e=>{retire(e);e.wait=1e9},done:()=>betOver()}
  game.run.echo=bet?watchRun(g,bet):arenaRun(g,bout)
- let was=game.t;game.run.tick=(time,cam)=>{const dt=Math.min(.1,Math.max(0,time-was));was=time;court(time,cam);game.stands.tick(time,dt);if(!game.run?.done)game.run?.echo?.tick?.(time,dt)}
+ let was=game.t;game.run.tick=(time,cam)=>{const dt=Math.min(.1,Math.max(0,time-was));was=time;court(time,cam);game.stands.tick(time,dt,cam.position,game.p);if(!game.run?.done)game.run?.echo?.tick?.(time,dt)}
  game.p.x=bet?2.5:0;game.p.z=bet?6.4:9;game.p.angle=Math.PI;game.p.hp=game.st.maxHp;game.yaw=0;game.camY=0;game.closingIn=game.swing=0;game.pullIn=1;game.guard=0;game.aggro=0;game.cooldown.fill(0);game.rescueAt=0;game.fight.reset();restat();makePlayer()
  companion();spawnWave();game.refreshUI()
 }

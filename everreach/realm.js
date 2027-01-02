@@ -15,8 +15,12 @@ import {skills} from './skills.js'
 export function realm(game){
 const {btn,display,doc,here,home,html,living,newHero,pos,quiet,reloadHeroes,startHero,store}=game
 const setting=(a,label,value)=>'<button class="setting" data-act="'+a+'"><span>'+label+'</span><b>'+value+'</b></button>'
-// Every few levels, in town and with nothing going on, the game asks for a backup.
+// Every few levels, in town and with nothing going on, the game asks for a backup. Never in the first twenty
+// seconds: the card stops the game, and over a world still being drawn that looks like a start that hangs.
+let guarded={}
 function askBackup(){
+ if(guarded.p!==game.p)guarded={p:game.p,at:game.t+20}
+ if(game.t<guarded.at&&game.t>guarded.at-21)return false
  if(!game.p||game.run||game.screen||game.ui!=='play'||game.death||game.t<game.aggro||game.chat||!game.persist||!shouldAsk(game.p)||game.dist(game.p,pos(here()))>29)return false
  askedBackup(game.p);game.dialog('Keep '+game.p.name+' safe','<p>You are level '+game.p.level+', and '+(opts.kept?'the last backup is '+atRisk(game.p)+' levels old.':'there is no backup yet.')+' Browsers can clear saves they think are unused. A backup is a small file you keep, and Restore on the title screen brings every hero back.</p><div class="row">'+btn('backup','Back up now','btn')+btn('close','Later')+'</div>',true);return true
 }

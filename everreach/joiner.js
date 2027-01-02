@@ -12,13 +12,15 @@ export const breeze={value:0}
 const evenLight=T.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - 1\.0/,'1.0')
 export function dressMaterial(m,{leaf=0,view=true}={}){
  if(m.userData.joined)return m
+ // How deep the relief is carved is all that a name decides. Every different key is one more program for the phone to build.
+ const carve=m.map&&!leaf&&/Brick|Rock|Tiles|WoodTrim|Plaster/.test(m.name)?/Brick|Tiles/.test(m.name)?1.35:/Plaster/.test(m.name)?.6:/Wood/.test(m.name)?.55:1:0
  m.userData.joined=true;m.vertexColors=true;m.metalness=0;m.roughness=leaf?1:.94;m.envMapIntensity=leaf?.35:.5
  const base=m.onBeforeCompile,key=m.customProgramCacheKey?.()||''
  let cut=()=>{}
  if(view){const was=m.alphaToCoverage;clearView(m,leaf?2.6:1.5);cut=m.onBeforeCompile;if(leaf)m.alphaToCoverage=was}
  m.onBeforeCompile=(s,r)=>{
   base?.call(m,s,r);cut(s,r)
-  if(m.map&&!leaf&&/Brick|Rock|Tiles|WoodTrim|Plaster/.test(m.name))carveRelief(s,'float h0=dot(sampledDiffuseColor.rgb,weigh),d1=dFdx(h0),d2=dFdy(h0);',/Brick|Tiles/.test(m.name)?1.35:/Plaster/.test(m.name)?.6:/Wood/.test(m.name)?.55:1)
+  if(carve)carveRelief(s,'float h0=dot(sampledDiffuseColor.rgb,weigh),d1=dFdx(h0),d2=dFdy(h0);',carve)
   if(!leaf)return
   s.uniforms.breeze=breeze
   s.vertexShader='uniform float breeze;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -32,7 +34,7 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
   // A leaf card lit the same on both faces reads as part of a round crown.
   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',evenLight)
  }
- m.customProgramCacheKey=()=>key+'|joined3'+(m.map?m.name:'')+leaf+view
+ m.customProgramCacheKey=()=>key+'|joined4'+carve+'|'+leaf+view
  return m
 }
 
@@ -248,10 +250,17 @@ export class Grove{
     g.setAttribute('color',new T.BufferAttribute(crown(o),3));g.computeBoundingSphere()
     const m=new T.InstancedMesh(g,kit.materials.get(o.m),k.list.length);m.count=0;m.frustumCulled=false;m.name=part
     m.userData.leafy=leafy;m.setColorAt(0,new T.Color(1,1,1))
-    if(slot==='full')m.layers.enable(CASTER)
+    if(slot==='full')this.group.add(this.shade(m,k.list))
     this.group.add(m);return m
    })
   }
+ }
+ // What throws the shadows is chosen by where the sun's map lies, never by where the camera looks: otherwise
+ // the shade of a whole tree comes and goes as the view turns. sun.js calls gather as it starts a new map.
+ shade(m,list){
+  const o=new T.InstancedMesh(m.geometry,m.material,list.length);o.count=0;o.frustumCulled=false;o.name=m.name+' shade';o.layers.set(CASTER)
+  o.userData.gather=at=>{let n=0;for(const s of list)if(hypot(s.x-at.x,s.z-at.z)<(s.reach?24:38))o.setMatrixAt(n++,s.matrix);o.count=n;o.visible=n>0;o.instanceMatrix.needsUpdate=true}
+  return o
  }
  // Sorts copies by distance and drops those behind the camera. Cheap enough to run a few times a second.
  sort(camera,level=1){
