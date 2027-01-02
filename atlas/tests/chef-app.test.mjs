@@ -162,3 +162,17 @@ test('house recipes without nutrition get an estimate that is labelled as one',(
   const r=c.json('BY_ID["kitchen-mushroom-chicken"]');assert.equal(r.estimated,true);assert(r.protein>20&&r.protein<70);assert(r.cal>300&&r.cal<1000);
   assert.equal(c.json('BY_ID["b01"]').estimated,undefined,'recipes with their own numbers keep them');
 });
+
+test('the dairy-free recipes contain no dairy, name their source and suit meal prep',()=>{
+  const c=chef();
+  const list=c.json('LIBRARY.filter(CHIP_TEST.dairyfree).map(l=>({...l.x,src:l.src}))');
+  assert.equal(list.length,18);
+  const plant=/almond milk|soy milk|coconut milk|peanut butter|dairy-free/gi,dairy=/milk|butter|cheese|feta|yogh?urt|cream(?!y)|whey|casein|ghee|parmesan|mozzarella|cheddar/i;
+  for(const x of list){
+    assert.equal(x.src,'dairyfree',x.id);assert.match(x.source.url,/^https:\/\//,x.id+' links to its source');
+    for(const i of x.ingredients)assert.doesNotMatch(i.n.replace(plant,''),dairy,x.id+': '+i.n);
+    assert(x.tags.includes('batch'),x.id+' is meal prep');
+    assert(x.protein>=(x.meal==='dessert'?10:20),x.id+' has the protein');
+    assert(x.steps.some(s=>/Keeps|Eat within|keep 4 days/.test(s)),x.id+' says how long it keeps');
+  }
+});
