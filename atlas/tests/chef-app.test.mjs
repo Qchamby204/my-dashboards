@@ -177,3 +177,55 @@ test('the dairy-free recipes contain no dairy, name their source and suit meal p
     assert(x.steps.some(s=>/Keeps|Eat within|keep 4 days/.test(s)),x.id+' says how long it keeps');
   }
 });
+
+test('swapping an ingredient changes the recipe, its nutrition and the groceries, and can be undone',()=>{
+  const c=chef(undefined,{now:'2027-01-02T09:00:00'});
+  c.run('planRecipe("l01","2027-01-02","lunch",6,0)');
+  const before=c.json('macrosOf(BY_ID.l01)');
+  assert.equal(c.run('setSwap("l01","rice",{to:"quinoa"})&&setSwap("l01","chicken thighs",{to:"tofu"})'),true);
+  const list=c.json('ingredientsOf(BY_ID.l01)'),find=n=>list.find(i=>i.n===n);
+  assert.equal(find('quinoa').q,'2 cups');assert.equal(find('quinoa').was,'rice');assert.equal(find('extra-firm tofu').q,'2 lb');
+  const after=c.json('macrosOf(BY_ID.l01)');assert.equal(after.changed,true);assert(after.protein<before.protein&&after.protein>20);
+  const keys=c.json('shopItems().map(i=>i.key)');
+  assert(keys.includes('quinoa')&&keys.some(k=>/tofu/.test(k)));assert(!keys.includes('rice')&&!keys.some(k=>/chicken/.test(k)),'the original leaves the list');
+  assert.match(c.run('swapNotes(BY_ID.l01)'),/instead of rice.*15 minutes/s);
+  assert.equal(c.json('BY_ID.l01.ingredients[1].n'),'rice','the recipe itself is untouched');
+  const again=chef(c.stored(),{now:'2027-01-02T09:00:00'});assert.equal(again.run('hasSwaps(BY_ID.l01)'),true,'swaps are remembered');
+  c.run('setSwap("l01","rice",null);setSwap("l01","chicken thighs",null)');assert.deepEqual(c.stored().swaps,{});assert.deepEqual(c.json('macrosOf(BY_ID.l01)'),before);
+});
+
+test('a typed swap is used as written and says it is not in the nutrition',()=>{
+  const c=chef();c.run('setSwap("l01","corn",{own:"Edamame"})');
+  const i=c.json('ingredientsOf(BY_ID.l01)').find(x=>x.was==='corn');assert.equal(i.n,'Edamame');assert.equal(i.q,'2 cups');
+  assert.equal(c.run('macrosOf(BY_ID.l01).unknown'),true);
+  assert.throws(()=>c.run('validChefRecord({swaps:{l01:{corn:"x"}}})'));assert.throws(()=>c.run('validChefRecord({swaps:[]})'));
+});
+
+test('swap suggestions have unique ids, stay dairy-free where the recipe is, and never offer the same food',()=>{
+  const c=chef();
+  const ids=c.json('[...SWAP_GROUPS,SOY_GROUP].flatMap(g=>(g.options||[]).map(o=>o.id))');assert.equal(new Set(ids).size,ids.length);
+  assert.equal(c.run('RECIPES.filter(x=>(x.tags||[]).includes("dairyfree")).some(x=>x.ingredients.some(i=>swapChoices(x,i).some(o=>o.dairy)))'),false);
+  const pick=(n,q='')=>c.json('swapChoices({tags:[]},{n:'+JSON.stringify(n)+',q:'+JSON.stringify(q)+'}).map(o=>o.name)');
+  assert(!pick('chicken thighs').some(n=>/thigh/.test(n)));assert(pick('dry jasmine rice').includes('quinoa')&&!pick('dry jasmine rice').includes('white rice'));
+  for(const n of ['rice vinegar','chicken broth','peanut butter powder','butter lettuce'])assert.deepEqual(pick(n),[],n+' has no suggestions');
+  assert(c.run('RECIPES.filter(x=>x.ingredients.some(i=>swapChoices(x,i).length)).length/RECIPES.length')>0.9);
+});
+
+test('swapped amounts stay measurable',()=>{
+  const c=chef(),amount=(n,q,to)=>c.run('swapAmount({n:'+JSON.stringify(n)+',q:'+JSON.stringify(q)+'},SWAP_OPTIONS['+JSON.stringify(to)+']).q');
+  assert.equal(amount('rice','1 cup','cauli-rice'),'3 cups');assert.equal(amount('butter','1/4 cup','bu-olive'),'3 tbsp');
+  assert.equal(amount('tortillas','8','t-corn'),'16');assert.equal(amount('pork chops','4','tofu'),'725 g');
+  assert.equal(amount('tuna','2 cans','chickpeas-fish'),'240 g');assert.equal(amount('potatoes','3-4','squash'),'600 g');
+});
+
+test('a swapped prep component changes the lunches, the groceries and how long it keeps',()=>{
+  const c=chef(undefined,{now:'2027-01-02T09:00:00'});
+  c.run('saveSession({id:"s1",plan:"kbbq",date:"2027-01-03",people:2,lunches:true,dinners:true})');
+  const where=d=>c.json('storageFor(state.sessions.s1,sessionMeals(state.sessions.s1).find(m=>m.slot==="lunch"&&m.day==='+d+'))').where;
+  assert.equal(where(4),'fridge');const before=c.json('planSummary(PLAN_BY_ID.kbbq,state.sessions.s1)').lunch.cal;
+  c.run('setSwap("prep-kb-chicken","boneless skinless chicken thighs",{to:"shrimp"});setSwap("prep-kb-rice","jasmine rice",{to:"brown-rice"})');
+  assert.equal(where(4),'freezer','shrimp keeps three days');
+  assert.notEqual(c.json('planSummary(PLAN_BY_ID.kbbq,state.sessions.s1)').lunch.cal,before);
+  const names=c.json('shopItems().map(i=>i.name)');assert(names.some(n=>/shrimp/i.test(n))&&names.includes('Brown rice')&&!names.some(n=>/chicken/i.test(n)));
+  assert.match(c.run('swapNotes(BY_ID["prep-kb-rice"],true)'),/40 to 45 minutes.*timers still follow/s);
+});

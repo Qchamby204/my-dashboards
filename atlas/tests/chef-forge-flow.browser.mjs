@@ -19,6 +19,13 @@ try{
  await p.locator('.recipe-row').first().click();await p.locator('#sheet [data-act="add"]').click();await p.waitForSelector('.today-meal');
  let saved=JSON.parse(await chefRecord());const day=Object.keys(saved.week)[0];assert.equal(saved.week[day].dinner.r,'kitchen-mushroom-chicken');assert.equal(saved.week[day].dinner.s,4,'a four-serving dinner feeds two tonight and two tomorrow');
  await p.locator('.today-meal').first().click();await p.locator('#sheet [data-act="slot-remove"]').click();assert.deepEqual(JSON.parse(await chefRecord()).week,{},'Removing the dinner removes its leftovers');
+ await p.evaluate(()=>{if(document.querySelector('#sheet').open)closeSheet();});await p.waitForTimeout(100);await p.evaluate(()=>openSheet('recipe',{id:'l01'}));
+ await p.locator('.ing[data-key="rice"]').click();await p.locator('.swap-row[data-to="quinoa"]').click();
+ assert.match(await p.locator('.ing[data-key="rice"]').textContent(),/quinoa.*instead of rice/);assert.equal(await p.evaluate(()=>document.activeElement.dataset.key),'rice','focus returns to the swapped ingredient');
+ await p.locator('.ing[data-key="corn"]').click();await p.locator('#swap-own-name').fill('Edamame');await p.locator('.swap-own button').click();
+ assert.deepEqual(JSON.parse(await chefRecord()).swaps,{l01:{rice:{to:'quinoa'},corn:{own:'Edamame'}}});await p.screenshot({path:path.join(out,'chef-swap-'+theme+'.png')});
+ await p.locator('#sheet [data-view="method"]').click();assert.match(await p.locator('.swap-notes').textContent(),/Quinoa instead of rice/);await p.locator('#sheet [data-view="ingredients"]').click();
+ await p.locator('[data-act="swap-clear"]').click();assert.deepEqual(JSON.parse(await chefRecord()).swaps,{});await p.locator('#sheet [data-act="sheet-close"]').click();
  assert(!await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1));
  await p.goto(origin+'/workout-forge.html');await p.waitForFunction(()=>!!window.ForgeSession);
  await p.waitForSelector(".fg-home");

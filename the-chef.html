@@ -301,6 +301,26 @@ dialog{color:var(--text)}
 .sub-head{font:600 13px var(--mono);color:var(--cyan);margin:22px 0 8px}
 .ingredients{list-style:none;margin:0;padding:0}
 .ingredients li{display:grid;grid-template-columns:minmax(76px,auto) 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.ingredients.swappable li{display:block;padding:0}
+.ing{display:grid;grid-template-columns:minmax(76px,auto) 1fr 20px;gap:12px;align-items:center;width:100%;min-height:46px;padding:10px 0;text-align:left;font-size:15.5px;line-height:1.35}
+.ing small{display:block;font-size:13px;color:var(--text2)}
+.ing>svg{width:18px;height:18px;color:var(--text3)}
+button.ing:active{opacity:.6}
+.ing.on>svg{color:var(--accent)}
+.swap-list{margin:14px 0}
+.swap-row{display:grid;grid-template-columns:1fr 24px;gap:12px;align-items:center;width:100%;padding:12px 14px;min-height:60px;text-align:left;border-bottom:1px solid var(--line)}
+.swap-row:last-child{border-bottom:0}
+.swap-row:active{background:var(--surface2)}
+.swap-main{display:grid;gap:3px;min-width:0}
+.swap-facts{font-size:14px;color:var(--text)}
+.swap-row .row-sub{line-height:1.4}
+.swap-tick svg{width:22px;height:22px;color:var(--accent)}
+.swap-own .btn{flex:none}
+.swap-notes{margin:0 0 14px}
+.swap-notes .callout svg{flex:none;width:20px;height:20px}
+.now .swap-notes{font-size:15px;line-height:1.45}
+.step-swap{display:flex;gap:6px;align-items:flex-start;margin-top:8px;font-size:14px;line-height:1.4;color:var(--text2)}
+.step-swap svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--accent)}
 .ingredients .q{font:500 14px var(--mono);color:var(--accent);white-space:nowrap}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .step{display:grid;grid-template-columns:34px 1fr;gap:12px;width:100%;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);font-size:16.5px;line-height:1.5;transition:opacity .2s}
@@ -3157,11 +3177,11 @@ const AISLE_RULES=[
  ['snacks',/protein powder/],
  ['frozen',/\bfrozen\b|ice cream|sorbet/],
  ['canned',/\bcanned\b|\bcans?\b|\btins?\b|passata|crushed tomatoes|diced tomatoes|tomato paste|tomato sauce|\bbroth\b|\bstock\b|coconut milk|chipotle|adobo|\bolives?\b|roasted red peppers|artichoke|refried/],
- ['sauces',/soy sauce|tamari|gochujang|fish sauce|oyster sauce|hoisin|sriracha|hot sauce|bbq sauce|barbecue sauce|worcestershire|\bsalsa\b|ketchup|mustard|mayo|relish|vinegar|\boil\b|cooking spray|honey|maple|syrup|tahini|peanut butter|almond butter|nut butter|\bjam\b|caramel|pesto|curry paste|miso|harissa|pickle|kimchi|sauerkraut/],
+ ['sauces',/soy sauce|tamari|gochujang|fish sauce|oyster sauce|hoisin|sriracha|hot sauce|bbq sauce|barbecue sauce|worcestershire|\bsalsa\b|ketchup|mustard|mayo|relish|vinegar|\boil\b|cooking spray|honey|maple|syrup|tahini|peanut butter|almond butter|nut butter|seed butter|\bjam\b|caramel|pesto|curry paste|miso|harissa|pickle|kimchi|sauerkraut/],
  ['spices',/\bsalt\b|black pepper|peppercorn|\bcumin\b|paprika|oregano|garam masala|turmeric|chili powder|chili flakes|chilli flakes|red pepper flakes|gochugaru|cinnamon|\bcloves?\b(?! garlic)|ground cloves|cardamom|bay lea|garlic powder|onion powder|italian seasoning|fenugreek|nutmeg|allspice|cayenne|dried (thyme|rosemary|basil|dill|parsley)|seasoning|five spice|za.atar|sumac|coriander|everything bagel/],
  ['baking',/flour|\bsugar\b|sweetener|baking powder|baking soda|cornstarch|corn starch|chocolate chips|cocoa|vanilla|yeast|graham|pudding mix|gelatin|sprinkles|icing|powdered|condensed milk|evaporated milk|chocolate/],
  ['meat',/chicken|beef|pork|turkey|lamb|steak|sausage|bacon|chorizo|prosciutto|\bham\b|salmon|shrimp|prawn|\bcod\b|trout|halibut|tilapia|scallop|\bfish\b|chuck|brisket|\bribs?\b|veal|pancetta|pepperoni|salami|tuna steak|ground meat|meatball|deli meat/],
- ['dairy',/\beggs?\b|egg whites|\bmilk\b|cream(?! of tartar)|butter(?! beans| lettuce)|cheddar|mozzarella|parmesan|parmigiano|feta|cotija|provolone|ricotta|halloumi|goat cheese|cheese|monterey|paneer|gruy|yogurt|yoghurt|skyr|kefir|buttermilk|sour cream|ghee/],
+ ['dairy',/\beggs?\b|egg whites|\bmilk\b|cream(?! of tartar)|butter(?!nut| beans| lettuce)|cheddar|mozzarella|parmesan|parmigiano|feta|cotija|provolone|ricotta|halloumi|goat cheese|cheese|monterey|paneer|gruy|yogurt|yoghurt|skyr|kefir|buttermilk|sour cream|ghee/],
  ['bakery',/\bbread\b|\bbuns?\b|\brolls?\b|tortilla(?! chips)|\bpitas?\b|naan|bagel|english muffin|croissant|baguette|sourdough|brioche|ciabatta|\bwraps?\b|flatbread|hoagie|pizza dough|ladyfingers/],
  ['grains',/\brice\b|pasta|rigatoni|penne|spaghetti|linguine|fettuccine|orzo|noodle|soba|udon|vermicelli|macaroni|lasagna|tortellini|gnocchi|quinoa|couscous|farro|bulgur|\boats?\b|lentil|chickpea|\bbeans?\b|panko|breadcrumb|bread crumb|polenta|barley/],
  ['snacks',/almond|walnut|peanut|cashew|pecan|pistachio|hazelnut|\bnuts?\b|\bchia\b|\bflax|hemp|pumpkin seeds|sunflower|sesame seeds|granola|\bchips\b|crackers|pretzel|protein powder|dried fruit|raisin|dates|coffee|espresso|\btea\b|cereal|popcorn|cookies|oreo/],
@@ -4405,11 +4425,11 @@ const store = {
   keys(){try{return Object.keys(localStorage).filter(k=>k.startsWith(TOOL+':'));}catch(e){return [];}},
   clearTool(){this.keys().forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}
 };
-function defaultState(){return {schema:2,household:2,favourites:{},ratings:{},deletedRecipes:[],shoppingExtras:{},week:{},sessions:{},checks:{},prepRun:null};}
+function defaultState(){return {schema:2,household:2,favourites:{},ratings:{},deletedRecipes:[],shoppingExtras:{},week:{},sessions:{},checks:{},swaps:{},prepRun:null};}
 const plainObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 function validChefRecord(v){
   if(!plainObj(v))throw Error('Invalid Le Chef record.');
-  for(const k of ['favourites','ratings','plan','checked','groceryChecks','portions','preparations','recipeYields','recipeFeedback','shoppingExtras','week','sessions','checks'])
+  for(const k of ['favourites','ratings','plan','checked','groceryChecks','portions','preparations','recipeYields','recipeFeedback','shoppingExtras','week','sessions','checks','swaps'])
     if(v[k]!==undefined&&!plainObj(v[k]))throw Error('Invalid Le Chef '+k+'.');
   if(v.deletedRecipes!==undefined&&(!Array.isArray(v.deletedRecipes)||v.deletedRecipes.some(id=>typeof id!=='string')))throw Error('Invalid hidden recipes.');
   if(v.household!==undefined&&!(Number.isInteger(v.household)&&v.household>=1&&v.household<=12))throw Error('Invalid household size.');
@@ -4418,6 +4438,7 @@ function validChefRecord(v){
     if(!dateValid(date)||!plainObj(day))throw Error('Invalid planned day.');
     for(const [meal,slot] of Object.entries(day))if(!SLOT_LABEL[meal]||!plainObj(slot)||!['cook','left','prep'].includes(slot.k))throw Error('Invalid planned meal.');
   }
+  for(const list of Object.values(v.swaps||{}))if(!plainObj(list)||Object.values(list).some(s=>!plainObj(s)||typeof (s.to??s.own)!=='string'))throw Error('Invalid ingredient swaps.');
   for(const s of Object.values(v.sessions||{}))if(!plainObj(s)||typeof s.plan!=='string'||!dateValid(s.date))throw Error('Invalid prep session.');
 }
 // Version 1 kept plans as recipe preparations and a weekday grid. Read them into
@@ -4466,6 +4487,309 @@ const today=()=>localDateKey();
 const household=()=>state.household||2;
 function hidden(id){return (state.deletedRecipes||[]).includes(id);}
 function fav(id){return !!state.favourites?.[id];}
+
+/* ---------- ingredient swaps ----------
+   Any ingredient in any recipe can be swapped. SWAP_GROUPS holds the suggestions; the first
+   group whose test matches the ingredient wins, and anything else can still be typed in.
+   Option fields: is (the option is this ingredient already, so it is not offered), kcal and p
+   per 100 g as bought, mr (new weight for each gram), vr (new volume for each cup), cr (new
+   count for each one), cup (grams in a cup), each (grams in one), note (what changes when you
+   cook it), water (the note gives its own water amount), fridge (days cooked food keeps, when shorter), noFreeze, dairy (not offered in
+   dairy-free recipes). Safe temperatures follow Health Canada, as elsewhere in this file.
+   Choices are kept in state.swaps[recipeId][ingredient name] as {to:optionId} or {own:text}. */
+const FISH_NOTE='Cooked fish keeps 3 days in the fridge.';
+const SWAP_GROUPS=[
+ {id:'powder',test:/protein powder|\bwhey\b|vanilla protein/,count:true,options:[
+  {id:'whey',name:'whey protein powder',is:/whey|^(vanilla |chocolate )?protein( powder)?$/,c:'pantry',kcal:390,p:78,each:30,cup:100,dairy:true},
+  {id:'pea',name:'dairy-free pea protein powder',is:/pea\b|dairy-free|vegan/,c:'pantry',kcal:380,p:75,each:30,cup:100,note:'Pea protein soaks up more liquid. Add a splash more if it turns thick.'},
+  {id:'soy',name:'dairy-free soy protein powder',is:/soy/,c:'pantry',kcal:375,p:82,each:30,cup:100,note:'Thickens a little more than whey. Loosen with a splash of liquid.'}]},
+ {id:'skip',test:/broth|stock\b|bouillon|seasoning|sauce|dressing|vinegar|\bjam\b|chips|paper|cereal|\bcakes?\b|crumb|panko|tallow|liver|wings|\bribs?\b|powder|packet|pudding|ice cream|topping|spray|extract|chocolate|cookie|croissant|pastry|tortellini|gnocchi|hash brown|pepperoni|smoked salmon|sashimi|corned beef|deli|imitation|slaw|balls|burger pat|jelly|whipped|for pouring|sliced turkey|\bbits\b|paste|rice stick|crispy rice|mac n/},
+ {id:'sausage',test:/sausage|chorizo/,each:85,options:[
+  {id:'turkey-sausage',name:'turkey sausage',is:/turkey/,c:'protein',kcal:190,p:17,note:'Leaner, so add a teaspoon of oil to the pan. Cook to 165°F (74°C).'},
+  {id:'chicken-sausage',name:'chicken sausage',is:/chicken/,c:'protein',kcal:175,p:17,note:'Leaner, so add a teaspoon of oil to the pan. If raw, cook to 165°F (74°C).'},
+  {id:'pork-sausage',name:'Italian pork sausage',is:/italian|pork/,c:'protein',kcal:300,p:14,note:'Cook to 160°F (71°C) and spoon off extra fat.'},
+  {id:'chorizo',name:'fresh chorizo',is:/chorizo/,c:'protein',kcal:330,p:16,note:'Spicier and saltier, so hold back on other salt. Cook to 160°F (71°C).'},
+  {id:'plant-sausage',name:'plant-based sausage',is:/plant|vegan/,c:'protein',kcal:220,p:16,note:'Brown it gently and follow the time on the package.'}]},
+ {id:'cured',test:/bacon|\bham\b|prosciutto|pancetta/,count:true,options:[
+  {id:'turkey-bacon',name:'turkey bacon',is:/turkey bacon/,c:'protein',note:'Gives off little fat, so add a teaspoon of oil where the recipe cooks in bacon fat.'},
+  {id:'bacon',name:'bacon',is:/^(?!.*turkey).*bacon/,c:'protein',note:'Cook until crisp and drain off most of the fat.'},
+  {id:'ham',name:'cooked ham',is:/\bham\b/,c:'protein',note:'Already cooked, so it only needs warming or browning.'},
+  {id:'tempeh-bacon',name:'smoky tempeh strips',is:/tempeh/,c:'protein',note:'Fry in a little oil, 3 to 4 minutes a side.'}]},
+ {id:'ground',test:/hamburger meat|\b(ground|minced?)\b.*(beef|chicken|turkey|pork|lamb|meat)|(beef|cooked|lamb|turkey) mince\b/,options:[
+  {id:'ground-beef',name:'lean ground beef',is:/beef|hamburger/,c:'protein',kcal:200,p:20,note:'Cook to 160°F (71°C).'},
+  {id:'ground-turkey',name:'lean ground turkey',is:/turkey/,c:'protein',kcal:150,p:20,note:'Leaner, so add a teaspoon of oil. Cook to 165°F (74°C).'},
+  {id:'ground-chicken',name:'lean ground chicken',is:/chicken/,c:'protein',kcal:145,p:19,note:'Leaner, so add a teaspoon of oil. Cook to 165°F (74°C).'},
+  {id:'ground-pork',name:'lean ground pork',is:/pork/,c:'protein',kcal:220,p:19,note:'Cook to 160°F (71°C).'},
+  {id:'ground-lamb',name:'ground lamb',is:/lamb/,c:'protein',kcal:260,p:17,note:'Richer, so spoon off extra fat. Cook to 160°F (71°C).'},
+  {id:'plant-ground',name:'plant-based ground',is:/plant/,c:'protein',kcal:220,p:17,note:'Cook to 165°F (74°C) or as the package says. It browns faster than meat.'},
+  {id:'tofu-crumble',name:'extra-firm tofu, crumbled',is:/tofu/,c:'protein',kcal:145,p:16,note:'Press it, crumble it and brown in oil for 8 to 10 minutes before the sauce goes in. It won’t hold together as patties or meatballs.'},
+  {id:'lentil-ground',name:'canned lentils, drained',is:/lentil/,c:'pantry',kcal:115,p:9,note:'Already cooked. Stir them in with the sauce and warm through for 5 minutes. They won’t hold together as patties or meatballs.'}]},
+ {id:'slow',test:/chuck|stew meat|(pork|lamb) shoulder|brisket/,options:[
+  {id:'chuck',name:'beef chuck roast',is:/chuck|stew meat|brisket/,c:'protein',kcal:180,p:19,note:'Cook it low and slow until it pulls apart, about 3 to 3 1/2 hours in a 300°F oven.'},
+  {id:'pork-shoulder',name:'boneless pork shoulder',is:/pork/,c:'protein',kcal:200,p:17,note:'Cook it low and slow until it pulls apart, about 3 hours in a 300°F oven.'},
+  {id:'lamb-shoulder',name:'boneless lamb shoulder',is:/lamb/,c:'protein',kcal:230,p:17,note:'Cook it low and slow until it pulls apart, about 3 hours in a 300°F oven.'},
+  {id:'slow-thighs',name:'boneless skinless chicken thighs',is:/chicken/,c:'protein',kcal:121,p:20,note:'Much quicker. Start checking at 1 hour in a 300°F oven; it is ready at 165°F (74°C) or above and when it shreds easily.'},
+  {id:'jackfruit',name:'canned young jackfruit, drained',is:/jackfruit/,c:'pantry',kcal:30,p:1,note:'Simmer in the sauce for 30 to 40 minutes, then shred. It has very little protein.'}]},
+ {id:'cooked-meat',test:/rotisserie|(cooked|roasted).*chicken|chicken.*\bcooked\b/,cup:140,options:[
+  {id:'rotisserie',name:'cooked rotisserie chicken',is:/chicken/,c:'protein',kcal:190,p:28},
+  {id:'cooked-turkey',name:'cooked turkey',is:/turkey/,c:'protein',kcal:160,p:29,note:'Use it the same way as the chicken.'},
+  {id:'cooked-shrimp',name:'cooked shrimp',is:/shrimp/,c:'protein',kcal:99,p:22,fridge:3,note:'Add at the end, just to warm through. Cooked shrimp keeps 3 days in the fridge.'},
+  {id:'tuna-can',name:'canned tuna, drained',is:/tuna/,c:'pantry',kcal:115,p:25,fridge:3,note:'Fold it in gently at the end. Keeps 3 days in the fridge.'},
+  {id:'baked-tofu',name:'baked tofu',is:/tofu/,c:'protein',kcal:170,p:17,note:'Cube it and add where the chicken goes in.'},
+  {id:'chickpeas-meat',name:'canned chickpeas, drained',is:/chickpea/,c:'pantry',kcal:140,p:7,note:'Rinse and add where the chicken goes in.'}]},
+ {id:'tinned-fish',test:/\btuna\b|canned salmon/,can:120,options:[
+  {id:'tuna',name:'canned tuna, drained',is:/tuna/,c:'pantry',kcal:115,p:25},
+  {id:'salmon-can',name:'canned salmon, drained',is:/salmon/,c:'pantry',kcal:150,p:22},
+  {id:'chicken-for-fish',name:'cooked shredded chicken',is:/chicken/,c:'protein',kcal:190,p:28},
+  {id:'chickpeas-fish',name:'canned chickpeas, drained',is:/chickpea/,c:'pantry',kcal:140,p:7,note:'Rinse, then mash roughly with a fork.'}]},
+ {id:'protein',test:/chicken|steak|sirloin|pork (tenderloin|chop)|lamb chop|turkey breast|shrimp|prawn|salmon|\bcod\b|trout|halibut|tilapia|tofu|paneer/,
+  each:[[/breast|chicken/,200],[/thigh/,115],[/chop/,180],[/shrimp|prawn/,14],[/salmon|cod|trout|fil/,170],[/tofu/,350],[/steak/,225]],options:[
+  {id:'chicken-breast',name:'boneless skinless chicken breast',is:/chicken breast|chicken tender|^(?!.*thigh).*chicken/,c:'protein',kcal:120,p:23,note:'Cook to 165°F (74°C). It dries out faster than thighs, so check it early.'},
+  {id:'chicken-thighs',name:'boneless skinless chicken thighs',is:/thigh/,c:'protein',kcal:121,p:20,note:'Cook to 165°F (74°C). Thighs stay juicy, and may need a few minutes more than breast.'},
+  {id:'turkey-breast',name:'boneless turkey breast',is:/turkey/,c:'protein',kcal:114,p:24,note:'Cut it the same size as the original. Cook to 165°F (74°C).'},
+  {id:'steak',name:'top sirloin steak',is:/steak|sirloin|beef/,c:'protein',kcal:160,p:22,note:'Sear it hot and fast to at least 145°F (63°C), rest 5 minutes and slice across the grain. Skip any long simmer or roast.'},
+  {id:'pork',name:'pork tenderloin',is:/pork/,c:'protein',kcal:120,p:21,note:'Cook to 160°F (71°C), then rest 5 minutes before slicing.'},
+  {id:'shrimp',name:'raw shrimp, peeled and deveined',is:/shrimp|prawn/,c:'protein',kcal:85,p:20,fridge:3,note:'Only 2 to 3 minutes a side, until pink and firm, so add it at the end. Keeps 3 days in the fridge.'},
+  {id:'salmon',name:'skinless salmon fillets',is:/salmon|trout/,c:'protein',kcal:200,p:20,fridge:3,note:'Roast at 400°F for 10 to 14 minutes, to 158°F (70°C). '+FISH_NOTE},
+  {id:'cod',name:'skinless cod fillets',is:/\bcod\b|halibut|tilapia/,c:'protein',kcal:82,p:18,fridge:3,note:'Roast at 400°F for 10 to 12 minutes, to 158°F (70°C). It flakes, so handle it gently. '+FISH_NOTE},
+  {id:'tofu',name:'extra-firm tofu',is:/tofu/,c:'protein',kcal:145,p:16,note:'Press for 15 minutes and cube. Roast at 425°F for 25 minutes or pan-fry until golden, then add the sauce.'},
+  {id:'chickpeas',name:'canned chickpeas, drained',is:/chickpea/,c:'pantry',kcal:140,p:7,note:'Already cooked. Rinse, then simmer in the sauce for 10 minutes or roast at 425°F for 20 minutes.'}]},
+ {id:'cooked-grain',test:/\bcooked\b.*\brice\b|\brice\b.*\bcooked$|ready-cooked rice|day-old rice/,cup:160,options:[
+  {id:'cooked-white',name:'cooked white rice',is:/^(?!.*brown).*rice/,c:'starch',kcal:130,p:2.7},
+  {id:'cooked-brown',name:'cooked brown rice',is:/brown/,c:'starch',kcal:123,p:2.7},
+  {id:'cooked-quinoa',name:'cooked quinoa',is:/quinoa/,c:'starch',kcal:120,p:4.4},
+  {id:'cooked-couscous',name:'cooked couscous',is:/couscous/,c:'starch',kcal:112,p:3.8},
+  {id:'cooked-farro',name:'cooked farro',is:/farro/,c:'starch',kcal:150,p:5.5},
+  {id:'cooked-cauli',name:'frozen cauliflower rice',is:/cauliflower/,c:'frozen',kcal:25,p:2,noFreeze:true,note:'Cook in a hot dry pan for 5 to 7 minutes until the water is gone.'}]},
+ {id:'grain',test:/\brice\b(?! (noodle|vermicelli|wine))|quinoa|couscous|bulgur|farro/,not:/cauliflower|noodle|vermicelli/,cup:185,options:[
+  {id:'white-rice',name:'white rice',is:/^(?!.*(brown|black)).*\brice\b/,c:'starch',kcal:360,p:7,cup:185,note:'1 1/2 cups of water to 1 cup of rice. Simmer covered 15 to 18 minutes, then rest 10.',water:true},
+  {id:'brown-rice',name:'brown rice',is:/brown|black/,c:'starch',kcal:362,p:7.5,cup:185,note:'2 cups of water to 1 cup of rice. Simmer covered 40 to 45 minutes, then rest 10, so start it first.',water:true},
+  {id:'quinoa',name:'quinoa',is:/quinoa/,c:'starch',kcal:368,p:14,cup:170,note:'Rinse it. 2 cups of water to 1 cup of quinoa. Simmer covered 15 minutes, then rest 5.',water:true},
+  {id:'couscous',name:'couscous',is:/couscous/,c:'starch',kcal:376,p:13,cup:175,note:'Pour 1 cup of boiling water over each cup of couscous, cover off the heat for 5 minutes and fluff.',water:true},
+  {id:'bulgur',name:'bulgur',is:/bulgur/,c:'starch',kcal:342,p:12,cup:150,note:'2 cups of water to 1 cup of bulgur. Simmer covered 12 to 15 minutes, then drain if needed.',water:true},
+  {id:'farro',name:'pearled farro',is:/farro/,c:'starch',kcal:340,p:13,cup:180,note:'Boil in plenty of water like pasta for 20 to 30 minutes until chewy, then drain.',water:true},
+  {id:'cauli-rice',name:'frozen cauliflower rice',is:/cauliflower/,c:'frozen',kcal:25,p:2,mr:2,vr:3,cup:113,noFreeze:true,note:'No water needed. Cook in a hot dry pan for 5 to 7 minutes and add it at the end. Far fewer carbs, and less filling.'}]},
+ {id:'noodle',test:/noodle|soba|ramen|udon|vermicelli/,not:/lasagna|cooked|udon/,options:[
+  {id:'rice-noodles',name:'dry rice noodles',is:/rice|vermicelli/,c:'starch',kcal:360,p:6,note:'Soak or boil as the package says, then rinse in cold water.'},
+  {id:'egg-noodles',name:'dry egg noodles',is:/egg|lo mein|ramen/,c:'starch',kcal:380,p:14,note:'Boil 3 to 6 minutes, as the package says.'},
+  {id:'soba',name:'dry soba noodles',is:/soba/,c:'starch',kcal:340,p:14,note:'Boil 4 to 6 minutes, then rinse well in cold water.'},
+  {id:'ww-spaghetti',name:'whole wheat spaghetti',is:/spaghetti/,c:'starch',kcal:350,p:14,note:'Boil until just tender, 8 to 10 minutes.'},
+  {id:'zoodles',name:'spiralized zucchini',is:/zucchini/,c:'veg',kcal:17,p:1.2,mr:2.5,noFreeze:true,note:'Toss in a hot pan for 1 to 2 minutes only. Far fewer carbs, and less filling.'}]},
+ {id:'pasta',test:/pasta|spaghetti|rigatoni|penne|orzo|fusilli|macaroni|linguine|fettuccine/,cup:100,options:[
+  {id:'pasta',name:'regular pasta',is:/^(?!.*(whole|chickpea|lentil|protein|gluten)).*(pasta|spaghetti|rigatoni|penne|fusilli|macaroni|linguine|fettuccine)/,c:'starch',kcal:360,p:13,note:'Boil until just tender, as the package says.'},
+  {id:'ww-pasta',name:'whole wheat pasta',is:/whole/,c:'starch',kcal:350,p:14,note:'Usually 1 to 2 minutes longer than white pasta.'},
+  {id:'chickpea-pasta',name:'chickpea pasta',is:/chickpea|protein/,c:'starch',kcal:340,p:20,note:'Cooks fast and foams up. Taste it 2 minutes before the package time and rinse it after draining.'},
+  {id:'gf-pasta',name:'gluten-free pasta',is:/gluten/,c:'starch',kcal:355,p:7,note:'Stir it often and pull it while still firm. It softens more in the fridge.'},
+  {id:'pasta-zucchini',name:'spiralized zucchini',is:/zucchini/,c:'veg',kcal:17,p:1.2,mr:2.5,vr:2.5,noFreeze:true,note:'Toss in a hot pan for 1 to 2 minutes only. Far fewer carbs, and less filling.'}]},
+ {id:'potato',test:/potato/,not:/shredded/,each:[[/sweet/,200],[/baby/,40],[/./,170]],cup:140,options:[
+  {id:'potatoes',name:'yellow potatoes',is:/^(?!.*sweet).*potato/,c:'starch',kcal:77,p:2,note:'Cut the same size. They take about 5 minutes longer to roast than sweet potato.'},
+  {id:'sweet-potatoes',name:'sweet potatoes',is:/sweet/,c:'veg',kcal:86,p:1.6,note:'Cut the same size. They cook about 5 minutes faster and brown sooner.'},
+  {id:'squash',name:'butternut squash, cubed',is:/squash/,c:'veg',kcal:45,p:1,note:'Peel and cube. Roasts in 20 to 25 minutes at 425°F.'},
+  {id:'cauli-potato',name:'cauliflower florets',is:/cauliflower/,c:'veg',kcal:25,p:1.9,noFreeze:true,note:'Roasts in 20 to 25 minutes at 425°F. For a mash, steam and drain it very well.'}]},
+ {id:'beans',test:/chickpea|(black|pinto|white|kidney|butter|cannellini|navy) beans|canned.*lentils/,count:true,cup:170,options:[
+  {id:'b-black',name:'canned black beans',is:/black/,c:'pantry',kcal:115,p:7.5,cup:170},
+  {id:'b-chickpeas',name:'canned chickpeas',is:/chickpea/,c:'pantry',kcal:140,p:7.5,cup:165},
+  {id:'b-white',name:'canned white beans',is:/white|butter|cannellini|navy/,c:'pantry',kcal:115,p:7.5,cup:175},
+  {id:'b-pinto',name:'canned pinto beans',is:/pinto|kidney/,c:'pantry',kcal:115,p:7,cup:170},
+  {id:'b-lentils',name:'canned lentils',is:/lentil/,c:'pantry',kcal:115,p:9,cup:190,note:'Softer than beans, so stir them in near the end.'}]},
+ {id:'tortilla',test:/tortilla|\bwraps?\b/,count:true,options:[
+  {id:'t-flour',name:'flour tortillas',is:/^(?!.*(corn|carb)).*(tortilla|wrap)/,c:'starch',kcal:300,p:8,each:45},
+  {id:'t-corn',name:'small corn tortillas',is:/corn/,c:'starch',kcal:220,p:5.7,each:25,cr:2,note:'Smaller, so use two for each one. Warm them first or they crack.'},
+  {id:'t-protein',name:'low carb high-protein tortillas',is:/carb/,c:'starch',kcal:170,p:13,each:45},
+  {id:'t-lettuce',name:'large butter lettuce leaves',is:/lettuce/,c:'veg',kcal:13,p:1.3,each:15,noFreeze:true,note:'Fill them just before eating. Not for baking, toasting or freezing.'}]},
+ {id:'flatbread',test:/\bpitas?\b|naan|flatbread/,count:true,options:[
+  {id:'f-pita',name:'whole wheat pitas',is:/pita/,c:'starch',kcal:265,p:10,each:60},
+  {id:'f-naan',name:'naan',is:/naan/,c:'starch',kcal:290,p:9,each:90,dairy:true},
+  {id:'f-gf',name:'gluten-free flatbreads',is:/gluten/,c:'starch',each:70},
+  {id:'f-lettuce',name:'large butter lettuce leaves',is:/lettuce/,c:'veg',kcal:13,p:1.3,each:15,cr:2,noFreeze:true,note:'Use as wraps, filled just before eating.'}]},
+ {id:'bread',test:/\bbuns?\b|\bbread\b|sourdough/,not:/flour|discard/,count:true,options:[
+  {id:'br-ww',name:'whole wheat bread',bun:'whole wheat buns',is:/whole/,c:'starch'},
+  {id:'br-gf',name:'gluten-free bread',bun:'gluten-free buns',is:/gluten/,c:'starch',note:'Toast it first so it holds together.'},
+  {id:'br-low',name:'low calorie bread',bun:'low calorie buns',is:/low cal/,c:'starch'},
+  {id:'br-lettuce',name:'large butter lettuce leaves',bunOnly:true,is:/lettuce/,c:'veg',noFreeze:true,note:'Use as a wrap, filled just before eating.'}]},
+ {id:'cream',test:/coconut milk|(heavy|whipping) cream|half and half|evaporated milk/,can:400,cup:240,ml:true,options:[
+  {id:'coconut-milk',name:'canned coconut milk',is:/coconut/,c:'pantry',kcal:200,p:2,cup:240,note:'Tastes lightly of coconut. To whip it, chill the can overnight and use only the thick part.'},
+  {id:'heavy-cream',name:'heavy cream',is:/heavy|whipping/,c:'dairy',kcal:340,p:2,cup:240,dairy:true,note:'Richer. Keep it below a hard boil.'},
+  {id:'evaporated',name:'evaporated milk',is:/evaporated/,c:'dairy',kcal:135,p:7,cup:250,dairy:true,note:'Good in sauces and soups, with less fat. It won’t whip like cream.'},
+  {id:'oat-cream',name:'oat cooking cream',is:/oat/,c:'dairy',kcal:150,p:1,cup:240,note:'Dairy-free for sauces and soups. It won’t whip.'}]},
+ {id:'milk',test:/\bmilk\b/,not:/condensed|water|buttermilk|cheese|protein/,cup:240,options:[
+  {id:'m-dairy',name:'2% milk',is:/^(?!.*(almond|soy|oat|coconut|lactose)).*milk/,c:'dairy',kcal:50,p:3.4,cup:240,dairy:true},
+  {id:'m-lactose',name:'lactose-free milk',is:/lactose/,c:'dairy',kcal:50,p:3.4,cup:240,dairy:true},
+  {id:'m-soy',name:'unsweetened soy milk',is:/soy/,c:'pantry',kcal:35,p:3.3,cup:240,note:'Has the most protein of the plant milks.'},
+  {id:'m-oat',name:'unsweetened oat milk',is:/\boat/,c:'pantry',kcal:45,p:1,cup:240,note:'The creamiest plant milk.'},
+  {id:'m-almond',name:'unsweetened almond milk',is:/almond/,c:'pantry',kcal:15,p:0.5,cup:240}]},
+ {id:'yogurt',test:/yog(h)?urt|sour cream/,not:/butter/,cup:240,options:[
+  {id:'y-greek',name:'plain Greek yogurt',is:/gree?k|^(?!.*(vegan|plant|sour|dairy-free)).*yog/,c:'dairy',kcal:73,p:10,cup:240,dairy:true,note:'Stir it in off the heat so it doesn’t split.'},
+  {id:'y-sour',name:'sour cream',is:/sour/,c:'dairy',kcal:200,p:2.5,cup:230,dairy:true},
+  {id:'y-free',name:'dairy-free plain yogurt',is:/vegan|plant|dairy-free/,c:'dairy',kcal:70,p:3,cup:240,note:'Pick an unsweetened one. It has much less protein than Greek yogurt.'},
+  {id:'y-cottage',name:'cottage cheese, blended smooth',is:/cottage/,c:'dairy',kcal:85,p:11,cup:225,dairy:true,note:'Blend until smooth first. It is saltier than yogurt.'},
+  {id:'y-tofu',name:'silken tofu, blended smooth',is:/tofu/,c:'protein',kcal:55,p:5,cup:240,note:'Blend until smooth with a squeeze of lemon.'}]},
+ {id:'butter',test:/butter/,not:/peanut|almond|\bnut|seed|beans|lettuce|buttermilk|parsley|butternut/,cup:227,each:[[/stick/,113]],options:[
+  {id:'bu-butter',name:'butter',is:/^(?!.*vegan).*butter/,c:'dairy',kcal:717,p:0.9,cup:227,dairy:true},
+  {id:'bu-vegan',name:'vegan butter',is:/vegan/,c:'dairy',kcal:700,p:0,cup:227,note:'Works one for one, baking included.'},
+  {id:'bu-olive',name:'olive oil',is:/olive/,c:'pantry',kcal:884,p:0,cup:216,mr:.8,vr:.75,note:'Use about three quarters as much. Fine for cooking and melted butter, not for butter that is creamed or kept cold for baking.'},
+  {id:'bu-coconut',name:'coconut oil',is:/coconut/,c:'pantry',kcal:890,p:0,cup:216,mr:.8,vr:.8,note:'Sets firm when cold, so it suits baking. Use a little less than the butter.'}]},
+ {id:'cream-cheese',test:/cream ?cheese|philadelphia/,cup:232,options:[
+  {id:'cc-full',name:'cream cheese',is:/^(?!.*(light|low|reduced|dairy-free)).*cream ?cheese/,c:'dairy',kcal:340,p:6,cup:232,dairy:true},
+  {id:'cc-light',name:'light cream cheese',is:/light|low|reduced/,c:'dairy',kcal:200,p:8,cup:232,dairy:true,note:'Softer, so chill frostings before you spread them.'},
+  {id:'cc-free',name:'dairy-free cream cheese',is:/dairy-free/,c:'dairy',kcal:260,p:3,cup:232,note:'Softer once warm. Chill frostings before you spread them.'}]},
+ {id:'cottage',test:/cottage cheese|ricotta/,cup:225,options:[
+  {id:'co-cottage',name:'cottage cheese',is:/cottage/,c:'dairy',kcal:85,p:11,cup:225,dairy:true},
+  {id:'co-ricotta',name:'ricotta',is:/ricotta/,c:'dairy',kcal:150,p:11,cup:246,dairy:true,note:'Milder and less salty, so taste for salt.'},
+  {id:'co-tofu',name:'firm tofu, blended',is:/tofu/,c:'protein',kcal:120,p:13,cup:240,note:'Blend with a squeeze of lemon and a pinch of salt.'}]},
+ {id:'parmesan',test:/parm\b|parmesan|parmesean|parmigiano/,cup:100,options:[
+  {id:'pa-parm',name:'parmesan',is:/parm/,c:'dairy',kcal:420,p:36,cup:100,dairy:true},
+  {id:'pa-nooch',name:'nutritional yeast',is:/yeast/,c:'baking',kcal:380,p:50,cup:60,mr:.5,vr:.5,note:'Savoury and dairy-free, but it won’t melt or crisp.'},
+  {id:'pa-free',name:'dairy-free parmesan',is:/dairy-free/,c:'dairy',cup:100}]},
+ {id:'crumbly',test:/feta|goat cheese|cotija/,cup:150,options:[
+  {id:'cr-feta',name:'feta',is:/^(?!.*vegan).*feta/,c:'dairy',kcal:265,p:14,cup:150,dairy:true},
+  {id:'cr-goat',name:'soft goat cheese',is:/goat/,c:'dairy',kcal:290,p:18,cup:150,dairy:true},
+  {id:'cr-free',name:'dairy-free feta',is:/vegan/,c:'dairy',cup:150},
+  {id:'cr-olive',name:'chopped kalamata olives',is:/olive/,c:'pantry',kcal:115,p:0.8,cup:135,mr:.5,vr:.5,note:'For the salty bite without the cheese.'}]},
+ {id:'cheese',test:/cheddar|mozzarella|monterey|provolone|gruy|havarti|cheese|kraft single/,not:/laughing|stick|jar/,count:true,cup:113,options:[
+  {id:'ch-cheddar',name:'cheddar',is:/^(?!.*(light|low|reduced|no fat|fat-free)).*cheddar/,c:'dairy',kcal:400,p:24,cup:113,each:21,dairy:true},
+  {id:'ch-mozz',name:'part skim mozzarella',is:/mozzarella/,c:'dairy',kcal:280,p:24,cup:113,each:21,dairy:true,note:'Milder and stretchier, with fewer calories than cheddar.'},
+  {id:'ch-light',name:'reduced fat cheddar',is:/(light|low|reduced|no fat|fat-free).*(cheddar|cheese)/,c:'dairy',kcal:280,p:27,cup:113,each:21,dairy:true},
+  {id:'ch-free',name:'dairy-free cheese',is:/vegan|dairy-free/,c:'dairy',kcal:280,p:1,cup:113,each:20,note:'Melts more slowly. Cover the pan to help it along. It has very little protein.'}]},
+ {id:'nut-butter',test:/(peanut|almond|cashew|nut) butter/,cup:256,options:[
+  {id:'nb-peanut',name:'natural peanut butter',is:/peanut/,c:'pantry',kcal:590,p:25,cup:256},
+  {id:'nb-almond',name:'almond butter',is:/almond/,c:'pantry',kcal:614,p:21,cup:256},
+  {id:'nb-seed',name:'sunflower seed butter',is:/sunflower/,c:'pantry',kcal:617,p:17,cup:256,note:'Nut-free. With baking soda it can turn baking green, which is harmless.'},
+  {id:'nb-tahini',name:'tahini',is:/tahini/,c:'pantry',kcal:595,p:17,cup:240,note:'Nut-free and a little bitter. Add a touch more sweetener.'}]},
+ {id:'nuts',test:/peanuts|almonds|walnut|pecan|cashew|pistachio|hazelnut|pine nuts/,cup:130,options:[
+  {id:'n-pumpkin',name:'pumpkin seeds',is:/pumpkin/,c:'pantry',kcal:560,p:30,cup:130,note:'Nut-free, with plenty of crunch.'},
+  {id:'n-sunflower',name:'sunflower seeds',is:/sunflower/,c:'pantry',kcal:584,p:21,cup:135,note:'Nut-free.'},
+  {id:'n-almonds',name:'almonds',is:/almond/,c:'pantry',kcal:600,p:21,cup:130},
+  {id:'n-walnuts',name:'walnuts',is:/walnut/,c:'pantry',kcal:654,p:15,cup:110}]},
+ {id:'sweet',test:/honey|maple syrup|agave/,not:/honey mustard|crisp|sugar free|\bsf\b/,cup:330,options:[
+  {id:'sw-honey',name:'honey',is:/honey/,c:'pantry',kcal:304,p:0.3,cup:340},
+  {id:'sw-maple',name:'maple syrup',is:/maple/,c:'pantry',kcal:260,p:0,cup:320,note:'Thinner than honey, so simmer a glaze a minute longer.'},
+  {id:'sw-agave',name:'agave syrup',is:/agave/,c:'pantry',kcal:310,p:0,cup:330,mr:.8,vr:.75,note:'Sweeter, so use about three quarters as much.'}]},
+ {id:'veg',test:/broccoli|cauliflower|asparagus|green beans|brussels|zucchini|snap peas|bok choy|bell peppers?/,not:/riced|\bmix\b/,each:[[/cauliflower/,600],[/zucchini/,200],[/pepper/,150],[/broccoli/,300]],cup:100,options:[
+  {id:'v-broccoli',name:'broccoli florets',is:/broccoli/,c:'veg',kcal:34,p:2.8,cup:90,note:'Roasts in 18 to 20 minutes at 425°F, or steams in 4 to 5.'},
+  {id:'v-cauli',name:'cauliflower florets',is:/cauliflower/,c:'veg',kcal:25,p:1.9,cup:105,note:'Roasts in 20 to 25 minutes at 425°F, or steams in 6 to 8.'},
+  {id:'v-beans',name:'green beans',is:/green beans/,c:'veg',kcal:31,p:1.8,cup:110,note:'Roasts in 12 to 15 minutes at 425°F, or steams in 4 to 5.'},
+  {id:'v-asparagus',name:'asparagus',is:/asparagus/,c:'veg',kcal:20,p:2.2,cup:130,note:'Roasts in 8 to 12 minutes at 425°F. Add it late so it stays crisp.'},
+  {id:'v-peppers',name:'sliced bell peppers',is:/pepper/,c:'veg',kcal:26,p:1,cup:110,note:'Roasts in 15 to 20 minutes at 425°F.'},
+  {id:'v-zucchini',name:'zucchini',is:/zucchini/,c:'veg',kcal:17,p:1.2,cup:120,noFreeze:true,note:'Cooks quickly and lets out water. Give it space and high heat, 10 to 12 minutes at 425°F.'}]},
+ {id:'greens',test:/spinach|kale|arugula|chard/,cup:35,options:[
+  {id:'g-spinach',name:'baby spinach',is:/spinach/,c:'veg',kcal:23,p:2.9,cup:30,note:'Wilts in under a minute, so add it last.'},
+  {id:'g-kale',name:'chopped kale',is:/kale/,c:'veg',kcal:35,p:2.9,cup:40,note:'Cut out the stems. It needs 4 to 5 minutes more than spinach.'},
+  {id:'g-chard',name:'chopped Swiss chard greens',is:/chard/,c:'veg',kcal:19,p:1.8,cup:36,note:'Cooks in 2 to 3 minutes.'}]},
+ {id:'flour',test:/^(all[- ]purpose |ap |plain |gf )?flour$/,options:[
+  {id:'fl-plain',name:'all-purpose flour',is:/^(?!gf).*flour/,c:'baking'},
+  {id:'fl-gf',name:'gluten-free 1-to-1 flour blend',is:/gf|gluten/,c:'baking',note:'Good for pancakes, muffins, cookies and thickening. It won’t work in a yeast dough.'}]}
+];
+// Soy sauce is caught before the general "sauce" rule above.
+const SOY_GROUP={id:'soy',options:[
+  {id:'soy-low',name:'low sodium soy sauce',is:/soy sauce/,c:'pantry'},
+  {id:'soy-tamari',name:'low sodium tamari',is:/tamari/,c:'pantry',note:'Usually gluten-free. Check the label.'},
+  {id:'soy-aminos',name:'coconut aminos',is:/aminos/,c:'pantry',note:'Soy-free, sweeter and much less salty. Taste for salt at the end.'}]};
+const SWAP_OPTIONS=Object.fromEntries([...SWAP_GROUPS,SOY_GROUP].flatMap(g=>(g.options||[]).map(o=>[o.id,o])));
+const swapName=n=>String(n||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/^[^a-z0-9]+/,'').replace(/\s+/g,' ').trim();
+const swapCache=new Map();
+function swapGroup(n,q=''){
+  const key=n+'|'+(/whole/.test(q||'')?'whole':'');
+  if(!swapCache.has(key)){
+    const full=swapName(n),s=full.replace(/,.*$/,'').trim();
+    let g=null;
+    if(/soy sauce|\btamari\b|aminos/.test(s))g=SOY_GROUP;
+    else if(key.endsWith('whole'))g=null;
+    else g=SWAP_GROUPS.find(x=>(x.test.test(s)||(x.id==='cooked-meat'||x.id==='cooked-grain')&&x.test.test(full))&&!(x.not&&x.not.test(s)))||null;
+    swapCache.set(key,g?.options?g:null);
+  }
+  return swapCache.get(key);
+}
+function swappable(i){return !/^(hot |cold |warm |boiling |lukewarm )?(water|ice|ice cubes)\b/.test(swapName(i.n));}
+function swapIs(g,n){const s=swapName(n);return g.options.find(o=>o.is.test(s))||null;}
+function swapLabel(o,n){return o.bun&&/\bbuns?\b/i.test(n)?o.bun:o.name;}
+function swapChoices(x,i){
+  const g=swapGroup(i.n,i.q);if(!g)return [];
+  const now=swapIs(g,i.n),free=(x.tags||[]).includes('dairyfree');
+  return g.options.filter(o=>o!==now&&!(free&&o.dairy)&&!(o.bunOnly&&!/\bbuns?\b/i.test(i.n)));
+}
+// The amount to use, plus the weight before and after when both are known.
+function swapAmount(i,o){
+  const g=swapGroup(i.n,i.q),p=parseQty(i.q),s=swapName(i.n),from=g&&swapIs(g,i.n);
+  if(!g)return {q:i.q};
+  const mr=o.mr||1,vr=o.vr||1,cr=o.cr||1;
+  const each=/^\d+ oz /.test(s)?parseFloat(s)*MASS.oz:Array.isArray(g.each)?g.each.find(([rx])=>rx.test(s+' '+(p?p.key:'')))?.[1]:g.each;
+  const grams=n=>{const now=Math.max(5,Math.round(n/25)*25);return now>=1000?fmtMetric(now/1000)+' kg':now+' g';};
+  if(!p){
+    const few=!g.count&&each&&/^(\d+)\s*[-–]\s*(\d+)$/.exec((i.q||'').trim());
+    if(few)return {q:grams((+few[1]+ +few[2])/2*each*mr)};
+    const u=/\b(cups?|tbsp|tsp|ml|tablespoons?|teaspoons?)\b/i.test(i.q||'')?vr:/\b(g|kg|lbs?|oz|pounds?|ounces?)\b/i.test(i.q||'')?mr:cr;
+    return {q:u===1?i.q:scaleQty(i.q,u)};
+  }
+  const u=p.key,cup=from?.cup||g.cup;
+  if(MASS[u]){const old=p.n*MASS[u];return {q:scaleQty(i.q,mr),old,now:old*mr};}
+  const vol=VOL[u]||VOL[u.replace(/^(tablespoon|teaspoon|cup).*$/,'$1')];
+  if(vol){const cups=p.n*vol/236.6;return {q:vr!==1&&/^cup/.test(u)&&cups*vr<.5?fmtNum(Math.round(cups*vr*32)/2)+' tbsp':scaleQty(i.q,vr).replace(/^(?!1 cup)(\d+(?: \d+\/\d+)?) cup$/,'$1 cups'),old:cup?cups*cup:null,now:o.cup||cup?cups*vr*(o.cup||cup):null};}
+  if(g.count){const a=from?.each,b=o.each;return {q:scaleQty(i.q,cr),old:a?p.n*a:null,now:b?p.n*cr*b:null};}
+  if(/^can\b/.test(u)||/^can\b/.test(s)){
+    if(!g.can)return {q:i.q};
+    const old=p.n*g.can;return {q:fmtMetric(old*(g.ml?vr:mr))+(g.ml?' ml':' g'),old,now:old*mr};
+  }
+  if(!each)return {q:i.q};
+  const old=p.n*each;return {q:grams(old*mr),old,now:old*mr};
+}
+function swapFor(x,i){
+  const s=state.swaps?.[x.id]?.[i.n];if(!s)return null;
+  if(typeof s.own==='string'&&s.own)return {own:true,name:s.own,q:i.q,c:i.c};
+  const o=swapChoices(x,i).find(y=>y.id===s.to);if(!o)return null;
+  return {o,name:swapLabel(o,i.n),c:o.c,...swapAmount(i,o)};
+}
+function hasSwaps(x){return !!state.swaps?.[x.id]&&x.ingredients.some(i=>swapFor(x,i));}
+function ingredientsOf(x){
+  if(!state.swaps?.[x.id])return x.ingredients;
+  return x.ingredients.map(i=>{const s=swapFor(x,i);return s?{...i,n:s.name,q:s.q,c:s.c,raw:undefined,was:i.n,swap:s}:i;});
+}
+function per100(i){
+  const g=swapGroup(i.n,i.q),o=g&&swapIs(g,i.n);
+  if(/^(butter|sweet|yogurt)$/.test(g?.id)&&o?.id!=='y-greek'&&/light|\blow\b|reduced|free|0 cal/.test(swapName(i.n)))return null;
+  if(o&&o.kcal!=null)return [o.kcal,o.p];
+  const hit=NUTRI.find(([rx])=>rx.test(swapName(i.n)));return hit?hit[1]:null;
+}
+// Change per serving, or null when a weight or a food value is not known.
+function swapDelta(x,i,o){
+  const a=swapAmount(i,o),was=per100(i);if(!was||o.kcal==null||!a.old||!a.now)return null;
+  const s=yieldOf(x);return {cal:(a.now*o.kcal-a.old*was[0])/100/s,protein:(a.now*o.p-a.old*was[1])/100/s};
+}
+function macrosOf(x){
+  const out={protein:x.protein,cal:x.cal,changed:false,unknown:false};
+  if(!state.swaps?.[x.id])return out;
+  for(const i of x.ingredients){
+    const s=swapFor(x,i);if(!s)continue;
+    const d=s.o&&swapDelta(x,i,s.o);if(!d){out.unknown=true;continue;}
+    out.changed=true;
+    if(Number.isFinite(out.protein))out.protein=Math.max(0,out.protein+d.protein);
+    if(Number.isFinite(out.cal))out.cal=Math.max(0,out.cal+d.cal);
+  }
+  if(out.changed){if(Number.isFinite(out.protein))out.protein=Math.round(out.protein);if(Number.isFinite(out.cal))out.cal=Math.round(out.cal/10)*10;}
+  return out;
+}
+// A swapped part can shorten how long a prep component keeps.
+function keepsOf(c){
+  const x=BY_ID[c.id];if(!x||!state.swaps?.[c.id])return c.keeps;
+  const k={...c.keeps};
+  for(const i of x.ingredients){const o=swapFor(x,i)?.o;if(!o)continue;if(o.fridge)k.fridge=Math.min(k.fridge,o.fridge);if(o.noFreeze){k.freeze=false;k.freezeAll=false;}}
+  return k;
+}
+function setSwap(id,name,choice){
+  const swaps={...(state.swaps||{})},mine={...(swaps[id]||{})};
+  if(choice)mine[name]=choice;else delete mine[name];
+  if(Object.keys(mine).length)swaps[id]=mine;else delete swaps[id];
+  return setState({swaps});
+}
+const SWAP_PLAIN=/^(boneless|skinless|ground|lean|extra|extra-lean|extra-firm|firm|raw|cooked|dry|dried|drained|canned|white|brown|plain|greek|unsalted|salted|light|medium|large|small|baby|fresh|frozen|reduced|part|skim|sodium|style|with|your|choice|optional|percent|natural|creamy|heavy|sliced|free|uncooked|long|grain|short|top|whole|unsweetened|handful|melted|softened|whipping|purpose|all-purpose)$/;
+function swapWords(n){return swapName(n).replace(/,.*$/,'').split(/[^a-zà-ÿ-]+/).filter(w=>w.length>2&&!SWAP_PLAIN.test(w)).map(w=>w.replace(/(oes|s)$/,m=>m==='oes'?'o':''));}
+function swapsIn(x,text){const t=text.toLowerCase();return ingredientsOf(x).filter(i=>i.swap&&swapWords(i.was).some(w=>new RegExp('\\b'+w).test(t)));}
+function shortWas(n){return lowerFirst(niceName(String(n).replace(/\([^)]*\)/g,' ').replace(/,.*$/,'')));}
+function lowerFirst(s){return s.charAt(0).toLowerCase()+s.slice(1);}
+function swapNotes(x,timer=false){
+  const list=ingredientsOf(x).filter(i=>i.swap);if(!list.length)return '';
+  return '<div class="swap-notes">'+list.map(i=>'<div class="callout">'+ICON.swap+'<span><b>'+esc(cap(i.n))+'</b> instead of '+esc(shortWas(i.was))+'. '+esc(i.swap.o?.note||(i.swap.own?'Adjust the cooking time to suit.':'Cook it the same way.')+(i.swap.o?.water?' Use this much water for it, not the amount in the recipe.':''))+'</span></div>').join('')+(timer?'<p class="fine">The steps and timers still follow the original ingredient.</p>':'')+'</div>';
+}
 
 /* ---------- planning ---------- */
 function newId(p){return p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
@@ -4526,7 +4850,7 @@ function sessionSchedule(se){return scheduleComponents(sessionComponents(se));}
 function mealNutrition(m,se){
   const comps=m.uses.map(id=>PREP_BY_ID[id]).filter(Boolean),h=se?.hearty&&!m.addon?1.3:1;
   if(m.slot==='dinner')return null;
-  return {cal:Math.round(comps.reduce((s,c)=>s+c.cal,0)*h/10)*10,protein:Math.round(comps.reduce((s,c)=>s+c.protein,0)*h)};
+  return {cal:Math.round(comps.reduce((s,c)=>s+macrosOf(BY_ID[c.id]).cal,0)*h/10)*10,protein:Math.round(comps.reduce((s,c)=>s+macrosOf(BY_ID[c.id]).protein,0)*h)};
 }
 function planSummary(plan,se){
   const s=se||{plan:plan.id,date:nextSunday(),people:household(),lunches:true,dinners:true};
@@ -4535,7 +4859,7 @@ function planSummary(plan,se){
 }
 // A portion can stay in the fridge as long as every part of it keeps; otherwise it is frozen.
 function storageFor(se,m){
-  const comps=m.uses.map(id=>PREP_BY_ID[id]);
+  const comps=m.uses.map(id=>({...PREP_BY_ID[id],keeps:keepsOf(PREP_BY_ID[id])}));
   if(comps.some(c=>c.keeps.freezeAll))return {where:'freezer',note:'Kept frozen. Reheat straight from the freezer.'};
   const short=comps.filter(c=>c.keeps.fridge<m.day);
   if(!short.length)return {where:'fridge',note:'In the fridge.'};
@@ -4573,10 +4897,10 @@ function shopSources(){
 }
 function shopItems(){
   const {cooks,sessions}=shopSources(),lines=[];
-  for(const c of cooks){const f=c.slot.s/yieldOf(c.recipe);for(const i of c.recipe.ingredients)if(!i.prepared)lines.push({n:i.n,q:i.fixedBatch?i.q:i.q,c:i.c,factor:i.fixedBatch?1:f,from:titleOf(c.recipe)});}
+  for(const c of cooks){const f=c.slot.s/yieldOf(c.recipe);for(const i of ingredientsOf(c.recipe))if(!i.prepared)lines.push({n:i.n,q:i.fixedBatch?i.q:i.q,c:i.c,factor:i.fixedBatch?1:f,from:titleOf(c.recipe)});}
   for(const se of sessions){
     const plan=PLAN_BY_ID[se.plan];
-    for(const comp of sessionComponents(se)){const f=compFactor(se,comp);for(const [q,n,c] of comp.ingredients)lines.push({n,q,c,factor:f,from:plan.name});}
+    for(const comp of sessionComponents(se)){const f=compFactor(se,comp);for(const {q,n,c} of ingredientsOf(BY_ID[comp.id]))lines.push({n,q,c,factor:f,from:plan.name});}
     const seen=new Set();
     for(const m of sessionMeals(se))if(m.extras&&!seen.has(m.key+m.day)){seen.add(m.key+m.day);for(const [q,n,c] of m.extras)lines.push({n,q,c,factor:(se.people||2)/2,from:m.name});}
   }
@@ -4610,6 +4934,7 @@ const ICON={
  close:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.3-9.2C1.5 7.6 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.5 3.1 4.3 6.3C19.5 15.4 12 20 12 20z"/></svg>',
  plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+ swap:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h14M14.5 5L18 8.5 14.5 12M20 15.5H6M9.5 12L6 15.5 9.5 19"/></svg>',
  chev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
  left:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
  search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
@@ -4630,9 +4955,11 @@ function thumb(l,size=''){
 }
 function metaLine(l){
   const bits=[];if(l.time)bits.push(minutes(l.time));
-  if(Number.isFinite(l.x.protein)&&l.x.protein>0)bits.push(l.x.protein+' g protein');
+  const pr=macrosOf(l.x).protein;
+  if(Number.isFinite(pr)&&pr>0)bits.push(pr+' g protein');
   else if(l.x.servings&&l.x.portionUnit!=='batch')bits.push(plural(yieldOf(l.x),'serving'));
-  if(l.x.prep)bits.push(l.x.prep.keeps.freezeAll?'freezes 3 months':'keeps '+l.x.prep.keeps.fridge+' days');
+  if(l.x.prep){const k=keepsOf(l.x.prep);bits.push(k.freezeAll?'freezes 3 months':'keeps '+k.fridge+' days');}
+  if(hasSwaps(l.x))bits.push('with swaps');
   return bits.join(' · ');
 }
 function recipeRow(l){
@@ -4858,15 +5185,16 @@ function closeSheet(){ui.stack=[];const d=sheet();if(d.open)d.close();ui.cook={}
 function backSheet(){ui.stack.pop();if(!ui.stack.length)return closeSheet();drawSheet();}
 function drawSheet(){
   const top=ui.stack.at(-1);if(!top)return;
-  const render={recipe:sheetRecipe,add:sheetAdd,slot:sheetSlot,plan:sheetPlan,settings:sheetSettings}[top.type];
+  const render={recipe:sheetRecipe,add:sheetAdd,slot:sheetSlot,plan:sheetPlan,swap:sheetSwap,settings:sheetSettings}[top.type];
   const body=render(top.args);
   const bodyEl=sheet().querySelector('.sheet-body');
   bodyEl.innerHTML='<div class="sheet-bar">'+(ui.stack.length>1?'<button class="icon-btn" data-act="sheet-back" aria-label="Back">'+ICON.back+'</button>':'<span></span>')+'<span class="sheet-grab" aria-hidden="true"></span><button class="icon-btn" data-act="sheet-close" aria-label="Close">'+ICON.close+'</button></div>'+body;
   for(const chip of bodyEl.querySelectorAll('.day-picker .day-chip.on')){const row=chip.parentElement;row.scrollLeft=Math.max(0,chip.offsetLeft-row.clientWidth/2+chip.offsetWidth/2);}
 }
+function servesOf(x){const base=yieldOf(x);return ui.cook[x.id]?.serves||(x.prep?base:Math.min(base,household()*2));}
 function sheetRecipe({id,date,meal}){
   const l=lib(id);if(!l)return emptyState('Recipe not found','It may have been removed.');
-  const x=l.x,base=yieldOf(x),people=ui.cook[id]?.serves||(x.prep?base:Math.min(base,household()*2)),factor=people/base,view=ui.cook[id]?.view||'ingredients';
+  const x=l.x,base=yieldOf(x),people=servesOf(x),factor=people/base,macros=macrosOf(x),view=ui.cook[id]?.view||'ingredients';
   const photo=photoOf(x),src=SOURCES[l.src],note=kitchenNotes[id];
   let h='<article class="recipe">';
   h+=photo?'<div class="recipe-photo"><img src="'+photo+'" alt=""></div>':'<div class="recipe-tile" style="--h:'+(x.prep?28:hashHue(id))+'">'+(MEAL_ICON[x.prep?'prep':x.meal]||MEAL_ICON.dinner)+'</div>';
@@ -4875,27 +5203,33 @@ function sheetRecipe({id,date,meal}){
   const facts=[];
   if(l.time)facts.push(['Time',minutes(l.time)]);
   facts.push([x.portionUnit==='batch'?'Makes':'Serves',x.yieldLabel&&x.portionUnit==='batch'?String(base)+' portions':String(base)]);
-  if(x.protein)facts.push(['Protein',x.protein+' g']);
-  if(x.cal)facts.push(['Calories',String(x.cal)]);
-  if(x.prep)facts.push(['Keeps',x.prep.keeps.freezeAll?'3 months frozen':x.prep.keeps.fridge+' days']);
+  if(x.protein)facts.push(['Protein',macros.protein+' g']);
+  if(x.cal)facts.push(['Calories',String(macros.cal)]);
+  const keeps=x.prep&&keepsOf(x.prep);
+  if(x.prep)facts.push(['Keeps',keeps.freezeAll?'3 months frozen':keeps.fridge+' days']);
   h+='<dl class="facts">'+facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>';
-  if(facts.some(f=>f[0]==='Protein'))h+='<p class="fine">Nutrition is per serving'+(x.prep||x.estimated?', estimated from the ingredients':'')+'.</p>';
+  if(facts.some(f=>f[0]==='Protein'))h+='<p class="fine">Nutrition is per serving'+(macros.changed?', estimated with your swaps':x.prep||x.estimated?', estimated from the ingredients':'')+'.'+(macros.unknown?' '+(macros.changed?'Some':'Your')+' swaps are not counted.':'')+'</p>';
   const pickLabel=ui.pick?'Add to '+slotPhrase(ui.pick.date,ui.pick.meal):'Add to week';
   h+='<div class="sheet-actions"><button class="btn primary" data-act="add" data-id="'+esc(id)+'">'+ICON.plus+esc(pickLabel)+'</button><button class="icon-btn heart'+(fav(id)?' on':'')+'" data-act="fav" data-id="'+esc(id)+'" aria-pressed="'+fav(id)+'" aria-label="'+(fav(id)?'Saved':'Save recipe')+'">'+ICON.heart+'</button></div>';
   h+='<div class="seg" role="tablist" aria-label="Recipe">'+[['ingredients','Ingredients'],['method','Method']].concat(x.prep||note?[['notes',x.prep?'Storage':'Leftovers']]:[]).map(([k,v])=>'<button role="tab" aria-selected="'+(view===k)+'" data-act="cook-view" data-id="'+esc(id)+'" data-view="'+k+'">'+v+'</button>').join('')+'</div>';
   if(view==='ingredients'){
-    h+='<div class="stepper-row"><span>'+(x.portionUnit==='batch'?'Portions':'Servings')+'</span><div class="stepper"><button class="icon-btn" data-act="serves" data-id="'+esc(id)+'" data-d="-1" aria-label="Fewer"'+(people<=1?' disabled':'')+'>−</button><output aria-live="polite">'+people+'</output><button class="icon-btn" data-act="serves" data-id="'+esc(id)+'" data-d="1" aria-label="More">+</button></div></div>';
-    const groups={};for(const i of x.ingredients)(groups[i.section||'']??=[]).push(i);
+    h+='<div class="stepper-row"><span>'+(x.portionUnit==='batch'?'Portions':'Servings')+'</span><div class="stepper"><button class="icon-btn" data-act="serves" data-id="'+esc(id)+'" data-d="-1" aria-label="Fewer"'+(people<=1?' disabled':'')+'>−</button><output aria-live="polite">'+people+'</output><button class="icon-btn" data-act="serves" data-id="'+esc(id)+'" data-d="1" aria-label="More">+</button></div></div><p class="fine">Tap an ingredient to swap it.</p>';
+    const groups={};for(const i of ingredientsOf(x))(groups[i.section||'']??=[]).push(i);
     for(const [name,items] of Object.entries(groups)){
       if(name)h+='<h3 class="sub-head">'+esc(name)+'</h3>';
-      h+='<ul class="ingredients">'+items.map(i=>'<li><span class="q">'+esc(i.fixedBatch?i.q:scaleQty(i.q,factor))+'</span><span>'+esc(i.raw&&!i.q?i.raw:i.n)+'</span></li>').join('')+'</ul>';
+      h+='<ul class="ingredients swappable">'+items.map(i=>{
+        const main='<span class="q">'+esc(i.fixedBatch?i.q:scaleQty(i.q,factor))+'</span><span>'+esc(i.raw&&!i.q?i.raw:i.n)+(i.was?'<small>instead of '+esc(shortWas(i.was))+'</small>':'')+'</span>';
+        return '<li>'+(swappable(i)||i.was?'<button class="ing'+(i.was?' on':'')+'" data-act="swap-open" data-id="'+esc(id)+'" data-key="'+esc(i.was||i.n)+'">'+main+'<span class="visually-hidden">Swap</span>'+ICON.swap+'</button>':'<div class="ing">'+main+'</div>')+'</li>';
+      }).join('')+'</ul>';
     }
+    h+=hasSwaps(x)?'<div class="row-actions center"><button class="btn quiet small" data-act="swap-clear" data-id="'+esc(id)+'">Use the original ingredients</button></div>':'';
   }else if(view==='method'){
     const done=ui.cook[id]?.done||{};
-    h+='<ol class="steps">'+x.steps.map((s,i)=>'<li><button class="step'+(done[i]?' done':'')+'" data-act="step" data-id="'+esc(id)+'" data-i="'+i+'" aria-pressed="'+!!done[i]+'"><span class="step-n">'+(i+1)+'</span><span class="step-text">'+(x.stepTitles?.[i]?'<b>'+esc(x.stepTitles[i])+'</b> ':'')+esc(s)+'</span></button></li>').join('')+'</ol>';
+    h+=swapNotes(x,!!x.prep);
+    h+='<ol class="steps">'+x.steps.map((s,i)=>'<li><button class="step'+(done[i]?' done':'')+'" data-act="step" data-id="'+esc(id)+'" data-i="'+i+'" aria-pressed="'+!!done[i]+'"><span class="step-n">'+(i+1)+'</span><span class="step-text">'+(x.stepTitles?.[i]?'<b>'+esc(x.stepTitles[i])+'</b> ':'')+esc(s)+swapsIn(x,s).map(i=>'<small class="step-swap">'+ICON.swap+esc(cap(i.n)+' instead of '+shortWas(i.was))+'</small>').join('')+'</span></button></li>').join('')+'</ol>';
     h+='<p class="fine">Tap a step to tick it off. The screen stays awake while this is open, where your browser allows it.</p>';
   }else{
-    if(x.prep)h+='<div class="keeps"><div>'+ICON.fridge+'<span><b>Fridge</b>'+plural(x.prep.keeps.fridge,'day')+'</span></div><div>'+ICON.snow+'<span><b>Freezer</b>'+(x.prep.keeps.freeze?'Up to 3 months':'Does not freeze well')+'</span></div></div>'+(x.prep.reheat?'<h3 class="sub-head">Reheat</h3><p>'+esc(x.prep.reheat)+'</p>':'')+(x.prep.tip?'<h3 class="sub-head">Tip</h3><p>'+esc(x.prep.tip)+'</p>':'');
+    if(x.prep)h+='<div class="keeps"><div>'+ICON.fridge+'<span><b>Fridge</b>'+plural(keeps.fridge,'day')+'</span></div><div>'+ICON.snow+'<span><b>Freezer</b>'+(keeps.freeze?'Up to 3 months':'Does not freeze well')+'</span></div></div>'+(x.prep.reheat?'<h3 class="sub-head">Reheat</h3><p>'+esc(x.prep.reheat)+'</p>':'')+(x.prep.tip?'<h3 class="sub-head">Tip</h3><p>'+esc(x.prep.tip)+'</p>':'');
     else if(note)h+='<h3 class="sub-head">'+esc(note[1]+' · '+note[2])+'</h3><p>'+esc(note[3])+'</p>';
   }
   if(Array.isArray(x.notes)&&x.notes.length&&view!=='notes')h+='<details class="disclosure"><summary>Notes from the source</summary>'+x.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</details>';
@@ -4904,6 +5238,25 @@ function sheetRecipe({id,date,meal}){
   if(x.source?.title)h+='<p class="fine">From '+(l.src==='dairyfree'?'<a class="link" href="'+esc(x.source.url)+'" target="_blank" rel="noopener">'+esc(x.source.title)+'</a>':esc(x.source.title))+(x.source.author?' by '+esc(x.source.author):'')+(x.source.page?', page '+esc(x.source.page):'')+'.</p>';
   h+='<div class="row-actions center"><button class="btn quiet small" data-act="hide" data-id="'+esc(id)+'">Hide this recipe</button></div>';
   return h+'</article>';
+}
+function deltaText(d){
+  if(!d)return '';
+  const p=Math.round(d.protein),c=Math.round(d.cal/10)*10,sign=n=>(n>0?'+':'−')+Math.abs(n);
+  const bits=[];if(p)bits.push(sign(p)+' g protein');if(c)bits.push(sign(c)+' calories');
+  return bits.length?bits.join(', ')+' a serving':'About the same protein and calories';
+}
+function sheetSwap({id,key}){
+  const x=BY_ID[id],i=x?.ingredients.find(y=>y.n===key);if(!i)return emptyState('Ingredient not found','It may have changed.');
+  const factor=i.fixedBatch?1:servesOf(x)/yieldOf(x),cur=swapFor(x,i),list=swapChoices(x,i),amount=q=>q?scaleQty(q,factor):'';
+  const option=(attrs,on,name,qty,delta,note)=>'<button class="swap-row'+(on?' on':'')+'" aria-pressed="'+on+'" data-act="swap-set" data-id="'+esc(id)+'" data-key="'+esc(key)+'"'+attrs+'><span class="swap-main"><span class="row-title">'+esc(name)+'</span>'+(qty||delta?'<span class="swap-facts">'+esc([qty,delta].filter(Boolean).join(' · '))+'</span>':'')+(note?'<span class="row-sub">'+esc(note)+'</span>':'')+'</span><span class="swap-tick">'+(on?ICON.check:'')+'</span></button>';
+  let h='<p class="eyebrow">'+esc(titleOf(x))+'</p><h2 class="sheet-title" id="sheet-title">Swap '+esc(shortWas(key))+'</h2><p class="sheet-sub">Saved for this recipe, and your grocery list follows it.</p>';
+  h+='<div class="list swap-list">'+option('',!cur,cap(shortWas(key)),amount(i.q),'As written','');
+  h+=list.map(o=>option(' data-to="'+o.id+'"',cur?.o===o,cap(swapLabel(o,key)),amount(swapAmount(i,o).q),deltaText(swapDelta(x,i,o)),o.note||'')).join('');
+  if(cur?.own)h+=option(' data-to="own"',true,cap(cur.name),amount(i.q),'Your own swap','');
+  h+='</div>';
+  h+='<form class="add-item swap-own" data-form="swap-own" data-id="'+esc(id)+'" data-key="'+esc(key)+'"><label class="visually-hidden" for="swap-own-name">Something else</label><input id="swap-own-name" name="item" placeholder="Something else, like '+(list.length?'whatever is in the fridge':'what you have')+'" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="btn primary">Use</button></form>';
+  if((x.tags||[]).includes('dairyfree'))h+='<p class="fine">Only dairy-free options are shown. Check labels on packaged ones.</p>';
+  return h;
 }
 function sheetAdd({id,date,meal}){
   const l=lib(id),x=l.x,t=today();
@@ -5029,8 +5382,8 @@ function drawPrep(){
   const chips=timerChips(run,sched);if(chips)h+='<div class="timers" aria-label="Timers">'+chips+'</div>';
   if(cur){
     const wait=cur.d-cur.a,comp=PREP_BY_ID[cur.comp],factor=comp?compFactor(se,comp):1;
-    h+='<section class="now" aria-live="polite"><span class="now-comp" style="--dot:'+(color[cur.comp]||'var(--accent)')+'">'+esc(cur.system?'Oven':cur.name)+'</span><p class="now-text">'+esc(cur.text)+'</p>';
-    if(comp&&cur.i===0){h+='<details class="disclosure"><summary>Ingredients for this</summary><ul class="ingredients">'+comp.ingredients.map(([q,n])=>'<li><span class="q">'+esc(scaleQty(q,factor))+'</span><span>'+esc(n)+'</span></li>').join('')+'</ul></details>';}
+    h+='<section class="now" aria-live="polite"><span class="now-comp" style="--dot:'+(color[cur.comp]||'var(--accent)')+'">'+esc(cur.system?'Oven':cur.name)+'</span><p class="now-text">'+esc(cur.text)+'</p>'+(comp?swapNotes(BY_ID[comp.id],true):'');
+    if(comp&&cur.i===0){h+='<details class="disclosure"><summary>Ingredients for this</summary><ul class="ingredients">'+ingredientsOf(BY_ID[comp.id]).map(({q,n})=>'<li><span class="q">'+esc(scaleQty(q,factor))+'</span><span>'+esc(n)+'</span></li>').join('')+'</ul></details>';}
     h+='<div class="now-meta">'+(cur.a?'<span>'+minutes(Math.max(1,cur.a))+' hands-on</span>':'')+(wait>=2?'<span>then '+minutes(wait)+(cur.res==='oven'?' in the oven':cur.res==='pot'?' in the pot':cur.res==='stove'?' on the stove':cur.res==='fridge'?' in the fridge':' to wait')+'</span>':'')+'</div>';
     h+='<button class="btn primary wide big" data-act="prep-done" data-key="'+esc(cur.key)+'">'+(wait>=2?ICON.timer+'Start '+minutes(wait)+' timer':ICON.check+'Done')+'</button></section>';
     if(next.length)h+='<h3 class="sub-head">Up next</h3><ol class="timeline compact">'+next.map(e=>'<li class="tl-row'+(e.a===0?' passive':'')+'"><span class="tl-time">'+clock(e.start)+'</span><span class="tl-dot" style="--dot:'+(color[e.comp]||'var(--text3)')+'"></span><span class="tl-body"><span class="tl-comp">'+esc(e.system?'Oven':e.name)+'</span><span class="tl-text">'+esc(e.text)+'</span></span></li>').join('')+'</ol>';
@@ -5126,7 +5479,7 @@ function onClick(e){
     case 'recipe':openSheet('recipe',{id:d.id},sheet().open);holdWake();break;
     case 'plan':ui.planDraft=null;openSheet('plan',{plan:d.plan,sid:d.sid},sheet().open&&!d.sid);break;
     case 'sheet-close':closeSheet();break;
-    case 'sheet-back':backSheet();break;
+    case 'sheet-back':{const swap=ui.stack.at(-1)?.type==='swap'&&ui.stack.at(-1).args.key;if(swap)swapBack(swap);else backSheet();break;}
     case 'fav':{const f={...(state.favourites||{})};if(f[d.id])delete f[d.id];else f[d.id]=true;setState({favourites:f});toast(f[d.id]?'Saved to your recipes':'Removed from saved');break;}
     case 'rate':{const r={...(state.ratings||{})};if(r[d.id]===+d.n)delete r[d.id];else r[d.id]=+d.n;setState({ratings:r});break;}
     case 'hide':{const id=d.id;if(!confirm('Hide '+titleOf(BY_ID[id])+'? It leaves the library and any planned meals. You can show it again in Settings.'))break;const week=cloneWeek();for(const [dt,day] of Object.entries(week))for(const [m,s] of Object.entries(day))if(s.r===id)removeFrom(week,dt,m);const fv={...state.favourites};delete fv[id];closeSheet();commit({deletedRecipes:[...new Set([...(state.deletedRecipes||[]),id])],week,favourites:fv},titleOf(BY_ID[id])+' hidden');break;}
@@ -5134,6 +5487,9 @@ function onClick(e){
     case 'cook-view':ui.cook[d.id]={...(ui.cook[d.id]||{}),view:d.view};drawSheet();break;
     case 'serves':{const x=BY_ID[d.id],c=ui.cook[d.id]||{};const base=yieldOf(x),cur=c.serves||(x.prep?base:Math.min(base,household()*2));ui.cook[d.id]={...c,serves:Math.max(1,Math.min(99,cur+(+d.d)))};drawSheet();break;}
     case 'step':{const c=ui.cook[d.id]||{},done={...(c.done||{})};done[d.i]=!done[d.i];ui.cook[d.id]={...c,done};drawSheet();break;}
+    case 'swap-open':ui.swapScroll=sheet().querySelector('.sheet-body').scrollTop;openSheet('swap',{id:d.id,key:d.key},true);break;
+    case 'swap-set':if(d.to==='own'){swapBack(d.key);break;}if(setSwap(d.id,d.key,d.to?{to:d.to}:null))swapBack(d.key);break;
+    case 'swap-clear':{const swaps={...(state.swaps||{})};delete swaps[d.id];setState({swaps});break;}
     case 'add':{if(ui.pick){planRecipe(d.id,ui.pick.date,ui.pick.meal,household(),addDefaultExtra(d.id,ui.pick.meal));ui.pick=null;closeSheet();go('week');}else{ui.add=null;openSheet('add',{id:d.id},true);}break;}
     case 'add-set':ui.add[d.k]=d.v;if(d.k==='meal')ui.add.extra=null;drawSheet();break;
     case 'add-step':{const s=ui.add;if(d.k==='people')s.people=Math.max(1,Math.min(12,s.people+(+d.d)));else{const x=BY_ID[s.id],cur=s.extra??(s.meal==='dinner'?Math.min(Math.max(0,Math.floor(yieldOf(x)/s.people)-1),2):0);s.extra=Math.max(0,Math.min(4,cur+(+d.d)));}drawSheet();break;}
@@ -5170,6 +5526,11 @@ function onClick(e){
     case 'record-reload':location.reload();break;
   }
 }
+// Back to the recipe, at the ingredient that was just changed.
+function swapBack(key){
+  backSheet();const body=sheet().querySelector('.sheet-body');body.scrollTop=ui.swapScroll||0;
+  [...body.querySelectorAll('.ing')].find(b=>b.dataset.key===key)?.focus({preventScroll:true});
+}
 function addDefaultExtra(id,meal){const x=BY_ID[id];return meal==='dinner'?Math.min(Math.max(0,Math.floor(yieldOf(x)/household())-1),2):0;}
 async function shareList(){
   const text=shopText();
@@ -5181,6 +5542,10 @@ function onInput(e){
 }
 function onSubmit(e){
   const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  if(f.dataset.form==='swap-own'){
+    const own=f.item.value.trim().slice(0,80);if(!own)return;
+    if(setSwap(f.dataset.id,f.dataset.key,{own}))swapBack(f.dataset.key);return;
+  }
   if(f.dataset.form==='add-item'){
     const raw=f.item.value.trim();if(!raw)return;
     const m=/^(.*?)(?:\s*[,x×]\s*|\s+)(\d[\w ./]*)$/i.exec(raw);
