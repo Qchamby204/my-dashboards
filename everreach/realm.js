@@ -11,6 +11,7 @@ import {classes} from './gear.js'
 import {zoneAt} from './world.js'
 import {hush} from './talk.js'
 import {learn} from './coach.js'
+import {skills} from './skills.js'
 export function realm(game){
 const {btn,display,doc,here,home,html,living,newHero,pos,quiet,reloadHeroes,startHero,store}=game
 const setting=(a,label,value)=>'<button class="setting" data-act="'+a+'"><span>'+label+'</span><b>'+value+'</b></button>'
@@ -79,7 +80,7 @@ function openRealm(a,n){
 }
 // Anything that is only words goes away when tapped.
 function fold(e){
- const mark=e.target.closest('[data-fold]'),card=e.target.closest('#objective,#event,#party,#notice,#toast,#coach,#bark,#gain');if(!card)return false
+ const mark=e.target.closest('[data-fold]'),card=e.target.closest('#objective,#event,#party,#notice,#toast,#coach,#bark,#gain,#craft');if(!card)return false
  const id=card.id;if(!id)return false
  if(id==='objective'&&card.classList.contains('badge')){quiet.unfold('task',game.t);game.uiTick();return true}
  if(id==='event'){if(card.classList.contains('badge'))quiet.unfold('event',game.t);else quiet.fold('event');game.uiTick();return true}
@@ -91,6 +92,7 @@ function fold(e){
  if(id==='objective')quiet.fold('task')
  if(id==='party'){opts.away=true;game.askedParty=0;keepOptions()}
  if(id==='gain')game.offer=null
+ if(id==='craft'){const k=game.toil.k;opts.hushed=[...new Set([...opts.hushed,k])];keepOptions();game.notify(skills[k].n+' box hidden. Settings can bring it back.',2600)}
  game.uiTick();return true
 }
 return {setting,askBackup,showNew,leadTo,backup,restore,roster,openRealm,fold}

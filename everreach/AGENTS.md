@@ -149,6 +149,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Words of Dawn | `words.js` (walls, parts, shouts). Hold the attack button to shout. A new wall must pass `tests/legend.mjs` |
 | Weapons that grow | `deeds.js` (deeds, levels, title), `kindle.js` (the glow and the trail). `witness()` in `main.js` reports what the hero did |
 | Saved outfits | `outfits.js`; the page is in `gear.js`. A new dye raises the limit in `outfits.js` and `saves.js` |
+| When a card on the play screen opens, folds or stays away | `quiet.js`. Countdowns, metres and percentages never count as news, and a card tapped away stays away for that task until `renew()`. The skill box in `toil.js` remembers its cross in `opts.hushed`. Checked by `tests/quiet.mjs` |
 | Page zoom in Safari | `zoom.js`. Use `touch-action:pan-x pan-y` on buttons, never `manipulation`, which allows a pinch. Checked by `tests/zoom.mjs` |
 | Long hunts | `hunts.js` (tasks, points, shop, the old ones); `hunted()` and `wakeElder()` in `main.js`; the card is on Challenges |
 | Task books and collection prizes | `taskbooks.js` (tasks, land capes, prizes), shown in `collections.js`; `turnBook()` in `outings.js` pays them. Most tasks read old save fields; new counters live in `p.local` |

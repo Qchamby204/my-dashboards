@@ -11,6 +11,7 @@ export const due=(p,now=Date.now())=>awayFor(p,now)>=day&&(p.played||0)>120
 export const sinceText=ms=>{const n=Math.floor(ms/day);return n<2?'yesterday':n<14?n+' days ago':n<60?Math.floor(n/7)+' weeks ago':Math.floor(n/30)+' months ago'}
 // What is new, the latest first. Add a line here with every release players would notice. `on` is the day it went live.
 export const news=[
+ {on:'2027-01-02',n:'Boxes that stay closed',t:'Tap the cross on the quest or the skill box and it stays away. The skill box comes back under Settings, Skill progress box.'},
  {on:'2027-01-02',n:'Every land has a second chapter',t:'Eight new stories about what the first ones left behind. Each opens about four levels after you arrive, and ends the way you choose.'},
  {on:'2027-01-02',n:'One new thing at a time',t:'New things to do now open one level at a time, each with a short card. Your hero keeps everything already open.'},
  {on:'2027-01-02',n:'Exploring makes you stronger',t:'Secret places, treasure trails, talking doors, strange things and ranked Arena fights now give experience.'},

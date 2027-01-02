@@ -75,6 +75,7 @@ function questList(){
 }
 function followQuest(n){
  const q=questList()[n];if(!q)return
+ game.quiet.renew('task')
  if(q.kind==='second'){game.p.lead=q.at;untrack(game.p)}
  else if(q.on||q.kind==='story'){if(q.kind==='story'&&q.on)delete game.p.lead;untrack(game.p)}
  else if(q.kind==='chapter'){if(q.tag==='Second chapter')game.p.lead=q.at;track(game.p,'pin',{...pos(q.at),n:q.n},q.at)}
@@ -169,6 +170,7 @@ function mapPins(){
  return out
 }
 function guideTo(q){
+ game.quiet.renew('task')
  if(q.follow)untrack(game.p)
  else if(q.k!=='goal')track(game.p,'pin',q)
  game.save();game.closePanel();game.uiTick();if(q.k!=='goal')game.notify('Following · '+q.n,2000)
