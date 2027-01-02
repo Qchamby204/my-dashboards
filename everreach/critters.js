@@ -75,7 +75,8 @@ export class Critters{
  }
  graze(hero){const at=this.spot(hero,24,42);this.home=at;if(at)for(const a of this.herd)this.place(a,at,2+a.k*1.3)}
  place(a,at,r){
-  for(let i=0;i<8;i++){const w=random()*PI*2,x=at.x+sin(w)*r,z=at.z+cos(w)*r;if(open(x,z)||i===7){a.x=x;a.z=z;break}}
+  a.x=at.x;a.z=at.z
+  for(let i=0;i<8;i++){const w=random()*PI*2,x=at.x+sin(w)*r,z=at.z+cos(w)*r;if(open(x,z)){a.x=x;a.z=z;break}}
   a.grow=0;a.mood='graze';a.speed=0;a.next=0
  }
  land(hero){
