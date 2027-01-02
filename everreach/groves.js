@@ -99,14 +99,14 @@ export const treeFiles=i=>painted[i].files
 // Trees painted as whole shapes: one or two models for each region, fetched on the way there. The kit's
 // trees stand until they arrive. Each entry is [model, metres tall]. Tones only nudge the paint.
 const painted={
- 0:{files:['models/tree-sunvale-a.glb?v=363a09ace175','models/tree-sunvale-b.glb?v=56c0610c9888'],tree:[['A',7.8],['A',8.8]],great:['A',13],fir:['B',11],lift:1.15,tone:['#ffffff','#fff4d8','#f2ffe0','#ffeecb']},
- 1:{files:['models/tree-copperwood-a.glb?v=d21c63795f8c','models/tree-copperwood-b.glb?v=51573af84788'],tree:[['A',7.8],['B',10.5]],great:['A',12.5],fir:['B',13],lift:1.25,tone:['#ffffff','#fff0dc','#ffe6d0','#fff6e6']},
- 2:{files:['models/tree-frostmere-a.glb?v=6a76fb2045a4','models/tree-frostmere-b.glb?v=09273f84fdeb'],tree:[['B',9.4],['B',11]],great:['A',12.5],fir:['B',12.5],lift:1.05,tone:['#ffffff','#f0f8ff','#e8f4ff','#f6fbff']},
- 3:{files:['models/tree-starfall-a.glb?v=97a0a31ea801','models/tree-starfall-b.glb?v=d5bd0461861c'],tree:[['A',8.4],['B',9.6]],great:['A',12.5],fir:['B',11.5],lift:1.6,tone:['#ffe6ee','#fff0e6','#ffeafa','#e8ecff']},
- 4:{files:['models/tree-goldsteppe-a.glb?v=c3d892baea39','models/tree-goldsteppe-b.glb?v=c707725d960b'],tree:[['A',7],['A',7.8]],great:['A',10.5],fir:['B',5.2],lift:1.3,tone:['#ffffff','#fff2dc','#fbffe2','#ffe9cc']},
- 5:{files:['models/tree-thornwild-a.glb?v=7b14a2c28b38','models/tree-thornwild-b.glb?v=c33de379b492'],tree:[['A',8.2],['B',9]],great:['A',13.5],fir:['B',12.5],lift:1.4,tone:['#ffffff','#f4ffe6','#e6fff4','#fff6e0']},
- 6:{files:['models/tree-ashenrift-a.glb?v=82ecec0f61bf'],tree:[['A',7.6],['A',9]],great:['A',12.5],fir:['A',10.5],lift:1.6,tone:['#ffffff','#fff0e6','#f6eaea','#ffe9dc']},
- 7:{files:['models/tree-dawnspire-a.glb?v=c53814865cc2','models/tree-dawnspire-b.glb?v=94764cc1b752'],tree:[['A',8.2],['B',9.4]],great:['A',12.5],fir:['B',11.5],lift:1.15,tone:['#ffffff','#fff6e4','#f0fffb','#fff0e8']}
+ 0:{files:['models/tree-sunvale-a.glb?v=1313c25d8114','models/tree-sunvale-b.glb?v=ec81e9f9f04c'],tree:[['A',7.8],['A',8.8]],great:['A',13],fir:['B',11],lift:1.15,tone:['#ffffff','#fff4d8','#f2ffe0','#ffeecb']},
+ 1:{files:['models/tree-copperwood-a.glb?v=78a931bc5863','models/tree-copperwood-b.glb?v=8a72867bafd3'],tree:[['A',7.8],['B',10.5]],great:['A',12.5],fir:['B',13],lift:1.25,tone:['#ffffff','#fff0dc','#ffe6d0','#fff6e6']},
+ 2:{files:['models/tree-frostmere-a.glb?v=6d89d5fa2b28','models/tree-frostmere-b.glb?v=9507ffa76ab1'],tree:[['B',9.4],['B',11]],great:['A',12.5],fir:['B',12.5],lift:1.05,tone:['#ffffff','#f0f8ff','#e8f4ff','#f6fbff']},
+ 3:{files:['models/tree-starfall-a.glb?v=3edbc9a0425f','models/tree-starfall-b.glb?v=20972d29613c'],tree:[['A',8.4],['B',9.6]],great:['A',12.5],fir:['B',11.5],lift:1.6,tone:['#ffe6ee','#fff0e6','#ffeafa','#e8ecff']},
+ 4:{files:['models/tree-goldsteppe-a.glb?v=e58c783e61a0','models/tree-goldsteppe-b.glb?v=0d64b0e04d4f'],tree:[['A',7],['A',7.8]],great:['A',10.5],fir:['B',5.2],lift:1.3,tone:['#ffffff','#fff2dc','#fbffe2','#ffe9cc']},
+ 5:{files:['models/tree-thornwild-a.glb?v=23b3b8906fae','models/tree-thornwild-b.glb?v=14c85f92eec9'],tree:[['A',8.2],['B',9]],great:['A',13.5],fir:['B',12.5],lift:1.4,tone:['#ffffff','#f4ffe6','#e6fff4','#fff6e0']},
+ 6:{files:['models/tree-ashenrift-a.glb?v=934dca34c0c8'],tree:[['A',7.6],['A',9]],great:['A',12.5],fir:['A',10.5],lift:1.6,tone:['#ffffff','#fff0e6','#f6eaea','#ffe9dc']},
+ 7:{files:['models/tree-dawnspire-a.glb?v=682e874e39cd','models/tree-dawnspire-b.glb?v=ba44bc2bcdf3'],tree:[['A',8.2],['B',9.4]],great:['A',12.5],fir:['B',11.5],lift:1.15,tone:['#ffffff','#fff6e4','#f0fffb','#fff0e8']}
 }
 // Some of these trees were sculpted standing on a flat piece of ground. Laid on a real hillside it cuts through
 // the grass as big straight-edged dark shapes, and throws shadows of the same kind. Push it under the earth.
