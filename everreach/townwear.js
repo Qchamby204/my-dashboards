@@ -29,7 +29,7 @@ const sum=s=>{let n=7;for(const c of String(s))n=(n*31+c.charCodeAt(0))>>>0;retu
 export const isShe=name=>bright.has(name)||['Bryn','Eira','Kora','Ysra','Dessa','Edda','Maren','Nyra','Cedra','Talvi','Marit','Wren','Lark','Juno','Bea'].includes(String(name||'').split(' ')[0])
 
 // Everything figures.js needs to dress one person, or nothing if they are not a townsperson.
-export function wearFor({trade,town=0,name='',child=false,chief=false}={}){
+export function wearFor({trade,town=0,name='',child=false,chief=false,bare=false}={}){
  const t=trades[trade];if(!t)return null
  const i=Math.max(0,Math.min(7,town|0)),n=sum(name),she=isShe(name),[a,b]=colours[i][trade==='warden'||chief?0:n%3]
  let hat=t[1]==='local'?local[i]:t[1]
@@ -37,6 +37,7 @@ export function wearFor({trade,town=0,name='',child=false,chief=false}={}){
  // Not everyone feels the cold or the sun. Only Frostmere and Goldsteppe never go bareheaded.
  if(t[1]==='local'&&n%4===0&&i!==2&&i!==4)hat=''
  if(child)hat=i===2?'fur':''
+ if(bare)hat=''
  return {body:'folk-'+t[0],a,b,hat,child,chief,she:she||child,boy:boys.has(name)}
 }
 

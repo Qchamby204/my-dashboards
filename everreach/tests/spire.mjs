@@ -33,7 +33,7 @@ function play(god){
  const k=target?fight.suggest():0;if(k&&t>=castLock)cast(k)
  if(cooldown[4]<=t&&p.hp<st.maxHp*.5)cast(4)
  if(run.crawl.use()?.prompt==='Cut the bloom')run.crawl.use().act()
- const e=near.find(e=>e.zone);if(e){if(cooldown[5]<=t)cast(5);const o=e.zone.position,s=e.pattern===2?-1:1;push(s*(p.x-o.x)||1,s*(p.z-o.z))}
+ const e=near.find(e=>e.zone);if(e){const o=e.zone.position;if(cooldown[5]<=t)cast(5);const s=e.pattern===2?-1:1;push(s*(p.x-o.x)||1,s*(p.z-o.z))}
  if(god)p.hp=st.maxHp
  step()
 }

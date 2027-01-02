@@ -10,6 +10,8 @@ export const due=(p,now=Date.now())=>awayFor(p,now)>=day&&(p.played||0)>120
 export const sinceText=ms=>{const n=Math.floor(ms/day);return n<2?'yesterday':n<14?n+' days ago':n<60?Math.floor(n/7)+' weeks ago':Math.floor(n/30)+' months ago'}
 // What is new, the latest first. Add a line here with every release players would notice. `on` is the day it went live.
 export const news=[
+ {on:'2027-01-02',n:'The Proving',t:'One trial for your class at level 60, in lent gear. Win and your legendary weapon takes a black form. In More, under Challenges.'},
+ {on:'2027-01-02',n:'A dinner in masks',t:'From level 53 a black coach waits outside Dawnspire. Six guests, and one of them is lying.'},
  {on:'2027-01-02',n:'Eight doors that talk',t:'One in each land, from level 5. Each wants something silly before it opens. Your journal says where.'},
  {on:'2027-01-02',n:'Eight strange things',t:'From level 12. Each breaks a rule of the game, and you carry one at a time.'},
  {on:'2027-01-02',n:'Travel to camps',t:'Tap a camp you have rested at on the map, then Travel here.'},

@@ -82,6 +82,6 @@ assert.equal(fireAt(7),0);assert.equal(fireAt(8),8);assert.equal(fireAt(23),16);
 {const h=mend({...hero(),stone:9,stoneAt:'x',stonesSeen:[1,1,'a'],boasted:{won:'q'},crowd:4,stalk:{who:'nobody'},stalked:{gaunt:{won:'1'},bad:1},night:{at:99,wins:-2,hard:'yes'}})
  assert.equal(h.stone,undefined);assert.deepEqual(h.stonesSeen,[1]);assert.equal(h.crowd,undefined);assert.equal(h.stalk,undefined);assert.deepEqual(Object.keys(h.stalked),['gaunt']);assert.equal(h.night.at,23);assert.equal(h.night.wins,0)
  const good={who:'vane',met:2,wait:40,purse:12,last:'ran'},k=mend({...hero(),stalk:{...good},stone:0,night:{at:5,hard:0,best:7,wins:1,dark:0,falls:2}});assert.deepEqual(k.stalk,good);assert.equal(k.stone,0);assert.equal(k.night.best,7)
- mendStalk({});mendNight({});assert.equal(catalog(hero()).Feats.length,24)
+ mendStalk({});mendNight({});assert.equal(catalog(hero()).Feats.length,26)
 }
 console.log('Standing stones, boasts, hunters for hire and the Long Night pass')

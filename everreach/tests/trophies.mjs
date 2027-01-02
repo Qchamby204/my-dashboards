@@ -6,7 +6,7 @@ import {mounts,hasMount,stable,chosen,pace} from '../mounts.js'
 import {initGear,look,stats} from '../gear.js'
 import {mend} from '../saves.js'
 const hero=(o={})=>initGear({id:1,name:'H',race:1,cls:0,level:20,spec:0,x:0,z:0,angle:0,hp:50,xp:0,gold:0,kills:0,played:0,found:[],zones:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,completed:[],...o})
-assert.equal(tints.length,44);assert.equal(new Set(tints.map(c=>c.hex)).size,44,'every dye has a colour of its own')
+assert.equal(tints.length,45);assert.equal(new Set(tints.map(c=>c.hex)).size,45,'every dye has a colour of its own')
 let p=hero();assert.equal(tints.filter(c=>owns(p,c.id)).length,0);assert.equal(setTint(p,'chest',0),false)
 p=hero({completed:[0],bosses:[2]});assert.ok(owns(p,0)&&owns(p,10)&&!owns(p,1)&&!owns(p,8))
 // Dyeing changes the picture of the piece and nothing about the piece.

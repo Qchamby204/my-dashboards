@@ -149,6 +149,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | A pet of your own | `pal.js` (rules, nose, following, the page inside the stable). Never fights. Shown with `posePet` or as a small keeper |
 | Doors that talk | `talkdoors.js` (wants, words, model, solid walls), placed by `strange.js`. `doors.js` is something else: the dungeon entrances. A new spot must pass `tests/strange.mjs` |
 | Eight strange things, and the dead | `oddities.js` (favours, rules, numbers), placed by `strange.js`. `carried(p,run)` says what works now, and answers nothing in contests. `oddFight()` and `turnLeaf()` in `main.js` are the parts that act in a fight |
+| The masked dinner | `masks.js` (who did what, clues, talk, endings), `manor.js` (the house, masks, coach and the evening itself). Only the servant tells a lie, and exactly one; `tests/evenings.mjs` deals 400 evenings |
+| The nine class trials | `proving.js` (rules, numbers, the black weapon). Everybody is lent the same gear: `stats(evenGear(p))`. `node tests/evenings-play.mjs tune27` prints how simple players of classes 2 and 7 do |
 | Travel to a camp or the milestone | `trip` on a pin in `mapPins()`, `travelTo()` in `main.js` |
 | Welcome-back card | `welcome.js`. **Add a line to `news` with every release players would notice** |
 
