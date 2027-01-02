@@ -24,7 +24,7 @@ Keyboard controls are WASD to move, Q and E to turn, Space to attack, 1 to 8 for
 
 Each specialization has its own resource, shown under your health. A Vanguard builds Rage by being hit, a Rogue spends combo points, and a Mage manages Heat. Skills arrive at levels 1, 3, 5, 10, 20 and 35, with passive techniques at 15, 28, 45 and 52. **Talents** has 13 choices for every specialization, and no two specializations share one. The **Ability book** inside it says exactly what each skill does.
 
-Raise your guard just before a heavy blow lands to block it perfectly. A bar fills while an enemy prepares an attack. While it is gold, the skill that arrives at level 20 interrupts any enemy in reach, chosen or not. Grey bars cannot be interrupted. The bright end of a bar is the moment for a perfect block.
+Raise your guard just before a heavy blow lands to block it perfectly. A bar fills while an enemy prepares an attack. While it is gold, the skill that arrives at level 20 interrupts any enemy within 16 metres, chosen or not, at any moment before the bar is full. Grey bars cannot be interrupted. The bright end of a bar is the moment for a perfect block.
 
 ## Company
 

@@ -15,9 +15,9 @@ const foe=o=>({active:true,zone:{},pattern:1,cast:{n:'Slam',say:'Move away',from
  assert.equal(castOf(foe({resolve:14,cast:{n:'x',from:10,at:'resolve'}}),12).share,.5)
  const beast=foe({minor:true}),calm=foe({pattern:2})
  assert.equal(toBreak([beast,a],11),a);assert.equal(toBreak([beast,a],11,{target:beast}),beast);assert.equal(toBreak([calm],11),null);assert.equal(toBreak([a],11,{near:()=>false}),null)
- assert.equal(toShow([beast],11,null),null);assert.equal(toShow([beast],11,beast).e,beast);assert.equal(toShow([beast,a],11,beast).e,a)
+ assert.equal(toShow([beast],11,null),null);assert.equal(toShow([beast],11,beast).e,beast);assert.equal(toShow([beast,a],11,beast).e,beast);assert.equal(toShow([beast,a],11,null).e,a)
  const say=(e,wait,inReach=true)=>advice(castOf(e,11),{skill:'Hush',wait,inReach})
- assert.equal(say(a,0),'Tap Hush');assert.equal(say(a,5),'Move away');assert.equal(say(a,null),'Move away');assert.equal(say(calm,0),'Move away');assert.equal(say(a,0,false),'Move closer to interrupt')
+ assert.equal(say(a,0),'Tap Hush');assert.equal(say(a,5),'Move away');assert.equal(say(beast,5),'Hush in 5 s');assert.equal(say(a,null),'Move away');assert.equal(say(calm,0),'Move away');assert.equal(say(a,0,false),'Move closer to interrupt')
 }
 const base=pathToFileURL(resolve('.')).href+'/',source=readFileSync('./main.js','utf8').split("doc.addEventListener('click'")[0].replaceAll("from './","from '"+base),cut=source.indexOf('const $=')
 const stubs=readFileSync('./tests/adventure.mjs','utf8').split('const tests=`')[1].split('`')[0]
@@ -52,6 +52,16 @@ function played(){
   const [e]=stage(cls,spec,i,19,[{boss:true,name:keepers[i],kind:5}]);assert(until(()=>castOf(e,t)));assert.equal(breaker(),null,'no interrupt before level 20')
  }
  assert.equal(stopped,54)
+ // It works from the first moment of a bar to the last, from as far as an attack reaches, in the middle of a roll,
+ // and while the button recharges from a press that stopped nothing.
+ for(const [cls,spec] of [[2,0],[2,1],[0,0],[1,0],[4,0],[8,1]])for(const d of [3,8,15])for(const share of [0,.5,.95])for(const how of ['stand','roll','wasted']){
+  const [e]=stage(cls,spec,3,24,[{boss:true,name:keepers[3],kind:5}]),note=classes[cls]+' '+[d,share,how]
+  assert(until(()=>{if(!e.zone){p.x=e.x;p.z=e.z+Math.min(d,14)}const c=castOf(e,t);return c?.stop&&c.share>=share}),note)
+  p.x=e.x;p.z=e.z+d;if(how==='roll')rollAt=t-.1;if(how==='wasted'){stopSpent=false;cooldown[6]=t+9}
+  cast(6);assert(!e.zone,note+' did not stop it')
+  // A real interrupt has to recharge before the next one.
+  assert(stopSpent);if(share===0&&d===3){assert(until(()=>castOf(e,t)?.stop||cooldown[6]<=t));if(cooldown[6]>t+.5){cast(6);assert(e.zone,note+' never recharges')}}
+ }
  // Nothing that paints the ground goes without a bar, whatever the land.
  for(let i=0;i<8;i++){
   const names=new Set();let marked=0,bare=0

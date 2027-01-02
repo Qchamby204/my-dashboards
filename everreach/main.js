@@ -865,10 +865,11 @@ function playerAttack(foe,k){
  turnLeaf(k)
  if(s.leap&&dist(p,foe)>3)dash={foe,end:t+.45}
  p.move=s.move||(s.leap?'leap':undefined)
- attack(p,foe,wide&&k!==1?2:1,()=>fight.land(c,foe),s.leap?14:s.reach||0)
+ attack(p,foe,wide&&k!==1?2:1,()=>fight.land(c,foe),k===6?stopReach:s.leap?14:s.reach||0)
  p.move=undefined
  // A blow given up for a roll costs nothing, unless it has already ended an attack.
  const mine=impacts.at(-1),spent=fight.halt(c,foe)
+ if(k===6)stopSpent=spent
  if(!spent&&mine?.source===p)mine.undo=()=>{undo();castLock=0;dash=null;if(s.summon)for(const f of friends.filter(f=>f.leaves))dismiss(f)}
 }
 
@@ -1257,16 +1258,20 @@ function press(k){
  if(!drag?.len&&astray(Math.PI-to-yaw-swing,dist(p,foe),cameraDist,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect))){if(autoTurn<=t)spin=0;autoTurn=t+1.3;pressed=true}
 }
 const earlyBy=.45
-// Whoever is preparing an attack within reach of the interrupt. It need not be the chosen enemy.
+// Whoever is preparing an attack within reach of the interrupt. It need not be the chosen enemy. The reach covers the
+// longest attack any enemy prepares (16 metres), so a bar that threatens the hero can be stopped from its first moment to its last.
+const stopReach=16
+// A press that stopped nothing was only a blow: the next bar can still be interrupted while the button recharges.
+let stopSpent=false
+const canStop=()=>fight.ready(6)||p.level>=unlock[6]&&!stopSpent&&fight.canPay(6)
 const skillReach=s=>Math.max(range(),s.leap?14:s.reach||0)
 function breaker(){
- const reach=skillReach(fight.skill(6))
- return p.level<unlock[6]?null:toBreak(near,t,{target,near:e=>e.enemy&&e.m&&dist(p,e)<=reach+(e.boss?1.2:0)&&sees(p,e)})
+ return p.level<unlock[6]?null:toBreak(near,t,{target,near:e=>e.enemy&&e.m&&dist(p,e)<=stopReach+(e.boss?1.2:0)&&sees(p,e)})
 }
 function cast(k){
  if(ui!=='play'||screen||death||held()||p.level<unlock[k])return
  // An interrupt never waits for the skill before it.
- const who=k===6?breaker():null,wait=Math.max(cooldown[k],k!==3&&k!==4&&k>0&&!who?castLock:0)-t
+ const who=k===6&&canStop()?breaker():null,wait=who?0:Math.max(cooldown[k],k!==3&&k!==4&&k>0?castLock:0)-t
  // A thumb that is a moment ahead of the button is not ignored. The skill follows as soon as it can.
  if(wait>0){if(k&&k!==4&&wait<=earlyBy)early={k,at:t+wait};return}
  early=null
@@ -1284,10 +1289,11 @@ function cast(k){
   learn('skill');p.move=s.move;support(p,k===3||s.guard||s.shield?3:4,k===3?9:powerHue(p.cls,p.spec,1),k===7?1.6:1);p.move=undefined
   fight.commit(k,target);turnLeaf(k);sound(k===3||s.guard||s.shield?'shield':castSound[p.cls]);if(s.heal||s.hot)sound('heal');if(k!==3)castLock=t+.35;return
  }
+ // An interrupt does not wait for a roll to end either.
+ if(who){if(!target)select(who);learn('skill');castLock=t+.5;playerAttack(who,k);return}
  // A blow asked for in the middle of a roll follows as the hero stands.
  if(t-rollAt<rollTime){rollCast=k;return}
- if(!target)select(who||nearestEnemy())
- if(who){learn('skill');castLock=t+.5;playerAttack(who,k);return}
+ if(!target)select(nearestEnemy())
  if(!target||target.locked)return notify('Select an available enemy.')
  const reach=skillReach(s)
  if(dist(p,target)>reach+(target.boss?1.2:0)){approach=true;queued=k;return notify(s.n+' queued',950)}
@@ -1421,7 +1427,7 @@ function enemyAI(e,dt){
  if(e.boss&&e.grip>1&&e.breath&&t>e.breathing+.3){e.breath=false;if(e.cast?.at==='roarAt')e.cast=null}
  if(e.boss&&e.grip>1&&t>=(e.roarAt??=t+8)-2.6&&!e.breath){
   // Every roar follows its warning by the same time. A stun or another attack starts the breath again.
-  e.breath=true;e.roarAt=t+2.6;e.cast={n:'Roar',say:'It strikes everyone. Heal or guard',from:t,at:'roarAt',free:true,fixed:true};floatAt(e,'Draws a deep breath','#ffd38a',4.4);cue(e.m,2,.4)
+  e.breath=true;e.roarAt=t+2.6;e.cast={n:'Roar',say:'Heal or guard',from:t,at:'roarAt',free:true,fixed:true};floatAt(e,'Draws a deep breath','#ffd38a',4.4);cue(e.m,2,.4)
  }
  if(e.breath)e.breathing=t
  if(e.boss&&e.grip>1&&t>=e.roarAt){
@@ -1506,7 +1512,7 @@ function refreshUI(){
  task='';targetFrame=''
 }
 let askedParty=0,askedSkills=0
-const castBar=new CastBar($('#telegraph'))
+const castBar=new CastBar($('#cast'),$('#target'))
 let watchAt=0,sunUp=null,snared=0,betList=[]
 function uiTick(){
  text('#hpText',Math.ceil(p.hp)+' / '+st.maxHp);$('#hp').style.width=100*p.hp/st.maxHp+'%'
@@ -1552,9 +1558,10 @@ function uiTick(){
  showSky()
  const warning=near.find(e=>e.zone&&!e.minor)||near.find(e=>e.zone&&e.warn)||near.find(e=>e.zone)
  const winded=!warning&&near.find(e=>e.winded>t&&e.active&&!e.minor)
- const threat=breaker(),canBreak=!!threat&&fight.ready(6),shown=toShow(near.filter(e=>e===target||dist(p,e)<18),t,target)
+ const threat=breaker(),canBreak=!!threat&&canStop(),shown=toShow(near.filter(e=>e===target||dist(p,e)<18),t,target)
  const mustBlock=!canBreak&&p.level>=unlock[3]&&cooldown[3]<=t&&guard<=t&&near.some(e=>{const c=castOf(e,t);return c?.hits&&!e.minor&&c.left<blockFor-.05&&c.hits(p)})
- if(!castBar.draw(shown,shown&&advice(shown,{skill:fight.skill(6).n,wait:p.level<unlock[6]?null:Math.max(0,cooldown[6]-t),inReach:threat===shown.e})))text('#telegraph',run?.echo?.warning()||(winded?winded.name+' is winded · Strike now':run?.crawl?.warning()||''))
+ if(!castBar.draw(shown,shown&&advice(shown,{skill:fight.skill(6).n,wait:p.level<unlock[6]?null:canStop()?0:Math.max(.1,cooldown[6]-t),inReach:!!threat}),target))text('#telegraph',run?.echo?.warning()||(winded?winded.name+' is winded · Strike now':run?.crawl?.warning()||''))
+ else text('#telegraph','')
  $('#telegraph').classList.toggle('open',!!winded||!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
@@ -1563,9 +1570,10 @@ function uiTick(){
  roller.classList.toggle('resting',rest>0);roller.style.setProperty('--angle',rest*360+'deg')
  let hiding=false
  $('#combat').childNodes.forEach((b,k)=>{
-  let x=p.level<unlock[k]?'Lv '+unlock[k]:cooldown[k]>t?Math.ceil(cooldown[k]-t)+'':''
+  const open=k===6&&canBreak
+  let x=p.level<unlock[k]?'Lv '+unlock[k]:cooldown[k]>t&&!open?Math.ceil(cooldown[k]-t)+'':''
   if(b.firstChild.textContent!==x)b.firstChild.textContent=x
-  const remain=k>0?cl((cooldown[k]-t)/(k?fight.cd(k):1),0,1):0
+  const remain=k>0&&!open?cl((cooldown[k]-t)/(k?fight.cd(k):1),0,1):0
   const lock=p.level<unlock[k]
   b.classList.toggle('locked',lock)
   if(remain||b.classList.contains('cooling'))b.style.setProperty('--angle',remain*360+'deg')
@@ -1788,7 +1796,7 @@ function labels(){
   }
   const len=Math.max(talking?105:45,e.name.length*3.3+18)
   // Room is kept for the quest card. Once it has folded, somebody with news shows their mark there too.
-  if((innerHeight>innerWidth&&Y<(news.has(e)&&folded?205:300)&&X-len<innerWidth*.68)||(Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
+  if((innerHeight>innerWidth&&Y<((news.has(e)||castOf(e,t))&&folded?205:300)&&X-len<innerWidth*.68)||(Y<(castBar.key?118:65)&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
   if(e!==target&&(Y>innerHeight-150&&(X-len<142||X+len>innerWidth-(innerHeight>innerWidth?142:210))||(Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
   placed.push({x:X,y:Y,w:len})
   e.label.classList.toggle('chosen',target===e);e.label.classList.toggle('news',news.has(e))
@@ -1857,7 +1865,7 @@ function dialog(title,body,esc=false){
 }
 function holdFocus(){if($('#panel').hidden)priorFocus=doc.activeElement}
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the quest to open the journal, where every quest shows its reward and has a Follow button. A gold mark over somebody, or beside them on the round map, means they have a quest or news for you. Use Match field companions there to recruit two allies for outdoor hunts.</p><h3>Use the map</h3><p>Tap the round map to see the land around you. Drag it, pinch it, and tap a marker or any open ground to be led there. World map travels between lands.</p><h3>Trade</h3><p>Smiths and traders in every town buy and sell. The market has new stock every day and at every level. Anything you sell can be bought back. Spare gear can also be broken down into supplies, and towns buy supplies you do not need. Lock a piece in your bag and it is never sold or broken.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. You have four attack skills by level 10, and the fourth costs nothing. Press one a moment early and it follows by itself. A bright ring means a skill would hit harder right now. New skills also arrive at levels 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or interrupt it. Every attack you can turn aside shows a gold bar over the enemy. From level 20 each class has an interrupt: its button glows while a bar is filling, and it works on any enemy in reach. A grey bar cannot be interrupted. The bright end of a bar is the moment to raise your guard. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the quest to open the journal, where every quest shows its reward and has a Follow button. A gold mark over somebody, or beside them on the round map, means they have a quest or news for you. Use Match field companions there to recruit two allies for outdoor hunts.</p><h3>Use the map</h3><p>Tap the round map to see the land around you. Drag it, pinch it, and tap a marker or any open ground to be led there. World map travels between lands.</p><h3>Trade</h3><p>Smiths and traders in every town buy and sell. The market has new stock every day and at every level. Anything you sell can be bought back. Spare gear can also be broken down into supplies, and towns buy supplies you do not need. Lock a piece in your bag and it is never sold or broken.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. You have four attack skills by level 10, and the fourth costs nothing. Press one a moment early and it follows by itself. A bright ring means a skill would hit harder right now. New skills also arrive at levels 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or interrupt it. Every attack you can turn aside shows a gold bar over the enemy. From level 20 each class has an interrupt: tap it at any moment before the bar is full. Its button glows while it will work, and it works on any enemy within 16 metres. After an interrupt it recharges. A grey bar cannot be interrupted. The bright end of a bar is the moment to raise your guard. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
 }
 // What stands where, for the map of the land.
 let wideMap=false,mapAt=null
