@@ -16,6 +16,7 @@ import {wornCape,capeName,goods,kinds,have,add,salvage,pooled,listed as goodsTex
 import {lump,uses} from './workshop.js';
 import {stageOf,deedsHTML} from './deeds.js';
 import {outfitAt,saveOutfit,clearOutfit,wearOutfit,wearing,lacking,spaces} from './outfits.js';
+import {glowOf} from './proving.js';
 import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
@@ -121,6 +122,7 @@ export function look(p){
   // A named weapon in the hand shows what it has earned. A look borrowed from another weapon shows nothing.
   const lit=g.weapon?.arm&&g.weapon.arm===p.gear.weapon?.arm?stageOf(p,g.weapon.arm):0;
   if(lit)g.weapon={...g.weapon,lit:{stage:lit,tint:arsenal[g.weapon.arm].tint}};
+  if(g.weapon?.look==='proven')g.weapon={...g.weapon,lit:{stage:2,tint:glowOf[p.cls],form:1}};
   // A hidden cloak leaves the back bare. Without a helm or shoulders the hero wears what is underneath.
   for(const s of hideable)if(isHidden(p,s)){if(s==='back')g.back={slot:'back',tier:0,rarity:0,hidden:true};else delete g[s]}
   return g;
@@ -152,6 +154,7 @@ const sets=(p,t)=>{
 };
 // The same four steps for a set that is not a tier.
 const suitSets=(p,id)=>sets(p,gradeOf(p,id)).map(v=>v.map(x=>x*share(id)));
+export const legendName=p=>legends[p.cls][0];
 const legends=[
  ['The Last Rampart',[.1,.1,.04]],['Oath of Noon',[.08,0,.06,.04]],['Horizon String',[.09,0,0,0,.09]],
  ['The Silent Twins',[.05,0,0,.06,.08]],['Dawn Engine',[.12,0,0,.06]],['Mouth of the Void',[.14,.08]],

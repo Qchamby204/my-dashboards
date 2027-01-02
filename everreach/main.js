@@ -88,7 +88,7 @@ const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),wh
 import {beside,aslant,astray,turnTo} from './sight.js'
 import {fleshed,prime,summon,faceOf} from './beasts.js'
 import {tradeOf} from './villagers.js'
-import {openTier,classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,price,mantle,temper,adopt,leanSwap,leanText,leanPowers} from './gear.js'
+import {legendName,openTier,classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,price,mantle,temper,adopt,leanSwap,leanText,leanPowers} from './gear.js'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
@@ -115,6 +115,9 @@ import {spots,cave,throne,warden,way,heading} from './places.js'
 import {placesOf,setPlaces,LivingWorld} from './townsfolk.js'
 import {Byways} from './byways.js'
 import {Strange} from './strange.js'
+import {manor,coach} from './manor.js'
+import {trials,provingRun,provingCard,provingWon,provingOf,provingLevel,evenGear,provenItem,provenId,clockText} from './proving.js'
+import {dinnerLevel,dinnerDye,coachAt,coachLand,invited,dined,wayToCoach,finish as settleDinner,endings as dinnerEnds} from './masks.js'
 import {doorsOf,doors as talkers} from './talkdoors.js'
 import {carried as strangeThing,oddStats,oddities,begun,potionShare,edible,firstBlow,echoShare,echoAfter,burnShare,burnReach,pageEvery,pageCost,purseShare} from './oddities.js'
 import {blessed,stonePace,stoneGold,stoneRage,stoneFind,stoneThorn,stoneSave,stoneOf} from './stones.js'
@@ -574,7 +577,7 @@ function witness(on,e,more){
  deedNote=()=>{sound('loot3');ascend(3,.9,1.8,6);flash(p,0xffdd7c,3);announce(all?name+' has done all three deeds':deedMarks[won.stage-1],all?'You can be called Bearer of '+name+'. Find the title under Field notes, Feats.':name+' · '+won.text,4800);gearChanged();save()}
 }
 let deedNote=null,beheld=null
-function restat(){growArms(p);st=blessed(stats(shirted(run)?bareHero():p),p,climate.hour);oddStats(st,p,run);fight.load([...gearPowers(p),...leanPowers(p)]);for(const f of friends)outfit(f,st.maxHp);return st}
+function restat(){growArms(p);st=run?.proving?stats(evenGear(p)):blessed(stats(shirted(run)?bareHero():p),p,climate.hour);oddStats(st,p,run);fight.load(run?.proving?[]:[...gearPowers(p),...leanPowers(p)]);for(const f of friends)outfit(f,st.maxHp);return st}
 // Companions. party.js holds the rules, this is their place in the world.
 const allies=()=>friends.filter(f=>!f.pet)
 let ward=null,plan='Focus',rescueAt=0
@@ -904,8 +907,20 @@ function valePeople(){
  }
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
 }
+// Lady Amaranth's coach stands outside Dawnspire until the evening has been had.
+function coachWaits(){if(!dined(p))unit({...validSpot(pos(coachLand,...coachAt)),i:coachLand,poi:'coach',coach:true,name:'A black coach',prompt:'Look inside the coach',far:70,turned:Math.atan2(-coachAt[0],-coachAt[1])+1.57,build:coach,use:boardCoach})}
+function boardCoach(){
+ const e=entities.find(e=>e.coach)
+ if(!invited(p))return speak(e||p,{name:'The coachman',lines:['“Lady Amaranth is giving a dinner, and you aren’t on the list. Yet.”','Come back at level '+dinnerLevel+'.'],choices:[['Another time',()=>{}]]})
+ if(t<aggro)return notify('Finish the fight first.')
+ speak(e||p,{name:'The coachman',lines:p.dinner?.met?['“They’re still on the soup,” says the coachman. “You haven’t missed anything except soup.”']:['“Lady Amaranth’s compliments,” says the coachman. “Six guests, all in masks, and one of them came to hurt somebody. She’d like you to work out which.”','No fighting. You can leave and come back. It only ends once.'],choices:[['Step into the coach',()=>byways.g.later(enterDinner,120)],['Not tonight',()=>{}]]})
+}
+function dinnerCard(){
+ if(dined(p)){const e=dinnerEnds[p.dinner.end];return '<div class="tile trail" style="--tone:#c9a2ff"><b>The masked dinner · '+e.n+'</b><p>'+e.after+'</p></div>'}
+ return invited(p)?'<div class="tile trail" style="--tone:#c9a2ff"><b>An invitation</b><p>“Dinner, in masks. One of my guests is not a guest. Do come.” It is signed Lady Amaranth. '+wayToCoach()+'</p>'+btn('dinner-way','Lead me there','edge')+'</div>':''
+}
 function populate(){
- clearUnits();lightWonders();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i);byways.populate(i);wordsmith.populate(i);strange.populate(i)
+ clearUnits();lightWonders();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i);byways.populate(i);wordsmith.populate(i);strange.populate(i);if(i===coachLand)coachWaits()
   if(!i)smallShadow();raiseNodes(p,i,unit,(i,x,z)=>validSpot(pos(i,x,z)),(e,o)=>harvest.begin(e,o))}
  living.roam()
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
@@ -1291,7 +1306,7 @@ function speak(e,words,after,stand){
  // Too close to see each other: the hero takes a step back.
  const gap=dist(p,e),step=stand||(e.cls!=null&&gap<1.9?{x:p.x-Math.sin(a)*(2.3-gap),z:p.z-Math.cos(a)*(2.3-gap)}:null)
  if(banner&&t-banner.at<banner.ms/1000&&$('#notice').innerHTML){waiting=[banner.msg,banner.sub,banner.ms];clearTimeout(noticeTime);html('#notice','')}
- chat={e,start:t,step:step&&allowed(step.x,step.z)?step:null,hx:p.x,hz:p.z,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
+ chat={e,start:t,step:step&&free(step.x,step.z)?step:null,hx:p.x,hz:p.z,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
  // Anyone with a face gets a picture. The software renderer has no time for one.
  talk({...words,face:e.cls!=null&&e.m?.userData.rig?.head&&!(renderer instanceof SoftwareRenderer)?e.cls:null},()=>{chat=null;const w=waiting;waiting=null;after?.();if(w&&!chat&&!$('#notice').innerHTML)announce(...w)})
 }
@@ -1537,6 +1552,46 @@ function enterDelve(deep){
  matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
  c.populate();updateNear();refreshUI();announce(ruins[i],(heroic?'Heroic · Tier '+tier+(run.omen?' · Omen '+run.omen:'')+' · ':'')+(solo?'Solo':'Party ready'))
 }
+// The trial of the hero's own class, in lent gear.
+function enterProving(){
+ if(run||p.level<provingLevel)return
+ const c=trials[p.cls],q=provingOf(p);q.tries=(q.tries||0)+1
+ closePanel();save();clearUnits();unseat();remove(model);model=null
+ run={home:{x:p.x,z:p.z,angle:p.angle},i:c.region,mode:'Proving',proving:true,tier:1,solo:true,wave:0,total:c.waves,between:0,omen:0}
+ const mine=run,plain=renderer instanceof SoftwareRenderer
+ scene=new T.Scene();const court=openCourt(scene,c.court,{hue:c.hue,tier:1,region:c.region,plain,hero:()=>p,detail:()=>budget.detail(quality)}),dusk=p.cls===3?new NightSky(scene,plain):null;dressScene(scene,false)
+ p.x=0;p.z=9;p.angle=Math.PI;yaw=0;camY=0;closingIn=swing=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();p.hp=st.maxHp;makePlayer()
+ const off=e=>{e.hp=0;e.wait=1e9;removeUnit(e);if(!run.between&&!entities.some(a=>a.enemy&&!a.wait)){run.between=t+3;run.wave++}}
+ run.echo=provingRun({__proto__:lent(),run,time:()=>t,add:o=>scene.add(o),update:updateNear,save,sound,slip:off,guest:q=>unit({...q,i:c.region,poi:'guest',cls:6,build:()=>{const m=someone({...q,cls:6});for(const l of m.userData.rig.limbs)if(l.weapon){l.weapon.removeFromParent();l.weapon=null}return m}}),
+  later:(fn,ms)=>setTimeout(()=>{if(run===mine&&!run.done&&!death&&ui==='play')fn()},ms),shake:()=>tremor.add(t,.5,Math.sin(p.angle),Math.cos(p.angle)),burst:o=>flash(o,0x9dffb0,2.6),hidden:()=>evading(),yaw:()=>-yaw,lose:provingLost})
+ let was=t;run.tick=(time,cam)=>{const dt=Math.min(.1,Math.max(0,time-was));was=time;court(time,cam);dusk?.tick(time,dt,p,.55);if(run===mine&&!run.done&&!death&&ui==='play'&&!screen){aggro=Math.max(aggro,t+1);run.echo.tick(time,dt)}}
+ spawnWave();refreshUI()
+}
+function provingLost(why){
+ run.done=true;sting('fallen');save()
+ dialog('Not this time','<p>'+why+'</p><div class="row">'+btn('replay','Try again','btn')+btn('return','Return to world')+'</div>')
+}
+function provingVictory(){
+ run.done=true;const s=run.echo.seconds(),won=provingWon(p,s);p.hp=st.maxHp;cheer(1);save();sting('victory')
+ const item=provenItem(p,legendName(p)),end=()=>dialog(won.first?'Proven':'You did it again','<h2>'+trials[p.cls].n+'</h2><p>'+trials[p.cls].by+'</p><div class="tile prize"><b>'+clockText(s)+(won.best&&!won.first?' · Your best yet':'')+'</b><p>'+won.gold.toLocaleString('en')+' gold'+(won.first?'. '+item.name+' is a look for any weapon you carry. Change it under Hero, My look.':'')+'</p></div><div class="row">'+btn('return','Return to the world','btn')+btn('replay','Do it again')+'</div>')
+ if(!won.first)return end()
+ p.collection[provenId]=item;save()
+ if(!reveal(item,end)){p.transmog.weapon=provenId;save();end()}
+}
+// One evening at Lady Amaranth's. Nobody fights, and it ends once.
+function enterDinner(){
+ if(run||!invited(p))return
+ closePanel();save();clearUnits();unseat();remove(model);model=null
+ run={home:{x:p.x,z:p.z,angle:p.angle},i:coachLand,mode:'Dinner',dinner:true,tier:1,solo:true,wave:0,total:1,between:0,omen:0}
+ scene=new T.Scene();const mine=run
+ arriveAt(manor(scene,{__proto__:lent(),hue:'#c9a2ff',person:q=>{const m=someone(q);for(const l of m.userData.rig.limbs)if(l.weapon){l.weapon.removeFromParent();l.weapon=null}return m},save,sound,sting,speak:(...a)=>speak(...a),speaking:e=>chat?.e===e,later:(fn,ms)=>setTimeout(()=>{if(run===mine&&!run.done&&ui==='play')fn()},ms),over:dinnerOver}))
+ save()
+}
+function dinnerOver(how,named){
+ const won=settleDinner(p,how,named);if(!won)return leaveRun()
+ run.done=true;save();sting(won.end==='wrong'?'fallen':'chapter')
+ dialog(dinnerEnds[won.end].n,dinnerEnds[won.end].say(p.dinner).map(s=>'<p>'+s+'</p>').join('')+'<div class="tile prize"><b>'+won.gold.toLocaleString('en')+' gold</b><p>'+(won.fresh?'You earned the '+tints[dinnerDye].name+' dye for your armour.':'')+' Lady Amaranth says you must keep the evening to yourself. She has already told everybody.</p></div><div class="row">'+btn('return','Go home in the coach','btn')+'</div>')
+}
 // The Long Night borrows the court of the Ember Gate and puts the light out.
 // The Arena uses the Grand Court, with people in the stands.
 let stands=null
@@ -1629,6 +1684,7 @@ function spawnWave(){
 function victory(){
  if(run.night)return nightVictory()
  if(run.arena)return arenaVictory()
+ if(run.proving)return provingVictory()
  const {i,mode,tier}=run;run.done=true
  p.wins[mode]=(p.wins[mode]||0)+1;witness('win',null,{i,echo:!!run.echo})
  // A named weapon is shown after the other reward, in a moment of its own.
@@ -1698,13 +1754,14 @@ function reveal(item,then){
  shown=item;display('toast',false);resetInput()
  const was=screen;screen='dialog';holdFocus();display('panel',true)
  const beat=k=>{if(k==='gather')playSound('omen',p);else if(k==='strike'){sound('loot3');sting('level')}}
- if(!unveil($('#panel'),{p,item,look,set:item.tier?orders[item.tier-1]:troves[item.suit]?.n||arsenal[item.arm]?.n||'',ring:beat,buttons:btn('unveil-1','Wear it','btn')+btn('unveil-0',item.cape?'Not now':'Keep in bag')})){screen=was;display('panel',false);return false}
+ if(!unveil($('#panel'),{p,item,look,set:item.tier?orders[item.tier-1]:troves[item.suit]?.n||arsenal[item.arm]?.n||'',ring:beat,buttons:btn('unveil-1','Wear it','btn')+btn('unveil-0',item.cape||item.look==='proven'?'Not now':'Keep in bag')})){screen=was;display('panel',false);return false}
  unveiled=then;return true
 }
 let unveiled=null
 function endReveal(wear){
  const then=unveiled,item=shown;unveiled=null
  if(wear&&item.cape){craft(p).cape=item.cape;showCape(p);sound('equip');gearChanged()}
+ else if(item.look==='proven'){if(wear){p.transmog.weapon=provenId;sound('equip')}save()}
  else if(wear){offer=item;wearOffer();save()}
  if(then)then();else closePanel()
 }
@@ -2649,7 +2706,7 @@ function questLog(){
 const lootTable=(list,from=()=>'')=>'<ul class="relics">'+list.map(r=>'<li class="'+(p.relics?.includes(r.id)?'have':'')+'"><b>'+r.n+'</b> · '+from(r)+r.slot+'<br>'+r.t+'</li>').join('')+'</ul>'
 function journal(){
  let i=run?.i??here(),n=p.progress[i];const late=!run&&ninthOpen(p)&&(!ninthDone(p)||i===0)
- return '<div class="split journal">'+(run?'':'<div class="flow">'+byways.card()+wordsmith.card()+questLog()+strange.card()+byways.stoneCard()+'</div>')+'<div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(late?9:i+1)+'</span><h2>'+(late?ninthName:chapter[i])+'</h2></div><div class="story">'+(late?ninthDone(p)?ninthEnd(p):ninthStory:n===8?closing[i]+(remembered(p,i)?' '+remembered(p,i):''):story[i])+'</div><div class="list">'+(tales[i]||late?chapterSteps(p,late?ninth:i).map(s=>[s.text,s.done,s.now]):valeSteps.map((name,j)=>[name,n>=[3,6,7,8][j],n<[3,6,7,8][j]&&(!j||n>=[3,6,7,8][j-1])])).filter(({1:done,2:now})=>done||now).map(([name,done,now])=>'<div class="tile'+(now?' active':'')+'">'+(done?'✓ ':'◇ ')+name+'</div>').join('')+'</div>'+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer '+way(i,'chest')+' of town, a rare creature in the '+way(i,'rare')+', a cave in the '+way(i,'cave')+' and a keeper in the '+way(i,'boss')+'. Defeat the rare creature to unlock a hidden vault '+way(i,'vault')+' of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any Tower or Raid. '+sunText(sunMissed(p)),'The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','Map')+'</div></div></div>'
+ return '<div class="split journal">'+(run?run.crawl?.notes?'<div class="flow">'+run.crawl.notes()+'</div>':'':'<div class="flow">'+byways.card()+wordsmith.card()+dinnerCard()+questLog()+strange.card()+byways.stoneCard()+'</div>')+'<div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(late?9:i+1)+'</span><h2>'+(late?ninthName:chapter[i])+'</h2></div><div class="story">'+(late?ninthDone(p)?ninthEnd(p):ninthStory:n===8?closing[i]+(remembered(p,i)?' '+remembered(p,i):''):story[i])+'</div><div class="list">'+(tales[i]||late?chapterSteps(p,late?ninth:i).map(s=>[s.text,s.done,s.now]):valeSteps.map((name,j)=>[name,n>=[3,6,7,8][j],n<[3,6,7,8][j]&&(!j||n>=[3,6,7,8][j-1])])).filter(({1:done,2:now})=>done||now).map(([name,done,now])=>'<div class="tile'+(now?' active':'')+'">'+(done?'✓ ':'◇ ')+name+'</div>').join('')+'</div>'+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer '+way(i,'chest')+' of town, a rare creature in the '+way(i,'rare')+', a cave in the '+way(i,'cave')+' and a keeper in the '+way(i,'boss')+'. Defeat the rare creature to unlock a hidden vault '+way(i,'vault')+' of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any Tower or Raid. '+sunText(sunMissed(p)),'The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','Map')+'</div></div></div>'
 }
 // From the Armoury to the chase: the gold marker for a keeper, or the right page of Challenges.
 function huntArm(q,name){
@@ -2665,13 +2722,14 @@ function illustration(mode){
 }
 function challenge(){
  const team=role(),names=skillNames(p)
- if(run?.crawl)return '<div class="flow"><h2>'+(run.crawl.title||ruins[run.i])+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return',run.crawl.title?'Leave '+run.crawl.title.replace('The','the'):run.i?'Leave the dungeon':'Leave the cellar')+'</div></div>'
+ if(run?.crawl)return '<div class="flow"><h2>'+(run.crawl.title||ruins[run.i])+'</h2><p>'+run.crawl.objective()+'</p><p>'+(run.dinner?'You can leave and come back. Everybody will pretend you never left.':'If you leave, you start again next time. You keep everything you have found.')+'</p><div class="row">'+btn('close','Keep going','btn')+btn('return',run.crawl.title?'Leave '+run.crawl.title.replace('The masked','the').replace('The','the'):run.i?'Leave the dungeon':'Leave the cellar')+'</div></div>'
  if(run?.night)return '<div class="flow"><h2>'+run.echo.objective()[0]+'</h2><p>'+run.echo.objective()[1]+'</p><p>Leave whenever you like. The night waits for you at this wave.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave the fire')+'</div></div>'
+ if(run?.proving)return '<div class="flow"><h2>'+trials[p.cls].n+'</h2><p>'+trials[p.cls].rule+' '+trials[p.cls].lose+'</p><div class="row">'+btn('close','Keep going','btn')+btn('return','Leave the trial')+'</div></div>'
  if(run?.arena)return '<div class="flow"><h2>The Arena</h2><p>'+(run.bet?'Your gold is on the sand. If you leave now, you lose it.':'If you leave now, nobody counts it as a loss. You start this fight again next time.')+'</p><div class="row">'+btn('close',run.bet?'Keep watching':'Keep fighting','btn')+btn('return','Leave the Arena')+'</div></div>'
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
  const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Climb floors '+((selectedTier-1)*floors+1)+' to '+selectedTier*floors+' alone. Every floor has its own room, enemies and rule, and a warden holds the last. '+(p.spire?'Your highest floor is '+p.spire+' of 40.':'Your first win also awards a special cape.'),Heroic:here()?'Return to '+ruins[here()]+' at full strength. Open the keeper’s door again, then face what waits behind it. Win solo or bring two allies.':'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Four fights in the Grand Court, all from the tier you choose: a hunting pack, a champion in that tier’s armour, the keeper’s guard and the keeper. Fight alone or bring three allies.',Battleground:'Raise three flags across the Banner Fields and hold them. Each one earns points, and the first side to 100 wins. Three soldiers fight beside you, solo or with your party.'}
- return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div>'+weekCard()+'<div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div>'+(p.trial?'':huntCard(p,btn,k=>'<span class="pic mountFace" style="'+faceOf({name:(k.second?seconds:beasts)[k.i],kind:(k.second?secondKinds:kinds)[k.i],i:k.i})+'"></span>'))+arenaCard(p,btn)+nightCard(p,btn,{ember:capeName('ember'),ash:capeName('ash')})+'</div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+setHere(mode)+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed||locked?'':boastTile(p,mode,here(),betList,btn))+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+ return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div>'+weekCard()+'<div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div>'+(p.trial?'':huntCard(p,btn,k=>'<span class="pic mountFace" style="'+faceOf({name:(k.second?seconds:beasts)[k.i],kind:(k.second?secondKinds:kinds)[k.i],i:k.i})+'"></span>'))+arenaCard(p,btn)+nightCard(p,btn,{ember:capeName('ember'),ash:capeName('ash')})+provingCard(p,btn)+'</div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+setHere(mode)+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed||locked?'':boastTile(p,mode,here(),betList,btn))+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
 }
 // The armour set a place gives, and how near the next piece is.
 function setHere(mode){
@@ -2933,7 +2991,9 @@ doc.addEventListener('click',e=>{
    else if(n[0]==='b'){const w=buyWare(p,n.slice(1));if(!w)break;sound('coin');notify(w.n+(w.id==='swap'?': '+huntLine(p):' is yours.'+(w.id==='cloak'?' Wear it from Skills, under Capes.':w.id==='cache'?' Open it from the journal.':'')),3600)}
    save();const open=!!$('.huntShop')?.open;openPanel('Journey');if(open&&$('.huntShop'))$('.huntShop').open=true;uiTick();break}
   case 'boast':betList=pickBoast(betList,n,selectedMode);openPanel('Journey');break
+  case 'proving':closePanel();enterProving();break
   case 'night':{const q=nightOf(p);if(n==='new'){q.at=0;q.hard=0;save();openPanel('Journey');break}if(n==='dark'&&!canDark(p))break;closePanel();enterNight(n==='dark');break}
+  case 'dinner':{const q=pos(coachLand,...coachAt);track(p,'pin',{x:q.x,z:q.z,n:'The black coach',say:'Lady Amaranth’s coach'});save();closePanel();uiTick();break}
   case 'odd':if(strange.act(n))openPanel('Journal');break
   case 'clue':if(n==='tip')byways.help();else byways.read();break
   case 'speed':p.fast=!p.fast;openPanel('Menu');break
@@ -2971,7 +3031,7 @@ doc.addEventListener('click',e=>{
    if(run.omen){omenPicks[run.mode]=run.omen+(a==='climb'?1:0);selectedTier=p.maxTier}
    let r=run,deep=r.crawl?.rejoin?r.crawl.rejoin():!!r.crawl&&!r.done&&r.crawl.phase!=='wait';
    // A chapter that has just closed still gets its scene before the next run.
-   const again=()=>{p.hp=st.maxHp;if(r.night)return enterNight();if(r.arena)return enterArena();launch(r.mode,r.solo,r.route,deep)};leaveRun(!!r.done)
+   const again=()=>{p.hp=st.maxHp;if(r.night)return enterNight();if(r.arena)return enterArena();if(r.proving)return enterProving();launch(r.mode,r.solo,r.route,deep)};leaveRun(!!r.done)
    if(r.done&&r.chapter){const end=movieEnd;movieEnd=()=>{end();again()}}else again()
    break
   }

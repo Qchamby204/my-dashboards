@@ -539,6 +539,15 @@ function tide(m){
 }
 const tick=()=>{clock.value=performance.now()/1000%600}
 
+// A weapon that has been through the Proving: black all over, and lit from inside in the colour of its class.
+const forms=new Map()
+function provenSkin(m,tint){
+ const key=m.uuid+tint;if(forms.has(key))return forms.get(key)
+ const c=m.clone(),base=m.onBeforeCompile,name=m.customProgramCacheKey();c.userData={...m.userData,shared:true};c.metalness=Math.max(.75,m.metalness||0)
+ c.onBeforeCompile=(s,r)=>{base(s,r);s.uniforms.formTint={value:new T.Color(tint)};s.fragmentShader='uniform vec3 formTint;float formLight;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nformLight=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(.006,.006,.012),vec3(.11,.11,.15),formLight);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=formTint*(dot(totalEmissiveRadiance,vec3(.5))*1.6+.55*smoothstep(.5,.85,formLight));')}
+ c.customProgramCacheKey=()=>name+'-proven';forms.set(key,c);return c
+}
+
 // A set's weapons share one file: the sword on the right-hand joint, the shield on the left.
 function arm(model,asset,lit){
  const l=model.userData.rig.limbs,hold={handr:l[0].weapon,handl:l[1].weapon}
@@ -550,7 +559,7 @@ function arm(model,asset,lit){
  asset.scene.traverse(o=>{if(o.isSkinnedMesh)list.push(o)})
  for(const m of list){
   tide(m.material)
-  const g=new T.SkinnedMesh(m.geometry,m.material);g.name=m.name;g.userData.lod=m.userData.lod||0;g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(m.geometry,lit?.form?provenSkin(m.material,lit.tint):m.material);g.name=m.name;g.userData.lod=m.userData.lod||0;g.castShadow=g.receiveShadow=true
   g.onBeforeRender=tick;g.userData.sculpted=true;model.userData.rig.rig.add(g)
   g.bind(new T.Skeleton(m.skeleton.bones.map(b=>hold[b.name.toLowerCase()]||hold.handr),m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.visible=!g.userData.lod;held.push(g)
  }

@@ -15,6 +15,8 @@ import {secretRows} from './secrets.js'
 import {isGrim,grimNeed} from './peril.js'
 import {allDoors} from './talkdoors.js'
 import {oddAll} from './oddities.js'
+import {dined} from './masks.js'
+import {proven} from './proving.js'
 import {banner,fishPic,recipePic,beastPic,pic} from './panelart.js'
 
 function book(p){
@@ -77,7 +79,9 @@ export function catalog(p){
   row('The Collector',p.shown>=3,'Find 75% of everything in these pages'),
   row('Has Seen It All',p.shown>=4,'Find everything in these pages'),
   row('On Speaking Terms with Doors',allDoors(p),'Get all eight talking doors to open'),
-  row('Keeper of Strange Things',oddAll(p),'Own all eight strange things')
+  row('Keeper of Strange Things',oddAll(p),'Own all eight strange things'),
+  row('Proven',proven(p),'Win your class’s trial in the Proving'),
+  row('The Seventh Guest',dined(p),'Go to dinner at Lady Amaranth’s')
  ]
  return {Creatures,Landmarks,Secrets,Fish,Recipes,Armour,Feats,Lore:readings(p)}
 }
@@ -91,7 +95,7 @@ export function equipAward(p,n){
 }
 const picture=(page,k,done)=>page==='Fish'?fishPic(Math.floor(k/4),k%4,done):page==='Recipes'?recipePic(k,done?'':'unknown'):
  page==='Creatures'&&k%5<3?beastPic(k%5===2?[3,1,5,3,4,2,3,4][Math.floor(k/5)]:[0,1,2,3,0,2,1,4][Math.floor(k/5)],done):
- page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod','key','purse','smithing','purse','lantern','lantern','smithing','book','purse','hides','hands','book','key','lantern','key','lantern'][k],done?'':'unknown'):''
+ page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod','key','purse','smithing','purse','lantern','lantern','smithing','book','purse','hides','hands','book','key','lantern','key','lantern','smithing','letter'][k],done?'':'unknown'):''
 export function collectionPanel({p,pane,i,save,won}){
  let page='Tasks',at=i
  const button=(key,text,on=false)=>`<button class="edge" data-book="${key}" aria-pressed="${on}">${text}</button>`
