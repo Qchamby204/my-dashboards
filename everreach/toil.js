@@ -9,7 +9,7 @@ export const ring=(k,part,size=40)=>'<span class="sk-ring" style="--tone:'+skill
 const rows=['wood','mine','fish','herb','hunt']
 export const toolPic=(k,g,size=56,extra='')=>'<i class="sk-tool '+extra+'" style="width:'+size+'px;height:'+size+'px;background-position:'+(g*100/7).toFixed(2)+'% '+rows.indexOf(k)*25+'%"></i>'
 const starts={wood:'You swing your axe at the tree',mine:'You swing your pickaxe at the rock',herb:'You bend to the herbs',fish:'You cast out your line'}
-// host: p, t, el, float(text,colour,height), announce, sound, ascend, later(fn), master(k)
+// host: p, t, el, hidden(k): the player tapped this skill's box away, float(text,colour,height), announce, sound, ascend, later(fn), master(k)
 export class Toil{
  constructor(host){this.h=host;this.until=0}
  gain(k,r,{g=0,kind=skills[k].kind}={}){
@@ -33,9 +33,9 @@ export class Toil{
   if(now>=top&&now-n<top)h.later(()=>h.master(k))
  }
  tick(){
-  const h=this.h,on=h.t<this.until&&this.until-h.t<9,el=h.el;el.hidden=!on;if(!on)return
+  const h=this.h,on=h.t<this.until&&this.until-h.t<9&&!h.hidden?.(this.k),el=h.el;el.hidden=!on;if(!on)return
   const p=h.p,k=this.k,l=level(p,k),left=l>=top?'Mastered':Math.ceil(xpFor(l+1)-craft(p).xp[k]).toLocaleString('en')+' XP to '+(l+1)
-  const line=ring(k,share(p,k),44)+'<span><b>'+skills[k].n+' <em>'+l+'</em></b><small>'+(this.said?this.said:craft(p).seen?left+' · '+this.what:'Tap for tools and rewards')+'</small></span>'
+  const line=ring(k,share(p,k),44)+'<span><b>'+skills[k].n+' <em>'+l+'</em></b><small>'+(this.said?this.said:craft(p).seen?left+'<br>'+this.what:'Tap for tools and rewards')+'</small></span><em data-fold aria-label="Hide" role="button">×</em>'
   if(this.line!==line){this.line=line;el.innerHTML=line;el.setAttribute('aria-label',skills[k].n+' '+l+', '+left+'. Open skills')}
  }
 }

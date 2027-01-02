@@ -294,7 +294,7 @@ const harvest=new Harvest({get p(){return p},get t(){return t},get scene(){retur
  show:e=>{removeUnit(e);if(near.includes(e)&&!showUnit(e))near=near.filter(o=>o!==e)},
  near:()=>near,start:j=>toil.start(j),
  walk:(e,dt,stop)=>{const moved=chase(p,e,6.6,dt,stop);p.angle=Math.atan2(e.x-p.x,e.z-p.z);return moved}})
-const toil=new Toil({get p(){return p},get t(){return t},get el(){return $('#craft')},float:(...a)=>floatAt(p,...a),announce,sound,
+const toil=new Toil({get p(){return p},get t(){return t},get el(){return $('#craft')},hidden:k=>opts.hushed.includes(k),float:(...a)=>floatAt(p,...a),announce,sound,
  ascend:()=>ascend(3,.9,1.8,6),later:fn=>{const h=p;setTimeout(()=>{if(p===h)fn()},screen?900:1900)},master})
 // Level 99. The cape goes on in front of everyone, and the tenth brings one more.
 function master(k){
@@ -1511,7 +1511,13 @@ function uiTick(){
  const wide=quiet.open('task',obj[0]+obj[1],t,{always:opts.words}),taskCard=$('#objective')
  taskCard.classList?.toggle('badge',!wide)
  let s=shut+'<b>'+obj[0]+'</b>'+obj[1]+(obj[2]?' <small>'+Math.round(dist(p,obj[2]))+' m</small>':'')+(run?.boast&&!run.done&&betText(run.boast)?'<em class="bets">'+betText(run.boast)+'</em>':'')
- if(s!==task){html('#objective',s);task=s}
+ if(s!==task){
+  // The cross stays the same element while the words change, or a tap on it can get lost.
+  const cross=taskCard.firstElementChild
+  if(task&&cross?.nextSibling&&cross.matches?.('[data-fold]')){while(cross.nextSibling)cross.nextSibling.remove();cross.insertAdjacentHTML('afterend',s.slice(shut.length))}
+  else html('#objective',s)
+  task=s
+ }
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
  $('#xp').classList?.toggle('still',!quiet.open('xp',p.level+'/'+p.xp+'/'+st.score,t,{always:opts.words,stay:4}))
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
@@ -1528,7 +1534,7 @@ function uiTick(){
  display('use',!!looting);if(looting)text('#use',useText(looting))
  guideTick();tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw+swing);display('event',!!story)
- if(story){$('#event').classList?.toggle('badge',!quiet.open('event',story.name+story.goal,t,{always:opts.words}));text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
+ if(story){$('#event').classList?.toggle('badge',!quiet.open('event',story.name+story.goal,t,{always:opts.words}));text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}else quiet.renew('event')
  showSky()
  const warning=near.find(e=>e.zone&&!e.minor)||near.find(e=>e.zone&&e.warn)||near.find(e=>e.zone)
  const winded=!warning&&near.find(e=>e.winded>t&&e.active&&!e.minor)

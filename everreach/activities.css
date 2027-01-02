@@ -138,7 +138,7 @@
 @keyframes skwork{from{width:0}to{width:100%}}
 @media(min-width:700px){.sk-list{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sk-doors{grid-template-columns:1fr 1fr}}
 #craft{position:absolute;display:flex;align-items:center;gap:9px;padding:4px 14px 4px 4px;border:0;border-radius:27px;background:#07101cd9;color:#fff;z-index:3;touch-action:pan-x pan-y;text-align:left}
-#craft[hidden]{display:none}#craft>span:last-child{display:grid;gap:1px}#craft b{font:600 14px/1.2 Inter,sans-serif;color:#fff3d2}#craft em{font:700 18px/1 Cinzel,serif;color:#ffe08a;margin-left:3px}#craft small{font-size:12.500px;color:#cfe0ee;white-space:nowrap}
+#craft[hidden]{display:none}#craft>span:last-of-type{display:grid;gap:1px}#craft b{font:600 14px/1.2 Inter,sans-serif;color:#fff3d2}#craft em{font:700 18px/1 Cinzel,serif;color:#ffe08a;margin-left:3px}#craft small{font-size:12.500px;color:#cfe0ee;white-space:nowrap}
 #craft{left:calc(var(--L) + 8px);bottom:calc(var(--B) + 158px)}
 .lefty #craft{left:auto;right:calc(var(--R) + 8px)}
 /* Tools from bronze to dragon: eight tiers across, five skills down. */
@@ -156,7 +156,7 @@
 .sk-next{display:grid;gap:5px}.sk-next span{display:flex;gap:10px;align-items:baseline;font-size:13.500px;color:#dbe7f2}.sk-next i{font-style:normal}.sk-next b{min-width:24px;text-align:right;font:700 16px/1 Cinzel,serif}
 .work .sk-into{display:inline-flex;align-items:center;gap:7px}.sk-get{color:#ffb9a0!important}.work .sk-row.here{border-color:#ffe08a}
 .work .sk-chip{display:inline-grid;align-content:center;justify-items:center;gap:1px}.sk-chip small{font-size:11px;color:#a9c3d6}
-#craft{max-width:min(270px,68vw)}
+#craft{max-width:min(270px,68vw);padding-right:34px}#craft [data-fold]{top:50%;right:7px;margin:-11px 0 0;font:600 16px/1 Inter,sans-serif;color:#fff}
 @media(min-width:700px){.sk-tiers{grid-template-columns:repeat(8,minmax(0,1fr))}}
 /* Treasure trail clues, the danger choice and nicknames. */
 .clue{max-width:440px;margin:0 auto 12px;padding:20px 22px 22px;text-align:center;color:#3f2815;background:radial-gradient(circle at 50% 40%,#f6e6bd,#e3c98f 78%,#b98f53);border-radius:5px 9px 6px 11px;box-shadow:inset 0 0 26px #8a5a2a88,0 6px 18px #0008}
@@ -207,3 +207,5 @@ i.stone{display:inline-block;width:13px;height:13px;margin-right:8px;transform:r
 .hallList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .hallList .tile{text-align:left;min-height:56px}
 .hallList b{overflow-wrap:anywhere}
+/* Upright, the skill box ends before the skill buttons begin, so its cross has the spot to itself. */
+@media(orientation:portrait){#craft{max-width:min(190px,47vw)}#craft small{white-space:normal;line-height:1.25}}
