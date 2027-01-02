@@ -22,7 +22,7 @@ for(let race=0;race<9;race++)assert.ok(bodies[faceFor({race})],'a face for ances
 assert.equal(bodyFor({cls:4,gear:wear(3)}),'mage-winterglass')
 assert.equal(armsFor({gear:wear(5)}),'arms-sunlion');assert.equal(armsFor({gear:wear(0)}),'arms-recruit-warrior');assert.equal(armsFor({gear:{}}),'');for(let cls=0;cls<9;cls++)for(let r=2;r<5;r++)assert.ok(bodies[armsFor({cls,gear:wear(0,r)})],'a weapon of rank '+r+' for class '+cls);assert.equal(new Set([0,1,2,3,4,5,6,7,8].map(cls=>armsFor({cls,gear:wear(0)}))).size,9,'every class starts with arms of its own')
 for(let cls=0;cls<9;cls++)for(let tier=1;tier<9;tier++)assert.ok(bodies[armsFor({cls,gear:wear(tier)})],'a weapon for class '+cls+' in set '+tier)
-for(const name of Object.keys(bodies))if(!name.endsWith('-w')&&!name.startsWith('arms')&&name!=='folk-hats'&&name!=='long-shadow')assert.ok(bodies[name+'-w'],name+' for a woman')
+for(const name of Object.keys(bodies))if(!name.endsWith('-w')&&!name.startsWith('arms')&&name!=='folk-hats'&&!name.startsWith('hood')&&name!=='long-shadow')assert.ok(bodies[name+'-w'],name+' for a woman')
 // Every region dresses its people its own way, and one set of hats fits everyone.
 {const {wearFor}=await import('../townwear.js'),seen=new Set(),hats=new Set()
 for(let town=0;town<8;town++){const w=wearFor({trade:'farmer',name:'Runa',town});seen.add(w.a+w.b);for(const n of ['Runa','Ilar','Noor','Sable'])hats.add(wearFor({trade:'farmer',name:n,town}).hat);for(const trade of ['warden','courier','scribe','miner','fisher','lenser','drover','herbalist','smith','keeper','farmer','baker','child'])assert.ok(bodies[wearFor({trade,town}).body],trade+' has clothes')}

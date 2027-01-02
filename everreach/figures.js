@@ -74,6 +74,9 @@ export const bodies={
  'folk-guard-w':'models/folk-guard-w.glb?v=4f7cfba82d43',
  'folk-apron':'models/folk-apron.glb?v=e2233cb387fb',
  'folk-apron-w':'models/folk-apron-w.glb?v=d41ecc565657',
+ 'hood-cloth':'models/hood-cloth.glb?v=b3b7c1154368',
+ 'hood-leather':'models/hood-leather.glb?v=db269bf6678a',
+ 'hood-plate':'models/hood-plate.glb?v=972ebaec9a16',
  'folk-hats':'models/folk-hats.glb?v=90c64104ff46',
  // The same outfits and ancestries on a woman's body.
  'head-human-w':'models/head-human-w.glb?v=1fe061bb1ceb',
@@ -326,6 +329,8 @@ const suitFor=(cls,item)=>{
  if(tailored[item?.tier])return tailored[item.tier][cut]
  return fine?['warrior-plate','robe-fine','leather-fine'][cut]:'recruit-'+(recruits[cls]||recruits[0])
 }
+// Head pieces that belong to no set: a peaked hood, a masked hood and a closed helm.
+export const hoodFor=({cls=0,gear={}})=>gear.head&&/^(recruit|warrior-plate|robe-fine|leather-fine)/.test(suitFor(cls,gear.head))?['hood-plate','hood-cloth','hood-leather'][plated.has(cls)?0:robed.has(cls)?1:2]:''
 export const bodyFor=({cls=0,gear={}})=>suitFor(cls,gear.chest)
 // Every slot shows its own piece. The result lists the suits in use, the chest's first, with one bit
 // for each slot taken from them, or is empty when a single suit covers everything.
@@ -376,12 +381,13 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
  // Body and face arrive together, so nobody stands about without a head.
  const face=cut(faceFor({race}),she),files=[url,face],mix=who&&!wear&&!who.whole?outfit(who):[];if(wear?.hat)files.push(bodies['folk-hats'])
  for(const m of mix)files.push(cut(m.name,she))
+ const hood=who&&!wear&&!who.whole?hoodFor(who):'';if(hood)files.push(bodies[hood])
  const crown=mix.find(m=>m.worn&1)?.name||name
- const put=([body,head,...more])=>{if(body&&head&&shown()&&!model.userData.figure){
+ const put=([body,head,...more])=>{const cowl=hood?more.pop():null;if(body&&head&&shown()&&!model.userData.figure){
   const hats=wear?.hat?more[0]:null
   // A piece that failed to arrive leaves the hero in the chest's whole suit.
   const suit=mix.length&&more.every(Boolean)?mix.map((m,i)=>({...m,asset:more[i]})):null,top=suit?crown:name
-  fit(model,name,body,head,{size,race,she,bare:!helmed.has(top),hidden:masked.has(top),wear,hats,simple:who?.simple,suit,who,lively:!!who&&!wear&&!who.whole});if(who&&!wear)regalia(model,name,who)}}
+  fit(model,name,body,head,{size,race,she,bare:!cowl&&!helmed.has(top),hidden:cowl?hood!=='hood-cloth':masked.has(top),cowl:cowl&&{name:hood,asset:cowl,item:who.gear.head},wear,hats,simple:who?.simple,suit,who,lively:!!who&&!wear&&!who.whole});if(who&&!wear)regalia(model,name,who)}}
  if(files.every(ready))put(files.map(ready))
  else{
   // The old plain shapes wait out of sight. They come forward only if the files are lost or very late.
@@ -460,7 +466,7 @@ const match=(n,at,own)=>{const b=next[n];return new T.Vector3(1,b?at.get(n+'r').
 
 // Blades, hammers and shields were drawn for broader hands.
 const heavy=new Set([0,1,8])
-function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,suit,who,lively}){
+function fit(model,name,asset,head,{cowl,size,race,she,bare,hidden,wear,hats,simple,suit,who,lively}){
  const f=model.userData.rig,rig=f.rig,at=new Map(),grips=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{if(o.isBone&&/^grip/i.test(o.name))grips.set(o.name.toLowerCase(),o.position);if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh&&!suit)meshes.push({mesh:o})})
@@ -468,6 +474,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
  if(!meshes.length)return
  const worn_=hats&&wear?.hat?'hat_'+wear.hat:''
  if(worn_)hats.scene.traverse(o=>{if(o.isSkinnedMesh&&o.name.replace(/_lod\d$/,'')===worn_){o.userData.hat=true;meshes.push({mesh:o})}})
+ if(cowl)cowl.asset.scene.traverse(o=>{if(o.isSkinnedMesh){o.userData.hat=true;meshes.push({mesh:o,cowl})}})
  if(!hidden)head.scene.traverse(o=>{if(o.isSkinnedMesh&&(bare||!/^crown/i.test(o.name))){o.userData.face=true;meshes.push({mesh:o})}})
  const child=!!wear?.child,shape=child?null:reshape(at,race),P=n=>(shape?.at||at).get(n.toLowerCase()),len=(a,b)=>P(a).distanceTo(P(b))
  // Yesterday's shapes step aside; what the hero carries stays.
@@ -494,14 +501,14 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
   l.leg.position.copy(P('leg'+s));l.leg.scale.setScalar(1);l.shin.position.set(0,-len('leg'+s,'shin'+s),0);l.ankle.position.set(0,-len('shin'+s,'ankle'+s),0)
   joint.set('arm'+s.toLowerCase(),l.arm).set('elbow'+s.toLowerCase(),l.elbow).set('hand'+s.toLowerCase(),hand).set('leg'+s.toLowerCase(),l.leg).set('shin'+s.toLowerCase(),l.shin).set('ankle'+s.toLowerCase(),l.ankle)
  })
- const worn=[],stand=worn_?hatStand(f.head,(folk[race]||folk[0])[0]):null
+ const worn=[],stand=worn_||cowl?hatStand(f.head,(folk[race]||folk[0])[0]):null
  if(wear?.child)f.head.scale.setScalar(1.22)
  // The simple face underneath no longer needs to come alive up close.
  delete model.userData.meet;f.face=null
- for(const {mesh:m,q,own} of meshes){
+ for(const {mesh:m,q,own,cowl} of meshes){
   const bones=m.skeleton.bones.map(b=>m.userData.hat&&b.name.toLowerCase()==='head'?stand:joint.get(b.name.toLowerCase())||f.body)
   tide(m.material);if(m.userData.face)m.material.color.setScalar(.84)   // faces sit in full sun
-  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,cutName(q.name,she),q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:q?.lining?padded(skinned(m.material,race)):skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,cutName(q?.name||name,she),moodOf(q?q.item:who?.gear?.chest));if(lively)g.material=outline(g.material);g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,cutName(q.name,she),q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face||cowl?m.material:q?.lining?padded(skinned(m.material,race)):skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=(cowl||q)?.item;g.userData.suit=(cowl||q)?.name;if(lively&&!g.userData.face&&!cowl)quicken(g,m,cutName(q?.name||name,she),moodOf(q?q.item:who?.gear?.chest));if(lively)g.material=outline(g.material);g.castShadow=g.receiveShadow=true
   if(wear&&g.userData.face&&(worn_||!/^crown/i.test(m.name)))g.castShadow=false
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false
