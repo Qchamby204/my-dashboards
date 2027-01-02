@@ -21,8 +21,10 @@ export const tints=[
  // Behind three of the talking doors, and from the dead.
  ['Bruise','#56406e'],['Held breath','#8fa6c9'],['Blush','#e2566a'],['Ghost light','#a5f0dc'],
  // From a dinner that only happens once.
- ['Masquerade','#4a1038']
-].map(([name,hex],id)=>({id,name,hex,from:id<8?'Finish the '+land[id]+' chapter':id<16?'Defeat '+keepers[id-8]:id<20?'A special reward':id<28?'Find every secret place in '+land[id-20]:id<34?'At the end of a treasure trail':id<36?'Rise through the ranks of the Arena':id<38?'Buy it with points from long hunts':id<40?'Fill more of your Field notes':id<43?'Behind a door that talks':id<44?'Help all eight of the dead to rest':'Go to dinner in Dawnspire'}))
+ ['Masquerade','#4a1038'],
+ // From the country underneath.
+ ['Glowcap','#3fe0bf'],['No sun at all','#0b2b35']
+].map(([name,hex],id)=>({id,name,hex,from:id<8?'Finish the '+land[id]+' chapter':id<16?'Defeat '+keepers[id-8]:id<20?'A special reward':id<28?'Find every secret place in '+land[id-20]:id<34?'At the end of a treasure trail':id<36?'Rise through the ranks of the Arena':id<38?'Buy it with points from long hunts':id<40?'Fill more of your Field notes':id<43?'Behind a door that talks':id<44?'Help all eight of the dead to rest':id<45?'Go to dinner in Dawnspire':'A long way down'}))
 export const wearable=['head','shoulders','chest','hands','waist','legs','feet','back']
 export function owns(p,id){
  if(!tints[id])return false

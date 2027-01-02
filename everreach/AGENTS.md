@@ -152,6 +152,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | The masked dinner | `masks.js` (who did what, clues, talk, endings), `manor.js` (the house, masks, coach and the evening itself). Only the servant tells a lie, and exactly one; `tests/evenings.mjs` deals 400 evenings |
 | The nine class trials | `proving.js` (rules, numbers, the black weapon). Everybody is lent the same gear: `stats(evenGear(p))`. `node tests/evenings-play.mjs tune27` prints how simple players of classes 2 and 7 do |
 | The trophy hall | `trophyhall.js`: `placed()` says what stands where, `put()` swaps, `still()` cuts the head off a sculpted creature (or a weapon out of a hand) as a still shape |
+| Night rifts | `rifts.js` (when, where, plans, twelve stones on `item.rift`), `riftland.js` (the islands and the four dangers). `node tests/rifts.mjs 3` plays only land 3 |
+| Undermere, the country underneath | `undermere.js` (three holes, treasures, blind fish, the list), `underland.js` (the cavern, `open()`, `route()`, the Sleeper). `run.deep` is the one run where gathering works: test `walled()`, never `run`, in that code. `raiseNode()` in `harvest.js` puts a seam or shoal anywhere |
 | Hoods and helms that belong to no set | `hoodFor()` in `figures.js`, colours in `shroud()` in `regalia.js`, made by `tools/blender/generated/hood.py` (`hoodfit.json` seats them) |
 | Travel to a camp or the milestone | `trip` on a pin in `mapPins()`, `travelTo()` in `main.js` |
 | Welcome-back card | `welcome.js`. **Add a line to `news` with every release players would notice** |

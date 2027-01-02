@@ -402,6 +402,13 @@ export function buildDelve(scene,g,i,{deep=false}={}){
   {x:plan.hidden.chest[0],z:plan.hidden.chest[1],reach:2.6,prompt:'Open the hidden chest',ok:()=>!looted,act(){looted=true;art.chest.scale.y=.7;g.play('chest',g.p);g.pulse({x:plan.hidden.chest[0],z:plan.hidden.chest[1]},gold);g.hoard()}},
   {x:0,z:10.6,reach:2,prompt:'Leave',ok:()=>phase==='wait',act(){g.leave()}}
  ]
+ // In three dungeons there is a hole in the floor of the hidden room. Nobody mentions it.
+ if(g.down){
+  const {0:x,1:z}=g.down.at,o=new T.Group(),ring=new T.Mesh(new T.TorusGeometry(1.35,.3,6,11),new T.MeshLambertMaterial({color:tone.wall})),hole=new T.Mesh(new T.CircleGeometry(1.35,24),new T.MeshBasicMaterial({color:0x03191c})),shine=new T.Mesh(new T.CircleGeometry(.8,20),new T.MeshBasicMaterial({color:0x3fe0bf,transparent:true,opacity:.5}))
+  ring.scale.z=.55;hole.position.z=.04;shine.position.z=.06;o.add(ring,hole,shine);o.rotation.x=-PI/2;o.position.set(x,.05,z);scene.add(o)
+  if(!g.down.ready)for(const s of [-.7,0,.7]){const b=new T.Mesh(new T.BoxGeometry(3.1,.46,.12),new T.MeshLambertMaterial({color:0x6b4a30}));b.position.set(0,s,.3);b.rotation.z=.12*s+.05;o.add(b)}
+  uses.unshift({x,z,reach:2.3,prompt:g.down.ready?'Climb down':'Look through the boards',ok:()=>phase==='wait',act(){g.down.ready?g.down.go():g.say('','Boards, nailed down from this side. Warm air comes up between them, then stops, then comes again. Come back at level '+g.down.level+'.',5200)}})
+ }
  function step(dt){
   time=g.t;const p=g.p
   if(!told.start&&!deep){told.start=1;g.say('',plan.hint)}
