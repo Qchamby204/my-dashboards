@@ -147,6 +147,9 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Task books and collection prizes | `taskbooks.js` (tasks, land capes, prizes), shown in `collections.js`; `turnBook()` in `main.js` pays them. Most tasks read old save fields; new counters live in `p.local` |
 | Capes that are not skills | Add the id to `nightCape`, `capes()`, `capeName`, `capePerk` in `skills.js`, and its emblem, colours and motif in `skillcape.js` |
 | A pet of your own | `pal.js` (rules, nose, following, the page inside the stable). Never fights. Shown with `posePet` or as a small keeper |
+| Doors that talk | `talkdoors.js` (wants, words, model, solid walls), placed by `strange.js`. `doors.js` is something else: the dungeon entrances. A new spot must pass `tests/strange.mjs` |
+| Eight strange things, and the dead | `oddities.js` (favours, rules, numbers), placed by `strange.js`. `carried(p,run)` says what works now, and answers nothing in contests. `oddFight()` and `turnLeaf()` in `main.js` are the parts that act in a fight |
+| Travel to a camp or the milestone | `trip` on a pin in `mapPins()`, `travelTo()` in `main.js` |
 | Welcome-back card | `welcome.js`. **Add a line to `news` with every release players would notice** |
 
 Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.

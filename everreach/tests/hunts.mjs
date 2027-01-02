@@ -48,7 +48,7 @@ for(let i=0;i<8;i++){
  const q=copy(p);assert.equal(q.books[i],4);assert.equal(q.craft.cape,bookCape(i));assert.ok(!wholeBooks(p))}
 // --- Prizes for the whole collection ---
 {const p=hero(),rows=n=>({A:Array.from({length:100},(_,k)=>({done:k<n})),Feats:[{done:false}]});assert.equal(claim(p,rows(24)).length,0);assert.equal(claim(p,rows(25)).length,1);assert.ok(p.tints.includes(38));assert.equal(claim(p,rows(80)).length,2);assert.equal(p.gold,2000);assert.ok(!capes(p).includes('atlas'));assert.equal(claim(p,rows(100))[0],prizes[3]);assert.ok(capes(p).includes('atlas'));assert.equal(claim(p,rows(100)).length,0)
- const s=shareOf(catalog(p));assert.ok(s.of>120&&s.got<s.of);assert.ok(prizeHTML(p,catalog(p)).includes(s.got+' of '+s.of));assert.equal(catalog(p).Feats.length,22)}
+ const s=shareOf(catalog(p));assert.ok(s.of>120&&s.got<s.of);assert.ok(prizeHTML(p,catalog(p)).includes(s.got+' of '+s.of));assert.equal(catalog(p).Feats.length,24)}
 // --- Pets ---
 {const p=hero({pets:[2]});assert.ok(!takePal(p,'t3'));assert.ok(takePal(p,'t2'));assert.equal(palName(p),'Barnacle');assert.equal(callPal(p,'t2','  <b>Sir  Bark</b>  '),'bSir Barkb');assert.equal(callPal(p,'t2',''),'Barnacle');assert.equal(tidy('Émile O’Paw'),'Émile O’Paw')
  assert.ok(copy(p).pal.out);assert.equal(copy({...p,pal:{id:'t7',out:1}}).pal,undefined)

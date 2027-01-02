@@ -13,6 +13,8 @@ import {fishList} from './fishing.js'
 import {recipes,learnedRecipe} from './trades.js'
 import {secretRows} from './secrets.js'
 import {isGrim,grimNeed} from './peril.js'
+import {allDoors} from './talkdoors.js'
+import {oddAll} from './oddities.js'
 import {banner,fishPic,recipePic,beastPic,pic} from './panelart.js'
 
 function book(p){
@@ -73,11 +75,13 @@ export function catalog(p){
   row('Something Small Loves You',p.young?.length>0,'Be followed home by a keeper’s young'),
   row('Knows Every Road',wholeBooks(p),'Finish the task books of all eight lands'),
   row('The Collector',p.shown>=3,'Find 75% of everything in these pages'),
-  row('Has Seen It All',p.shown>=4,'Find everything in these pages')
+  row('Has Seen It All',p.shown>=4,'Find everything in these pages'),
+  row('On Speaking Terms with Doors',allDoors(p),'Get all eight talking doors to open'),
+  row('Keeper of Strange Things',oddAll(p),'Own all eight strange things')
  ]
  return {Creatures,Landmarks,Secrets,Fish,Recipes,Armour,Feats,Lore:readings(p)}
 }
-const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl','Violet','Treasure gold','Blood red','Tavern brass','Dusk','Ember','Gold leaf','Black stone','Arena red','Huntsman green','Warm fur','Road dust','Museum blue','Gilt']
+const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl','Violet','Treasure gold','Blood red','Tavern brass','Dusk','Ember','Gold leaf','Black stone','Arena red','Huntsman green','Warm fur','Road dust','Museum blue','Gilt','Door oak','Ghost light']
 // The title the hero wears, for anybody who has to say it out loud.
 export function titleOf(p){const n=p.book?.award;if(!Number.isInteger(n)||n<0)return '';const f=catalog(p).Feats[n];return f?.done?f.name:''}
 export function equipAward(p,n){
@@ -87,7 +91,7 @@ export function equipAward(p,n){
 }
 const picture=(page,k,done)=>page==='Fish'?fishPic(Math.floor(k/4),k%4,done):page==='Recipes'?recipePic(k,done?'':'unknown'):
  page==='Creatures'&&k%5<3?beastPic(k%5===2?[3,1,5,3,4,2,3,4][Math.floor(k/5)]:[0,1,2,3,0,2,1,4][Math.floor(k/5)],done):
- page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod','key','purse','smithing','purse','lantern','lantern','smithing','book','purse','hides','hands','book','key','lantern'][k],done?'':'unknown'):''
+ page==='Feats'?pic(['key','rod','smithing','book','lantern','alchemy','letter','rod','key','purse','smithing','purse','lantern','lantern','smithing','book','purse','hides','hands','book','key','lantern','key','lantern'][k],done?'':'unknown'):''
 export function collectionPanel({p,pane,i,save,won}){
  let page='Tasks',at=i
  const button=(key,text,on=false)=>`<button class="edge" data-book="${key}" aria-pressed="${on}">${text}</button>`

@@ -12,7 +12,7 @@ const skin=(body,edge)=>{
  }
  m.customProgramCacheKey=()=>'shade';return m
 }
-let foe=null,friend=null,stone=null
+let foe=null,friend=null,ghost=null,stone=null
 // Call each frame: parts that load or change detail later are caught as they appear.
 export function darken(model,kind=true){
  if(!model)return
@@ -21,6 +21,6 @@ export function darken(model,kind=true){
   if(!stone){stone=new T.MeshStandardMaterial({color:'#b5b1a6',roughness:.92,flatShading:false});stone.userData.shade=true;stone.userData.shared=true}
   model.traverse(o=>{if(o.isSprite)o.visible=false;else if(o.isMesh&&o.material!==stone&&!o.userData.shadow&&!o.userData.plinth){if([].concat(o.material).some(m=>m?.transparent))o.visible=false;else o.material=stone}});return
  }
- const m=kind==='friend'?friend??=skin('#151030','#8fb4ff'):foe??=skin('#0a0616','#a06cff')
+ const m=kind==='friend'?friend??=skin('#151030','#8fb4ff'):kind==='ghost'?ghost??=skin('#3f8f86','#d6fff2'):foe??=skin('#0a0616','#a06cff')
  model.traverse(o=>{if(o.isMesh&&!o.material?.userData?.shade&&!o.userData.shadow&&!o.material?.transparent)o.material=m})
 }
