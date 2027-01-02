@@ -1,0 +1,26 @@
+name: Everreach
+on:
+  push:
+    branches: [main]
+    paths: ['everreach/**', '.github/workflows/everreach.yml']
+  pull_request:
+    paths: ['everreach/**', '.github/workflows/everreach.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  everreach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run every game test
+        working-directory: everreach
+        run: node tools/check.mjs

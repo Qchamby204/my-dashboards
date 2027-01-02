@@ -1,6 +1,7 @@
 // The trophy hall: one long room that fills with what a hero has won. Rules and words first, then the room.
 //   p.hall = {stand:[6], arm:[4], mount:id}   what the player put where; anything else is filled in order
 // main.js lends the running game as `g`, as it does for the Tower, with: dress(gear), take(unit), pick(kind,k), book(), steed(id), person gear.
+import {gate,opensAt} from './opens.js'
 import * as T from './three.js'
 import {Hall,metal,wood,cloth} from './halls.js'
 import {brazier,lantern} from './crypts.js'
@@ -19,7 +20,7 @@ import {mounts,hasMount,makeMount} from './mounts.js'
 import {capes,capeName} from './skills.js'
 import {keepers,rare,land} from './lore.js'
 const {PI,sin,cos,hypot,min,max,cbrt}=Math,Y=[0,1,0],gold='#d8a548'
-export const hallLevel=10,stands=6,racks=4,pegs=24
+export const hallLevel=gate.hall,stands=6,racks=4,pegs=24
 // --- What has been won ---------------------------------------------------------------------
 const orders=['Wayfarer','Copperthorn','Winterglass','Astral','Sunlion','Wildroot','Cinder','Firstlight']
 // Four pieces of a set are enough to fill a stand. What is missing stays off it.
@@ -56,7 +57,7 @@ export function tally(p){
  return [['Keepers',p.bosses?.filter(i=>i>=0&&i<8).length||0,8],['Rare champions',p.rares?.filter(i=>i>=0&&i<8).length||0,8],['Lands with a fish',bestFish(p).filter(Boolean).length,8],['Armour',min(stands,setsWon(p).length),stands],['Weapons',min(racks,armsWon(p).length),racks],['Capes',min(pegs,capes(p).length),pegs]]
 }
 export const hallCard=(p,btn)=>{
- if(p.level<hallLevel)return '<div class="tile"><small class="eyebrow">Your trophy hall</small><p>Somebody has left you a very long room. The key arrives at level '+hallLevel+'.</p></div>'
+ if(p.level<opensAt(p,'hall'))return '<div class="tile"><small class="eyebrow">Your trophy hall</small><p>Somebody has left you a very long room. The key arrives at level '+hallLevel+'.</p></div>'
  const t=tally(p),n=t.reduce((a,q)=>a+q[1],0),of=t.reduce((a,q)=>a+q[2],0)
  return '<div class="tile hallCard"><small class="eyebrow">Your trophy hall</small><h3>'+(n?n+' of '+of+' places filled':'All walls and no trophies')+'</h3><p>Keepers’ heads, the heaviest fish of each land, armour, named weapons and every cape you earn. They go up as you win them.</p>'+btn('hall-go','Walk in','btn')+'</div>'
 }

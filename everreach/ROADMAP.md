@@ -31,7 +31,7 @@ These are proposals and acceptance targets. They describe work still to do.
 
 ## Levelling and gear checks
 
-- **Classic levelling.** `node tests/pacing.mjs` models a first campaign at about 31 hours: 10 hunting packs, 11 in story and exploration, 5 in dungeons, 2 on champions and errands, and the rest in menus. The longest level takes about 37 minutes. It assumes a dungeon after every five rounds of hunting. Those figures rest on assumed times for each activity. Record active minutes, travel time and XP by source from real players, then correct the assumptions before claiming 30–50 hours.
+- **Classic levelling.** `node tests/pacing.mjs` models a first campaign at about 33 hours: 11 in story and exploration, 8 hunting packs, 4 looking around, 2 in second chapters, 2 in dungeons, 2 on champions and errands, 1 in the Arena, and the rest in menus. The longest level takes about 37 minutes. It assumes a dungeon after every five rounds of hunting. Those figures rest on assumed times for each activity. Record active minutes, travel time and XP by source from real players, then correct the assumptions before claiming 30–50 hours.
 - **The final slot.** Every endgame victory pays order marks, and 10 marks forge a chosen missing piece. Check that this shortens an unlucky run without making drops feel pointless.
 - **Long-term ownership.** Add an optional local export and import with a versioned save format, validation, a preview and a separate imported hero. Test an interrupted import and an old save. Keep the existing hero intact. The GitHub build already prevents selling a one-time legendary.
 

@@ -1,6 +1,7 @@
 // Treasure trails. Any kill, catch or swing of a tool can turn up a clue. One trail at a time, for as long as
 // it takes: nothing runs out, and the chest at the end holds gold and things to wear for show, never power.
 //   p.trail={at,tip,won,steps:[[kind,land,n],...]}   p.trailsDone   p.trailLuck (tries since the last clue)
+import {opensAt} from './opens.js'
 import {people} from './folk.js'
 import {land,levels} from './lore.js'
 import {spots,heading} from './places.js'
@@ -71,7 +72,7 @@ export function begin(p,i,rnd=Math.random){
 const spotKind=k=>k==='mirror'?'riddle':k==='warm'?'map':k
 // Whether this try turns up a clue. The first comes early, and a dry spell always ends.
 export function luck(p,odds,rnd=Math.random()){
- if(p.trail||p.level<5)return false
+ if(p.trail||p.level<opensAt(p,'trail'))return false
  p.trailLuck=(p.trailLuck||0)+1
  const first=!p.trailsDone
  return p.trailLuck>=(first?14:140)||p.trailLuck>4&&rnd<odds*(first?3:1)

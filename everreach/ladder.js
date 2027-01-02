@@ -2,13 +2,14 @@
 // the way up. Between your own fights you can bet on other people's. main.js lends the running game as `g`.
 //   p.arena = {rank: ranks earned 0..9, bout: 0..2, won, lost, kept: defences, title, fan: 1 follows 0 sent home,
 //              card: {a, b, odds}, bets: {won, lost}}
+import {gate,opensAt} from './opens.js'
 import * as T from './three.js'
 import {blade,bow,spell,knife} from './raid.js'
 import {beasts,kinds,seconds,secondKinds} from './lore.js'
 const {sin,cos,PI,min,max,floor}=Math
-export const arenaLevel=10
+export const arenaLevel=gate.arena
 // [rank, the level its fights open at]
-export const ranks=[['Sandfoot',10],['Brawler',14],['Bloodied',19],['Crowd-Pleaser',24],['Gladiator',30],['Hero of the Sands',36],['Warlord',43],['Champion’s Shadow',50],['Grand Champion',60]]
+export const ranks=[['Sandfoot',gate.arena],['Brawler',14],['Bloodied',19],['Crowd-Pleaser',24],['Gladiator',30],['Hero of the Sands',36],['Warlord',43],['Champion’s Shadow',50],['Grand Champion',60]]
 export const titles=['Grand Champion','The Unbeaten','Darling of the Sands','The Quiet One','Breaker of Champions']
 const plain=rarity=>({rarity}),suit=s=>({suit:s})
 // The one who stands at the end of each rank.
@@ -41,7 +42,7 @@ export function mendArena(h){
 export function called(p){const r=rankOf(p),n=p.name||'Aren';return r===0?'somebody new':r===1?n[0]+'… '+n[0]+'-something':n}
 // What the next fight is. A ranked fight when the hero's level allows it, else a show for half the gold.
 export function nextBout(p,rnd=Math.random){
- const q=arenaOf(p),r=rankOf(p),gate=ranks[min(r,8)][1],ranked=r<9&&p.level>=gate,grow=min(r,8)*.07,look=f=>({duel:f,boss:true,name:f.n})
+ const q=arenaOf(p),r=rankOf(p),from=r?ranks[min(r,8)][1]:opensAt(p,'arena'),ranked=r<9&&p.level>=from,grow=min(r,8)*.07,look=f=>({duel:f,boss:true,name:f.n})
  if(!ranked){
   if(r===9){const f=rivals[floor(rnd()*8)];return {ranked,title:f.n,sub:'Wants what you have',says:'Everybody gets one try. This is mine.',foes:[{...look(f),factor:11,force:1.15}]}}
   const f=regulars[floor(rnd()*8)];return {ranked,show:true,title:f.n,sub:'A show fight, for half the gold',foes:[{...look({...f,hue:1,color:0xffc65a}),factor:5.5+grow*2,force:.8}]}
@@ -77,11 +78,11 @@ export function placeBet(p,side,rnd=Math.random){
 }
 export function settleBet(p,b){const q=arenaOf(p),r=q.bets=obj(q.bets);if(b.paid)return 0;b.paid=true;if(b.won){r.won=(r.won||0)+1;p.gold+=b.pays;return b.pays}r.lost=(r.lost||0)+1;return 0}
 export function arenaCard(p,btn){
- if(p.trial&&p.level<arenaLevel)return ''
- if(p.level<arenaLevel)return '<div class="tile arenaCard"><span class="eyebrow">Opens at level '+arenaLevel+'</span><b>The Arena</b><p>Nine ranks, one short fight at a time, from nobody to Grand Champion.</p></div>'
- const q=arenaOf(p),r=rankOf(p),top=r===9,gate=ranks[min(r,8)][1],open=p.level>=gate,c=betCard(p),stake=wager(p),b=r===8?0:whole(q.bout,0,2)
+ if(p.trial&&p.level<opensAt(p,'arena'))return ''
+ if(p.level<opensAt(p,'arena'))return '<div class="tile arenaCard"><span class="eyebrow">Opens at level '+arenaLevel+'</span><b>The Arena</b><p>Nine ranks, one short fight at a time, from nobody to Grand Champion.</p></div>'
+ const q=arenaOf(p),r=rankOf(p),top=r===9,from=r?ranks[min(r,8)][1]:opensAt(p,'arena'),open=p.level>=from,c=betCard(p),stake=wager(p),b=r===8?0:whole(q.bout,0,2)
  return '<div class="tile arenaCard"><span class="eyebrow">'+(top?'You hold the title':'Rank '+r+' of 9')+'</span><b>The Arena · '+(r?rankName(p):'Nobody yet')+'</b><div class="arenaRungs">'+ranks.map((_,k)=>'<i class="'+(k<r?'on':k===r&&open?'now':'')+'"></i>').join('')+'</div><p>'+
-  (top?'Someone new wants your title every day. You have kept it '+(q.kept||0)+(q.kept===1?' time.':' times.'):open?r===8?'One fight is left, and it is Odrun.':'Fight '+(b+1)+' of 3 for the rank of '+ranks[r][0]+(b===2?', against '+rivals[r].n+'.':'.'):'The fights for '+ranks[r][0]+' open at level '+gate+'. Until then there are show fights for half the gold.')+' A fight takes about two minutes and you fight alone.</p><div class="row">'+btn('arena-go',top?'Defend the title':open?'Step onto the sand':'Show fight','btn')+'</div>'+
+  (top?'Someone new wants your title every day. You have kept it '+(q.kept||0)+(q.kept===1?' time.':' times.'):open?r===8?'One fight is left, and it is Odrun.':'Fight '+(b+1)+' of 3 for the rank of '+ranks[r][0]+(b===2?', against '+rivals[r].n+'.':'.'):'The fights for '+ranks[r][0]+' open at level '+from+'. Until then there are show fights for half the gold.')+' A fight takes about two minutes and you fight alone.</p><div class="row">'+btn('arena-go',top?'Defend the title':open?'Step onto the sand':'Show fight','btn')+'</div>'+
   (top?'<p>What should they call you?</p><div class="row">'+titles.map((n,k)=>btn('arena-t'+k,n,'edge'+(whole(q.title,0,4)===k?' active':''))).join('')+'</div><div class="row">'+btn('arena-fan',q.fan?'Send Pip home':'Let Pip follow you')+'</div>':'')+
   '<p><b>Next bout:</b> '+regulars[c.a].n+' against '+regulars[c.b].n+'. '+(p.gold<stake?'A bet costs '+stake+' gold.':'Put '+stake+' gold on one of them and watch.')+'</p><div class="boastRow">'+[c.a,c.b].map((k,j)=>btn('arena-b'+j,'<b>'+regulars[k].n+'</b><small>Wins '+Math.round(100*(j?1-c.odds:c.odds))+' times in 100</small><i>Pays '+payout(stake,j?1-c.odds:c.odds)+' gold</i>','edge',p.gold<stake?' disabled':'')).join('')+'</div></div>'
 }

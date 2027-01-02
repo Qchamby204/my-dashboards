@@ -1,6 +1,7 @@
 // Everything the world keeps quiet about until the hero walks past: the hidden places of each land, the spot
 // where a treasure trail says to dig, and the statue a grateful town puts up. main.js lends the running game
 // as `g`. The rules are in secrets.js, trails.js and memory.js, which need neither a scene nor a screen.
+import {opensAt} from './opens.js'
 import {block} from './world.js'
 import {land,levels,finding} from './lore.js'
 import {secretsIn,foundSecret,secretsFound,awake,solve} from './secrets.js'
@@ -35,7 +36,7 @@ export class Byways{
  }
  touch(i){
   const {g}=this,{p}=g,s=stones[i],e=g.entities().find(e=>e.stone===i),had=stoneOf(p)
-  if(p.level<stoneLevel)return g.remark('','The stone is warm, but it does not know you yet. Come back at level '+stoneLevel+'.',4200)
+  if(p.level<opensAt(p,'stone'))return g.remark('','The stone is warm, but it does not know you yet. Come back at level '+stoneLevel+'.',4200)
   const set=()=>{const old=p.stone,on=touchStone(p,i);(p.stonesSeen??=[]).includes(i)||p.stonesSeen.push(i);for(const k of [old,i]){const q=g.entities().find(e=>e.stone===k);if(q){g.remove(q);this.stone(k)}}g.arrive();g.restat();g.save();g.sting('discover');if(on)g.shine();g.announce(on?'Blessing of '+s.n.replace('The','the'):'The blessing is gone',on?s.give:'You carry no blessing now.',4200)}
   if(!(p.stonesSeen??=[]).includes(i))p.stonesSeen.push(i)
   g.speak(e||p,{name:s.n+' stone',lines:['“'+s.line+'”',stoneText(s)+(had&&had!==s?' You carry the blessing of '+had.n.replace('The','the')+' now, and you can only hold one.':'')],choices:p.stone===i?[['Keep it',()=>{}],['Put the blessing down',set]]:[['Take the blessing',set],['Leave it',()=>{}]]})

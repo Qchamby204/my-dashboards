@@ -2,12 +2,13 @@
 // land's hidden vault, and the third is on another wall, far away, for a hero who has come a long way since.
 // A hero carries one word and shouts it by holding the attack button. main.js lends the running game as `g`.
 //   p.words = {known: [parts of each word, 0..3], on: word carried, or nothing}
+import {gate,opensAt} from './opens.js'
 import * as T from './three.js'
 import {build} from './props.js'
 import {land,levels,rare} from './lore.js'
 import {heading} from './places.js'
 const {sin,cos,PI,min,max,floor,hypot,abs,atan2}=Math
-export const wordLevel=8,holdFor=.38
+export const wordLevel=gate.word,holdFor=.38
 // `at` is the first wall, in its own land. `far` is the wall with the third part, which stands in land (i+4)%8.
 export const words=[
  {n:'Push',parts:['Var','Endu','Rahl'],mean:['Back','Further back','Out of my sight'],tint:'#ffc65a',hue:1,at:[54,-72],far:[-56,-70],wait:40,does:n=>'Throws every enemy within '+[8,10,13][n]+' metres away from you for '+[120,180,260][n]+'% damage and leaves them reeling. It breaks a heavy blow before it lands.'},
@@ -39,14 +40,14 @@ export function learnWord(p,w,part){
 // What a wall has to say to this hero: 'read' when its part can be learned now.
 export function wallState(p,w,far){
  const n=known(p,w)
- if(!far)return n?'done':p.level<max(wordLevel,levels[w])?'young':'read'
+ if(!far)return n?'done':p.level<max(opensAt(p,'word'),levels[w])?'young':'read'
  return n>2?'done':n<2?'blank':p.level<farLevel[w]?'young':'read'
 }
 // Where the next part of a word is, in words, and whether the hero could fetch it now.
 export function nextPart(p,w){
  const n=known(p,w),s=words[w]
  if(n===3)return null
- if(n===0)return {open:p.level>=max(wordLevel,levels[w]),i:w,at:s.at,t:'On a black wall in the far '+heading(...s.at)+' of '+land[w]+(p.level<max(wordLevel,levels[w])?', from level '+max(wordLevel,levels[w]):'')+'.'}
+ if(n===0)return {open:p.level>=max(opensAt(p,'word'),levels[w]),i:w,at:s.at,t:'On a black wall in the far '+heading(...s.at)+' of '+land[w]+(p.level<max(opensAt(p,'word'),levels[w])?', from level '+max(opensAt(p,'word'),levels[w]):'')+'.'}
  if(n===1)return {open:p.level>=levels[w],vault:true,i:w,t:'In the hidden Vault of '+land[w]+', which opens once '+rare[w]+' is beaten.'}
  const i=farLand(w);return {open:p.level>=farLevel[w],i,at:s.far,t:'On a black wall in the far '+heading(...s.far)+' of '+land[i]+(p.level<farLevel[w]?', from level '+farLevel[w]:'')+'. Something is sitting in front of it.'}
 }
@@ -137,7 +138,7 @@ export class Words{
  read(w,far){
   const {g}=this,{p}=g,s=wallState(p,w,far),e=g.entities().find(e=>e.word===w&&e.part===(far?3:1)),o=words[w]
   if(s==='done')return this.offer(w,far)
-  if(s==='young')return g.remark('','The letters slide away when you look straight at them. Come back at level '+(far?farLevel[w]:max(wordLevel,levels[w]))+'.',4600)
+  if(s==='young')return g.remark('','The letters slide away when you look straight at them. Come back at level '+(far?farLevel[w]:max(opensAt(p,'word'),levels[w]))+'.',4600)
   if(s==='blank')return g.remark('',known(p,w)?'You know how this word begins, and this is how it ends. The middle is missing. '+nextPart(p,w).t:'This is the end of a word you have never heard. It begins on a black wall in '+land[w]+'.',6200)
   if(far&&this.freed!==w){
    if(g.entities().some(e=>e.listener&&!e.dead&&!e.wait))return g.notify('Deal with the one who is listening first.')
@@ -203,7 +204,7 @@ export class Words{
   }
  }
  card(){
-  const {p}=this.g;if(p.level<wordLevel||p.trial)return ''
+  const {p}=this.g;if(p.level<opensAt(p,'word')||p.trial)return ''
   const n=allParts(p),w=carried(p),next=words.map((_,w)=>({w,q:nextPart(p,w)})).filter(o=>o.q?.open&&(known(p,o.w)||p.zones?.includes(o.q.i)))[0]
   return '<div class="tile trail" style="--tone:'+(w==null?'#9fb4cc':words[w].tint)+'"><b>Words of Dawn · '+n+' of 24 parts</b><p>'+(w==null?'Old words with power in them are carved on black walls, one in each land.':'You carry '+spoken(p,w)+'. Hold the attack button to shout it. '+words[w].does(known(p,w)-1))+'</p>'+(next?'<small>Next: '+next.q.t+'</small>':'')+'<div class="row">'+this.g.button('word-list','All the words')+(next?this.g.button('word-find'+next.w,'Show me'):'')+'</div></div>'
  }
@@ -211,6 +212,7 @@ export class Words{
   const {g}=this,{p}=g,on=carried(p)
   g.dialog('Words of Dawn','<p>Hold the attack button to shout the word you carry. You can carry one at a time.</p><div class="wordList">'+words.map((o,w)=>{const n=known(p,w),q=nextPart(p,w);return '<div class="tile" style="--tone:'+o.tint+'"><b>'+(n?o.n+' · '+spoken(p,w):'A word from '+land[w])+'</b>'+(n?'<p>'+o.does(n-1)+'</p>':'')+(q?'<small>'+(n?'Part '+(n+1)+' of 3. ':'')+q.t+'</small>':'<small>You know all of it.</small>')+'<div class="row">'+(n?on===w?'<small>You carry this one</small>':g.button('word-on'+w,'Carry it','btn'):'')+(q?.open?g.button('word-find'+w,'Show me'):'')+'</div></div>'}).join('')+'</div><div class="row">'+g.button('close','Done','btn')+'</div>')
  }
+ next(w){return !!nextPart(this.g.p,w)?.open}
  act(a){
   const {g}=this,{p}=g,w=+a.at(-1)
   if(a==='list')return this.list()

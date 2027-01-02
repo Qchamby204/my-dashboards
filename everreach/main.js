@@ -55,6 +55,7 @@ import {wonders,wonderAt,wonderSpot} from './wonders.js'
 import {buildDelve} from './delve.js'
 import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {ninth,ninthName,ninthStory,ninthEnd,ninthOpen,ninthDone,ninthAt,gloomAt,smallTalk,answerOf} from './ninth.js'
+import {encores,againBook,againOpen,againDone,againEnd,againLeads} from './encores.js'
 import {darken} from './shade.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
@@ -78,7 +79,8 @@ import {castSun,gradeColour,casts} from './sun.js'
 import {skyMood,relief,edgeHero,outline,shadowEdge} from './light.js'
 import {Treads,complete} from './treads.js'
 import {Grass,keepClear} from './grass.js'
-import {fold as tuck} from './folds.js'
+import {fold as tuck,unfold} from './folds.js'
+import {opensAt,settleGates,nextIntro,shown as wasShown,introHTML,introName} from './opens.js'
 import {asked as askedBackup,kept as markKept,keptText,shouldAsk,atRisk} from './keepsafe.js'
 import {centres,allowed,zoneAt,poolAt,height,buildWorld,clearance,heroView,block,paved} from './world.js'
 import {makeHero,makeBeast} from './models.js'
@@ -424,7 +426,7 @@ function startHero(h,fresh=false){
  const away=!fresh&&longAway(h)?h.savedAt:0
  closePanel();stopScene();p=h;preview=null;climate.reset(p.clock??8.5);living.reset();heroes=[h,...heroes.filter(a=>a!==p)];taken=false;offer=null;goal=null;gifts=[];if(!fresh)keepSpare(store)
  if(!allowed(p.x,p.z)){const s=validSpot({x:p.x,z:p.z});if(allowed(s.x,s.z))Object.assign(p,s);else Object.assign(p,pos(here(),0,18))}
- openTier(p);const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
+ openTier(p);settleGates(p);const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
  if(rebuilt)setTimeout(()=>notify('Talents have been rebuilt. Your points are ready to spend again.',6000),3200)
  plan='Focus';p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=seenTier=p.maxTier;omenPicks={};selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);rescueAt=0;death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
  if(fresh&&!p.trial)cinematic(0,false)
@@ -436,11 +438,13 @@ function welcomeBack(savedAt){
 }
 function cinematic(i,end){
  unseat();setUI('movie');movieTime=0;if(model)model.userData.gesture=null
- html('#movie',ico('next','close','Skip scene')+'<div class="eyebrow">'+(i===ninth?end?'The end of the road':'Chapter 9 · '+land[0]:(end?'Shard recovered':'Chapter '+(i+1))+' · '+land[i])+'</div><h2>'+(i===ninth?ninthName:chapter[i])+'</h2><p class="story">'+(i===ninth?end?ninthEnd(p):ninthStory:end?closing[i]+(remembered(p,i)?'<br><br>'+remembered(p,i):''):story[i])+'</p>'+btn('next',end?'Continue':'Set out','btn'))
+ html('#movie',ico('next','close','Skip scene')+'<div class="eyebrow">'+(i>=againBook?'A second chapter · '+land[i-againBook]:i===ninth?end?'The end of the road':'Chapter 9 · '+land[0]:(end?'Shard recovered':'Chapter '+(i+1))+' · '+land[i])+'</div><h2>'+(i>=againBook?encores[i-againBook].name:i===ninth?ninthName:chapter[i])+'</h2><p class="story">'+(i>=againBook?end?againEnd(p,i-againBook):encores[i-againBook].story:i===ninth?end?ninthEnd(p):ninthStory:end?closing[i]+(remembered(p,i)?'<br><br>'+remembered(p,i):''):story[i])+'</p>'+btn('next',end?'Continue':'Set out','btn'))
  movieEnd=()=>{setUI('play');yaw=0;uiTick();if(i===0&&!end)announce('Wolves at the gate','Attack targets a wolf and moves you closer.',1750)}
 }
 // Chapter nine opens with the sky going out, the first time the hero is in Sunvale with every shard home.
 function openNinth(){if(run||here()!==0||!ninthOpen(p)||ninthDone(p)||p.darkened||ui!=='play')return false;p.darkened=true;save();cinematic(ninth,false);return true}
+// A second chapter opens the same way, the first time it leads.
+function openSecond(){const i=here();if(run||ui!=='play'||!againLeads(p,i)||p.again?.includes(i)||living.event||steed)return false;(p.again??=[]).push(i);tale.place(i);save();cinematic(againBook+i,false);return true}
 // The ending waits until nothing else is on the screen. It is owed until it has been shown, even after a reload.
 function endNinth(){
  if(run||ui!=='play'||!ninthDone(p)||p.shadowed)return false
@@ -649,7 +653,7 @@ const tale=new Tale({
   if(!torch){torch=new T.Group();torch.add(new T.Mesh(new T.OctahedronGeometry(.2),new T.MeshBasicMaterial({color:'#fff0a0'})),new T.Mesh(new T.OctahedronGeometry(.36),new T.MeshBasicMaterial({color:'#ff8a2a',transparent:true,opacity:.55,depthWrite:false})));scene.add(torch)}
   torch.position.set(p.x+Math.sin(p.angle+.9)*.62,ground(p.x,p.z)+1.75+.05*Math.sin(t*9),p.z+Math.cos(p.angle+.9)*.62);torch.scale.setScalar(.45+.8*v);torch.rotation.y=t*3
  },
- name:i=>chapter[i],guide:i=>courier[i],beast:i=>beasts[i],kind:i=>kinds[i],level:(i,late)=>late?p.level:cl(p.level,levels[i],levels[i+1]-1),grand:()=>p.level===60?1+.15*(p.maxTier-1):1,finale:()=>climate.passUntil(6.6),save:()=>save()
+ name:i=>chapter[i],guide:i=>courier[i],beast:i=>beasts[i],kind:i=>kinds[i],level:(i,late)=>late?p.level:cl(p.level,levels[i],levels[i+1]-1),grand:()=>p.level===60?1+.15*(p.maxTier-1):1,finale:(name,i)=>name===ninthName?climate.passUntil(6.6):encoreEnds(i),save:()=>save()
 })
 let fallTime=0, lastCrit=false, met=0
 // A guard, potion or self-cast pose is given time to read before the next swing.
@@ -1128,8 +1132,8 @@ function storyTask(i=here()){
  const prey=()=>standingOr(entities.filter(b=>b.i===i&&b.enemy&&!b.dead&&!b.event&&b.name===beasts[i]),b=>!b.wait)
  if(i===0&&!p.trial&&n<8)return courierStep(p,valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.pack))||nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k)))
  if(p.trial)return tierHunt('The eight orders')
- const trailTo=ninthAt(p),scene=(tales[i]&&n<8||trailTo===i)&&tale.task(i)
- if(scene)return [tale.bookAt(i)===ninth?ninthName:chapter[i],scene.line,scene.to==='guide'||scene.to==='cave'?a.find(b=>b.poi===scene.to):scene.to==='beast'?prey():scene.to]
+ const trailTo=ninthAt(p),scene=(tales[i]&&n<8||trailTo===i||againLeads(p,i))&&tale.task(i)
+ if(scene)return [tale.bookAt(i)===ninth?ninthName:tales[tale.bookAt(i)]?.name||chapter[i],scene.line,scene.to==='guide'||scene.to==='cave'?a.find(b=>b.poi===scene.to):scene.to==='beast'?prey():scene.to]
  if(n<3)return [chapter[i],'Defeat '+plural(i)+' · '+n+'/3',prey()]
  if(n<6)return ['Recovered traces',finds[i]+' · '+(n-3)+'/3',nearest(a.filter(b=>b.poi==='find'))]
  if(n===6)return ['The courier’s word','Speak to '+courier[i],a.find(b=>b.poi==='guide')]
@@ -1292,6 +1296,8 @@ function gearChanged(){
  const left=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
  const badge=$('#nav .count');if(badge){badge.textContent=left;badge.hidden=left<1}
 }
+// A second chapter is over: gold, something rare, and how it ended.
+function encoreEnds(i){const l=p.level;earn(.12*need(l),60+l*22);loot({rarity:3,level:l});save();const h=p;setTimeout(()=>{if(p===h&&ui==='play'&&!run&&!screen)cinematic(againBook+i,true)},4200)}
 function finishChapter(i,show=true,how='elite'){
  if(p.progress[i]!==7||!tale.ends(i,how))return false
  p.progress[i]=8;p.completed.push(i);gifts.push(['You earned the '+tints[i].name+' dye','Open your gear and choose Appearance and dyes to wear it.']);const pay=chapterPay(i);earn(pay.xp,pay.gold);const arm=roadArm(p,i);loot(arm||{level:p.level,rarity:2,slot:'weapon'});temper(p);setDial(p.completed.length);save();if(show)cinematic(i,true)
@@ -1348,7 +1354,7 @@ function interact(){
 }
 // The door of a dungeon asks one thing: alone, or with company. Everything else waits under Challenges.
 const thresholds=['','Hot air comes up the stair, and with it the sound of someone hammering. Nobody has worked here for years.','Your breath freezes before it leaves your mouth. Far below, ice is talking to itself.','Small lights drift up the steps, look you over, and go back down.','Sand has buried the door to its waist. Something has been digging it out from the inside.','The roots across the doorway draw back. They want you to come in, which isn’t a comfort.','The handle is warm. So is the floor, and it gets warmer.','The steps go down into daylight. You check the sky, and it is still above you.']
-const doorAsk=i=>{const go=solo=>{selectedMode='Dungeon';launch('Dungeon',solo)};return {name:ruins[i],face:null,lines:[thresholds[i]],choices:[['Go in alone',()=>go(true)],['Match an AI party',()=>go(false),'Two allies fill the other roles'],...p.level>=boastLevel||p.level===60?[[p.level===60?'Boasts and Heroic':'Make a boast first',()=>{selectedMode='Dungeon';openPanel('Journey')},'Opens Challenges']]:[],['Not yet',()=>{}]]}}
+const doorAsk=i=>{const go=solo=>{selectedMode='Dungeon';launch('Dungeon',solo)};return {name:ruins[i],face:null,lines:[thresholds[i]],choices:[['Go in alone',()=>go(true)],['Match an AI party',()=>go(false),'Two allies fill the other roles'],...p.level>=opensAt(p,'boast')||p.level===60?[[p.level===60?'Boasts and Heroic':'Make a boast first',()=>{selectedMode='Dungeon';openPanel('Journey')},'Opens Challenges']]:[],['Not yet',()=>{}]]}}
 // Landmarks off the road. The first sight and the first step inside are
 // remarked on once a visit. Examining one pays, marks the map and lights it.
 const noted=new Set()
@@ -1672,7 +1678,7 @@ function provingVictory(){
 }
 // The trophy hall. Nobody fights there, and the hero steps out where they stepped in.
 function enterHall(){
- if(run||p.level<hallLevel)return
+ if(run||p.level<opensAt(p,'hall'))return
  if(t<aggro)return notify('Finish the fight first.')
  closePanel();save();clearUnits();unseat();remove(model);model=null
  run={home:{x:p.x,z:p.z,angle:p.angle},i:here(),mode:'Trophy hall',hall:true,tier:1,solo:true,wave:0,total:1,between:0,omen:0}
@@ -1703,7 +1709,7 @@ function dinnerOver(how,named){
 // The Arena uses the Grand Court, with people in the stands.
 let stands=null
 function enterArena(bet){
- if(run||p.level<arenaLevel)return
+ if(run||p.level<opensAt(p,'arena'))return
  closePanel();save();clearUnits();unseat();remove(model);model=null
  const bout=bet?null:nextBout(p),plain=renderer instanceof SoftwareRenderer
  run={home:{x:p.x,z:p.z,angle:p.angle},i:here(),mode:'Arena',arena:true,bet,bout,tier:1,solo:true,wave:0,total:1,between:0,omen:0}
@@ -2364,7 +2370,7 @@ function uiTick(){
  $('#xp').classList?.toggle('still',!quiet.open('xp',p.level+'/'+p.xp+'/'+st.score,t,{always:opts.words,stay:4}))
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
- arrive();goal=run?null:route(p,obj[2]);if(t>newsAt||t<newsAt-2){newsAt=t+.6;news=new Set(near.filter(hasNews));if(able?.p!==p||stocked&&!screen&&!run&&!death){stocked=false;upgradesReady()}}compass(radar,p,yaw+swing,run,near,goal,target,news);wonderWatch();if(!run&&(t>watchAt||t<watchAt-2)){watchAt=t+.8;askBackup();byways.watch();wordsmith.watch();strange.watch();riftWatch();fan.watch();pals.watch();if(wordsmith.g.quiet()&&!$('#notice').innerHTML)turnBook();if(p.stone!=null&&!death){const d=climate.hour>=6&&climate.hour<19;if(d!==sunUp){sunUp=d;const n=p.hp/st.maxHp;restat();p.hp=Math.max(1,Math.round(n*st.maxHp))}}}
+ arrive();goal=run?null:route(p,obj[2]);if(t>newsAt||t<newsAt-2){newsAt=t+.6;news=new Set(near.filter(hasNews));if(able?.p!==p||stocked&&!screen&&!run&&!death){stocked=false;upgradesReady()}}compass(radar,p,yaw+swing,run,near,goal,target,news);wonderWatch();if(!run&&(t>watchAt||t<watchAt-2)){watchAt=t+.8;askBackup()||showNew();byways.watch();wordsmith.watch();strange.watch();riftWatch();fan.watch();pals.watch();if(wordsmith.g.quiet()&&!$('#notice').innerHTML)turnBook();if(p.stone!=null&&!death){const d=climate.hour>=6&&climate.hour<19;if(d!==sunUp){sunUp=d;const n=p.hp/st.maxHp;restat();p.hp=Math.max(1,Math.round(n*st.maxHp))}}}
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
@@ -2736,7 +2742,7 @@ function loop(now){
  if(outside){
   climate.update(dt,here(),frame>2);{const g=gloomAt(p,here());climate.gloom=frame>2?(climate.gloom||0)+(g-(climate.gloom||0))*(1-Math.exp(-dt*.7)):g}
   for(const e of near){if(e.grand)takeForm(e);if(e.unveiled)e.m?.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial&&!o.material.transparent)o.material=outline(o.material,shadowEdge)});else if(e.shade)darken(e.m,e.shade)}
-  if(frame%15===0&&t>aggro&&!screen&&!chat&&!death)openNinth()||endNinth()
+  if(frame%15===0&&t>aggro&&!screen&&!chat&&!death)openNinth()||endNinth()||openSecond()
   p.clock=climate.hour
   applyLight(climate,camera,model.position,stepWorld.lamps,calm())
   showers.update(dt,t,climate,camera,p,level);motes.update(dt,t,climate,camera,model.position,here(),level)
@@ -2780,10 +2786,12 @@ function guide(){
  return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the quest to open the journal, where every quest shows its reward and has a Follow button. A gold mark over somebody, or beside them on the round map, means they have a quest or news for you. Use Match field companions there to recruit two allies for outdoor hunts.</p><h3>Use the map</h3><p>Tap the round map to see the land around you. Drag it, pinch it, and tap a marker or any open ground to be led there. World map travels between lands.</p><h3>Trade</h3><p>Smiths and traders in every town buy and sell. The market has new stock every day and at every level. Anything you sell can be bought back. Spare gear can also be broken down into supplies, and towns buy supplies you do not need. Lock a piece in your bag and it is never sold or broken.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. You have four attack skills by level 10, and the fourth costs nothing. Press one a moment early and it follows by itself. A bright ring means a skill would hit harder right now. New skills also arrive at levels 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Fight together</h3><p>Companions appear on the left with their health. Tap Order to change how they stand. Focus hits hardest. Gather makes them tougher and easier to heal. Spread protects them when a keeper draws a deep breath to roar. As a healer, tap a name to heal that companion first. As a tank, tap a name to rush over and take the blows for them.</p><h3>Climb the omens</h3><p>At level 60, Challenges offers omens for the Tower, Heroics and Raids on your highest armour tier. Each rank is harder and pays more. Enemy traits change every Monday.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look or dye your armour. Each keeper you defeat leaves a mount, and the Stable in the Menu holds them all. Riding ends when a fight starts.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact, R to ride and G to wear a better item.</p></div>'
 }
 // Everything there is to do, each with the trail that leads there: this land's work first, then what waits elsewhere.
+const againPay='Experience, gold and rare gear'
 function questList(){
  const i=here(),out=[],add=(kind,id,at,tag,n,line,to,on,pic,pays)=>out.push({kind,id,at,tag,n,line,to,on,pic,pays})
  const chapterGift=j=>payText(chapterPay(j),tints[j].name+' dye',landArm(j)&&!hasArm(p,landArm(j))&&p.level>=levels[j]?armName(landArm(j),p.cls):'weapon'),firstWin=j=>payText(null,mounts[j].name+' to ride',tints[j+8].name+' dye',landArm(j)&&!hasArm(p,landArm(j))?armName(landArm(j),p.cls):'')
- const loose=!following(p),story_=storyTask(i);add('story',0,i,'Story',story_[0],story_[1],story_[2],loose,'lantern',p.trial?'':p.progress[i]<8?chapterGift(i):story_[0]==='Keeper hunt'?firstWin(i):story_[1].startsWith('Until then')?'The rewards of the quests below':'')
+ const loose=!following(p),story_=storyTask(i);add('story',0,i,againLeads(p,i)&&story_[0]===encores[i].name?'Second chapter':'Story',story_[0],story_[1],story_[2],loose,'lantern',p.trial?'':p.progress[i]<8?chapterGift(i):againLeads(p,i)&&story_[0]===encores[i].name?againPay:story_[0]==='Keeper hunt'?firstWin(i):story_[1].startsWith('Until then')?'The rewards of the quests below':'')
+ if(againOpen(p,i)&&!againDone(p,i)&&!againLeads(p,i)&&ninthAt(p)!==i)add('second',i,i,'Second chapter',encores[i].name,'Something the first chapter left behind',pos(i),false,'lantern',againPay)
  const side=(j,near)=>{const q=contract(p,j);if(q.done||!near&&!p.contracts?.[j])return;const {0:n,1:line,2:to}=sideTask(j);add('side',0,j,'Side quest '+(q.step+1)+' of 5',n,line,to,!!p.trackSide&&(p.trackAt??i)===j,'book',payText(sidePay(j,q.step>3),q.step>3?'rare gear':'rare gear at the end'))}
  const hunt=(b,j)=>{const {0:n,1:line,2:to}=bountyTask(b);add('bounty',b.type,j,'Bounty',n,line,to,tracking('bounty',b.type,j),'purse',payText(bountyPay(b),p.level===60?'1 mark':'',(p.bountyDone||0)%3===2?'keeper’s cache':''))}
  const ask=(n,near)=>{
@@ -2795,6 +2803,7 @@ function questList(){
  const town=standing(p,i);if(town.rank>=4&&!p.standing[i].job)add('town','job',i,'Town work',townJobs[i].job,'Bring '+townJobs[i].cost+' '+townJobs[i].stock+' · You have '+owned(p,townJobs[i].stock),entities.find(e=>e.i===i&&e.poi===townJobs[i].site),p.standing.task==='job'&&p.standing.town===i,'hands',payText({gold:jobPay},'town trust'))
  for(let j=0;j<8;j++)if(j!==i){
   side(j);for(const b of p.bounties?.[j]||[])if(b.type==='parcel'&&b.to===i||tracking('bounty',b.type,j))hunt(b,j);ask(j*2);ask(j*2+1)
+  if(againOpen(p,j)&&!againDone(p,j))add('chapter',j,j,'Second chapter',encores[j].name,'Waiting in '+land[j],pos(j),pinned(p)?.n===encores[j].name,'lantern',againPay)
   if(!p.trial&&p.progress[j]>0&&p.progress[j]<8)add('chapter',j,j,'Chapter '+(j+1),chapter[j],'Carry on in '+land[j],pos(j),pinned(p)?.n===chapter[j],'lantern',chapterGift(j))
  }
  stories.forEach((v,k)=>{const step=v.steps[p.pacts?.paths?.[k]];if(step){const to=entities.find(e=>e.i===step[0]&&e.poi===step[1]);add('bond',k,step[0],'Companion',v.name+' · Part '+(p.pacts.paths[k]+1)+' of 3',land[step[0]]+(to?' · '+to.name:''),to,p.pacts.active===k,'hands',p.pacts.paths[k]>1?'New move: '+bondMoves[k].name:'Part 3 teaches '+bondMoves[k].name)}})
@@ -2802,12 +2811,13 @@ function questList(){
 }
 function followQuest(n){
  const q=questList()[n];if(!q)return
- if(q.on||q.kind==='story')untrack(p)
- else if(q.kind==='chapter')track(p,'pin',{...pos(q.at),n:q.n},q.at)
+ if(q.kind==='second'){p.lead=q.at;untrack(p)}
+ else if(q.on||q.kind==='story'){if(q.kind==='story'&&q.on)delete p.lead;untrack(p)}
+ else if(q.kind==='chapter'){if(q.tag==='Second chapter')p.lead=q.at;track(p,'pin',{...pos(q.at),n:q.n},q.at)}
  else track(p,q.kind,q.id,q.at)
  save();closePanel();uiTick();notify(q.on&&q.kind!=='story'?'Back to the story':'Following · '+q.n,2200)
 }
-const metres=to=>to?(d=>d<1000?d+' m':(d/1000).toFixed(1)+' km')(Math.round(dist(p,to))):''
+const metres=to=>to?(d=>d<1000?d+'\u00a0m':(d/1000).toFixed(1)+'\u00a0km')(Math.round(dist(p,to))):''
 function questLog(){
  const i=here(),list=questList(),{0:n,1:line,2:to}=nextTask(),free=following(p)
  const card=(q,k)=>'<div class="tile quest'+(q.on?' active':'')+'">'+pic(q.pic)+'<div><small>'+q.tag+(q.at!==i?' · '+land[q.at]:'')+(q.to?' · '+metres(q.to):'')+'</small><b>'+q.n+'</b><p>'+q.line+'</p></div>'+(q.on?'<span class="onIt">Following</span>':btn('follow-'+k,'Follow','edge','aria-label="Follow '+q.n+'"'))+(q.pays?'<p class="pays"><span>Reward</span> '+q.pays+'</p>':'')+'</div>'
@@ -2816,9 +2826,9 @@ function questLog(){
 }
 const lootTable=(list,from=()=>'')=>'<ul class="relics">'+list.map(r=>'<li class="'+(p.relics?.includes(r.id)?'have':'')+'"><b>'+r.n+'</b> · '+from(r)+r.slot+'<br>'+r.t+'</li>').join('')+'</ul>'
 function journal(){
- let i=run?.i??here(),n=p.progress[i];const late=!run&&ninthOpen(p)&&(!ninthDone(p)||i===0)
+ let i=run?.i??here(),n=p.progress[i];const again=!run&&!!p.again?.includes(i)&&ninthAt(p)!==i,late=!again&&!run&&ninthOpen(p)&&(!ninthDone(p)||i===0),book=encores[i]
  const extra=run?[]:[byways.card(),riftCard(p,btn,i=>{const q=riftPlace(i);return heading(q.x-centres[i][0],q.z-centres[i][1])}),underCard(p),wordsmith.card(),dinnerCard(),strange.card(),byways.stoneCard()].filter(Boolean)
- return '<div class="split journal">'+(run?run.crawl?.notes?'<div class="flow">'+run.crawl.notes()+'</div>':'':'<div class="flow">'+questLog()+tuck('odd','Trails and strange things',extra.join(''),extra.length+' to look at')+'</div>')+'<div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(late?9:i+1)+'</span><h2>'+(late?ninthName:chapter[i])+'</h2></div>'+tuck('tale','Read the chapter','<div class="story">'+(late?ninthDone(p)?ninthEnd(p):ninthStory:n===8?closing[i]+(remembered(p,i)?' '+remembered(p,i):''):story[i])+'</div>')+'<div class="list">'+(tales[i]||late?chapterSteps(p,late?ninth:i).map(s=>[s.text,s.done,s.now]):valeSteps.map((name,j)=>[name,n>=[3,6,7,8][j],n<[3,6,7,8][j]&&(!j||n>=[3,6,7,8][j-1])])).filter(({1:done,2:now})=>done||now).map(([name,done,now])=>'<div class="tile'+(now?' active':'')+'">'+(done?'✓ ':'◇ ')+name+'</div>').join('')+'</div>'+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+tuck('notes','Field notes and relics','<p>Look for a lost coffer '+way(i,'chest')+' of town, a rare creature in the '+way(i,'rare')+', a cave in the '+way(i,'cave')+' and a keeper in the '+way(i,'boss')+'. Defeat the rare creature to unlock a hidden vault '+way(i,'vault')+' of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div>')+tuck('legend','Your legendary weapon','<p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any Tower or Raid. '+sunText(sunMissed(p)),'The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p>',p.legend>3?'Yours':'Step '+(p.legend+1)+' of 5')+'<div class="row">'+btn('Journey','Challenges')+btn('Map','Map')+'</div></div></div>'
+ return '<div class="split journal">'+(run?run.crawl?.notes?'<div class="flow">'+run.crawl.notes()+'</div>':'':'<div class="flow">'+questLog()+tuck('odd','Trails and strange things',extra.join(''),extra.length+' to look at')+'</div>')+'<div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+(again?' · A second chapter':' · Chapter '+(late?9:i+1))+'</span><h2>'+(again?book.name:late?ninthName:chapter[i])+'</h2></div>'+tuck('tale','Read the chapter','<div class="story">'+(again?againDone(p,i)?againEnd(p,i):book.story:late?ninthDone(p)?ninthEnd(p):ninthStory:n===8?closing[i]+(remembered(p,i)?' '+remembered(p,i):''):story[i])+'</div>')+'<div class="list">'+(tales[i]||late||again?chapterSteps(p,again?againBook+i:late?ninth:i).map(s=>[s.text,s.done,s.now]):valeSteps.map((name,j)=>[name,n>=[3,6,7,8][j],n<[3,6,7,8][j]&&(!j||n>=[3,6,7,8][j-1])])).filter(({1:done,2:now})=>done||now).map(([name,done,now])=>'<div class="tile'+(now?' active':'')+'">'+(done?'✓ ':'◇ ')+name+'</div>').join('')+'</div>'+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+tuck('notes','Field notes and relics','<p>Look for a lost coffer '+way(i,'chest')+' of town, a rare creature in the '+way(i,'rare')+', a cave in the '+way(i,'cave')+' and a keeper in the '+way(i,'boss')+'. Defeat the rare creature to unlock a hidden vault '+way(i,'vault')+' of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div>')+tuck('legend','Your legendary weapon','<p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any Tower or Raid. '+sunText(sunMissed(p)),'The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p>',p.legend>3?'Yours':'Step '+(p.legend+1)+' of 5')+'<div class="row">'+btn('Journey','Challenges')+btn('Map','Map')+'</div></div></div>'
 }
 // From the Armoury to the chase: the gold marker for a keeper, or the right page of Challenges.
 function huntArm(q,name){
@@ -2841,7 +2851,7 @@ function challenge(){
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
  const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Climb floors '+((selectedTier-1)*floors+1)+' to '+selectedTier*floors+' alone. Every floor has its own room, enemies and rule, and a warden holds the last. '+(p.spire?'Your highest floor is '+p.spire+' of 40.':'Your first win also awards a special cape.'),Heroic:here()?'Return to '+ruins[here()]+' at full strength. Open the keeper’s door again, then face what waits behind it. Win solo or bring two allies.':'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Four fights in the Grand Court, all from the tier you choose: a hunting pack, a champion in that tier’s armour, the keeper’s guard and the keeper. Fight alone or bring three allies.',Battleground:'Raise three flags across the Banner Fields and hold them. Each one earns points, and the first side to 100 wins. Three soldiers fight beside you, solo or with your party.'}
- const shown=p.trial&&p.level<60?[]:[[huntLevel,'Long hunts',()=>huntCard(p,btn,k=>'<span class="pic mountFace" style="'+faceOf({name:(k.second?seconds:beasts)[k.i],kind:(k.second?secondKinds:kinds)[k.i],i:k.i})+'"></span>'),()=>huntLine(p)||'Ask for a hunt'],[hallLevel,'Your trophy hall',()=>hallCard(p,btn),()=>''],[arenaLevel,'The Arena',()=>arenaCard(p,btn),()=>arenaRank(p)?arenaRank(p)+' of 9 ranks':'Nobody yet'],[nightLevel,'The Long Night',()=>nightCard(p,btn,{ember:capeName('ember'),ash:capeName('ash')}),()=>p.night?.at>0?'Wave '+(p.night.at+1):''],[provingLevel,'The Proving',()=>provingCard(p,btn),()=>p.proving?.wins?'Won':'']].filter(c=>!p.trial||c[1]!=='Long hunts')
+ const shown=p.trial&&p.level<60?[]:[[opensAt(p,'hunt'),'Long hunts',()=>huntCard(p,btn,k=>'<span class="pic mountFace" style="'+faceOf({name:(k.second?seconds:beasts)[k.i],kind:(k.second?secondKinds:kinds)[k.i],i:k.i})+'"></span>'),()=>huntLine(p)||'Ask for a hunt'],[opensAt(p,'hall'),'Your trophy hall',()=>hallCard(p,btn),()=>''],[opensAt(p,'arena'),'The Arena',()=>arenaCard(p,btn),()=>arenaRank(p)?arenaRank(p)+' of 9 ranks':'Nobody yet'],[nightLevel,'The Long Night',()=>nightCard(p,btn,{ember:capeName('ember'),ash:capeName('ash')}),()=>p.night?.at>0?'Wave '+(p.night.at+1):''],[provingLevel,'The Proving',()=>provingCard(p,btn),()=>p.proving?.wins?'Won':'']].filter(c=>!p.trial||c[1]!=='Long hunts')
  const open=shown.filter(c=>p.level>=c[0]),shut=[...shown.filter(c=>p.level<c[0]),...p.level<60?[[60,'Heroic, Tower, Raid and Battleground']]:[]],modes='<div class="list modes">'+arenaModes.filter(m=>m==='Dungeon'||p.level>=60||m===mode).map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div>'
  return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div>'+modes+'<div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+setHere(mode)+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed||locked?'':boastTile(p,mode,here(),betList,btn))+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(mode==='Raid'?hallMenu(p,selectedTier,btn):'')+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div><div class="flow">'+weekCard()+open.map(c=>tuck('ch-'+c[1],c[1],c[2](),c[3]())).join('')+tuck('later','Opens later',shut.map(c=>'<div class="tile"><b>'+c[1]+'</b><small>Level '+c[0]+'</small></div>').join(''),shut.length+' more')+'</div></div>'
 }
@@ -2983,8 +2993,24 @@ function openPanel(tab,node){
 const setting=(a,label,value)=>'<button class="setting" data-act="'+a+'"><span>'+label+'</span><b>'+value+'</b></button>'
 // Every few levels, in town and with nothing going on, the game asks for a backup.
 function askBackup(){
- if(!p||run||screen||ui!=='play'||death||t<aggro||chat||!persist||!shouldAsk(p)||dist(p,pos(here()))>29)return
- askedBackup(p);dialog('Keep '+p.name+' safe','<p>You are level '+p.level+', and '+(opts.kept?'the last backup is '+atRisk(p)+' levels old.':'there is no backup yet.')+' Browsers can clear saves they think are unused. A backup is a small file you keep, and Restore on the title screen brings every hero back.</p><div class="row">'+btn('backup','Back up now','btn')+btn('close','Later')+'</div>',true)
+ if(!p||run||screen||ui!=='play'||death||t<aggro||chat||!persist||!shouldAsk(p)||dist(p,pos(here()))>29)return false
+ askedBackup(p);dialog('Keep '+p.name+' safe','<p>You are level '+p.level+', and '+(opts.kept?'the last backup is '+atRisk(p)+' levels old.':'there is no backup yet.')+' Browsers can clear saves they think are unused. A backup is a small file you keep, and Restore on the title screen brings every hero back.</p><div class="row">'+btn('backup','Back up now','btn')+btn('close','Later')+'</div>',true);return true
+}
+// Something new has opened. One card says what it is, in a quiet moment and never two in a row.
+let introAt=0
+function showNew(){
+ if(!p||run||screen||ui!=='play'||death||t<aggro||target?.active||chat||t<introAt||steed||harvest.job||living.event||$('#notice').innerHTML)return
+ const k=nextIntro(p);if(!k)return
+ introAt=t+90;wasShown(p,k);save();sting('discover');dialog(introName(k),introHTML(k,here(),btn),true)
+}
+function leadTo(k){
+ const i=here();closePanel()
+ if(k==='door'||k==='odd')strange.act(k==='door'?'door':'thing')
+ else if(k==='word'){const w=[i,0,1].find(w=>wordsmith.next(w));if(w!=null)wordsmith.act('find'+w)}
+ else if(k==='stone'){const e=entities.find(e=>e.stone===i);if(e){track(p,'pin',{x:e.x,z:e.z,n:e.name,say:'Lay a hand on the old stone'});save()}}
+ else if(k==='stalk')byways.stalkers.list()
+ else{selectedMode=p.level===60?selectedMode:'Dungeon';unfold('ch-'+{hunt:'Long hunts',arena:'The Arena',hall:'Your trophy hall'}[k]);openPanel('Journey');$('#pane [data-keep="ch-'+{hunt:'Long hunts',arena:'The Arena',hall:'Your trophy hall'}[k]+'"]')?.scrollIntoView?.({block:'start'})}
+ uiTick()
 }
 let retiring=''
 async function backup(){
@@ -3106,8 +3132,9 @@ doc.addEventListener('click',e=>{
    else if(n[0]==='t'&&arenaRank(p)===9){p.arena.title=+n[1];save();openPanel('Journey')}
    else if(n[0]==='b'&&!run){const bet=placeBet(p,+n[1]);if(bet)enterArena(bet)}
    break
+  case 'intro':leadTo(n);break
   case 'hunt':{
-   if(p.level<huntLevel)break
+   if(p.level<opensAt(p,'hunt'))break
    const sure=p.hunt?.sure;if(p.hunt)delete p.hunt.sure
    if(n==='new'&&!p.hunt?.task){newHunt(p);track(p,'hunt')}
    else if(n==='go'){if(p.hunt?.track)untrack(p);else track(p,'hunt')}

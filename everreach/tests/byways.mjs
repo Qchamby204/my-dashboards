@@ -56,7 +56,7 @@ for(let i=0;i<8;i++){
 for(const f of folk)assert.ok(people[+f[0][0]]?.[+f[0][2]],'nobody answers to '+f[0])
 {let first=[]
  for(let k=0;k<400;k++){
-  const p=hero({level:[6,25,45,60][k%4],zones:[0,1,2,3,4,5,6,7]});p.zones=p.zones.filter(i=>levels[i]<=p.level)
+  const p=hero({level:[9,25,45,60][k%4],zones:[0,1,2,3,4,5,6,7]});p.zones=p.zones.filter(i=>levels[i]<=p.level)
   let tries=0;while(!luck(p,.014))tries++;first.push(tries)
   const t=begin(p,0);assert.equal(t.steps.length,length(p.level));assert.equal(t.steps[0][1],0)
   assert.ok(!['who','dusk','mirror'].includes(t.steps.at(-1)[0]))
@@ -79,7 +79,7 @@ for(const zones of [[0],[0,1],[0,1,2,3,4,5,6,7]])for(let n=0;n<4000;n++){
  const p=hero();for(let n=0;n<11;n++){begin(p,0);while(!advance(p).done);}
  assert.ok([28,29,30,31,32,33].every(id=>owns(p,id)),'eleven trails should give every trail dye')
 }
-assert.equal(luck(hero({level:4}),1,0),false)
+assert.equal(luck(hero({level:8}),1,0),false)
 // Names come from what was really done.
 {const p=hero();assert.equal(nickname(p,1),null)
  helped(p,1,'strays');assert.equal(nickname(p,1).name,'Goat-Catcher');assert.equal(nickname(p,0),null)

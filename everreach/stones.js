@@ -2,9 +2,10 @@
 // blessing at a time. Every blessing changes how you play and asks for something back.
 //   p.stone = 0..7, the stone whose blessing the hero carries, or nothing
 //   p.stoneAt = time played when the Dawn stone last saved the hero
+import {gate,opensAt} from './opens.js'
 import {build} from './props.js'
 const {sin,cos,PI}=Math
-export const stoneLevel=8
+export const stoneLevel=gate.stone
 // `day` and `night` change how hard the hero hits, `hp` their health, `def` the share of every blow they shrug off.
 export const stones=[
  {n:'The Lark',at:[30,57],tint:'#ffd76a',sign:'bird',day:.12,night:-.06,give:'You hit 12% harder while the sun is up.',take:'You hit 6% softer at night.',line:'Up with the sun, and already singing about it.'},
