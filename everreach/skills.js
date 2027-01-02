@@ -269,13 +269,14 @@ export function eat(p){
 }
 
 // Two cloaks come from the Long Night and not from a skill. longnight.js says when they are won.
-const nightCape=['ember','ash','arena']
+const nightCape=['ember','ash','arena','chase','atlas',...gates.map((_,i)=>'land'+i)]
+const landOf=k=>/^land\d$/.test(k)?+k[4]:-1,bookPage=(p,k)=>min(4,count(p.books?.[landOf(k)]))
 // Capes. One for each skill at 99, trimmed with gold once two are mastered, and one for all ten.
 export const mastered=p=>ids.filter(k=>level(p,k)>=top)
-export const capes=p=>{const m=mastered(p);return [...m,...(m.length===ids.length?['all']:[]),...(p.night?.wins?['ember']:[]),...(p.night?.dark?['ash']:[]),...(p.arena?.rank===9?['arena']:[])]}
-export const capeName=k=>k==='arena'?'Cloak of the Grand Champion':k==='ember'?'Cloak of the Long Night':k==='ash'?'Cloak of the Longest Night':k==='all'?'Cape of the Ten Crafts':'Cape of '+skills[k].n
-export const capePerk=k=>k==='arena'?'Won from Odrun, in front of everybody':k==='ember'?'Won by lasting twenty-four waves in the dark':k==='ash'?'Won by lasting the whole night on one fire':k==='all'?'All ten cape bonuses at once':k==='hunt'?'One more hide from every beast':skills[k].kind?'One find in ten is doubled':'One piece in ten costs nothing'
+export const capes=p=>{const m=mastered(p);return [...m,...(m.length===ids.length?['all']:[]),...(p.night?.wins?['ember']:[]),...(p.night?.dark?['ash']:[]),...(p.arena?.rank===9?['arena']:[]),...(p.hunt?.cloak?['chase']:[]),...(p.shown>=4?['atlas']:[]),...gates.map((_,i)=>'land'+i).filter(k=>bookPage(p,k))]}
+export const capeName=k=>landOf(k)>=0?'Cape of '+land[landOf(k)]:k==='chase'?'The Huntmaster’s Cloak':k==='atlas'?'The Cloak of Everything':k==='arena'?'Cloak of the Grand Champion':k==='ember'?'Cloak of the Long Night':k==='ash'?'Cloak of the Longest Night':k==='all'?'Cape of the Ten Crafts':'Cape of '+skills[k].n
+export const capePerk=(k,p)=>landOf(k)>=0?(p?'Page '+bookPage(p,k)+' of 4. ':'')+'One more find in '+land[landOf(k)]+(p?', '+bookPage(p,k)*5+' times in 100':''):k==='chase'?'Bought with points from long hunts':k==='atlas'?'For finding everything there is to find':k==='arena'?'Won from Odrun, in front of everybody':k==='ember'?'Won by lasting twenty-four waves in the dark':k==='ash'?'Won by lasting the whole night on one fire':k==='all'?'All ten cape bonuses at once':k==='hunt'?'One more hide from every beast':skills[k].kind?'One find in ten is doubled':'One piece in ten costs nothing'
 export function wornCape(p){
  const k=p.craft?.cape;if(!k)return null
- const m=capes(p);return m.includes(k)?{id:k,trim:mastered(p).length>1&&!nightCape.includes(k)}:null
+ const m=capes(p);return m.includes(k)?{id:k,trim:landOf(k)>=0?bookPage(p,k)>2:k==='atlas'||mastered(p).length>1&&!nightCape.includes(k),...landOf(k)>=0?{tier:bookPage(p,k)}:null}:null
 }

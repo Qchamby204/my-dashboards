@@ -19,13 +19,26 @@ export const emblem={
  ember:'M12 2C15 7 19 9.500 18.500 15C18 19.500 15 22 12 22C9 22 6 19.500 5.500 15C5.200 11.500 8 10 8.500 6.500C10.500 8 11 9.500 11 11C12.500 9 13 5.500 12 2Z',
  ash:'M12 3a9 9 0 1 0 .01 0ZM12 7a5 5 0 1 0 .01 0ZM12 .8v2M12 21.200v2M.8 12h2M21.200 12h2',
  arena:'M6 2.500L18 19M18 2.500L6 19M3.500 15.500L9 20.500M20.500 15.500L15 20.500M12 2.500L13.200 5.500L12 8L10.800 5.500ZM5 21.500h3M16 21.500h3',
+ chase:'M12 21.500C12 17 11 14.500 8.500 12.500M12 21.500C12 17 13 14.500 15.500 12.500M8.500 12.500C4 11.500 2 8 2.500 2.500M15.500 12.500C20 11.500 22 8 21.500 2.500M4 8.500L7.500 7M20 8.500L16.500 7M6 11.500L9.500 9.500M18 11.500L14.500 9.500M12 12v.01',
+ atlas:'M12 2a10 10 0 1 0 .01 0ZM12 2C7.500 6 7.500 18 12 22M12 2C16.500 6 16.500 18 12 22M2 12H22M4 7H20M4 17H20',
+ land0:'M3 17H21M6 17a6 6 0 0 1 12 0M12 7V3M5 10L2.500 7.500M19 10L21.500 7.500M6 21H18',
+ land1:'M12 2L17.500 9.500H14.500L19 16H5L9.500 9.500H6.500ZM12 16V22M8.500 22H15.500',
+ land2:'M12 2V22M3.300 7L20.700 17M20.700 7L3.300 17M9.500 3.500L12 6L14.500 3.500M9.500 20.500L12 18L14.500 20.500M3.500 10.500L6.800 9L6.500 5.500M20.500 13.500L17.200 15L17.500 18.500M20.500 10.500L17.200 9L17.500 5.500M3.500 13.500L6.800 15L6.500 18.500',
+ land3:'M15 2L16.500 7.500L22 9L16.500 10.500L15 16L13.500 10.500L8 9L13.500 7.500ZM11.500 12.500L2.500 21.500M9 11L3.500 16.500M13 15L8.500 19.500',
+ land4:'M12 5.500a6.500 6.500 0 1 0 .01 0ZM12 1.500V4M12 20V22.500M1.500 12H4M20 12H22.500M4.600 4.600L6.500 6.500M19.400 4.600L17.500 6.500M4.600 19.400L6.500 17.500M19.400 19.400L17.500 17.500M9.500 10.500v.01M14.500 10.500v.01M12 12L10.800 14H13.200ZM9.500 15.500Q12 17.500 14.500 15.500',
+ land5:'M12 22C12 15 11.500 9 12 2.500M12 2.500C6 5 3.500 10 5 17C8.500 17 11 15 12 12M12 2.500C18 5 20.500 10 19 17C15.500 17 13 15 12 12M8 9.500L6 9M16 9.500L18 9M8 14L6.500 14.500M16 14L17.500 14.500',
+ land6:'M2.500 21.500L9 8.500L11 11L13 8.500L21.500 21.500ZM12 6C10.500 4.500 12.500 3.500 12 1.500C14.500 3 14 5 13 6.500M10 15L12 13L12.500 16.500L15 15.500L14 21.500H9L10.500 18Z',
+ land7:'M9 22V9.500L12 5L15 9.500V22M6.500 22H17.500M12 5V2M12 12v4M5.500 9L2.500 7.500M18.500 9L21.500 7.500M6.500 5L4.500 2.500M17.500 5L19.500 2.500',
  all:'M12 1.500L14.500 8L21.500 8.500L16 13L18 20L12 16L6 20L8 13L2.500 8.500L9.500 8ZM12 9.500L13.500 12L12 14.500L10.500 12Z'
 }
 export const icon=(k,size=24)=>'<svg class="mark" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" aria-hidden="true"><path d="'+emblem[k]+'" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const all={tint:'#ffe2a0',deep:'#1c1838'}
 const nights={ember:{tint:'#ff8a34',deep:'#3a1208',hot:'#ffd27a'},ash:{tint:'#dfe8ff',deep:'#0b0c12',hot:'#ffffff'}}
 const arena={tint:'#ffb04a',deep:'#3a0d10'}
-const hues=k=>k==='all'?all:k==='arena'?arena:nights[k]||skills[k]
+const more={chase:{tint:'#9fe07a',deep:'#0e2415'},atlas:{tint:'#8fd0ff',deep:'#0d1c38'},
+ land0:{tint:'#ffd25e',deep:'#3a2408'},land1:{tint:'#ff9a58',deep:'#361408'},land2:{tint:'#9fe8ff',deep:'#0a2638'},land3:{tint:'#c79bff',deep:'#1e0f3a'},land4:{tint:'#ffb938',deep:'#3a2006'},land5:{tint:'#7fe08a',deep:'#0a2a16'},land6:{tint:'#ff6a3a',deep:'#380c06'},land7:{tint:'#ffe9c2',deep:'#2c2440'}}
+const hues=k=>more[k]||(k==='all'?all:k==='arena'?arena:nights[k]||skills[k])
+export const toneOf=k=>hues(k)?.tint
 
 // What grows, swims or burns along the hem of each cape.
 const motif={
@@ -42,6 +55,10 @@ const motif={
  arena:(g,x,y,s)=>{g.moveTo(x,y+s);g.lineTo(x-s*.25,y-s*.6);g.lineTo(x,y-s);g.lineTo(x+s*.25,y-s*.6);g.closePath();g.moveTo(x-s*.55,y+s*.45);g.lineTo(x+s*.55,y+s*.45)},
  all:(g,x,y,s)=>{for(let i=0;i<4;i++){const a=i*PI/4;g.moveTo(x-sin(a)*s,y-cos(a)*s);g.lineTo(x+sin(a)*s,y+cos(a)*s)}}
 }
+// Lands borrow the nearest of these, and have a flake and a falling star of their own.
+motif.land2=(g,x,y,s)=>{for(let i=0;i<3;i++){const a=i*PI/3;g.moveTo(x-sin(a)*s,y-cos(a)*s);g.lineTo(x+sin(a)*s,y+cos(a)*s)}g.moveTo(x-s*.3,y-s);g.lineTo(x,y-s*.65);g.lineTo(x+s*.3,y-s)}
+motif.land3=(g,x,y,s)=>{g.moveTo(x-s,y+s);g.lineTo(x+s*.3,y-s*.3);g.moveTo(x+s*.3,y-s);g.lineTo(x+s*.3,y+s*.4);g.moveTo(x-s*.4,y-s*.3);g.lineTo(x+s,y-s*.3)}
+for(const [k,q] of [['chase','hunt'],['atlas','all'],['land0','all'],['land1','wood'],['land4','cook'],['land5','herb'],['land6','cook'],['land7','mine']])motif[k]=motif[q]
 const W=512,H=768,gold='#f2c35c'
 // style: 'night' is dark cloth lit from within, 'guild' is full colour with a broad border,
 // 'wild' is dark cloth that turns into its element towards a torn hem.
@@ -106,9 +123,10 @@ function cloth(torn){
  cloths.set(torn,g);return g
 }
 const coats=new Map()
-function coat(k,trim,style){
- const key=k+trim+style;if(coats.has(key))return coats.get(key)
- const {map,lit}=sheet(k,trim,style),m=new T.MeshStandardMaterial({map,emissiveMap:lit,emissive:'#ffffff',emissiveIntensity:style==='guild'?.3:1.25,roughness:.82,metalness:0,side:T.DoubleSide})
+// A land's cape starts dull and burns brighter with every page of its book.
+function coat(k,trim,style,tier=0){
+ const key=k+trim+style+tier;if(coats.has(key))return coats.get(key)
+ const {map,lit}=sheet(k,trim,style),m=new T.MeshStandardMaterial({map,emissiveMap:lit,emissive:'#ffffff',emissiveIntensity:style==='guild'?.3:tier?[.3,.75,1.15,1.6][tier-1]:1.25,roughness:.82,metalness:0,side:T.DoubleSide})
  if(style==='guild'){m.emissiveMap=map;m.emissiveIntensity=.16}
  m.userData={shared:true};m.dispose=()=>{}
  m.onBeforeCompile=s=>{
@@ -169,7 +187,7 @@ function sparks(k){
  if(!sparkles.has(k)){
   const n=34,at=[],own=[];for(let i=0;i<n;i++){at.push((Math.random()-.5)*.8,-1.15,-.22-Math.random()*.12);own.push(Math.random(),.5+Math.random())}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('own',new T.Float32BufferAttribute(own,2));g.userData.shared=true;g.dispose=()=>{}
-  const m=new T.PointsMaterial({size:.05,map:dot,color:nights[k].tint,transparent:true,depthWrite:false,blending:T.AdditiveBlending});m.userData={shared:true};m.dispose=()=>{}
+  const m=new T.PointsMaterial({size:.05,map:dot,color:hues(k).tint,transparent:true,depthWrite:false,blending:T.AdditiveBlending});m.userData={shared:true};m.dispose=()=>{}
   m.onBeforeCompile=s=>{s.uniforms.air=clock;s.vertexShader='uniform float air;attribute vec2 own;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n float life=fract(own.x+air*.22*own.y);transformed.y+=life*1.5;transformed.x+=.09*sin(air*1.7*own.y+own.x*40.);transformed.z-=.12*life;').replace('gl_PointSize = size;','gl_PointSize=size*(1.-life)*(.6+own.y);')}
   m.customProgramCacheKey=()=>'nightsparks';sparkles.set(k,[g,m])
  }
@@ -180,7 +198,7 @@ export const setFashion=s=>{fashion=styles.includes(s)?s:'wild'}
 // Hangs the cape on a hero. `q` is {id, trim} from wornCape().
 export function wearCape(model,q){
  const f=model.userData.rig;if(!f?.cape||!q||typeof document==='undefined'||!hues(q.id))return
- const style=q.style||fashion,hang=new T.Group(),night=!!nights[q.id],m=new T.Mesh(cloth(night||style==='wild'),night?nightCoat(q.id):coat(q.id,!!q.trim,style));if(night)hang.add(sparks(q.id));m.castShadow=true;hang.name='relic';m.name='relic'
+ const style=q.style||fashion,hang=new T.Group(),night=!!nights[q.id],m=new T.Mesh(cloth(night||style==='wild'),night?nightCoat(q.id):coat(q.id,!!q.trim,style,q.tier));if(night||q.tier===4||q.id==='atlas')hang.add(sparks(q.id));m.castShadow=true;hang.name='relic';m.name='relic'
  const metal=new T.MeshStandardMaterial({color:q.trim?gold:'#aab4c4',metalness:.75,roughness:.3}),stone=new T.MeshStandardMaterial({color:hues(q.id).tint,emissive:hues(q.id).tint,emissiveIntensity:.9,roughness:.2})
  for(const s of [-1,1]){const a=new T.Mesh(new T.CylinderGeometry(.055,.065,.03,8),metal),b=new T.Mesh(new T.OctahedronGeometry(.034),stone);a.rotation.x=PI/2-.5;a.position.set(s*.2,.0,.1);b.position.set(s*.2,.008,.122);for(const o of [a,b]){o.name='relic';hang.add(o)}}
  hang.add(m);f.cape.add(hang);f.skillcape=hang

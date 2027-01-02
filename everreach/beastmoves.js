@@ -34,7 +34,7 @@ const moves={
 }
 // Anything without a move of its own fights like the beast it is shaped like.
 const shaped=['Briarwolf','Thornboar','Iceclaw','Shardling','drake']
-export const styleOf=e=>e.calm||e.boss||e.elite||e.rival||e.ally||e.kind==null?null:moves[e.name]||moves[shaped[e.kind]]
+export const styleOf=e=>e.calm||e.boss||e.elite||e.rival||e.ally||e.kind==null?null:moves[e.as||e.name]||moves[shaped[e.kind]]
 export const styles=moves
 const chants={
  heal:{n:'Mending',say:'Hit it to stop the healing',color:0x54f29a,length:2.2,every:8},

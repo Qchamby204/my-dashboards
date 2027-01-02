@@ -306,6 +306,8 @@ export class LivingWorld{
   e.happy=now+2.6;e.friend=now+50;this.say(e,'♥ ♥ ♥',2.4)
   g.play(kind==='dog'?'bark':'meow',{x:e.x,z:e.z});if(kind==='cat')g.play('purr',{x:e.x,z:e.z,delay:.7})
   p.pets??=[]
+  // From level 3 one that likes you can come along for good.
+  if(!p.pal&&!p.trial&&p.level>=3)g.later(()=>g.adopt?.(e),1900)
   if(p.pets.includes(e.i))return
   p.pets.push(e.i);g.earn(g.need()*.02,1);g.save()
   const all=p.pets.length===pets.length
