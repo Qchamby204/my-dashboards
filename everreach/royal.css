@@ -26,6 +26,7 @@
 #start .btn,#start .edge{border-width:3px}
 .lastHero{display:flex;align-items:center;gap:9px;text-shadow:0 2px 5px #000;justify-content:center;color:#ffecba;font-size:14px;font-weight:600;background:linear-gradient(90deg,transparent,#071a2dcc 25% 75%,transparent)}
 .lastHero .portrait{border-radius:50%;width:32px}
+.keepRow{display:flex;align-items:center;justify-content:center;gap:4px 10px;flex-wrap:wrap;color:#d5e2ee;font-size:13px;text-shadow:0 2px 5px #000}#start .keepRow button{min-height:44px;padding:4px 10px}.keepRow.due span{color:#ffd98a}
 @media(orientation:portrait){.brand{width:96%}#title .cover{bottom:calc(7vh + var(--B))}}
 @media(max-height:510px){#title #start{margin-top:4vh;gap:9px}#start button{padding:8px}#start .edge{font-size:13px}#title .cover:has(.lastHero){top:48%;width:min(46vw,87vh)}.lastHero{font-size:12px}.lastHero .portrait{width:25px}}
 #notice:before,#notice:after{content:'';height:2px;position:absolute;inset-inline:4%;top:0;background:linear-gradient(90deg,transparent,#c79544 25%,#ffffce 50%,#c79544 75%,transparent);filter:drop-shadow(0 1px 2px #22140f)}
@@ -344,6 +345,7 @@ body{-webkit-touch-callout:none}
 /* This week's goals, folded until wanted. */
 .week{margin:0 0 12px;border:1px solid #c59a5866;border-radius:10px;background:#0b1a2ecc}
 .week summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:600;color:#ffe59d;cursor:pointer;list-style:none}
+.fold{margin:0}.fold summary span{display:grid;gap:1px;padding:7px 10px 7px 0}.fold summary small{font-weight:500;font-size:12.500px;color:#b9cad9}.fold[open]{padding-bottom:10px}.fold>:not(summary){margin-inline:10px}.fold>.tile{margin-bottom:8px}.more{max-width:760px;margin:auto}.modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.modes .tile:only-child{grid-column:1/-1}.modes .tile:not(:only-child) .encIcon{float:none;display:block;margin:0 0 6px}
 .week summary::-webkit-details-marker{display:none}
 .week summary:after{content:'';margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .week[open] summary:after{transform:rotate(225deg)}

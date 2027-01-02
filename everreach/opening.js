@@ -5,7 +5,7 @@ import {untrack} from './trail.js'
 export function courierStep(p,task){
  const n=p.progress[0],site=task[2]
  if(n<3)return [task[0],'Defeat three Briarwolves · '+n+'/3',site]
- if(n<6&&site)return ['Pell’s trail','Examine '+site.name.replace(/^The /,'the ')+' · '+(n-3)+'/3',site]
+ if(n<6&&site)return ['Pell’s trail','Examine '+site.name.replace(/^(The|An?) /,a=>a.toLowerCase())+' · '+(n-3)+'/3',site]
  if(n===6)return [task[0],'Speak to Talan in town',site]
  return task
 }

@@ -46,7 +46,7 @@
 .fishRow .now{color:#8ff0b0}
 .activities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .activities .tile{padding:7px 9px;min-height:60px;color:inherit;touch-action:pan-x pan-y}
-.activities .pic{width:46px}.activities span{min-width:0}
+.activities .pic{width:46px}.activities span{min-width:0}.activities b{overflow-wrap:anywhere}.activities .tile:last-child:nth-child(odd){grid-column:1/-1}
 .ribbon{display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding-bottom:2px}
 .ribbon button{flex:1 0 auto}
 .ribbon button[aria-pressed=true]{color:#ffe5a6;box-shadow:inset 0 0 0 2px #ffd584,inset 0 0 14px #37b6fe66}
@@ -86,7 +86,7 @@
 .angle-game small{color:var(--dim);font-weight:400}
 /* Keep context actions comfortably tappable without changing the equipment UI. */
 #play #use{min-height:48px;min-width:48px;line-height:1.2;touch-action:pan-x pan-y}
-@media(max-width:620px){.work.fishing>.goodsRow>div{flex:1 1 calc(100% - 80px)}.fishing>.goodsRow{flex-wrap:wrap}.fishing>.goodsRow>button{flex:1}.activities .pic{width:40px}.activities .tile{gap:8px}.pair{grid-template-columns:minmax(0,1fr)}.fishRow{grid-template-columns:repeat(2,1fr)}.scene{flex-wrap:wrap}}
+@media(max-width:620px){.work.fishing>.goodsRow>div{flex:1 1 calc(100% - 80px)}.fishing>.goodsRow{flex-wrap:wrap}.fishing>.goodsRow>button{flex:1}.activities .pic{width:36px}.activities .tile{gap:7px;padding-inline:7px}.activities b{font-size:14px;letter-spacing:-.01em}.pair{grid-template-columns:minmax(0,1fr)}.fishRow{grid-template-columns:repeat(2,1fr)}.scene{flex-wrap:wrap}}
 @media(orientation:landscape) and (max-height:540px){
  .scene{min-height:64px;padding:7px 12px}.scene h2{font-size:20px}
  .work,.activities{gap:9px}.work .tile{padding:8px 10px}
