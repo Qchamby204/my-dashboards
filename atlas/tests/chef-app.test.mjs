@@ -172,6 +172,7 @@ test('the dairy-free recipes contain no dairy, name their source and suit meal p
     assert.equal(x.src,'dairyfree',x.id);assert.match(x.source.url,/^https:\/\//,x.id+' links to its source');
     for(const i of x.ingredients)assert.doesNotMatch(i.n.replace(plant,''),dairy,x.id+': '+i.n);
     assert(x.tags.includes('batch'),x.id+' is meal prep');
+    assert(existsSync(new URL('../../'+c.run('photoOf(BY_ID['+JSON.stringify(x.id)+'])'),import.meta.url)),x.id+' has a photo');
     assert(x.protein>=(x.meal==='dessert'?10:20),x.id+' has the protein');
     assert(x.steps.some(s=>/Keeps|Eat within|keep 4 days/.test(s)),x.id+' says how long it keeps');
   }

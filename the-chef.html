@@ -4293,7 +4293,7 @@ const BY_ID = Object.fromEntries(RECIPES.map(x=>[x.id,x]));
 const PHOTO_IDS = new Set(Object.keys(kitchenNotes));
 const SOURCES = {kitchen:'Le Chef kitchen',prep:'Sunday prep',fitfoodie:'Fit Foodie Cookbook',recipebook:'Recipe Book',dairyfree:'Dairy-free meal prep',classic:'Le Chef classics'};
 function sourceOf(x){if(x.prep)return 'prep';if(x.id.startsWith('ff-'))return 'fitfoodie';if(x.id.startsWith('df-'))return 'dairyfree';if(x.id.startsWith('rb-'))return 'recipebook';if(/^(kitchen|sweet)-/.test(x.id)||PHOTO_IDS.has(x.id))return 'kitchen';return 'classic';}
-function photoOf(x){const f=x.prep?.photo||kitchenNotes[x.id]?.[0];return f?'shared/chef-'+f+'.webp':'';}
+function photoOf(x){const f=x.prep?.photo||kitchenNotes[x.id]?.[0]||(x.id.startsWith('df-')?x.id:'');return f?'shared/chef-'+f+'.webp':'';}
 function planPhoto(plan){return plan?.photo?'shared/chef-'+plan.photo+'.webp':'';}
 function titleOf(x){return String(x.name).replace(/\b([A-Z]{2,})\b/g,(m)=>/^(BBQ|BLT|PB|NY|XL)$/.test(m)?m:m.charAt(0)+m.slice(1).toLowerCase()).replace(/\s+/g,' ').trim();}
 function parseMins(s){const m=/(\d+)\s*(h|hr|hour)?/i.exec(String(s||''));if(!m)return 0;return m[2]?+m[1]*60:+m[1];}
