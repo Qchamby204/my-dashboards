@@ -16,29 +16,33 @@ export function toBreak(list,t,{target,near=()=>true}={}){
  const rank=c=>(c.e===target?4:0)+(c.e.minor?0:2)+(c.hits?1:0)
  return list.map(e=>castOf(e,t)).filter(c=>c?.stop&&near(c.e)).sort((a,b)=>rank(b)-rank(a)||a.to-b.to)[0]?.e||null
 }
-// The one attack worth a large bar: a keeper, a guard or a named enemy before a beast, and a beast only when chosen.
+// The one attack worth the named bar: the chosen enemy's, or else that of a keeper, a guard or a named enemy.
 export function toShow(list,t,target){
- return list.map(e=>castOf(e,t)).filter(c=>c&&(!c.e.minor||c.e===target)).sort((a,b)=>!!a.e.minor-!!b.e.minor||(b.e===target)-(a.e===target)||a.to-b.to)[0]||null
+ return list.map(e=>castOf(e,t)).filter(c=>c&&(!c.e.minor||c.e===target)).sort((a,b)=>(b.e===target)-(a.e===target)||a.to-b.to)[0]||null
 }
 // The line under the bar. skill: the interrupt's name, wait: seconds until it is ready, null before level 20.
 export function advice(c,{skill,wait,inReach=true}){
  if(c.stop&&wait===0&&inReach)return 'Tap '+skill
- if(c.e.minor)return ''
+ if(c.e.minor)return c.stop&&wait>0?skill+' in '+Math.ceil(wait)+' s':''
  if(c.stop&&wait===0)return 'Move closer to interrupt'
  return c.say||''
 }
-// Draws the large bar. It writes the words once for each blow and only moves the bar after that.
+// Draws the named bar right under the chosen enemy's name and health. It writes the words once for each blow
+// and only moves the bar after that. frame: the panel it hangs from.
 export class CastBar{
- constructor(el){this.el=el;this.key=''}
- draw(c,hint){
-  const {el}=this
-  if(!c){if(this.key){this.key='';el.classList.remove('cast','fixed');el.innerHTML=''}return false}
-  const key=[c.n,c.e.name,c.from,hint,c.stop].join('|')
+ constructor(el,frame){this.el=el;this.frame=frame;this.key='';this.hang=''}
+ draw(c,hint,target){
+  const {el,frame}=this
+  if(!c||!target){if(this.key){this.key='';el.hidden=true;el.innerHTML=''}return false}
+  const key=[c.n,c.e.name,c.from,hint,c.stop,c.e===target].join('|')
   if(key!==this.key){
-   this.key=key;el.classList.add('cast');el.classList.toggle('fixed',!c.stop)
-   el.innerHTML='<b>'+c.n+(c.of>1?'<em>'+c.k+' of '+c.of+'</em>':'')+'</b>'+(hint?'<small>'+hint+'</small>':'')+'<span class="fill"><i></i>'+(c.hits&&c.block<.7?'<u style="width:'+Math.round(c.block*100)+'%"></u>':'')+'</span>'
+   this.key=key;el.hidden=false;el.classList.toggle('fixed',!c.stop)
+   // Somebody else's attack says whose it is.
+   el.innerHTML='<span class="fill"><i></i>'+(c.hits&&c.block<.7?'<u style="width:'+Math.round(c.block*100)+'%"></u>':'')+'<b>'+(c.e===target?'':c.e.name+' · ')+c.n+(c.of>1?' '+c.k+'/'+c.of:'')+'</b></span>'+(hint?'<small>'+hint+'</small>':'')
    this.fill=el.querySelector?.('i')
   }
+  const a=frame.getBoundingClientRect?.(),o=a&&el.offsetParent?.getBoundingClientRect(),hang=o?[a.left-o.left,a.bottom-o.top,a.width].map(Math.round).join():''
+  if(hang!==this.hang){this.hang=hang;const face=a.width*.19;el.style.left=a.left-o.left+face+'px';el.style.top=a.bottom-o.top-2+'px';el.style.width=a.width-face-8+'px'}
   if(this.fill)this.fill.style.transform='scaleX('+c.share.toFixed(3)+')'
   return true
  }

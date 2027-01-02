@@ -41,7 +41,7 @@ export function bountyText(b,w){
   case 'cull':return ['Thin the pack','Defeat '+plural(b.i)]
   case 'finish':return ['Show of skill','Land killing blows with your skills']
   case 'spree':return ['Unshaken','Win fights in a row without falling below half health']
-  case 'break':return ['Turn the blow','Interrupt enemies while their bar fills']
+  case 'break':return ['Turn the blow','Interrupt enemies before their bar is full']
   case 'champion':return [b.name,'Hunt the '+affixes[b.affix].n.toLowerCase()+' champion. '+affixes[b.affix].t]
   case 'gather':return ['Herbs for the healer','Gather '+herbs[b.i]]
   case 'parcel':return ['Sealed parcel','Carry it to '+courier[b.to]+' in '+land[b.to]]
