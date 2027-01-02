@@ -62,9 +62,10 @@ function shroud(base,colours,item,plate){
   shader.fragmentShader='uniform vec3 cloth,trim;uniform float soak;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    {vec3 q=pow(max(diffuseColor.rgb,0.),vec3(.4545));float l=dot(q,vec3(.3,.59,.11)),t=l/${plate?'.44':'.27'};
    vec3 c=mix(cloth*vec3(.2,.16,.26),cloth*.64,min(t,1.))+max(0.,t-1.)*.16;
-   q=mix(q,c,soak);q=mix(q,trim*min(1.1,l*1.7),smoothstep(${plate?'.62,.8':'.4,.56'},l)*${plate?'.45':'.7'});diffuseColor.rgb=pow(q,vec3(2.2));}`)
+${/leather/.test(base.name)?'\n   // Oiled brown hide, darker in the folds, so the back of the hood never reads as grey cloth.\n   q=mix(q,vec3(.55,.34,.19)*(.35+1.5*min(t,1.15)),.62);':''}
+   q=mix(q,c,soak${/leather/.test(base.name)?'*.6':''});q=mix(q,trim*min(1.1,l*1.7),smoothstep(${plate?'.62,.8':'.4,.56'},l)*${plate?'.45':'.7'});diffuseColor.rgb=pow(q,vec3(2.2));}`)
  }
- m.customProgramCacheKey=()=>name+'-shroud'+(plate?'-plate':'');coats.set(key,m);return m
+ m.customProgramCacheKey=()=>name+'-shroud'+(plate?'-plate':/leather/.test(base.name)?'-hide':'');coats.set(key,m);return m
 }
 // Coats of paint for the suits that every trade shares.
 export function regalia(model,suit,{cls=0,gear={}}={}){

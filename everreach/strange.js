@@ -1,7 +1,7 @@
 // Puts the talking doors, the strange things and the dead into the world, and keeps count of what they ask for.
 // main.js lends the running game as `g`. Rules and words are in talkdoors.js and oddities.js.
 import {block} from './world.js'
-import {land} from './lore.js'
+import {land,finding} from './lore.js'
 import {casket} from './secretprops.js'
 import {tints,grantTint} from './tints.js'
 import {doors,doorLevel,meals,hushFor,flattery,doorsOf,opened,emptied,allDoors,enough,pleased,openDoor,handOver,takeBack,doorHint,doorModel,walls,inside} from './talkdoors.js'
@@ -74,7 +74,7 @@ export class Strange{
   else if(d.gift==='stock'){for(const k of ['ore','herbs','hides'])g.stock(k,i,12);got='Twelve each of the ore, herbs and hides of '+land[i]}
   else if(d.gift==='gold')got=g.goldText(takeBack(p))+', with a little extra'
   else got=(({name})=>name)(g.loot({rarity:3,level:p.level,slot:g.weakest()}))
-  g.save();g.later(()=>{g.sting('chapter');g.announce('Behind the door',got,4200)},2600)
+  got+=g.explore?.(i,finding.door)||'';g.save();g.later(()=>{g.sting('chapter');g.announce('Behind the door',got,4200)},2600)
   if(b.took.length===8)g.later(()=>{p.pal={id:'d0',out:1};g.save();g.shine();g.announce('Something is knocking at your ankle','A very small door has decided to come with you. Its name is Latch. Find it in More, under Stable, Pets.',6500)},8200)
  }
  // --- The strange things ---
@@ -93,9 +93,10 @@ export class Strange{
   say([...o.ask,o.task],[['All right',()=>{beginOdd(p,o.id);this.kills=[];this.from=null;g.save();g.announce(o.n,o.task,4200)}],not])
  }
  settle(i,take){
-  const {g}=this,{p}=g,o=oddities[i],n=decide(p,o.id,take);if(n==null)return
+  const {g}=this,{p}=g,o=oddities[i],first=!(oddState(p,o.id)>0),n=decide(p,o.id,take);if(n==null)return
+  const learned=first&&g.explore?.(i,finding.odd)||''
   this.swap('odd',o.id,()=>this.thing(i));g.restat();g.sound(take?'equip':'coin');g.remark('',(take?o.take:o.leave)[1],6000);this.haunt();g.save()
-  g.later(()=>{g.sting('chapter');g.announce(take?'You carry '+o.n.replace(/^The /,'the '):'You let it go',take?oddText(o):g.goldText(n)+'. It will still be there if you change your mind.',take?6500:4200)},5600)
+  g.later(()=>{g.sting('chapter');g.announce(take?'You carry '+o.n.replace(/^The /,'the '):'You let it go',take?oddText(o)+learned:g.goldText(n)+learned+'. It will still be there if you change your mind.',take?6500:4200)},5600)
  }
  moved(list){
   const {g}=this;for(const {o,done} of list){if(done){g.save();g.later(()=>{g.sting('discover');g.announce(o.n,'That is what it wanted. Go back and tell it.',4200)},1200)}else if(['dark','rest','talk','fast'].includes(o.kind))g.notify(o.n+': '+floor(progress(g.p,o))+' of '+o.need,2400)}

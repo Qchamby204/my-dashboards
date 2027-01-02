@@ -99,18 +99,27 @@ function coat(k){
  const B=beds[k],m=new T.MeshStandardMaterial({vertexColors:true,roughness:.9}),strokes={value:paintTile()}
  m.name='Flower_Boulder'+k;m.onBeforeCompile=s=>lightShader(s,'0.');m.customProgramCacheKey=()=>'boulder'
  dressMaterial(m,{leaf:0});const was=m.onBeforeCompile,key=m.customProgramCacheKey()
- m.customProgramCacheKey=()=>key+'|paint'
+ m.customProgramCacheKey=()=>key+'|paint2'
  m.onBeforeCompile=(s,r)=>{
   was.call(m,s,r);Object.assign(s.uniforms,{strokes,cap:{value:new T.Color(B.cap)},bed:{value:new T.Vector4(B.grown,B.band,B.heat||0,k===2?1:0)},ember:{value:new T.Color(B.glow||'#000')}})
-  s.vertexShader='varying vec2 vEdge;varying vec3 vLie,vFace;varying float vFoot;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  s.vertexShader='varying vec2 vEdge;varying vec3 vLie,vFace;varying float vFoot,vGhost;uniform vec4 heroView;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    // Strokes are laid in metres and start elsewhere on every stone, so no two are painted alike.
    {vec3 up=normal;vLie=position;vFoot=position.y;
    #ifdef USE_INSTANCING
     up=mat3(instanceMatrix)*(up/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz)));
     vLie=mat3(instanceMatrix)*position+fract(instanceMatrix[3].xyz*.37)*vec3(9.,2.,9.);
    #endif
-   vFace=up;vEdge=uv;}`)
-  s.fragmentShader='varying vec2 vEdge;varying vec3 vLie,vFace;varying float vFoot;uniform sampler2D strokes;uniform vec3 cap,ember;uniform vec4 bed;vec3 glowing;float rough1;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vFace=up;vEdge=uv;}
+   // A large stone that stands before the hero thins out whole, so no cut face is ever seen.
+   vGhost=0.;
+   #ifdef USE_INSTANCING
+   if(heroView.w>0.){
+    float r=1.35*length(instanceMatrix[0].xyz);vec3 c=(modelMatrix*instanceMatrix[3]).xyz,eye=cameraPosition,way=heroView.xyz-eye;
+    c.y+=.5*r;float f=dot(c-eye,way)/dot(way,way);
+    if(r>.9&&f>-.2&&f<.9)vGhost=1.-smoothstep(r+1.1,r+1.9,length(c-eye-way*clamp(f,0.,1.)));
+   }
+   #endif`)
+  s.fragmentShader='varying vec2 vEdge;varying vec3 vLie,vFace;varying float vFoot,vGhost;uniform sampler2D strokes;uniform vec3 cap,ember;uniform vec4 bed;vec3 glowing;float rough1;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {vec3 f=normalize(vFace),k=abs(f);vec2 q=k.y>max(k.x,k.z)?vLie.xz:k.x>k.z?vLie.zy:vLie.xy;
     float a=texture2D(strokes,q*.13+vEdge.y).g,b=texture2D(strokes,q*vec2(.62,.40)+a*.25).g,c=texture2D(strokes,q*1.9).g;vec4 e=texture2D(strokes,q*.15+b*.07+vEdge.y);
     vec3 hue=diffuseColor.rgb;
@@ -133,7 +142,7 @@ function coat(k){
     diffuseColor.rgb=hue;}`).replace('#include <opaque_fragment>',`
    // Light thrown back off the grass keeps the shaded side painted rather than black.
    outgoingLight+=diffuseColor.rgb*(.16+.10*normalize(vFace).y)+glowing*(.55+.75*nightGlow);
-   #include <opaque_fragment>`)
+   #include <opaque_fragment>`).replace('gl_FragColor.a=keep;','gl_FragColor.a=keep*(1.-.74*vGhost);')
  }
  return m
 }

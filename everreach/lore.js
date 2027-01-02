@@ -49,7 +49,10 @@ export function keepProgress(p){
  if(p.level<60&&p.xp)p.xp=Math.floor(need(p.level)*Math.min(.99,p.xp/firstNeed(p.level)))
  p.curve=2
 }
-export const xpKill=l=>Math.round(22+1.7*l)
+// What looking around pays, as shares of a level: a secret place, a talking door, a strange thing settled, a treasure
+// trail and one ranked bout in the Arena. Ordinary kills pay an eighth less from level 9 to make room for it.
+export const finding={secret:.08,door:.15,odd:.12,trail:.3,bout:.06}
+export const xpKill=l=>Math.round((22+1.7*l)*(1-.12*Math.min(1,Math.max(0,l-1)/8)))
 export const rarityColor=['#ebf0f9','#75ee98','#78bdff','#d6a0ff','#ffc261']
 const glyph={
 close:'M6 6l12 12M6 18 18 6',

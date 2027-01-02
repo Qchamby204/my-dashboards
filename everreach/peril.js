@@ -1,4 +1,4 @@
-// How dangerous the world is, chosen in More and changed whenever the hero likes. It moves how hard enemies
+// How dangerous the world is, chosen in More, under Settings, and changed whenever the hero likes. It moves how hard enemies
 // hit and how soon they use their special moves. Experience and gear are the same on all three.
 //   p.peril = 0 Gentle, 1 Classic (or nothing), 2 Grim      p.grim = [land, ...] keepers beaten on Grim
 export const perils=[

@@ -2,7 +2,7 @@
 // where a treasure trail says to dig, and the statue a grateful town puts up. main.js lends the running game
 // as `g`. The rules are in secrets.js, trails.js and memory.js, which need neither a scene nor a screen.
 import {block} from './world.js'
-import {land,levels} from './lore.js'
+import {land,levels,finding} from './lore.js'
 import {secretsIn,foundSecret,secretsFound,awake,solve} from './secrets.js'
 import {secretModel,dugEarth,casket} from './secretprops.js'
 import {begin,luck,odds,step,place,advance,cluePage,clueText,folk,dusk,warmth,warmthText} from './trails.js'
@@ -57,8 +57,9 @@ export class Byways{
   if(fx.rest)g.rest()
   if(fx.hours)g.pass(fx.hours)
   if(fx.foes)for(let k=0;k<fx.foes;k++){const a=k*2.6+1,q=g.valid({x:(e||p).x+4*Math.sin(a),z:(e||p).z+4*Math.cos(a)});g.rouse({...q,i:s.i,name:s.id==='jury'?'Hooded juror':'Thing from below',cls:s.id==='jury'?[4,6][k%2]:0,kind:s.id==='jury'?undefined:1,factor:1.5,force:1})}
+  const learned=g.explore?.(s.i,finding.secret)||''
   const all=secretsIn(s.i).length,got=secretsFound(p,s.i)
-  g.save();g.later(()=>{g.sting('chapter');g.announce('Secret place found',got+' of '+all+' in '+land[s.i]+' · '+gold+' gold'+(fx.stock?' and supplies':'')+(dye?' · You earned the '+dye+' dye':''),4200)},7200)
+  g.save();g.later(()=>{g.sting('chapter');g.announce('Secret place found',got+' of '+all+' in '+land[s.i]+' · '+gold+' gold'+(fx.stock?' and supplies':'')+learned+(dye?' · You earned the '+dye+' dye':''),4200)},7200)
  }
  // --- Treasure trails ---
  chance(kind){
@@ -91,8 +92,9 @@ export class Byways{
  }
  reward(){
   const {g}=this,{p}=g,r=advance(p);if(!r?.done)return
+  const learned=g.explore?.(g.here(),finding.trail)||''
   this.refresh();if(r.marks)g.marks(r.marks);g.stock('ore',g.here(),6);g.stock('herbs',g.here(),6);g.sound('chest');g.sting('chapter');g.shine();g.save()
-  g.announce('Treasure trail finished',r.gold+' gold and supplies'+(r.marks?', '+r.marks+' order marks':'')+(r.dye?' · You earned the '+r.dye+' dye':''),5200)
+  g.announce('Treasure trail finished',r.gold+' gold and supplies'+learned+(r.marks?', '+r.marks+' order marks':'')+(r.dye?' · You earned the '+r.dye+' dye':''),5200)
  }
  // Somebody the riddle is about. True when they answered it.
  answers(e){

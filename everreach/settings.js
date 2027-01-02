@@ -1,13 +1,13 @@
 // Device preferences. They sit apart from heroes so a backup never carries them.
 const key='er.opts'
-const defaults={cam:1,flip:false,hand:0,size:0,calm:false,saver:false,words:false,spread:false,away:false,zoom:6.95,meter:globalThis.document?.documentElement?.dataset?.trial!==undefined,lessons:[]}
+const defaults={cam:1,flip:false,hand:0,size:0,calm:false,saver:false,words:false,spread:false,away:false,zoom:6.95,meter:globalThis.document?.documentElement?.dataset?.trial!==undefined,lessons:[],kept:0,safe:{},asked:{}}
 export const opts={...defaults}
 let store=null
 export function loadOptions(where){
  store=where
  try{
   const saved=JSON.parse(store.getItem(key)||'{}')
-  for(const k in defaults)if(typeof saved?.[k]===typeof defaults[k]&&Array.isArray(saved[k])===Array.isArray(defaults[k]))opts[k]=saved[k]
+  for(const k in defaults)if(saved?.[k]!=null&&typeof saved[k]===typeof defaults[k]&&Array.isArray(saved[k])===Array.isArray(defaults[k]))opts[k]=saved[k]
  }catch{}
  opts.cam=Math.min(2,Math.max(0,Math.round(opts.cam)));opts.zoom=Math.min(11,Math.max(4.6,opts.zoom))
 }
