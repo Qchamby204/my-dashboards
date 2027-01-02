@@ -69,7 +69,7 @@ export class Hall{
  }
  // A round wall of straight facets.
  round(R,h,o,skip=()=>false){const n=o.facets??28,at=k=>{const a=k*TAU/n;return [sin(a)*R,cos(a)*R]};for(let k=0;k<n;k++){const a=(k+.5)*TAU/n;if(!skip(a))this.wall(at(k+1),at(k),h,{...o,hole:o.hole?(u,y)=>o.hole(u,y,k,a):undefined})}}
- paving({rects=[],R=0},{tones,trim,ring,ringKind,inlay=[]}){for(const [a,b,c,d] of rects)this.q.slab([(a+b)/2,-.075,(c+d)/2],[1,0,0],[0,0,-1],Y,b-a,d-c,'#2a2634',{bevel:.01,sink:0});if(R)this.q.turn(0,-.075,0,[[0,R+.4,'#2a2634'],[.001,0]],{sides:32});layFloor(this.q,{rects,hall:{x:0,z:0,r:R||-1}},{floor:tones,trim,ring:ring||trim,ringKind,inlay,medal:!R})}
+ paving({rects=[],R=0},{tones,trim,ring,ringKind,inlay=[]}){const joint='#'+new T.Color(tones[0]).multiplyScalar(.42).getHexString();for(const [a,b,c,d] of rects)this.q.slab([(a+b)/2,-.075,(c+d)/2],[1,0,0],[0,0,-1],Y,b-a,d-c,joint,{bevel:.01,sink:0});if(R)this.q.turn(0,-.075,0,[[0,R+.4,joint],[.001,0]],{sides:32});layFloor(this.q,{rects,hall:{x:0,z:0,r:R||-1}},{floor:tones,trim,ring:ring||trim,ringKind,inlay,medal:!R})}
  // An arch of cut stones between two points at the same height.
  arch(a,b,y,rise,{tone,key,n=11,w=.7,d=.8,kind=ROCK}){
   const L=hypot(b[0]-a[0],b[1]-a[1]),U=[(b[0]-a[0])/L,0,(b[1]-a[1])/L],N=[-U[2],0,U[0]],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2

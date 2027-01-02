@@ -58,15 +58,24 @@ export const ready=url=>here.get(url)||null
 // Called while playing. What has been let go is fetched again from this device when it is next needed.
 export const settleDown=(roots,now)=>tidy(roots,now,here,url=>{here.delete(url);assets.delete(url)})
 
+// A few files at a time, people and what they wear before the scenery. All at once, a slow connection
+// would share itself between forty models and finish none of them for minutes.
+const line=[[],[]];let busy=0
+function bring(url){
+ const first=/models\/(recruit|head|arms|set|leather|hood)/.test(url)
+ return new Promise((done,fail)=>{line[first?0:1].push(()=>fetch(url,{priority:first?'high':'low'}).then(async r=>{const body=r.ok?await r.arrayBuffer():null;return {ok:r.ok,status:r.status,arrayBuffer:async()=>body}}).then(done,fail).finally(()=>{busy--;next()}));next()})
+}
+function next(){while(busy<5){const go=line[0].shift()||line[1].shift();if(!go)return;busy++;go()}}
 async function load(url){
- const [loader,res]=await Promise.all([tools??=parser().catch(e=>{tools=null;throw e}),fetch(url,{priority:/models\/(recruit|head|arms)/.test(url)?'high':'low'})])
+ const [loader,res]=await Promise.all([tools??=parser().catch(e=>{tools=null;throw e}),bring(url)])
  if(!res.ok)throw new Error('status '+res.status)
  const file=await loader.parseAsync(await res.arrayBuffer(),''),old=new Set(queue),asset=prepare(file,url)
  // Let the graphics chip take it in before anyone wears it. Nobody waits long: the frames may be stopped.
  // What has just been asked for goes ahead of the scenery.
  if(tending){
   const own=queue.filter(q=>!old.has(q)),rest=jobs.splice(0);queue.splice(0,queue.length,...own,...queue.filter(q=>old.has(q)))
-  warm(asset.scene)
+  // A box of parts is never drawn as it comes: whoever builds from it readies what they build.
+  const parts=/models\/(town|wild|tree-)/.test(url);if(!parts)warm(asset.scene)
   await Promise.race([new Promise(done=>{jobs.push(()=>own.some(q=>queue.includes(q))||done(),...rest)}),new Promise(done=>setTimeout(done,350))])
  }
  return asset
@@ -237,7 +246,7 @@ export function spawn(asset,{scale=1,height=0,moves=null}={}){
 const jobs=[],known=new WeakMap();let tending=false
 export function warm(root){
  root.traverse(o=>{
-  if(!o.material||!o.isMesh&&!o.isPoints)return
+  if(!o.material||!o.isMesh&&!o.isPoints||!(o.layers.mask&1))return
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    const kind=(o.isSkinnedMesh?1:0)+(o.isInstancedMesh?2:0)+(o.instanceColor?4:0),had=known.get(m)??new Set();if(had.has(kind))continue
    had.add(kind);known.set(m,had);jobs.push(o)

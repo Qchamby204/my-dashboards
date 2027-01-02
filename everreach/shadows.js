@@ -10,20 +10,24 @@ const material=new T.MeshBasicMaterial({
 material.userData.shared=true
 material.forceSinglePass=true
 
-// Keep references to extremal vertices, rather than a copy of any geometry.
+// Keep only the extremal vertices, never a copy of any geometry.
 // The cached vertices belong to the actual animated limbs, gear and cloth.
 function profile(mesh) {
-  const src=mesh.geometry.attributes.position.array,indices=[]
+  // Read through the attribute, never its raw array: sculpted pieces are packed as whole numbers with gaps between,
+  // and taken at face value they threw a shadow kilometres wide across the screen.
+  const from=mesh.geometry.attributes.position,all=new Float32Array(from.count*3),indices=[]
+  for(let i=0;i<from.count;i++){all[i*3]=from.getX(i);all[i*3+1]=from.getY(i);all[i*3+2]=from.getZ(i)}
   for(let j=0;j<26;j++){
     const y=1-(j+.5)/13,r=Math.sqrt(1-y*y),x=r*Math.cos(j*2.399963),z=r*Math.sin(j*2.399963)
     let v=-Infinity,k=0
-    for(let i=0;i<src.length;i+=3){
-      const d=src[i]*x+src[i+1]*y+src[i+2]*z
+    for(let i=0;i<all.length;i+=3){
+      const d=all[i]*x+all[i+1]*y+all[i+2]*z
       if(d>v){v=d;k=i}
     }
     if(!indices.includes(k))indices.push(k)
   }
-  return {mesh,src,indices}
+  // Only the outermost points are kept, so the copy can go.
+  return {mesh,src:Float32Array.from(indices.flatMap(k=>[all[k],all[k+1],all[k+2]])),indices:indices.map((_,k)=>k*3)}
 }
 
 // The returned callback is also available as model.userData.castShadowAt.
@@ -34,7 +38,8 @@ export function attachShadow(model,size=.74,ground){
   if(!rig)return
   const parts=[]
   rig.traverse(o=>{
-    if(o.isMesh&&!o.isSprite&&!o.material.transparent&&o.geometry?.attributes.position)parts.push(o)
+    // A skinned body moves by its bones, which this does not follow. The plain limbs under it stand in for it.
+    if(o.isMesh&&!o.isSkinnedMesh&&!o.isSprite&&!o.material.transparent&&o.geometry?.attributes.position)parts.push(o)
   })
   if(!parts.length)return
   // Measured the first time the shadow is drawn. While the sun casts real ones, that is never.
