@@ -23,18 +23,21 @@ export const groves=[
  [[-33,15.5],[-32,11],[-28.5,15],[-38,11],[40,-6],[43,-9.5],[39,-1],[43,-2.5]],
  [[33,15],[33,19.5],[37,12.5],[31.5,11],[-39,-8],[-39,-3.5],[-43.5,-7],[-41,-13.5]]
 ]
+// A spot for work in a place of its own: [skill, grade, x, z]. A shoal brings the places it swims between.
+export function raiseNode(p,{0:skill,1:i,2:x,3:z},add,use,more={}){
+ if(skill==='fish'){const e=add({x:0,z:0,i,poi:'shoal',skill,name:goods.fish[i],use:()=>use(e),...more});settle(e,0);return e}
+ const s=skills[skill],e=add({x,z,i,poi:'supply',skill,kindTrade:s.kind,name:goods[s.kind][i],use:()=>use(e),...more})
+ // A lower level sees what it takes, not a button that refuses.
+ Object.defineProperty(e,'prompt',{get:()=>level(p,skill)>=gates[i]?s.verb+' '+e.name:e.name+' · '+s.n+' '+gates[i],enumerable:true,configurable:true})
+ return e
+}
 const around=[[0,0],[2.7,1.2],[-2.3,2]]
 // Where the fish gather in a pool, from its middle. They move on to another of these after a while.
 const schools=[[1.5,1.7],[2.9,.5],[-2.9,.5],[-1.5,1.7]]
-const settle=(e,k)=>{const c=poolAt.centre(e.i),{0:x,1:z}=schools[k];e.school=k;e.x=e.baseX=c[0]+x;e.z=e.baseZ=c[1]+z}
+const settle=(e,k)=>{const c=e.spots?[0,0]:poolAt.centre(e.i),{0:x,1:z}=(e.spots||schools)[k];e.school=k;e.x=e.baseX=c[0]+x;e.z=e.baseZ=c[1]+z}
 // Adds every spot of one land. `use` starts the work there.
 export function raiseNodes(p,i,add,spot,use){
- const put=(skill,x,z)=>{
-  const s=skills[skill],e=add({...spot(i,x,z),i,poi:'supply',skill,kindTrade:s.kind,name:goods[s.kind][i],use:()=>use(e)})
-  // A lower level sees what it takes, not a button that refuses.
-  Object.defineProperty(e,'prompt',{get:()=>level(p,skill)>=gates[i]?s.verb+' '+e.name:e.name+' · '+s.n+' '+gates[i],enumerable:true,configurable:true})
-  return e
- }
+ const put=(skill,x,z)=>{const q=spot(i,x,z);return raiseNode(p,[skill,i,q.x,q.z],add,use)}
  for(const [x,z] of groves[i])put('wood',x,z)
  const fish=add({x:0,z:0,i,poi:'shoal',skill:'fish',name:goods.fish[i],use:()=>use(fish)});settle(fish,i%schools.length)
  plots[i].forEach(([x,z],j)=>{for(const [a,b] of around)put(j%2?'mine':'herb',x+a,z+b)})
@@ -86,7 +89,7 @@ function bare(e){
 let rippleShape,ripplePaint,finPaint,finShape
 function shoal(e){
  rippleShape??=new T.RingGeometry(.8,1,36).rotateX(-PI/2)
- const m=new T.Group(),y=2.4-height(e.x,e.z);rippleShape.userData.shared=true;rippleShape.dispose=()=>{}
+ const m=new T.Group(),y=e.water??2.4-height(e.x,e.z);rippleShape.userData.shared=true;rippleShape.dispose=()=>{}
  ripplePaint??=new T.MeshBasicMaterial({color:'#e8fbff',transparent:true,depthWrite:false})
  const rings=[0,1,2].map(k=>{const o=new T.Mesh(rippleShape,ripplePaint.clone());o.position.y=y+.01*k;o.renderOrder=4;m.add(o);return o})
  if(!finShape){finShape=build([['stone','#ffd08a',0,0,0,.27,.12,.08],['cone','#ff8f4a',-.3,0,0,.13,.22,.03,0,0,-1.57]]).geometry;finShape.userData.shared=true;finShape.dispose=()=>{}}
@@ -243,7 +246,7 @@ export class Harvest{
    // The line runs from the tip of the rod to the cork. It flies out with the cast, then lies slack until something pulls.
    h.model.updateMatrixWorld(true)
    const a=h.p.angle,age=h.t-j.start,pull=j.tug>h.t?(j.tug-h.t)/.7:0,bob=.05*sin(h.t*2.3)-(pull?.16*sin(pull*15)+.1:0),reach=max(3,min(7,hypot(j.e.x-h.p.x,j.e.z-h.p.z)))
-   const tip=t.localToWorld(from_.set(0,1.92,.02)),to=to_.set(h.p.x+sin(a)*reach,2.36+bob,h.p.z+cos(a)*reach),fly=max(0,min(1,(age-.62)/.5)),q=t.userData.line.geometry.attributes.position
+   const tip=t.localToWorld(from_.set(0,1.92,.02)),to=to_.set(h.p.x+sin(a)*reach,(h.surface?.()??2.36)+bob,h.p.z+cos(a)*reach),fly=max(0,min(1,(age-.62)/.5)),q=t.userData.line.geometry.attributes.position
    if(fly<1){const s=1-(1-fly)**2;to.set(tip.x+(to.x-tip.x)*s,(tip.y-.35)*(1-fly)+to.y*fly+1.1*fly*(1-fly)*2,tip.z+(to.z-tip.z)*s)}
    const slack=(fly<1?.1:.34)*(1-min(1,pull*3))
    for(let i=0;i<LINE;i++){const k=i/(LINE-1);spot_.position.lerpVectors(tip,to,k).y-=slack*4*k*(1-k);t.worldToLocal(spot_.position);q.setXYZ(i,spot_.position.x,spot_.position.y,spot_.position.z)}
@@ -286,7 +289,7 @@ export class Harvest{
     j.found+=r.n;if(j.skill==='fish'){j.tug=t+.7;h.model.userData.toil.tug=t;h.sound('plop',j.e)}
     if(r.done){
      if(j.e.poi==='supply')this.spend(j.e,to)
-     else{settle(j.e,(j.e.school+1+Math.floor(Math.random()*(schools.length-1)))%schools.length);h.show(j.e);if(!j.keep)h.say('The fish have moved. Look for the ripples.')}
+     else{settle(j.e,(n=>(j.e.school+1+Math.floor(Math.random()*(n-1)))%n)((j.e.spots||schools).length));h.show(j.e);if(!j.keep)h.say('The fish have moved. Look for the ripples.')}
      j.ended=t+(j.skill==='wood'?.9:.35)
     }
     h.on(r,j)

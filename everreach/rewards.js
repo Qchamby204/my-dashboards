@@ -3,6 +3,7 @@
 
 import {trovePowers} from './troves.js'
 import {armPowers} from './families.js'
+import {stonePowers} from './rifts.js'
 
 export const relics={
  // Keepers. Two each: the first falls on the first victory.
@@ -129,7 +130,7 @@ export function gearPowers(p){
   if(n>=4)a.push(orderPowers[t-1])
   if(n>=8)a.push(classPowers[p.cls],crownPowers[t-1])
  }
- return [...a,...trovePowers(p),...armPowers(p)]
+ return [...a,...trovePowers(p),...armPowers(p),...stonePowers(p)]
 }
 // The relic a boss gives up. The first victory is certain. After that, missing ones come first.
 export function relicDrop(p,i,kind,chance,rnd=Math.random){

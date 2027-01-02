@@ -94,6 +94,8 @@ function alternate({p,i}){
  for(let k=0;k<i.length;k+=3){const r=root(i[k]);if(!order.has(r))order.set(r,order.size);if(order.get(r)%2===0)out.push(i[k],i[k+1],i[k+2])}
  return new i.constructor(out)
 }
+// The files of a land's own trees, for places outside the world.
+export const treeFiles=i=>painted[i].files
 // Trees painted as whole shapes: one or two models for each region, fetched on the way there. The kit's
 // trees stand until they arrive. Each entry is [model, metres tall]. Tones only nudge the paint.
 const painted={
