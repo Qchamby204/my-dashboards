@@ -48,6 +48,11 @@ export async function refine(root,kind,i){
  root.clear()
  list.forEach(([name,x,z,turn,size],k)=>{const m=stand(assets[k],(o,at)=>dress(o,name,i,at),[0,20]);m.position.set(x,0,z);m.rotation.y=turn;m.scale.setScalar(size);root.add(m)})
 }
+// A house, an inn or the landmark of a land on its own, for places that are not a town.
+export async function lone(kind,i){
+ const name=['sunvale','copperwood','frostmere','starfall','goldsteppe','thornwild','ashenrift','dawnspire'][i],n=kind+'-'+name,a=await request(file(n)||'./models/'+n+'.glb');if(!a)return null
+ return kind==='landmark'?stand(a,o=>paint(o,name,mood[name]),[0,34]):stand(a,(o,at)=>dress(o,n,i,at),[0,26])
+}
 // Each town's great landmark. Fire, stars and hearts burn low by day and bright after dark.
 const mood={sunvale:[1.12,1.15],copperwood:[1.35,1.4],frostmere:[1.05,1.1],starfall:[1.35,1.25],goldsteppe:[1.1,1.15],thornwild:[1.3,1.3],ashenrift:[1.45,1.2],dawnspire:[1.05,1.1]}
 const painted=new Map()

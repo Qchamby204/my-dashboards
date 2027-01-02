@@ -16,6 +16,7 @@ import {mendDoors} from './talkdoors.js'
 import {mendOdd} from './oddities.js'
 import {mendDinner} from './masks.js'
 import {mendProving} from './proving.js'
+import {mendRift} from './rifts.js'
 import {mendHall} from './trophyhall.js'
 export const storage='everreach.dawn.v1'
 const spare=storage+'.bak',rescue=storage+'.rescue'
@@ -86,7 +87,7 @@ export function mend(raw){
  if(h.sun!=null)h.sun=whole(h.sun,0,24)
  if(h.peril!=null&&![0,1,2].includes(h.peril))delete h.peril
  if(h.grim!=null)h.grim=(Array.isArray(h.grim)?h.grim:[]).filter((k,j,a)=>Number.isInteger(k)&&k>=0&&k<8&&a.indexOf(k)===j)
- mendTrail(h);mendMemory(h);mendStalk(h);mendNight(h);mendOutfits(h);mendDeeds(h);mendWords(h);mendArena(h);mendHunt(h);mendBooks(h);mendDoors(h);mendOdd(h);mendDinner(h);mendProving(h);mendHall(h);mendPal(h)
+ mendTrail(h);mendMemory(h);mendStalk(h);mendNight(h);mendOutfits(h);mendDeeds(h);mendWords(h);mendArena(h);mendHunt(h);mendBooks(h);mendDoors(h);mendOdd(h);mendDinner(h);mendProving(h);mendHall(h);mendRift(h);mendPal(h)
  if(h.stone!=null&&!(Number.isInteger(h.stone)&&h.stone>=0&&h.stone<8))delete h.stone
  if(h.stoneAt!=null)h.stoneAt=num(h.stoneAt)
  if(h.stonesSeen!=null)h.stonesSeen=(Array.isArray(h.stonesSeen)?h.stonesSeen:[]).filter((k,j,a)=>Number.isInteger(k)&&k>=0&&k<8&&a.indexOf(k)===j)

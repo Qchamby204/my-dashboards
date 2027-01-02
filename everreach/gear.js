@@ -17,6 +17,7 @@ import {lump,uses} from './workshop.js';
 import {stageOf,deedsHTML} from './deeds.js';
 import {outfitAt,saveOutfit,clearOutfit,wearOutfit,wearing,lacking,spaces} from './outfits.js';
 import {glowOf} from './proving.js';
+import {stoneOf} from './rifts.js';
 import {relics,legendPowers,orderPowers,classPowers,crownPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
@@ -427,13 +428,14 @@ export function gearPanel(el,p,tab,onChange,hunt,busy=()=>false){
         right+='<div class="g-actions">'+button('equip','Equip','primary')+button('keep',ico('lock')+(pick.kept?'Unlock':'Lock'),pick.kept?'active':'',false,pick.kept?'Unlock, so it can be sold':'Lock, so it is never sold')+(pick.kept?'':treasured(pick)?'<small class="g-gold">'+(pick.look?'One of a kind':'Legendary')+' · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm ':'')+(spareTier(pick)?'Melt · 2 marks + ':confirm==='sell'?'sale ':'Sell ')+gold(price(pick)))+(spareTier(pick)?'':button('break',confirm==='break'?'Confirm break down':'Break down')))+'</div>';
         if(!pick.kept&&!treasured(pick)&&!spareTier(pick))right+='<p>Breaks down into '+goodsText(salvage(p,pick))+'.</p>';
         right+='<p>Replaces '+(equipped?equipped.name+' · iLvl '+equipped.ilvl:'an empty slot')+'</p>';
-      }else right+='<div class="g-actions">'+button('style','Appearance'+(wearable.includes(slot)?' and dyes':'')+(p.transmog[slot]||p.dyed?.[slot]!=null?' · Active':''))+(pick.look||pick.relic?'':'<button type="button" data-act="upgrade-'+slot+'">Upgrade</button>')+'</div>';
+      }else right+='<div class="g-actions">'+button('style','Appearance'+(wearable.includes(slot)?' and dyes':'')+(p.transmog[slot]||p.dyed?.[slot]!=null?' · Active':''))+(pick.look||pick.relic?'':'<button type="button" data-act="upgrade-'+slot+'">Upgrade</button>')+(p.rift?.won?.length?'<button type="button" data-act="rift-stone_'+slot+'">Rift stone</button>':'')+'</div>';
     }else right+='<div class="g-row g-detail">'+(bag?classGlyph(p):glyph(p,null,slot))+'<h4>'+(bag?'Character stats':cap(slot)+' · Empty')+'</h4></div>';
     right+='<div class="g-stats">'+field(old,bag&&pick?test(pick):undefined)+'</div>';
     const swap=bag&&pick?leanSwap(p,equipped,pick).filter(s=>s.endsWith(' damage')):[]; // the grid shows the rest
     if(swap.length)right+='<p class="g-swap">'+swap.map(s=>'<span class="'+(s[0]==='+'?'gain':'loss')+'">'+s+'</span>').join('')+'</p>';
     if(pick?.rarity===4)right+='<p class="g-power">'+legendPowers[p.cls].t+' '+desc(legends[p.cls][1])+'.</p>';
     if(arsenal[pick?.arm])right+='<p class="g-power">'+arsenal[pick.arm].n+'. '+arsenal[pick.arm].power.t+'</p>'+deedsHTML(p,pick.arm);
+    if(pick?.rift&&p.rift?.won?.includes(pick.rift))right+='<p class="g-power">'+stoneOf(pick.rift).n+'. '+stoneOf(pick.rift).t+'</p>';
     if(pick?.look)right+='<p class="g-gold">'+shardsLit(p)+' of 8 rays lit · +'+shardsLit(p)+'% power and health. Each recovered shard lights another and tempers the cloak to your level.</p>';
     if(relics[pick?.relic]){
       right+='<p class="g-power">'+relics[pick.relic].t+'</p>';
