@@ -22,7 +22,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | --- | --- |
 | Hero storage, backups and repair of damaged saves | `saves.js` |
 | Device settings, first lessons, objective marker | `settings.js`, `coach.js` |
-| On-screen cards that fold into badges, and what a tap does | `quiet.js`, `fold()` in `main.js`, end of `royal.css` |
+| On-screen cards that fold into badges, and what a tap does | `quiet.js`, `fold()` in `realm.js`, end of `royal.css` |
 | Side view in a fight, and which side the enemy takes | `sight.js`, used by `besideMe()` in `main.js`. A press on an attack or skill turns the view through `press()`, `astray()` and `turnTo()`. The stick follows `yaw+swing`, never `yaw` alone |
 | Enemy portraits | `foes-2.webp`, placed by `faceOf()` in `beasts.js`. Taken from the sculpts with `likeness()` in `studio.js`; a new entry in `FILES` needs a new tile. Changing the grid needs a new file name, because phones keep the old picture |
 | Offline copy and release consistency | `sw.js` |
@@ -45,7 +45,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Mounts | `mounts.js`: one creature from the roads for each keeper, at riding size. The blanket is laid over the outline of the creature's own back, so a new mount needs only a size and how far along the back to sit. `sit()` bends the rider after the usual pose. `stable.js` is the screen, `ride()` and `unseat()` in `main.js` start and end it. Any fight, skill, door or talk ends the ride |
 | Mounts won by other deeds | `won` in `mounts.js` reads the save: Gravemane for finishing chapter nine, Emberwing for floor 20 of the Tower, Marrowfang for all eight rare champions. Keep new ids at the end |
 | The Long Shadow's true form | `longShadow(hero)` in `figures.js` dresses a hero's joints in it; `callShadow()` fetches the file early |
-| Full-screen reveal of a set piece or legendary | `reveal.js`, opened by `reveal()` in `main.js` before the results and after a world boss |
+| Full-screen reveal of a set piece or legendary | `reveal.js`, opened by `reveal()` in `outings.js` before the results and after a world boss |
 | Hero proportions; hands that grip | `frame` in `figures.js` draws each bone out to heroic length for every body, so new armour needs no change. `hands.js` tucks a body's own hands into the cuffs and fits shared ones from `handshapes.js` (sculpted by `tools/blender/generated/hands.py`), turns the wrists to the haft and moves the string with the fingers. Give a new body its hand colour in `covers` |
 | Named weapons: fifteen families, one weapon for every class in each | `families.js` holds names, powers, drop places and drop rules (`region` for the road to 60, `mode` for a place at 60). Items carry `arm`. The model is `arms-<family>-<kind>` and the bag pictures `arms-<family>.webp`, in the order of `shapes`. The Armoury in `gear.js` (`showArms`) lists them all. Shapes: `tools/blender/generated/famsplit.py` cuts one sculpt into six. |
 | How weapons are held and swung | `cuts` in `motion.js`: each swing turns in one plane, so the edge always leads; name where the fist starts, lands and ends. `carries` holds weapons on guard and on the run, `stands` at rest. `settle` in `hands.js` keeps the angle a wrist allows between forearm and haft. A bow hangs on the back away from a fight and is fetched over the shoulder: `f.slung` in `motion.js`, `sling` in `hands.js`, and `userData.inHand` keeps it out. An axe carved with its blade towards +X needs `keen` set in `figures.js` |
@@ -112,21 +112,22 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Rolling bounties, champions and caches | `bounties.js` |
 | Story chapters two to eight and their objects | `story.js`, `storyprops.js` |
 | The level 60 omen ladder and its weekly traits | `omens.js` |
-| Weekly goals at level 60: a keeper with a twist, a Tower floor with two rules, one place. Marks, a cache and a dye for all three | `weekly.js`, paid by `weekGoal()` and `weekPrize()` in `main.js`, checked by `tests/weekly.mjs` (`WEEK=3` tries another week) |
-| Second chapters, one a land, and when they open | `encores.js`; `story.js` plays them as books 10 to 17 through `bookAt()`; `openSecond()` and `encoreEnds()` in `main.js`. `LANDS=2,5 node tests/encores.mjs` plays only those |
-| Chapter nine, The Long Shadow: its steps, the answer that changes the ending, the dark over Sunvale | `ninth.js`; `story.js` plays it through `bookAt(8)`; its fight is `fights[8]` in `keeperfights.js`; `shade.js` turns any model into a shadow. At half health `takeForm()` in `main.js` swaps it for its true form, `longShadow()` in `figures.js`. `ONLY=9 node tests/story.mjs` plays it alone |
+| Weekly goals at level 60: a keeper with a twist, a Tower floor with two rules, one place. Marks, a cache and a dye for all three | `weekly.js`, paid by `weekGoal()` and `weekPrize()` in `outings.js`, checked by `tests/weekly.mjs` (`WEEK=3` tries another week) |
+| The running game: loop, fighting, moving, input, hero screens | `main.js`. Six parts were split off: `populace.js` (who and what stands in the world), `errands.js` (tasks and what they pay), `outings.js` (everything with an entrance and a result), `overlay.js` (what is drawn over the world), `pages.js` (quests, journal, challenges, map) and `realm.js` (settings, backups, heroes). `main.js` hands each one the object `game`. Read and write anything that changes as `game.p`, `game.run`, `game.target`. To use something new from `main.js` in one of them, add it to `game`. Put new work in its own file, not in `main.js` |
+| Second chapters, one a land, and when they open | `encores.js`; `story.js` plays them as books 10 to 17 through `bookAt()`; `openSecond()` and `encoreEnds()` in `errands.js` and `main.js`. `LANDS=2,5 node tests/encores.mjs` plays only those |
+| Chapter nine, The Long Shadow: its steps, the answer that changes the ending, the dark over Sunvale | `ninth.js`; `story.js` plays it through `bookAt(8)`; its fight is `fights[8]` in `keeperfights.js`; `shade.js` turns any model into a shadow. At half health `takeForm()` in `populace.js` swaps it for its true form, `longShadow()` in `figures.js`. `ONLY=9 node tests/story.mjs` plays it alone |
 | The rising legendary chance and the eight-piece power of each tier | `sunChance()` and `crownPowers` in `rewards.js`, checked by `tests/rewards.mjs` |
-| Keeping enemies out of towns | `townGap()` in `towns.js` and `beyondTown()` in `main.js`, checked by `tests/weekly.mjs` |
+| Keeping enemies out of towns | `townGap()` in `towns.js` and `beyondTown()` in `populace.js`, checked by `tests/weekly.mjs` |
 | What each relic looks like on the hero | `relicwear.js`. Only head and back relics show; shapes on arms, legs and shoulders read as faults. |
 | Companion health, threat, taunts and healing | `party.js` |
 | Sun shadows, haze towards the sun, sky reflections, colour grade | `sun.js`, read by every surface through `lightShader()` in `light.js`. Mark a new solid mesh with `casts()` |
 | Grass and flowers around the hero | `grass.js`, WebGL only. Keep it off laid ground with `keepClear(x,z,r)` or `paved(x,z)` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
-| The map of the land and of a dungeon: markers, drag, pinch, guide me | `atlas.js` draws it; `mapPins()` and `guideTo()` in `main.js`; `flow.css` |
-| What the gold marker follows, one thing at a time | `trail.js`; every screen that starts a trail calls `track()` there. `questList()` in `main.js` feeds the journal. `storyTask()` always answers with a place to go, and `tests/quests.mjs` fails on a blank marker |
+| The map of the land and of a dungeon: markers, drag, pinch, guide me | `atlas.js` draws it; `mapPins()` and `guideTo()` in `pages.js`; `flow.css` |
+| What the gold marker follows, one thing at a time | `trail.js`; every screen that starts a trail calls `track()` there. `questList()` in `pages.js` feeds the journal. `storyTask()` always answers with a place to go, and `tests/quests.mjs` fails on a blank marker |
 | What a quest pays, and the same numbers on its journal row | `sidePay`, `bountyPay`, `chapterPay` in `main.js`, `requestPay` in `requests.js`, `jobPay` in `standing.js`. Change the pay there, never in the row |
-| The gold mark over people with a quest or news | `hasNews()` and `hearOut()` in `main.js`; drawn by `hail()` in `atlas.js` on both maps and `.label.news` in the world. A mark must always open what it promises |
+| The gold mark over people with a quest or news | `hasNews()` and `hearOut()` in `errands.js`; drawn by `hail()` in `atlas.js` on both maps and `.label.news` in the world. A mark must always open what it promises |
 | Breaking gear into supplies, selling supplies | `salvage()` in `skills.js`, `breakUp()` in `gear.js`, `supplyValue()` in `market.js`. `tests/market.mjs` checks that nothing bought, broken or made can be sold for a profit |
 | The five tabs (Hero, Journal, Map, Skills, More) | `openPanel()` in `main.js`. A new screen belongs under More, in `activities` in `panelart.js` |
 | The market, and the bag's grid, sorting, locks and Wear best | `market.js`; `gear.js` (`cell`, `sell`, `wearBest`); opened by smiths and sellers in `townsfolk.js` |
@@ -134,23 +135,23 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Secret places | `secrets.js` (words, answers, pay), `secretprops.js` (models), `byways.js` (in the world). No marker leads to one |
 | Treasure trails | `trails.js` (clues, riddles, maps, pay), `byways.js` (digging, the rival, the chest). New dig spots must pass `tests/byways.mjs` |
 | What people remember, nicknames and statues | `memory.js`; spoken in `townsfolk.js`, listed in `standing.js`, statues in `byways.js` |
-| Backup reminder and the date of the last backup | `keepsafe.js`, kept in the device settings; asked in town every five levels by `askBackup()` in `main.js` |
-| The level each thing opens at, and the card that introduces it | `gate` in `opens.js`, never more than one new thing a level; `showNew()` in `main.js`. Older heroes keep what they had in `p.early` |
+| Backup reminder and the date of the last backup | `keepsafe.js`, kept in the device settings; asked in town every five levels by `askBackup()` in `realm.js` |
+| The level each thing opens at, and the card that introduces it | `gate` in `opens.js`, never more than one new thing a level; `showNew()` in `realm.js`. Older heroes keep what they had in `p.early` |
 | Parts of a page that fold | `fold()` in `folds.js` (called `tuck()` in `main.js`). Show what is open and under way, fold the rest |
 | Settings | The `Settings` page in `openPanel()`. Anything a player sets goes there, never under More itself |
-| What exploring pays | `finding` in `lore.js`, given by `explored()` in `main.js`; `tests/pacing.mjs` keeps the road to 60 between 30 and 50 hours |
+| What exploring pays | `finding` in `lore.js`, given by `explored()` in `errands.js`; `tests/pacing.mjs` keeps the road to 60 between 30 and 50 hours |
 | Gentle, Classic and Grim | `peril.js`. Only damage taken, rests between special moves and gold from kills may differ |
 | Standing stones and their blessings | `stones.js`; placed and touched in `byways.js`. `blessed()` is applied in `restat()` in `main.js`. A new spot must pass `tests/night.mjs` |
 | Boasts before a fight | `boasts.js`; laid in `launch()`, settled in `victory()`, lost in `defeat()` |
-| The eight hunters who stalk you | `stalkers.js` (who, tricks, ambushes, pay), owned by `byways.js`; models in `hunterModel()` in `main.js` |
-| The Long Night | `longnight.js` (waves, darkness, card, prizes); entered by `enterNight()` in `main.js`; the two cloaks are drawn in `skillcape.js` |
-| The Arena | `ladder.js` (ranks, rivals, bets, the crowd, the fan); entered by `enterArena()` in `main.js`; the champion's cloak is drawn in `skillcape.js` |
+| The eight hunters who stalk you | `stalkers.js` (who, tricks, ambushes, pay), owned by `byways.js`; models in `hunterModel()` in `overlay.js` |
+| The Long Night | `longnight.js` (waves, darkness, card, prizes); entered by `enterNight()` in `outings.js`; the two cloaks are drawn in `skillcape.js` |
+| The Arena | `ladder.js` (ranks, rivals, bets, the crowd, the fan); entered by `enterArena()` in `outings.js`; the champion's cloak is drawn in `skillcape.js` |
 | Words of Dawn | `words.js` (walls, parts, shouts). Hold the attack button to shout. A new wall must pass `tests/legend.mjs` |
 | Weapons that grow | `deeds.js` (deeds, levels, title), `kindle.js` (the glow and the trail). `witness()` in `main.js` reports what the hero did |
 | Saved outfits | `outfits.js`; the page is in `gear.js`. A new dye raises the limit in `outfits.js` and `saves.js` |
 | Page zoom in Safari | `zoom.js`. Use `touch-action:pan-x pan-y` on buttons, never `manipulation`, which allows a pinch. Checked by `tests/zoom.mjs` |
 | Long hunts | `hunts.js` (tasks, points, shop, the old ones); `hunted()` and `wakeElder()` in `main.js`; the card is on Challenges |
-| Task books and collection prizes | `taskbooks.js` (tasks, land capes, prizes), shown in `collections.js`; `turnBook()` in `main.js` pays them. Most tasks read old save fields; new counters live in `p.local` |
+| Task books and collection prizes | `taskbooks.js` (tasks, land capes, prizes), shown in `collections.js`; `turnBook()` in `outings.js` pays them. Most tasks read old save fields; new counters live in `p.local` |
 | Capes that are not skills | Add the id to `nightCape`, `capes()`, `capeName`, `capePerk` in `skills.js`, and its emblem, colours and motif in `skillcape.js` |
 | A pet of your own | `pal.js` (rules, nose, following, the page inside the stable). Never fights. Shown with `posePet` or as a small keeper |
 | Doors that talk | `talkdoors.js` (wants, words, model, solid walls), placed by `strange.js`. `doors.js` is something else: the dungeon entrances. A new spot must pass `tests/strange.mjs` |
@@ -161,7 +162,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Night rifts | `rifts.js` (when, where, plans, twelve stones on `item.rift`), `riftland.js` (the islands and the four dangers). `node tests/rifts.mjs 3` plays only land 3 |
 | Undermere, the country underneath | `undermere.js` (three holes, treasures, blind fish, the list), `underland.js` (the cavern, `open()`, `route()`, the Sleeper). `run.deep` is the one run where gathering works: test `walled()`, never `run`, in that code. `raiseNode()` in `harvest.js` puts a seam or shoal anywhere |
 | Hoods and helms that belong to no set | `hoodFor()` in `figures.js`, colours in `shroud()` in `regalia.js`, made by `tools/blender/generated/hood.py` (`hoodfit.json` seats them) |
-| Travel to a camp or the milestone | `trip` on a pin in `mapPins()`, `travelTo()` in `main.js` |
+| Travel to a camp or the milestone | `trip` on a pin in `mapPins()`, `travelTo()` in `main.js` and `pages.js` |
 | Welcome-back card | `welcome.js`. **Add a line to `news` with every release players would notice** |
 
 Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.

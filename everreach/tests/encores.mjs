@@ -50,5 +50,6 @@ for(let i=0;i<8;i++)if(!only||only.includes(i))for(const [cls,pick] of [[(i*2+1)
  p.trial=true;assert(!againOpen(p,1))}
 console.log('Eight second chapters, both endings each, passed')
 \``
-const file=text.slice(0,cut)+run.slice(0,-2)+'`\n'+text.slice(tail)
+const needs=`const needs="import {againOpen,againDone} from '"+base+"encores.js'\\n"\n`
+const file=text.slice(0,cut)+run.slice(0,-2)+'`\n'+needs+text.slice(tail).replace('+tests+','+needs+tests+')
 await import('data:text/javascript;base64,'+Buffer.from(file).toString('base64'))
