@@ -166,7 +166,7 @@ test('house recipes without nutrition get an estimate that is labelled as one',(
 test('the dairy-free recipes contain no dairy, name their source and suit meal prep',()=>{
   const c=chef();
   const list=c.json('LIBRARY.filter(CHIP_TEST.dairyfree).map(l=>({...l.x,src:l.src}))');
-  assert.equal(list.length,18);
+  assert.equal(list.length,36);
   const plant=/almond milk|soy milk|coconut milk|peanut butter|dairy-free/gi,dairy=/milk|butter|cheese|feta|yogh?urt|cream(?!y)|whey|casein|ghee|parmesan|mozzarella|cheddar/i;
   for(const x of list){
     assert.equal(x.src,'dairyfree',x.id);assert.match(x.source.url,/^https:\/\//,x.id+' links to its source');

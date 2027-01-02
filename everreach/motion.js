@@ -829,25 +829,27 @@ function gesture(f,w,time){
 // How each class stands when nothing is happening. Sculpted heroes only.
 // Body: turn, lean, tilt. Feet: step, width, sink, which one leads. Then each hand:
 // place (x, y, z from the hips), blade pitch, yaw and bank, and how far the elbow stands out.
+// The player sees all of this from behind. Keep a full hand well out to the side, where hand and haft
+// both show: in front of the chest the body hides them, and the head of a hammer seems to float.
 const stands=[
   // warrior: planted, blade low, shield out
-  {body:[.26,.02,.02],feet:[.14,.06,.004,1],hands:[{at:[-.41,.03,.12],to:[-.30,-.66,.68],lead:[-.55,-.6,-.4],open:.6},[.47,.17,.15,.06,.62,-.16,.7]]},
-  // paladin: upright, hammer on the shoulder
-  {body:[.14,-.05,.0],feet:[.10,.06,.002,1],hands:[[-.33,.30,.27,-.62,.10,.34,.8],[.46,.14,.17,.04,.42,-.10,.7]]},
+  {body:[.26,.02,.02],feet:[.14,.06,.004,1],hands:[{at:[-.43,.10,.04],to:[-.34,-.90,.20],lead:[-.55,-.3,-.6],open:1.7},[.47,.17,.15,.06,.62,-.16,.7]]},
+  // paladin: upright, hammer hanging by the side
+  {body:[.14,-.05,.0],feet:[.10,.06,.002,1],hands:[{at:[-.44,.12,.02],to:[-.34,-.90,.18],lead:[-.8,.5,.2],open:1.7},[.46,.14,.17,.04,.42,-.10,.7]]},
   // hunter: weight on one leg, bow on the back, a hand on the belt
   {body:[.34,-.02,.05],feet:[.15,.045,.006,1],hands:[[-.37,.02,.07,0,0,0,.9],[.27,.05,.07,0,0,0,1.5]]},
   // rogue: low and coiled, one knife forward, one turned back
-  {body:[.42,.26,.03],feet:[.26,.09,.055,1],hands:[{at:[-.36,.13,.24],to:[-.10,-.34,.93],lead:[-.4,-.9,0],open:.9},{at:[.27,.26,.38],to:[-.42,.34,.84],lead:[-.3,-.8,.3],open:.8}]},
+  {body:[.42,.26,.03],feet:[.26,.09,.055,1],hands:[{at:[-.44,.10,.20],to:[-.50,-.42,.76],lead:[-.4,-.9,0],open:.9},{at:[.42,.20,.28],to:[.46,.34,.82],lead:[.3,-.8,.3],open:.8}]},
   // mage: staff planted wide, the other palm lifted
-  {body:[.16,-.03,-.02],feet:[.08,.02,0,1],hands:[[-.43,.24,.20,.03,0,.10,.6],[.40,.36,.34,0,0,0,.6]]},
+  {body:[.16,-.03,-.02],feet:[.08,.02,0,1],hands:[[-.50,.24,.14,.03,0,.10,.6],[.40,.36,.34,0,0,0,.6]]},
   // warlock: hunched over the staff, fingers raised
-  {body:[-.18,.12,-.03],feet:[.12,.03,.012,1],hands:[[-.42,.26,.24,.12,0,.14,.9],[.40,.37,.30,0,0,0,1.1]]},
-  // priest: both hands on the staff
-  {body:[.05,-.01,.02],feet:[.05,.01,0,1],hands:[[-.13,.32,.34,.02,0,.34,.8],[-.03,.10,.36,0,0,0,.7]]},
+  {body:[-.18,.12,-.03],feet:[.12,.03,.012,1],hands:[[-.52,.26,.16,.08,0,.12,.9],[.40,.37,.30,0,0,0,1.1]]},
+  // priest: staff upright at the side, the other hand over the heart
+  {body:[.05,-.01,.02],feet:[.05,.01,0,1],hands:[[-.50,.28,.14,.02,0,.08,.7],[.10,.36,.34,0,0,0,.8]]},
   // druid: bent forward, staff ahead, free hand low like a paw
-  {body:[-.24,.20,.02],feet:[.20,.07,.035,0],hands:[[-.32,.24,.38,.10,0,.08,.7],[.43,.08,.16,0,0,0,1.0]]},
+  {body:[-.24,.20,.02],feet:[.20,.07,.035,0],hands:[[-.50,.24,.22,.08,0,.10,.7],[.43,.08,.16,0,0,0,1.0]]},
   // shaman: broad and heavy, axe hanging ready
-  {body:[.22,.08,-.02],feet:[.16,.09,.018,1],hands:[{at:[-.43,.02,.14],to:[-.34,-.60,.70],lead:[-.3,-.8,-.4],open:.7},[.47,.15,.17,.05,.50,-.14,.7]]}
+  {body:[.22,.08,-.02],feet:[.16,.09,.018,1],hands:[{at:[-.45,.10,.04],to:[-.34,-.90,.20],lead:[-.7,.2,.7],open:1.7},[.47,.15,.17,.05,.50,-.14,.7]]}
 ]
 function hold(f,i,w,h,x,y,z,to=h.to){
   pointing.set(...to)
@@ -858,14 +860,19 @@ function hold(f,i,w,h,x,y,z,to=h.to){
 }
 // On guard and on the run a blade is carried, not swung about by the arm.
 const sword={
-  guard:{at:[-.40,.33,.30],to:[-.24,.80,.55],lead:[.35,-.3,.85],open:.8},
+  guard:{at:[-.50,.30,.22],to:[-.44,.80,.42],lead:[.35,-.3,.85],open:.9},
   run:{at:[-.42,.24,.14],to:[-.60,.44,.64],lead:[.2,-.8,.5],open:.8}
 }
 // In a fight the bow stands upright beside the archer, string inwards, ready to be drawn.
 const bowed={at:[-.40,.26,.36],to:[-.16,.97,.16],face:[-.45,-.1,.88],open:.8}
-const carries={0:[sword],1:[sword],8:[sword],3:[
-  {guard:{at:[-.36,.36,.36],to:[-.05,.50,.86],lead:[.3,-.8,.2],open:.9},run:{at:[-.40,.24,.12],to:[-.42,.10,.90],lead:[0,-1,0],open:.8}},
-  {guard:{at:[.30,.28,.30],to:[-.30,.55,.78],lead:[-.3,-.8,.2],open:.9},run:{at:[.40,.24,.12],to:[.42,.10,.90],lead:[0,-1,0],open:.8}}]}
+// A staff leans forward with its foot near the ground.
+const staff={
+  guard:{at:[-.50,.32,.24],to:[-.16,.94,.30],lead:[-1,0,0],open:.9},
+  run:{at:[-.48,.14,.12],to:[-.20,.84,.50],lead:[-1,0,0],open:.8}
+}
+const carries={0:[sword],1:[sword],8:[sword],4:[staff],5:[staff],6:[staff],7:[staff],3:[
+  {guard:{at:[-.46,.32,.30],to:[-.38,.50,.78],lead:[.3,-.8,.2],open:.9},run:{at:[-.40,.24,.12],to:[-.42,.10,.90],lead:[0,-1,0],open:.8}},
+  {guard:{at:[.44,.26,.30],to:[.34,.50,.80],lead:[.3,-.8,.2],open:.9},run:{at:[.40,.24,.12],to:[.42,.10,.90],lead:[0,-1,0],open:.8}}]}
 const way=[0,0,0]
 function carryArms(f,time){
   const list=carries[f.cls],g=f.gait||0,q=f.flow?.ready||0,w=1-(1-g)*(1-q);if(w<.004)return
