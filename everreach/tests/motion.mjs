@@ -222,3 +222,20 @@ console.log('Motion passed for 9 classes and 5 creature types at both detail lev
   }
   console.log('Keeper blows passed')
 }
+{
+  // Seen from behind, a full hand is out beside the body and what it holds is not pointing away from
+  // the player. Otherwise the body hides hand and haft, and a hammer's head floats by the shoulder.
+  for(let cls=0;cls<9;cls++)for(const way of ['rest','guard','run']){
+    if(cls===2)continue                                        // a bow hangs on the back
+    const m=makeHero({cls}),f=m.userData.rig;m.userData.figure={};m.userData.ready=way==='guard'
+    for(let i=0;i<90;i++){if(way==='run')m.position.z+=.1;pose(m,20+i/60,way==='run')}
+    m.updateMatrixWorld(true)
+    f.limbs.forEach((l,i)=>{
+      if(!l.weapon||i&&cls!==3)return
+      const at=l.weapon.getWorldPosition(new Vector3()),up=new Vector3(0,1,0).transformDirection(l.weapon.matrixWorld)
+      assert.ok(at.x*(i?1:-1)>(way==='run'?.33:.35),`class ${cls} ${way}: hand ${i} is ${at.x} from the middle`)
+      assert.ok(Math.hypot(up.x,up.y)>.38,`class ${cls} ${way}: weapon ${i} points away from the player`)
+    })
+  }
+  console.log('Weapons show in the hand from behind')
+}
