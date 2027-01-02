@@ -84,6 +84,9 @@ async function load(url){
 // Exported so that a test can hand in a parsed file.
 export function prepare(file,url=''){
  const scene=file.scene,dressed=new Map(),steps=[0]
+ // tools/shrink.mjs keeps places in 12 bits. Widened once here, so that everyone else sees what was sculpted.
+ const widen=file.asset?.extras?.drop,wide=new Set()
+ if(widen)scene.traverse(o=>{const at=o.isMesh&&o.geometry.attributes.position,list=at&&(at.data||at).array;if(list&&!wide.has(list)){wide.add(list);for(let i=0;i<list.length;i++)list[i]=Math.max(-32767,Math.min(32767,list[i]*(1<<widen)))}})
  scene.updateMatrixWorld(true)
  const box=new T.Box3()
  scene.traverse(o=>{

@@ -13,8 +13,8 @@ import {paving} from './sunvale.js'
 import {CASTER} from './sun.js'
 import {Joiner,Grove,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot,floor}=Math,TAU=PI*2
-export const TOWN='models/town.glb?v=9773ac8e2f0d'
-export const WILD='models/wild.glb?v=c3a79f598951'
+export const TOWN='models/town.glb?v=9cc5f1d26da4'
+export const WILD='models/wild.glb?v=341f2abe52e7'
 
 // The Dawn Oak stands over the whole town and shows from every road into it.
 const GIANT=[-292,50]

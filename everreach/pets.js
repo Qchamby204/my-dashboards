@@ -3,7 +3,7 @@
 import * as T from './three.js'
 import {build} from './props.js'
 import {request,ready} from './sculpt.js'
-export const coats={dog:'models/pet-dog.glb?v=cf7527dc1d2f',cat:'models/pet-cat.glb?v=d8a0857ae881',goat:'models/pet-goat.glb?v=64d52f9eb543'}
+export const coats={dog:'models/pet-dog.glb?v=acc2538877e3',cat:'models/pet-cat.glb?v=fc93f64a1900',goat:'models/pet-goat.glb?v=ca76a198840e'}
 const {sin,cos,max,min,PI}=Math
 export const pets=[
  {name:'Biscuit',kind:'dog',fur:'#c98f4f',pale:'#f6e6c8',ear:'#8a5a30',tag:'#2867b8'},

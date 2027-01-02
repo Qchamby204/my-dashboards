@@ -44,7 +44,7 @@ export function raiseNodes(p,i,add,spot,use){
 }
 
 // A tree of the land, small enough to fell. The file is the one groves.js already uses there.
-const trees=['models/tree-sunvale-a.glb?v=363a09ace175','models/tree-copperwood-a.glb?v=d21c63795f8c','models/tree-frostmere-b.glb?v=09273f84fdeb','models/tree-starfall-a.glb?v=97a0a31ea801','models/tree-goldsteppe-a.glb?v=c3d892baea39','models/tree-thornwild-a.glb?v=7b14a2c28b38','models/tree-ashenrift-a.glb?v=82ecec0f61bf','models/tree-dawnspire-a.glb?v=c53814865cc2']
+const trees=['models/tree-sunvale-a.glb?v=1313c25d8114','models/tree-copperwood-a.glb?v=78a931bc5863','models/tree-frostmere-b.glb?v=9507ffa76ab1','models/tree-starfall-a.glb?v=3edbc9a0425f','models/tree-goldsteppe-a.glb?v=e58c783e61a0','models/tree-thornwild-a.glb?v=23b3b8906fae','models/tree-ashenrift-a.glb?v=934dca34c0c8','models/tree-dawnspire-a.glb?v=682e874e39cd']
 const lifts=[1.25,1.35,1.15,1.7,1.4,1.5,1.7,1.25],heart=['#e0b070','#d98a4a','#cfd3d0','#c79ad8','#e6c060','#b98a58','#8a4a3a','#e8d6a0'],bark=['#6a4a30','#7a4226','#5a5a60','#54407a','#8a6a34','#4a4a34','#3a2a2c','#8a8478']
 export const treeTall=6.4
 function tree(i,turn){

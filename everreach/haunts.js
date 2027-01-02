@@ -6,10 +6,10 @@ import {request} from './sculpt.js'
 import {stand,rest,paint} from './wares.js'
 import {centres} from './world.js'
 import {delves,dens,gateAt,lairAt} from './gates.js'
-const sheets=['./models/delve-0.glb?v=5677c89e4877','./models/delve-1.glb?v=d8612f0858ab','./models/delve-2.glb?v=9333fba11b92','./models/delve-3.glb?v=9b3ebe7e1d5e','./models/delve-4.glb?v=8313566d9052','./models/delve-5.glb?v=260d9b505128','./models/delve-6.glb?v=a92cd3c93eae','./models/delve-7.glb?v=00d287fe0be9','./models/lair-0.glb?v=d94b3ad8ea9d','./models/lair-1.glb?v=2d618531f4f1','./models/lair-2.glb?v=af66d0828aeb','./models/lair-3.glb?v=514b4e7dfb7b','./models/lair-4.glb?v=fbe84c62a8e8','./models/lair-5.glb?v=30b1a0eccc6f','./models/lair-6.glb?v=e6796f09540b','./models/lair-7.glb?v=5682f10d299c']
+const sheets=['./models/delve-0.glb?v=691a4f9385dc','./models/delve-1.glb?v=26df2b81ba0b','./models/delve-2.glb?v=e7771c2013d6','./models/delve-3.glb?v=6fdbab0acf7f','./models/delve-4.glb?v=35113094367a','./models/delve-5.glb?v=11cae3d4fd4d','./models/delve-6.glb?v=5bcb28429343','./models/delve-7.glb?v=c20dc8ad9d9b','./models/lair-0.glb?v=599691256ef0','./models/lair-1.glb?v=ef612e2c93bd','./models/lair-2.glb?v=8595e04f10e4','./models/lair-3.glb?v=4b209fd95abc','./models/lair-4.glb?v=7c9441310950','./models/lair-5.glb?v=15815f997061','./models/lair-6.glb?v=b4a1bf794f75','./models/lair-7.glb?v=caf90f9fb376']
 // Brightness and richness of the paint, entrance then lair.
 const tone=[[[1.25,1.1],[1.2,1.05]],[[1.3,1.2],[1.35,1.15]],[[1.1,1.1],[1.05,1.1]],[[1.5,1.2],[1.6,1.15]],[[1.25,1.1],[1.15,1.1]],[[1.7,1.15],[1.7,1.15]],[[1.5,1.15],[1.45,1.15]],[[1.05,1.1],[1.05,1.1]]]
-const chest='./models/prop-chest.glb?v=0fa9015a3d4c'
+const chest='./models/prop-chest.glb?v=e16ec52086b6'
 // Swaps the boxes of a treasure chest for the sculpted one.
 export async function coffer(m){
  const plain=[...m.children],asset=await request(chest);if(!asset)return
