@@ -1,71 +1,109 @@
-// Long hunts, task books, the collection's prizes, pets and the welcome-back card: the rules.
-import assert from 'node:assert/strict'
-import {huntOf,newHunt,huntKill,quarry,pointsFor,buyWare,wares,huntCard,elders,elderLimit,elderUnit,grounds,dropHunt} from '../hunts.js'
-import {book,settle,note,noteKill,moods,bookCape,bookLuck,wholeBooks,claim,prizes,shareOf,bookHTML,prizeHTML,pages} from '../taskbooks.js'
-import {palIds,takePal,callPal,palName,findYoung,youngOdds,sniff,danger,palHTML,tidy,Pals} from '../pal.js'
-import {due,cardHTML,since,sinceText,news} from '../welcome.js'
-import {initGear} from '../gear.js'
-import {capes,wornCape,capeName,capePerk} from '../skills.js'
-import {emblem,toneOf} from '../skillcape.js'
-import {catalog,titleOf} from '../collections.js'
-import {land,beasts,seconds,rare,keepers,levels} from '../lore.js'
-import {fishList} from '../fishing.js'
-import {secrets} from '../secrets.js'
-import {track,untrack,following} from '../trail.js'
-import {mend} from '../saves.js'
-const hero=(o={})=>Object.assign(initGear({cls:0,race:0,she:0,name:'Aren',spec:0,level:30,...o}),{gold:0,zones:[0,1,2,3],completed:[],bosses:[],rares:[],found:[],scouted:[],far:[],...o}),copy=p=>mend(JSON.parse(JSON.stringify(p)))
-const btn=(a,n,c='',x='')=>'<button data-act="'+a+'" '+x+'>'+n+'</button>'
-// --- Hunts ---
-assert.equal(elders.flat().length,16);assert.equal(new Set(elders.flat()).size,16)
-assert.deepEqual([1,9,10,11,20,50].map(pointsFor),[10,10,50,10,50,150])
-{const p=hero();assert.ok(grounds(p).every(i=>p.level>=levels[i]));assert.ok(huntCard(p,btn).includes('hunt-new'));assert.ok(huntCard(hero({level:5}),btn).includes('Opens at level 10'))
- let points=0
- for(let n=1;n<=20;n++){const k=newHunt(p),was=k.of;assert.ok(k.of>=8&&k.of<=40);assert.equal(huntKill(p,{i:k.i,name:'Somebody else'}),null)
-  for(let j=1;j<=was;j++){const r=huntKill(p,{i:k.i,name:quarry(k)},()=>.9);if(j<was)assert.equal(r.left,was-j);else{assert.ok(r.done);assert.equal(r.streak,n);points+=pointsFor(n)}}}
- assert.equal(p.hunt.points,points);assert.equal(p.hunt.best,20);assert.ok(catalog(p).Feats.find(f=>f.name==='Relentless').done)
- // Nobody waits longer than the limit for an old one, and a lure brings it at once.
- let dry=0,worst=0;for(let n=0;n<400;n++){if(!p.hunt.task)newHunt(p);const r=huntKill(p,{i:p.hunt.task.i,name:quarry(p.hunt.task)},()=>.5);dry++;if(r.old){worst=Math.max(worst,dry);dry=0}}assert.ok(worst<=elderLimit&&worst>0)
- if(!p.hunt.task)newHunt(p);p.hunt.task.left=5;p.hunt.points=1000;assert.ok(buyWare(p,'lure'));assert.equal(buyWare(p,'lure'),null);assert.ok(huntKill(p,{i:p.hunt.task.i,name:quarry(p.hunt.task)},()=>.99).old)
- const was={...p.hunt.task},row=p.hunt.streak;assert.ok(buyWare(p,'swap'));assert.ok(was.i!==p.hunt.task.i||was.second!==p.hunt.task.second);assert.equal(p.hunt.streak,row)
- for(const id of ['green','bone','cloak','cache'])assert.ok(buyWare(p,id),id);assert.equal(buyWare(p,'cloak'),null);assert.equal(p.caches,1);assert.ok(capes(p).includes('chase'));p.craft.cape='chase';assert.equal(wornCape(p).id,'chase')
- const e=elderUnit(p,p.hunt.task,{x:0,z:0},60);assert.equal(e.level,60);const before=p.hunt.points;assert.ok(huntKill(p,{...e}).elder);assert.ok(p.hunt.points>before)
- track(p,'hunt');assert.ok(following(p));const q=copy(p);assert.deepEqual(q.hunt.task,p.hunt.task);assert.equal(q.craft.cape,'chase');untrack(p);assert.ok(!following(p))
- dropHunt(p);assert.equal(p.hunt.streak,0);assert.ok(!p.hunt.task)
- assert.equal(mend({...JSON.parse(JSON.stringify(p)),hunt:{task:{i:99,left:3},streak:'x',points:-4}}).hunt.task,undefined)}
-// --- Task books ---
-for(let i=0;i<8;i++){
- const p=hero({level:60}),b=book(p,i);assert.equal(b.length,4);assert.ok(b.every(q=>q.tasks.length>=5&&!q.done),land[i]);assert.equal(settle(p,i).length,0)
- for(let k=0;k<15;k++){noteKill(p,{i,name:beasts[i]},{hour:0,sky:'clear'});noteKill(p,{i,name:seconds[i]},{hour:0,sky:'clear'})}
- const good=[...Array(24).keys()].flatMap(hour=>['clear','breeze','rain','storm','mist','snow','blizzard','ash','firestorm','dust'].map(sky=>({hour,sky}))).filter(moods[i][1]);assert.ok(good.length&&good.length<240,'page two of '+land[i])
- for(let k=0;k<12;k++)noteKill(p,{i,name:'x'},good[0]);note(p,i,'gather',200);note(p,i,'bounty');note(p,i,'hunt')
- // The last page cannot be paid before the first.
- p.scouted.push('scout'+i);p.pets=[i];assert.deepEqual(settle(p,i).map(a=>a.page),[0]);assert.ok(capes(p).includes(bookCape(i)));assert.equal(settle(p,i).length,0)
- p.craft.cape=bookCape(i);assert.equal(wornCape(p).tier,1);assert.ok(!wornCape(p).trim);assert.ok(bookLuck(p,i,()=>.04)&&!bookLuck(p,i,()=>.06)&&!bookLuck(p,(i+1)%8,()=>0))
- p.rares=[i];p.found=[i];p.fishing={records:Object.fromEntries(fishList.filter(f=>f.i===i).map(f=>[f.id,{count:1,best:9}]))};p.bosses=[i];p.contracts=[];p.contracts[i]={step:5,count:0};p.far=[i];p.secrets=Object.fromEntries(secrets.filter(s=>s.i===i).map(s=>[s.id,0]))
- assert.deepEqual(settle(p,i).map(a=>a.page),[1,2]);p.requests={visits:{[i*2]:true,[i*2+1]:true}};p.grim=[i];p.completed=[i];p.standing={[i]:{credit:15}}
- assert.deepEqual(settle(p,i).map(a=>a.page),[3],land[i]+': '+book(p,i)[3].tasks.filter(t=>!t.done).map(t=>t.text));assert.equal(wornCape(p).tier,4);assert.ok(wornCape(p).trim);assert.ok(!bookHTML(p,i).includes('undefined')&&!bookHTML(hero(),i).includes('NaN'))
- assert.ok(emblem[bookCape(i)]&&toneOf(bookCape(i))&&capeName(bookCape(i)).includes(land[i])&&capePerk(bookCape(i),p).includes('20 times'))
- const q=copy(p);assert.equal(q.books[i],4);assert.equal(q.craft.cape,bookCape(i));assert.ok(!wholeBooks(p))}
-// --- Prizes for the whole collection ---
-{const p=hero(),rows=n=>({A:Array.from({length:100},(_,k)=>({done:k<n})),Feats:[{done:false}]});assert.equal(claim(p,rows(24)).length,0);assert.equal(claim(p,rows(25)).length,1);assert.ok(p.tints.includes(38));assert.equal(claim(p,rows(80)).length,2);assert.equal(p.gold,2000);assert.ok(!capes(p).includes('atlas'));assert.equal(claim(p,rows(100))[0],prizes[3]);assert.ok(capes(p).includes('atlas'));assert.equal(claim(p,rows(100)).length,0)
- const s=shareOf(catalog(p));assert.ok(s.of>120&&s.got<s.of);assert.ok(prizeHTML(p,catalog(p)).includes(s.got+' of '+s.of));assert.equal(catalog(p).Feats.length,22)}
-// --- Pets ---
-{const p=hero({pets:[2]});assert.ok(!takePal(p,'t3'));assert.ok(takePal(p,'t2'));assert.equal(palName(p),'Barnacle');assert.equal(callPal(p,'t2','  <b>Sir  Bark</b>  '),'bSir Barkb');assert.equal(callPal(p,'t2',''),'Barnacle');assert.equal(tidy('Émile O’Paw'),'Émile O’Paw')
- assert.ok(copy(p).pal.out);assert.equal(copy({...p,pal:{id:'t7',out:1}}).pal,undefined)
- // A small one takes about a hundred wins, and nobody waits for ever.
- let sum=0,top=0;for(let n=0;n<4000;n++){const q={};let k=1;while(!findYoung(q,0))k++;sum+=k;top=Math.max(top,k)}assert.ok(sum/4000>65&&sum/4000<115,'mean '+sum/4000);assert.ok(top<600)
- assert.ok(youngOdds(0)<youngOdds(50));const q=hero();assert.ok(findYoung(q,3,()=>0));assert.ok(!findYoung(q,3,()=>0));assert.equal(q.pal.id,'k3');assert.ok(palIds(q).includes('k3'));assert.ok(!palHTML(q).includes('undefined')&&palHTML(p).includes('palName')&&palHTML(hero({level:2})).includes('At level 3'))
- assert.ok(catalog(q).Feats.find(f=>f.name==='Something Small Loves You').done)
- const at={x:0,z:0},list=[{poi:'chest',x:9,z:0},{secret:{},x:0,z:30},{poi:'dig',x:0,z:55},{secret:{},found:true,x:1,z:1}];assert.equal(sniff(at,list).e,list[2]);assert.equal(sniff(at,list.slice(0,2)).e,list[1]);assert.equal(sniff(at,[list[3]]),null);assert.ok(danger(at,[{enemy:true,stalker:1,x:5,z:5}])&&!danger(at,[{enemy:true,x:5,z:5}]))
- // It follows, stands clear of a fight, and stops to point.
- const all=[],said=[];let now=0,fight=false;const hero_={x:0,z:0,angle:0,pal:{id:'t2',out:1},pets:[2]},g={p:hero_,time:()=>now,here:()=>0,entities:()=>all,near:()=>all,valid:o=>o,unit:a=>{a.m={rotation:{y:0},userData:{}};all.push(a);return a},arrive(){},remove:e=>all.splice(all.indexOf(e),1),chase:(e,o,v,dt,stop)=>{const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<=stop)return false;const s=Math.min(v*dt,d-stop);e.x+=(o.x-e.x)/d*s;e.z+=(o.z-e.z)/d*s;return true},beast:()=>({}),fighting:()=>fight,riding:()=>false,ahead:()=>0,free:()=>true,quiet:()=>!fight,remark:(a,b)=>said.push(b),play(){},float(){}}
- const pals=new Pals(g),run=s=>{for(let k=0;k<s*30;k++){now+=1/30;for(const e of all)e.stroll?.(e,1/30);if(k%24===0)pals.watch()}},pal=()=>all.find(e=>e.pal),far=()=>Math.hypot(pal().x-hero_.x,pal().z-hero_.z)
- const town={paws:true,i:2};all.push(town);pals.watch();assert.ok(pal()&&town.away,'the pet is in two places')
- hero_.x=15;run(6);assert.ok(far()<4);all.push({secret:{},x:15,z:30});run(8);assert.ok(pal().z>.8&&far()<5,'it does not point');assert.ok(said[0].includes('Barnacle points south'),said[0]);assert.ok(Math.abs(pal().m.rotation.y)<.3);assert.equal(said.length,1)
- fight=true;run(5);assert.ok(far()>4.4);fight=false;hero_.x=200;run(1);assert.ok(far()<6);hero_.pal.out=0;pals.watch();assert.ok(!pal()&&!town.away)}
-// --- Welcome back ---
-{const now=Date.parse('2027-03-01T12:00:00Z'),p=hero({played:9000,savedAt:now-3*864e5});assert.ok(due(p,now));assert.ok(!due({...p,savedAt:now-36e5},now)&&!due({...p,savedAt:undefined},now)&&!due({...p,trial:true},now)&&!due({...p,played:5},now));assert.equal(sinceText(3*864e5),'3 days ago')
- assert.equal(since({savedAt:Date.parse('2026-12-01')}).length,3);assert.equal(since({savedAt:now}).length,0);for(const a of news)assert.ok(Date.parse(a.on)>0&&a.n&&a.t)
- p.hunt={streak:0};newHunt(p);const html=cardHTML(p,0,['The story','Go north'],'240 m',btn);for(const w of ['The story','240 m','Long hunt','data-act="close"'])assert.ok(html.includes(w),w);assert.ok(!html.includes('undefined'))}
-assert.equal(titleOf({}),'');assert.equal(pages.length,4);assert.ok(wares.every(w=>w.cost>0));assert.ok(rare.length===8&&keepers.length===8&&huntOf({}))
-console.log('Long hunts, task books, prizes, pets and the welcome-back card pass')
+// Companions, threat, protection and the exploits a review once found. Runs the real game without a browser.
+import {readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+const src=readFileSync('./tests/adventure.mjs','utf8'),base=pathToFileURL(resolve('.')).href+'/'
+const tests=src.split('const tests=`')[1].split('`')[0],setup=src.split('const run=`')[1].split('\nplayer(0,1)\n')[0]
+const code=readFileSync('./main.js','utf8').split("doc.addEventListener('click'")[0].replaceAll("from './","from '"+base)
+const start=code.indexOf('const $=')
+const run='const keepNow=save\n'+setup+`
+const settle=()=>{for(const e of [...entities])if(e.enemy)drop(e);near=near.filter(e=>!e.enemy)}
+const foeAt=(x,z,o={})=>{const e=unit({x:p.x+x,z:p.z+z,i:here(),enemy:true,level:p.level,kind:0,name:'Dummy',factor:20,...o});e.active=true;updateNear();return e}
+// Blows reach a companion however far away the hero stands.
+player(6,30);p.trial=false;settle()
+let mate=unit({x:p.x+9,z:p.z,i:here(),ally:'Damage',field:true,name:'Mate',cls:3,race:0});updateNear()
+let foe=foeAt(10,0);addThreat(foe,mate,500);const full=mate.hp
+attack(foe,mate,0,()=>hurtAlly(foe,mate,50));t+=1.2;advanceCombat();assert(mate.hp<full)
+// A taunt wins even over someone the enemy came for, and repeats do not pile up.
+foe.prey=mate;taunt(foe,p,5,t);assert.equal(chooseFoe(foe,p,friends,t),p)
+const other={};friends.push(other);foe.threat=new Map([[other,100]]);for(let i=0;i<8;i++)taunt(foe,p,5,t);assert(foe.threat.get(p)<=126);friends.pop()
+// Healing moves on when the chosen companion is gone.
+const second=unit({x:p.x+1,z:p.z,i:here(),ally:'Tank',field:true,name:'Second',cls:0,race:0});updateNear()
+ward=mate;mate.hp=5;dismiss(mate);assert.equal(ward,null);second.hp=5;mendAlly(100);assert(second.hp>50)
+// A companion falls, is ignored, and gets up again.
+hurtAlly(foe,second,1e6);assert(second.down);assert.equal(chooseFoe(foe,p,friends,t),p);settle();aggro=0
+for(let i=0;i<60;i++)step();assert(!second.down&&second.hp>0)
+befriend({name:'nobody'},false);assert(friends.includes(second))
+// Orders trade one danger for another, and a tank can step in for a friend.
+player(0,60);settle();second.down=0;const pal=unit({x:p.x+12,z:p.z,i:here(),ally:'Damage',field:true,name:'Pal',cls:4,race:0});updateNear();foe=foeAt(14,0);foe.foe=pal
+const blow=o=>{plan=o;pal.hp=pal.max;hurtAlly(foe,pal,100);return pal.max-pal.hp}
+assert(blow('Gather')<blow('Focus'));const mendBy=o=>{plan=o;pal.hp=1;mendAlly(100,false,pal);return pal.hp};assert(mendBy('Gather')>mendBy('Focus'))
+plan='Focus';ui='play';castLock=0;rescueAt=0;rescue(pal);assert.equal(chooseFoe(foe,p,friends,t),p);assert(blow('Focus')<=50)
+for(let i=0;i<10;i++)step();assert(dist(p,pal)<6,'the tank did not arrive');const at=rescueAt;rescue(pal);assert.equal(rescueAt,at)
+for(const o of ['Spread','Gather','Focus']){plan=o;for(let i=0;i<25;i++){pal.hp=pal.max;p.hp=st.maxHp;step()}assert(!pal.down)}
+// Relics that look after others.
+fight.load([relics.choir,relics.oath,relics.lantern]);pal.hp=pal.max*.3;plan='Focus';fight.fire('guard');assert(pal.hp>pal.max*.45);fight.shield=0;p.x=pal.x+1;p.z=pal.z;rescueAt=0;rescue(pal);assert(fight.shield>0);assert(Math.abs(rescueAt-t-9)<.01)
+restat();dismiss(pal);settle()
+// In an arena every roar follows its warning, stunned or not, and Spread gives everyone a place.
+for(const c of [0,4])for(const mode of ['Heroic','Raid']){
+ player(c,60);launch(mode,false);for(const e of near.filter(e=>e.enemy))drop(e);run.wave=run.total-1;spawnWave()
+ const boss=near.find(e=>e.boss&&!e.wait);if(!boss)throw Error('no keeper in '+mode)
+ plan='Spread';boss.active=true;boss.hp=boss.max=1e9;select(boss);let began=null,roars=0,still=0
+ for(let i=0;i<500;i++){
+  p.hp=st.maxHp;for(const f of friends){f.hp=f.max;f.down=0}if(i%130===60)boss.afraid=t+3
+  const before=boss.roarAt,breath=boss.breath,places=friends.map(f=>[f.x,f.z]);step()
+  if(boss.breath&&!breath||boss.breath&&boss.roarAt!==before)began=t
+  if(breath&&!boss.breath&&boss.roarAt>t+9){roars++;assert(Math.abs(t-began-2.6)<.35,mode+' roar came '+(t-began)+' s after its warning')}
+  friends.forEach((f,k)=>assert(dist(f,{x:places[k][0],z:places[k][1]})<3,'a companion jumped'))
+ }
+ assert(roars>1,'only '+roars+' roars in '+mode);const healer=friends.find(f=>f.ally==='Healer');if(healer)assert(healer.post&&dist(healer,p)<16)
+ leaveRun(false)
+}
+plan='Focus'
+// Leading a story enemy away does not bring it back in a blink, but a stuck one is freed.
+{const foe={x:20,z:0,active:true,enemy:true},hero={x:0,z:0},h={p:hero,t:0,dist,spot:(i,x,z)=>({x,z}),centre:()=>({x:0,z:0}),random:()=>.5,clear:()=>true,pulse:noop},u={h,i:1,beside:tale.beside}
+for(let k=0;k<100;k++){h.t+=.1;foe.x+=.3;hero.x+=.3;const x=foe.x;tale.unstick.call(u,foe);assert.equal(foe.x,x)}
+for(let k=0;k<60;k++){h.t+=.1;tale.unstick.call(u,foe)}assert(dist(foe,hero)<6)}
+// Gear changes keep summoned allies. A new specialization starts clean.
+player(2,60);settle();fight.host.summon('Packmate',2,20);const wolves=friends.filter(f=>f.leaves).length;assert.equal(wolves,2);gearChanged();assert.equal(friends.filter(f=>f.leaves).length,2)
+fight.free[2]=true;fight.addBuff('x','haste',.3,20);p.spec=1;gearChanged();assert(!fight.free[2]&&!fight.buffs.length&&!friends.some(f=>f.leaves))
+// Rolling out of a blow gives back exactly what the skill granted, for every skill of every build.
+let rolled=0
+for(let c=0;c<9;c++)for(let s=0;s<2;s++)for(const k of [1,2,5,6,7]){
+ player(c);p.spec=s;p.talents=[5,5,0,0,0,1,1,0,5,1,0,3,1];gearChanged();settle();foe=foeAt(2,0)
+ if(fight.skill(k).self)continue
+ p.hp=st.maxHp*.4;fight.res=fight.max;cooldown.fill(0);cooldown[7]=k===7?0:t+60;select(foe)
+ const was=[p.hp,fight.res,fight.shield,fight.buffs.length,fight.hots.length,cooldown[7]];rollAt=-9
+ castLock=0;cast(k);if(!impacts.length)continue
+ dodge();const now=[p.hp,fight.res,fight.shield,fight.buffs.length,fight.hots.length,cooldown[7]]
+ if(impacts.length)continue
+ rolled++
+ assert.deepEqual(now.map(n=>+n.toFixed(3)),was.map(n=>+n.toFixed(3)),classes[c]+' '+s+' skill '+k)
+}
+assert(rolled>25,'only '+rolled+' rolls checked')
+// The parcel for Talan arrives, and a champion's replacement exists.
+player(0,12);p.trial=false;p.zones=[0,1];p.bounties=[[],[{type:'parcel',goal:1,count:0,i:1,to:0}]];speak=noop
+const talanHere=entities.find(e=>e.i===0&&e.poi==='guide');p.x=talanHere.x;p.z=talanHere.z+1;updateNear();looting=talanHere;interact();assert(!p.bounties[1].some(b=>b.type==='parcel'))
+for(let n=0;n<40;n++){
+ for(const e of entities.filter(e=>e.champion))drop(e)
+ p.bounties[0]=[{type:'champion',goal:1,count:0,i:0,name:'Old '+n,affix:0,spot:n%6}];placeBounties(0);const c=entities.find(e=>e.champion&&!e.dead&&e.i===0);kill(c)
+ for(const b of p.bounties[0])if(b.type==='champion')assert(entities.some(e=>e.champion&&!e.dead&&e.name===b.name),'no champion for its bounty')
+}
+p.bounties=[[null,{type:'x'},7]];assert.equal(bounties(p,0).length,3)
+// A keeper finished by its own heavy blow ends cleanly.
+player(0);settle();foe=foeAt(2,0,{boss:true});foe.zone=ring(0xff0000,4);foe.zone.position.set(p.x,0,p.z);scene.add(foe.zone);foe.pattern=0;foe.resolve=t;foe.hp=1
+fight.rules=[{on:'struck',do:{hit:5}}];step();assert(foe.wait)
+// Protecting someone still works after stepping away from the fight.
+player(4,33);p.trial=false;p.zones=[0,1,2,3,4,5,6,7];p.story=[];p.story[4]={s:1,n:0};p.progress=[8,8,8,8,1,0,0,0];teleport(4);if(ui==='movie')movieEnd()
+let cart=tale.props[0];p.x=cart.x+2;p.z=cart.z;updateNear();tale.use(cart);const osric=tale.on.w
+for(let i=0;i<400&&tale.on.to<2;i++){p.x=osric.x+2;p.z=osric.z;step()}
+assert(tale.foes.some(f=>f.enemy));p.x=osric.x-30;for(let i=0;i<30&&tale.on?.w===osric;i++){p.hp=st.maxHp;step()}
+if(tale.on?.w===osric)assert(tale.foes.filter(f=>f.enemy&&!f.wait&&!f.dead).every(f=>f.active))
+// Making a backup in the middle of play leaves the hero being played in the list that is saved.
+globalThis.matchMedia??=()=>({matches:false});p.id??=7;heroes=[p];persist=true;save=keepNow;p.gold=10;await backup();assert(heroes.includes(p),'the live hero left the list');p.gold=777;save();assert.equal(loadHeroes(store).heroes.find(h=>h.id===p.id).gold,777,'progress after a backup was not saved');save=noop
+// Shared kills never pay part of a coin.
+p.gold=10;earn(0,20.55);assert.equal(p.gold,31)
+// A figure that cannot be made is left out and tried again. The game goes on.
+console.warn=noop;settle();let slips=3;const shy=unit({x:p.x+3,z:p.z,i:here(),poi:'folk',name:'Shy',build:()=>{if(slips-->0)throw new TypeError('undefined is not a function');return makeHero({simple:true})}})
+updateNear();assert(!shy.m&&!near.includes(shy));updateNear();assert.equal(slips,1,'it waits before trying again');t+=5;updateNear();assert(shy.m&&near.includes(shy))
+// The fourth piece of a set opens the next tier from the reveal screen as well as from the bag.
+player(0);p.maxTier=1;for(const k of ['head','chest','legs'])p.gear[k]={...p.gear[k],tier:1};for(const k of ['shoulders','hands','waist','feet','back','weapon'])p.gear[k]={...p.gear[k],tier:0}
+{const e=entities.find(e=>e.boss&&e.i===1);if(e)e.locked=true;const last={...p.gear.feet,tier:1};p.inventory.push(last);offer=last;wearOffer();assert.equal(p.maxTier,2);if(e)assert(!e.locked)}
+// A scene never plays with the hero sunk into a mount, and news for one hero is not told to the next.
+steed=makeMount(0);scene.add(steed);cinematic(2,false);assert.equal(steed,null);movieEnd()
+init3d=()=>true;gifts.push(['x','y']);startHero(p);assert.equal(gifts.length,0)
+console.log('Threat, healing, summons, rolls, bounties and escorts passed')
+`
+const shelf=new Map();globalThis.localStorage={getItem:k=>shelf.get(k)??null,setItem:(k,v)=>void shelf.set(k,v),removeItem:k=>void shelf.delete(k)}
+const moduleText=code.slice(0,start)+tests+code.slice(start)+run
+try{await import('data:text/javascript;base64,'+Buffer.from(moduleText).toString('base64'))}catch(err){console.error(err.name,err.message,err.stack.replace(/data:text\/javascript;base64,[^:]+:/g,'game:').slice(-900));process.exitCode=1}
