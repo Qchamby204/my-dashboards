@@ -19,7 +19,7 @@ function draw(p,i,taken,r){
  if(l>=20)kinds.push('break')
  if(l>=8&&i>0||l>=16)kinds.push('parcel')
  const type=roll(kinds.filter(k=>!taken.includes(k)),r),small=l<8
- const goal={cull:small?6:14,finish:small?4:9,spree:small?3:7,break:2,champion:1,gather:4,parcel:1,delve:1}[type]
+ const goal={cull:small?6:14,finish:small?4:9,spree:small?3:7,break:4,champion:1,gather:4,parcel:1,delve:1}[type]
  const b={type,goal,count:0,i}
  if(type==='champion'){b.name=roll(epithets,r);b.affix=Math.floor(r()*4);b.spot=Math.floor(r()*6)}
  if(type==='gather')b.spot=Math.floor(r()*6)
@@ -41,7 +41,7 @@ export function bountyText(b,w){
   case 'cull':return ['Thin the pack','Defeat '+plural(b.i)]
   case 'finish':return ['Show of skill','Land killing blows with your skills']
   case 'spree':return ['Unshaken','Win fights in a row without falling below half health']
-  case 'break':return ['Turn the blow','Break or perfectly block heavy attacks']
+  case 'break':return ['Turn the blow','Interrupt enemies while their bar fills']
   case 'champion':return [b.name,'Hunt the '+affixes[b.affix].n.toLowerCase()+' champion. '+affixes[b.affix].t]
   case 'gather':return ['Herbs for the healer','Gather '+herbs[b.i]]
   case 'parcel':return ['Sealed parcel','Carry it to '+courier[b.to]+' in '+land[b.to]]

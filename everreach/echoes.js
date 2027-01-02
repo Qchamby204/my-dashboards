@@ -32,7 +32,7 @@ export function hallRun(g){
  const close=(a,b,r)=>Math.hypot(a.x-b.x,a.z-b.z)<=r
  function clear(){
   g.remove(boss.zone);g.remove(boss.safe)
-  boss.zone=boss.safe=null;boss.unbreakable=false;boss.soak=1
+  boss.zone=boss.safe=boss.cast=null;boss.unbreakable=false;boss.soak=1
   cast=null;next=g.time()+5.5*speed
  }
  function call(e){
@@ -41,6 +41,7 @@ export function hallRun(g){
   cast={type,point,until:g.time()+[3,4,4,11][type]*speed}
   e.pattern=type===2?2:0;e.unbreakable=type!==1;e.resolve=cast.until
   e.warn=['Move out of red','Break the hymn','Gather in green with two allies','Target the Loose Voice'][type]
+  e.cast={n:['Footfall','The hymn','The gathering','Borrowed voice'][type],say:e.warn,from:g.time(),to:cast.until,fixed:type!==1,hits:type===0?o=>close(o,point,4):null}
   if(type===3){
    const x=p.x+(p.x>0?-3:3),z=p.z*.85
    voice=g.unit({x,z,i:run.i,name:'Loose Voice',kind:3,enemy:true,level:60,factor:.83*(1+(run.tier-1)*.16),force:.4})

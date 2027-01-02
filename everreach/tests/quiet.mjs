@@ -29,7 +29,7 @@ assert(!partyOpen(well));assert(partyOpen(well,{fight:true}));assert(partyOpen(h
 assert(!partyOpen(hurt,{fight:true,away:true}),'stays away');assert(needy(hurt));assert(!needy(well));assert(needy([{down:9,hp:0,max:1}]))
 // Everyday skills never move or hide. The others come out when they would help.
 for(const k of [0,1,2,3,5,8])assert(!tucked(k))
-assert(tucked(4));assert(!tucked(4,{health:.5}));assert(tucked(6));assert(!tucked(6,{breakable:true}))
+assert(tucked(4));assert(!tucked(4,{health:.5}));assert(tucked(6));assert(!tucked(6,{breakable:true}));assert(!tucked(6,{fight:true,ready:false}))
 assert(tucked(7));assert(!tucked(7,{fight:true}));assert(tucked(7,{fight:true,ready:false}))
 for(const k of [4,6,7]){assert(!tucked(k,{all:true}));assert(!tucked(k,{chosen:true}))}
 console.log('Cards fold and return passed')
